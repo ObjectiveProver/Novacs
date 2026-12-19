@@ -35,6 +35,9 @@ The simplifications made so far:
   older Emacs versions have been removed; the git history is the record
   of past changes.
 
+- **No EDT emulation.**  The emulation of DEC's EDT editor has been
+  removed.
+
 ## Code size
 
 The size of the source tree after each simplification, counted as the
@@ -50,6 +53,7 @@ the change from the forked GNU Emacs sources.
 | Obsolete libraries removed | 418,049 | 1,873,026 | 392,553 | 1,887,254 | 4,570,882 | -0.95% | -9.72% |
 | Games removed | 417,532 | 1,854,790 | 392,391 | 1,886,265 | 4,550,978 | -0.44% | -10.11% |
 | ChangeLogs removed | 417,532 | 1,854,758 | 392,366 | 657,351 | 3,322,007 | -27.00% | -34.38% |
+| EDT emulation removed | 417,532 | 1,851,330 | 391,427 | 657,360 | 3,317,649 | -0.13% | -34.47% |
 
 ## Relationship to GNU Emacs
 

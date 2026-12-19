@@ -108,8 +108,7 @@
 (defvar cus-test-libs-noloads
   ;; blessmail writes a file.
   ;; characters cannot be loaded twice ("Category `a' is already defined").
-  '("emulation/edt-mapper.el"
-    "loadup.el" "mail/blessmail.el" "international/characters.el"
+  '("loadup.el" "mail/blessmail.el" "international/characters.el"
     "cedet/ede/loaddefs.el" "cedet/semantic/loaddefs.el"
     "net/tramp-loaddefs.el")
   "List of files not to load by `cus-test-load-libs'.

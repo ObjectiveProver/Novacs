@@ -1,6 +1,6 @@
 ## Info files to build and install on all platforms.
 INFO_COMMON = auth autotype bovine calc ccmode cl dbus dired-x		\
-	ebrowse ede ediff edt efaq eglot eieio emacs-gnutls		\
+	ebrowse ede ediff efaq eglot eieio emacs-gnutls		\
 	emacs-mime epa erc ert eshell eudc eww flymake forms gnus	\
 	htmlfontify ido info mairix-el message mh-e		\
 	modus-themes newsticker nxml-mode octave-mode org pcl-cvs	\

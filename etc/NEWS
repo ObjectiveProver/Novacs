@@ -119,6 +119,11 @@ The git history is now the only record of past changes.  The
 in the tarball.  'view-emacs-news' ('C-h C-n') now only offers the
 versions described in "etc/NEWS".
 
+** The EDT emulation has been removed.
+The 'edt' library and its keyboard files ('edt-lk201', 'edt-pc',
+'edt-vt100' and 'edt-mapper'), "etc/edt-user.el" and the EDT manual are
+gone, so 'edt-emulation-on' no longer exists.
+
 
 * Startup Changes in Emacs 32.1
 
