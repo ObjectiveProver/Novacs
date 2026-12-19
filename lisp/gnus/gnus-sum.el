@@ -1099,9 +1099,11 @@ automatically when it is selected."
   :group 'gnus-group-select
   :type 'hook)
 
-(defcustom gnus-ps-print-hook nil
-  "A hook run before ps-printing something from Gnus."
+(define-obsolete-variable-alias 'gnus-ps-print-hook 'gnus-print-hook "32.1")
+(defcustom gnus-print-hook nil
+  "A hook run in a buffer before Gnus prints its text."
   :group 'gnus-summary
+  :version "32.1"
   :type 'hook)
 
 (defcustom gnus-summary-article-move-hook nil
@@ -9683,15 +9685,36 @@ article.  If BACKWARD (the prefix) is non-nil, search backward instead."
     (when gnus-break-pages
       (gnus-narrow-to-page))))
 
-(defun gnus-summary-print-truncate-and-quote (string &optional len)
-  "Truncate to LEN and quote all \"(\"'s in STRING."
-  (replace-regexp-in-string "[()]" "\\\\\\&"
-			    (if (and len (> (length string) len))
-				(substring string 0 len)
-			      string)))
+(defun gnus-print-file-name (arg)
+  "Return the file to print to, according to the prefix ARG.
+Return nil, meaning the printer, if ARG is nil; otherwise prompt for
+the name of a file."
+  (and arg (read-file-name "Save printout to file: ")))
+
+(defun gnus-print-buffer ()
+  "Return the text of the current buffer, prepared for printing.
+Run `gnus-print-hook' first."
+  (gnus-run-hooks 'gnus-print-hook)
+  (buffer-substring-no-properties (point-min) (point-max)))
+
+(defun gnus-print-texts (texts &optional filename)
+  "Print TEXTS, a list of strings, with a page break between them.
+If FILENAME is nil, send the text to the printer with `lpr-buffer'.
+If FILENAME is a string, save the text in a file with that name.
+If FILENAME is a number, prompt for the name of the file to save in."
+  (when (numberp filename)
+    (setq filename (gnus-print-file-name t)))
+  (let ((buffer (generate-new-buffer "*Gnus Print*")))
+    (unwind-protect
+        (with-current-buffer buffer
+          (insert (mapconcat #'identity texts "\f\n"))
+          (if filename
+              (write-region nil nil filename)
+            (lpr-buffer)))
+      (kill-buffer buffer))))
 
 (defun gnus-summary-print-article (&optional filename n)
-  "Generate and print a PostScript image of the process-marked (mail) articles.
+  "Print the process-marked (mail) articles as plain text.
 
 If used interactively, print the current article if none are
 process-marked.  With prefix arg, prompt the user for the name of the
@@ -9702,45 +9725,22 @@ to print the next N articles.  If N is negative, print the N previous
 articles.  If N is nil and articles have been marked with the process
 mark, print these instead.
 
-If the optional first argument FILENAME is nil, send the image to the
-printer.  If FILENAME is a string, save the PostScript image in a file with
-that name.  If FILENAME is a number, prompt the user for the name of the file
+If the optional first argument FILENAME is nil, send the text to the
+printer.  If FILENAME is a string, save the text in a file with that
+name.  If FILENAME is a number, prompt the user for the name of the file
 to save in."
   (interactive
-   (list (ps-print-preprint current-prefix-arg))
+   (list (gnus-print-file-name current-prefix-arg))
    gnus-summary-mode)
-  (dolist (article (gnus-summary-work-articles n))
-    (gnus-summary-select-article nil nil 'pseudo article)
-    (gnus-eval-in-buffer-window gnus-article-buffer
-      (gnus-print-buffer))
-    (gnus-summary-remove-process-mark article))
-  (ps-despool filename))
+  (let (texts)
+    (dolist (article (gnus-summary-work-articles n))
+      (gnus-summary-select-article nil nil 'pseudo article)
+      (gnus-eval-in-buffer-window gnus-article-buffer
+        (push (gnus-print-buffer) texts))
+      (gnus-summary-remove-process-mark article))
+    (gnus-print-texts (nreverse texts) filename)))
 
-(defvar ps-right-header)
-(defvar ps-left-header)
 (defvar shr-ignore-cache)
-
-(defun gnus-print-buffer ()
-  (let ((ps-left-header
-	 (list
-	  (concat "("
-		  (gnus-summary-print-truncate-and-quote
-		   (mail-header-subject gnus-current-headers)
-		   66) ")")
-	  (concat "("
-		  (gnus-summary-print-truncate-and-quote
-		   (mail-header-from gnus-current-headers)
-		   45) ")")))
-	(ps-right-header
-	 (list
-	  "/pagenumberstring load"
-	  (concat "("
-		  (mail-header-date gnus-current-headers) ")"))))
-    (gnus-run-hooks 'gnus-ps-print-hook)
-    (save-excursion
-      (if ps-print-color-p
-	  (ps-spool-buffer-with-faces)
-	(ps-spool-buffer)))))
 
 (declare-function gnus-flush-original-article-buffer "gnus-art" ())
 

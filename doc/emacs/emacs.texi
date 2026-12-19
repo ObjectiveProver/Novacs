@@ -1093,12 +1093,6 @@ Using Emacs as a Server
 * Invoking emacsclient:: Connecting to the Emacs server.
 * emacsclient Options::  Emacs client startup options.
 
-Printing Hard Copies
-
-* PostScript::           Printing buffers or regions as PostScript.
-* PostScript Variables:: Customizing the PostScript printing commands.
-* Printing Package::     An optional advanced printing interface.
-
 Hyperlinking and Navigation Features
 
 * EWW::                 A web browser in Emacs.

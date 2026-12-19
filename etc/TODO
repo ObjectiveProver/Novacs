@@ -116,7 +116,7 @@ This needs a bit of care, since often people have become used to
 expecting such variables to always be defined, for example when they
 modify things in their .emacs.
 
-** See if other files can use generated-autoload-file (see e.g. ps-print)
+** See if other files can use generated-autoload-file
 
 ** Come up with better set of keywords for 'finder-known-keywords'.
 Eli writes: "The keywords we use today are IMO not rational and mostly
@@ -869,16 +869,6 @@ thought this was feasible.]  [Is xwidget that feature?]
 ** Allow images (not just text) in the margin to be mouse-sensitive
 This requires recursing through display properties.  Provide some way
 to simulate mouse-clicks on marginal text without a mouse.
-
-** Extend ps-print
-
-*** It should deal with multiple font sizes, images, and extra encodings
-
-*** Eliminate the current restriction on header printing by ps-print
-Currently, a header can contain only single 1-byte charset in addition
-to ASCII.
-
-*** Provide a user friendly interface to specify fonts
 
 ** Make monochrome images honor the face
 Display those images using the foreground and background colors of the

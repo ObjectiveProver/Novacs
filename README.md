@@ -67,6 +67,10 @@ The simplifications made so far:
   MIXAL, Modula-2, Octave, Prolog, Simula, Vera, Verilog and VHDL have
   been removed.
 
+- **No PostScript printing.**  ps-print, the printing package and
+  ebnf2ps have been removed; Emacs, Gnus and Todo mode print plain text
+  through `lpr`.
+
 ## Code size
 
 The size of the source tree after each simplification, counted as the
@@ -92,6 +96,7 @@ the change from the forked GNU Emacs sources.
 | Viper removed | 417,532 | 1,729,000 | 368,487 | 641,729 | 3,156,748 | -0.58% | -37.65% |
 | CUA mode removed | 417,532 | 1,725,527 | 368,421 | 641,739 | 3,153,219 | -0.11% | -37.72% |
 | Niche language modes removed | 417,532 | 1,673,919 | 366,939 | 639,027 | 3,097,417 | -1.77% | -38.82% |
+| PostScript printing removed | 417,532 | 1,647,681 | 366,679 | 638,003 | 3,069,895 | -0.89% | -39.36% |
 
 ## Relationship to GNU Emacs
 

@@ -3228,13 +3228,6 @@ Also see the documentation for the function @code{font-lock-mode},
 available by typing @kbd{C-h f font-lock-mode} (@kbd{M-x
 describe-function @key{RET} font-lock-mode @key{RET}}).
 
-To print buffers with the faces (i.e., colors and fonts) intact, use
-@kbd{M-x ps-print-buffer-with-faces} or @kbd{M-x
-ps-print-region-with-faces}.  You will need a way to send text to a
-PostScript printer, or a PostScript interpreter such as Ghostscript;
-consult the documentation of the variables @code{ps-printer-name},
-@code{ps-lpr-command}, and @code{ps-lpr-switches} for more details.
-
 @node Scrolling only one line
 @section How can I force Emacs to scroll only one line when I move past the bottom of the screen?
 @cindex Scrolling only one line
@@ -4629,7 +4622,6 @@ If you want to use @code{uxterm}, also add the following:
 * Emacs does not display 8-bit characters::
 * Inputting eight-bit characters::
 * Right-to-left alphabets::
-* How to add fonts::
 @end menu
 
 @node Emacs does not display 8-bit characters
@@ -4671,57 +4663,6 @@ Emacs supports display and editing of bidirectional scripts, such as
 Arabic, Farsi, and Hebrew.
 
 
-@node How to add fonts
-@section How do I add fonts for use with Emacs?
-@cindex add fonts for use with Emacs
-@cindex intlfonts
-
-First, download and install the BDF font files and any auxiliary
-packages they need.  The GNU Intlfonts distribution can be found on
-@uref{https://directory.fsf.org/localization/intlfonts.html, the GNU
-Software Directory Web site}.
-
-Next, if you are on X Window system, issue the following two commands
-from the shell's prompt:
-
-@example
-  xset +fp /usr/local/share/emacs/fonts
-  xset fp rehash
-@end example
-
-@noindent
-(Modify the first command if you installed the fonts in a directory
-that is not @file{/usr/local/share/emacs/fonts}.)  You also need to
-arrange for these two commands to run whenever you log in, e.g., by
-adding them to your window-system startup file, such as
-@file{~/.xsessionrc} or @file{~/.gnomerc}.
-
-Now, add the following line to your init file (@pxref{Setting up a
-customization file}):
-
-@lisp
-  (add-to-list 'bdf-directory-list "/usr/share/emacs/fonts/bdf")
-@end lisp
-
-@noindent
-(Again, modify the file name if you installed the fonts elsewhere.)
-
-Finally, if you wish to use the installed fonts with @code{ps-print},
-add the following line to your init file:
-
-@lisp
-  (setq ps-multibyte-buffer 'bdf-font-except-latin)
-@end lisp
-
-You can now use the Emacs font menu to select the @samp{bdf: 16-dot
-medium} fontset, or you can select it by setting the default font in
-your init file:
-
-@lisp
-  (set-frame-font "fontset-bdf")
-@end lisp
-
-@c ------------------------------------------------------------
 @node Mail and news
 @chapter Mail and news
 @cindex Mail and news

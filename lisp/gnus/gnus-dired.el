@@ -46,7 +46,8 @@
 ;; Maybe shift this function to `mailcap.el'?
 (autoload 'mm-mailcap-command "mm-decode")
 
-(autoload 'ps-print-preprint "ps-print")
+(autoload 'gnus-print-file-name "gnus-sum")
+(autoload 'gnus-print-texts "gnus-sum")
 
 ;; Autoloads to avoid byte-compiler warnings.  These are used only if the user
 ;; customizes `gnus-dired-mail-mode' to use Message and/or Gnus.
@@ -212,14 +213,14 @@ If ARG is non-nil, open it in a new buffer."
 (defun gnus-dired-print (&optional file-name print-to)
   "In Dired, print FILE-NAME according to the mailcap file.
 
-If there is no print command, print in a PostScript image.  If the
-optional argument PRINT-TO is nil, send the image to the printer.
-If PRINT-TO is a string, save the PostScript image in a file with
-that name.  If PRINT-TO is a number, prompt the user for the name
-of the file to save in."
+If there is no print command, print the file as plain text.  If the
+optional argument PRINT-TO is nil, send the text to the printer.
+If PRINT-TO is a string, save the text in a file with that name.
+If PRINT-TO is a number, prompt the user for the name of the file
+to save in."
   (interactive (list
 		(file-name-sans-versions (dired-get-filename) t)
-		(ps-print-preprint current-prefix-arg))
+		(gnus-print-file-name current-prefix-arg))
 	       dired-mode)
   (mailcap-parse-mailcaps)
   (cond
@@ -239,13 +240,14 @@ of the file to save in."
 			nil
 			shell-command-switch
 			(mm-mailcap-command method file-name mime-type))
-	(with-temp-buffer
-	  (insert-file-contents file-name)
-	  (if (eq gnus-dired-mail-mode 'gnus-user-agent)
-	      (gnus-print-buffer)
-	    ;; FIXME:
-	    (error "MIME print only implemented via Gnus")))
-	(ps-despool print-to))))
+	(gnus-print-texts
+	 (list (with-temp-buffer
+		 (insert-file-contents file-name)
+		 (if (eq gnus-dired-mail-mode 'gnus-user-agent)
+		     (gnus-print-buffer)
+		   ;; FIXME:
+		   (error "MIME print only implemented via Gnus"))))
+	 print-to))))
    ((file-symlink-p file-name)
     (error "File is a symlink to a nonexistent target"))
    (t

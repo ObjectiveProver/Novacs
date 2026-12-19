@@ -128,14 +128,6 @@ Emacs displays complex scripts, such as Indic, Khmer and Arabic, only
 as well as the terminal does.  Most modern terminal emulators, such as
 xterm, support such scripts.
 
-* intlfonts-VERSION.tar.gz
-
-The intlfonts distribution contains fonts in various encodings.  The
-ps-print package uses its *.bdf font files for printing international
-characters; the file lisp/ps-mule.el defines the font files required
-for printing each character set.  The intlfonts distribution contains
-its own installation instructions, in the intlfonts/README file.
-
 * GNU/Linux development packages
 
 Many GNU/Linux systems do not come with development packages by default;

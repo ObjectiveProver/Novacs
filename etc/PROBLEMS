@@ -1035,8 +1035,7 @@ The intlfonts distribution includes a full spectrum of fonts that can
 display all the characters Emacs supports.  The etl-unicode collection
 of fonts (available from
 <https://ftp.nluug.nl/windowing/X/contrib/fonts/>) includes fonts that
-can display many Unicode characters; they can also be used by ps-print
-and ps-mule to print Unicode characters.
+can display many Unicode characters.
 
 ** Under X, some characters appear improperly aligned in their lines.
 

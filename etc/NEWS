@@ -205,6 +205,26 @@ Octave, Prolog, Simula, Vera, Verilog and VHDL are gone, together with
 the Octave and VHDL mode manuals.  Files with their extensions are now
 visited in Fundamental mode.  'etags' still tags Prolog files.
 
+** PostScript printing has been removed.
+The ps-print package ('ps-print-buffer', 'ps-spool-buffer' and related
+commands), 'ps-mule', 'ps-bdf', the 'printing' package and the EBNF to
+PostScript converter 'ebnf2ps' are gone, along with the PostScript
+items of the "File > Print" menu.  Printing is done as plain text with
+'lpr-buffer' and 'print-buffer'.  PostScript Mode is still available
+for editing PostScript files.
+
+** Gnus prints articles as plain text.
+'gnus-summary-print-article' ('A P'), 'gnus-mime-print-part' and
+'gnus-dired-print' now send plain text to the printer with
+'lpr-buffer', or save it in a file when given a prefix argument.
+'gnus-ps-print-hook' has been renamed to 'gnus-print-hook'.
+
+** Todo mode prints as plain text.
+The new default value of 'todo-print-buffer-function' is
+'todo-print-plain', which uses 'lpr-buffer'.  Also, 'P B' now sends the
+printable buffer to the printer and 'P F' prompts for a file, as
+documented; they used to do the opposite.
+
 
 * Startup Changes in Emacs 32.1
 

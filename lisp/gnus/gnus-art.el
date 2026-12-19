@@ -5323,7 +5323,7 @@ are decompressed."
 (defun gnus-mime-print-part (&optional handle filename event)
   "Print the MIME part under point."
   (interactive
-   (list nil (ps-print-preprint current-prefix-arg) last-nonmenu-event)
+   (list nil (gnus-print-file-name current-prefix-arg) last-nonmenu-event)
    gnus-article-mode)
   (save-excursion
     (mouse-set-point event)
@@ -5344,10 +5344,10 @@ are decompressed."
 				(mm-mailcap-command
 				 printer file (mm-handle-type handle))))
 	      (delete-file file))
-	  (with-temp-buffer
-	    (insert contents)
-	    (gnus-print-buffer))
-	  (ps-despool filename))))))
+	  (gnus-print-texts (list (with-temp-buffer
+				    (insert contents)
+				    (gnus-print-buffer)))
+			    filename))))))
 
 (defun gnus-mime-inline-part (&optional handle arg event)
   "Insert the MIME part under point into the current buffer.

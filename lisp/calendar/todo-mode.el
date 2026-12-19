@@ -4716,12 +4716,20 @@ If the file already exists, overwrite it only on confirmation."
 ;;; Printing Todo mode buffers
 ;; -----------------------------------------------------------------------------
 
-(defcustom todo-print-buffer-function #'ps-print-buffer-with-faces
+(defun todo-print-plain (file)
+  "Print the current buffer as plain text, or save it in FILE.
+If FILE is nil, send the buffer to the printer with `lpr-buffer'."
+  (if file
+      (write-region nil nil file)
+    (lpr-buffer)))
+
+(defcustom todo-print-buffer-function #'todo-print-plain
   "Function called by `todo-print-buffer' to print Todo mode buffers.
 Called with one argument which can either be:
-- a string, naming a file to save the print image to.
-- nil, to send the image to the printer."
+- a string, naming a file to save the printable text to.
+- nil, to send the text to the printer."
   :type 'symbol
+  :version "32.1"
   :group 'todo)
 
 (defvar todo-print-buffer "*Todo Print*"
@@ -4771,8 +4779,8 @@ otherwise, send it to the default printer."
       (insert header)
       (newline 2)
       (funcall todo-print-buffer-function
-               (if to-file nil
-                 (read-file-name "Print to file: "))))
+               (and to-file
+                    (read-file-name "Print to file: "))))
     (kill-buffer buf)))
 
 (defun todo-print-buffer-to-file ()

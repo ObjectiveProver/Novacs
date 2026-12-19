@@ -1872,9 +1872,9 @@ Send the printable buffer output directly to your printer.
 Prompt for a file name and write the printable output to that file.
 @end table
 
-By default, Todo uses @code{ps-print-buffer-with-faces} to make the
-printable version; you can change this by setting the option
-@code{todo-print-function}.
+By default, Todo prints the printable version as plain text with
+@code{lpr-buffer}; you can change this by setting the option
+@code{todo-print-buffer-function}.
 
 @node Legacy Todo Mode Files
 @chapter Legacy Todo Mode Files

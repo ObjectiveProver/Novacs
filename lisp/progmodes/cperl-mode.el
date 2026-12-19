@@ -580,27 +580,6 @@ entries, and do not change indentation."
   :version "30.1"
   :group 'cperl-faces)
 
-(defcustom cperl-ps-print-face-properties
-  '((font-lock-keyword-face		nil nil		bold shadow)
-    (font-lock-variable-name-face	nil nil		bold)
-    (font-lock-function-name-face	nil nil		bold italic box)
-    (font-lock-constant-face		nil "LightGray"	bold)
-    (cperl-array-face			nil "LightGray"	bold underline)
-    (cperl-hash-face			nil "LightGray"	bold italic underline)
-    (font-lock-comment-face		nil "LightGray"	italic)
-    (font-lock-string-face		nil nil		italic underline)
-    (cperl-nonoverridable-face		nil nil		italic underline)
-    (font-lock-type-face		nil nil		underline)
-    (font-lock-warning-face		nil "LightGray"	bold italic box)
-    (underline				nil "LightGray"	strikeout))
-  "List given as an argument to `ps-extend-face-list' in `cperl-ps-print'."
-  :type '(repeat (cons symbol
-		       (cons (choice (const nil) string)
-			     (cons (choice (const nil) string)
-				   (repeat symbol)))))
-  :group 'cperl-faces)
-(make-obsolete-variable 'cperl-ps-print-face-properties "not used." "32.1")
-
 (defvar cperl-dark-background
   (cperl-choose-color "navy" "os2blue" "darkgreen"))
 (defvar cperl-dark-foreground
@@ -6733,36 +6712,9 @@ functions (which they are not).  Inherits from `default'.")
 		cperl-font-lock-keywords-2 (append
 					   t-font-lock-keywords-1
 					   cperl-font-lock-keywords-1)))
-        (cperl-ps-print-init)
 	(setq cperl-faces-init t))
     (error (message "cperl-init-faces (ignored): %s" errs))))
 
-
-(defvar ps-bold-faces)
-(defvar ps-italic-faces)
-(defvar ps-underlined-faces)
-
-(defun cperl-ps-print-init ()
-  "This function is no longer available.  Use `customize` to set
-preferences for the \"ps-print\" group instead.
-Initialization of `ps-print' components for faces used in CPerl."
-  (declare (obsolete nil "32.1")))
-
-(defun cperl-ps-print (&optional file)
-  "Print the current buffer to FILE.
-If optional argument FILE is an empty string, prints to printer, otherwise
-to the file FILE.  If FILE is nil, prompts for a file name.
-The printout style can be customized in the \"ps-print\" group."
-  (declare (obsolete 'ps-print-buffer "32.1"))
-  (interactive)
-  (or file
-      (setq file (read-from-minibuffer
-		  "Print to file (if empty - to printer): "
-		  (concat (buffer-file-name) ".ps")
-		  nil nil 'file-name-history)))
-  (or (> (length file) 0)
-      (setq file nil))
-  (ps-print-buffer file))
 
 (defconst cperl-styles-entries
   '(cperl-indent-level cperl-brace-offset cperl-continued-brace-offset

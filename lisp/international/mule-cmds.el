@@ -2614,8 +2614,8 @@ is returned.  Thus, for instance, if charset \"ISO8859-2\",
 	(if c (coding-system-base c)))))
 
 ;; Fixme: This ought to deal with the territory part of the locale
-;; too, for setting things such as calendar holidays, ps-print paper
-;; size, spelling dictionary.
+;; too, for setting things such as calendar holidays and spelling
+;; dictionary.
 
 (declare-function w32-get-console-codepage "w32proc.c" ())
 (declare-function w32-get-console-output-codepage "w32proc.c" ())
@@ -2888,36 +2888,7 @@ See also `locale-charset-language-names', `locale-language-names',
       (when (and (null window-system)
 		 (equal (getenv "TERM_PROGRAM" frame) "Apple_Terminal"))
 	(set-terminal-coding-system 'utf-8 nil inhibit-refresh)
-	(set-keyboard-coding-system 'utf-8)))
-
-    ;; Default to A4 paper if we're not in a C, POSIX or US locale.
-    ;; (See comments in Flocale_info.)
-    (unless frame
-      (let ((paper (locale-info 'paper))
-            locale)
-	(if paper
-	    (cond
-	     ((equal paper '(216 279))
-	      (setq ps-paper-type 'letter))
-	     ((equal paper '(210 297))
-	      (setq ps-paper-type 'a4)))
-	  (let ((vars '("LC_ALL" "LC_PAPER" "LANG")))
-	    (while (and vars (= 0 (length locale)))
-	      (setq locale (getenv (pop vars) frame))))
-	  (when locale
-	    ;; As of glibc 2.2.5, these are the only US Letter locales,
-	    ;; and the rest are A4.
-	    (setq ps-paper-type
-		  (or (locale-name-match locale '(("c$" . letter)
-						  ("posix$" . letter)
-						  (".._us" . letter)
-						  (".._pr" . letter)
-						  (".._ca" . letter)
-						  ("enu$" . letter) ; Windows
-						  ("esu$" . letter)
-						  ("enc$" . letter)
-						  ("frc$" . letter)))
-		      'a4)))))))
+	(set-keyboard-coding-system 'utf-8))))
   nil)
 
 ;;; Character property

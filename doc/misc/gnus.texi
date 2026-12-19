@@ -10336,14 +10336,14 @@ something like
 @table @kbd
 
 @item A P
-@cindex PostScript
 @cindex printing
 @kindex A P @r{(Summary)}
-@vindex gnus-ps-print-hook
+@vindex gnus-print-hook
 @findex gnus-summary-print-article
-Generate and print a PostScript image of the article buffer
-(@code{gnus-summary-print-article}).  @code{gnus-ps-print-hook} will
-be run just before printing the buffer.  An alternative way to print
+Print the text of the article buffer with @code{lpr-buffer}
+(@code{gnus-summary-print-article}).  With a prefix argument, save the
+text in a file instead.  @code{gnus-print-hook} will be run in the
+article buffer just before printing it.  An alternative way to print
 article is to use Muttprint (@pxref{Saving Articles}).
 
 @item A C
@@ -26646,7 +26646,7 @@ buffer.
 @item C-c C-m C-p
 @findex gnus-dired-print
 Print file according to the mailcap entry (@code{gnus-dired-print}).  If
-there is no print command, print in a PostScript image.
+there is no print command, print the file as plain text.
 @end table
 
 @node Various Various

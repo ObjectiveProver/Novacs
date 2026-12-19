@@ -47,7 +47,6 @@
 (defcustom printer-name
   (and (eq system-type 'ms-dos) "PRN")
   "The name of a local printer to which data is sent for printing.
-\(Note that PostScript files are sent to `ps-printer-name', which see.)
 
 On Unix-like systems, a string value should be a name understood by
 lpr's -P option; otherwise the value should be nil.
@@ -317,7 +316,7 @@ The characters tab, linefeed, space, return and formfeed are not affected."
 		    (format "\\%02x" c))))))))
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-;; Functions hacked from `ps-print' package.
+;; Functions originally taken from the `ps-print' package.
 
 ;; Dynamic evaluation
 (defun lpr-eval-switch (arg)
