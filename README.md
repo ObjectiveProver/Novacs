@@ -31,6 +31,10 @@ The simplifications made so far:
 - **No games.**  The games and other amusements in `lisp/play` have
   been removed.
 
+- **No ChangeLog history.**  The `ChangeLog.N` files and the news of
+  older Emacs versions have been removed; the git history is the record
+  of past changes.
+
 ## Code size
 
 The size of the source tree after each simplification, counted as the
@@ -45,6 +49,7 @@ the change from the forked GNU Emacs sources.
 | Terminal and Unix only | 418,049 | 1,912,104 | 397,324 | 1,887,234 | 4,614,711 | -8.85% | -8.85% |
 | Obsolete libraries removed | 418,049 | 1,873,026 | 392,553 | 1,887,254 | 4,570,882 | -0.95% | -9.72% |
 | Games removed | 417,532 | 1,854,790 | 392,391 | 1,886,265 | 4,550,978 | -0.44% | -10.11% |
+| ChangeLogs removed | 417,532 | 1,854,758 | 392,366 | 657,351 | 3,322,007 | -27.00% | -34.38% |
 
 ## Relationship to GNU Emacs
 

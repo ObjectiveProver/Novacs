@@ -52,7 +52,6 @@ make_tar=no
 default_gzip=gzip
 newer=""
 with_info=yes
-changelog=yes
 verbose=no
 
 while [ $# -gt 0 ]; do
@@ -73,9 +72,6 @@ while [ $# -gt 0 ]; do
     ## This option says don't check for bad file names, etc.
     "--no-check" )
       check=no
-    ;;
-    "--no-changelog" )
-      changelog=no
     ;;
     ## This options tells make-dist to skip the info files.  This can
     ## be useful for creating a tarball purely for test purposes.
@@ -127,7 +123,6 @@ while [ $# -gt 0 ]; do
       echo "  --newer=TIME	don't include files older than TIME"
       echo "  --no-check	don't check for bad file names etc."
       echo "  --no-update	don't recompile or do analogous things"
-      echo "  --no-changelog	don't generate the top-level ChangeLog"
       echo "  --no-info		don't include info files"
       echo "  --snapshot	same as --clean-up --no-update --tar"
       echo "  --tar		make a tar file"
@@ -299,21 +294,6 @@ if [ $check = yes ]; then
     echo "${bogosities}"
   fi
 
-  ## Is this a release?
-  case $version in
-      [1-9][0-9].[0-9])
-          if [ -r ChangeLog ]; then
-              if ! grep -q "Version $version released" ChangeLog; then
-                  echo "No release notice in ChangeLog"
-                  error=yes
-              fi
-          else
-              echo "A release must have a ChangeLog"
-              error=yes
-          fi
-      ;;
-  esac
-
   if [ $error = yes ]; then
       echo "Failed checks" >&2
       exit 1
@@ -344,16 +324,9 @@ if [ $update = yes ]; then
   $EMACS -batch -f batch-byte-recompile-directory lisp
 fi                              # $update = yes
 
-if [ "$changelog" = yes ] && [ -r .git ]; then
-  top_level_ChangeLog=ChangeLog
-else
-  top_level_ChangeLog=
-fi
-
 # Files to distribute that might not be under version control.
 # Don't distribute site-init.el, site-load.el, or default.el.
 possibly_non_vc_files="
-  $top_level_ChangeLog
   MANIFEST aclocal.m4 configure
   admin/charsets/jisx2131-filter
   src/config.in
@@ -414,28 +387,6 @@ else
   mkdir_verbose="mkdir"
 fi
 
-# file_to_skip is normally empty to link every file,
-# but it can be 'ChangeLog' if we do not want to link the
-# top-level ChangeLog.
-file_to_skip=
-
-if [ "$changelog" = yes ]; then
-  if test -r .git; then
-    ## When making a release or pretest the ChangeLog should already
-    ## have been created and edited as needed.  Don't ignore it.
-    if [ -r ChangeLog ] && [ ! -L ChangeLog ]; then
-      echo "Using existing top-level ChangeLog"
-    else
-      echo "Making top-level ChangeLog"
-      make ChangeLog CHANGELOG=${tempdir}/ChangeLog || \
-        { x=$?; echo "make ChangeLog FAILED (try --no-changelog?)" >&2; exit $x; }
-      file_to_skip=ChangeLog
-    fi
-  else
-    echo "No repository, so omitting top-level ChangeLog"
-  fi
-fi
-
 echo "Creating subdirectories"
 MANIFEST_subdir_sed='
   $a\
@@ -453,7 +404,6 @@ echo "Making links to files"
 while read file; do
   case $file in
     MANIFEST) ln $manifest $tempdir/MANIFEST || exit ;;
-    $file_to_skip) continue ;;
     *) ln "$file" $tempdir/"$file" || exit ;;
   esac
 done <$manifest

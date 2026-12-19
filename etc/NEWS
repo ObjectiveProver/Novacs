@@ -8,9 +8,9 @@ If possible, use 'M-x report-emacs-bug'.
 
 This file is about changes in Emacs version 32.
 
-See file HISTORY for a list of GNU Emacs versions and release dates.
-See files NEWS.31, NEWS.30, ..., NEWS.18, and NEWS.1-17 for changes
-in older Emacs versions.
+The news about older Emacs versions, and the list of GNU Emacs versions
+and release dates, are not part of Novacs; see the git history or the
+GNU Emacs sources.
 
 You can narrow news to a specific version by calling 'view-emacs-news'
 with a prefix argument or by typing 'C-u C-h C-n'.
@@ -108,6 +108,16 @@ Because of this:
 - The default value of 'type-break-demo-functions' is now just
   '(type-break-demo-boring)'; the Life and Towers of Hanoi demos are
   gone.
+
+** The ChangeLog history files and the old NEWS files have been removed.
+The git history is now the only record of past changes.  The
+"ChangeLog.N" files in every directory (except Org's), "etc/HISTORY",
+"etc/NEWS.1-17" to "etc/NEWS.31", "etc/CALC-NEWS", "etc/EGLOT-NEWS" and
+"etc/NXML-NEWS" are gone, and so are the 'ChangeLog' and
+'change-history' targets of the top-level Makefile and the
+'--no-changelog' option of 'make-dist', which no longer puts a ChangeLog
+in the tarball.  'view-emacs-news' ('C-h C-n') now only offers the
+versions described in "etc/NEWS".
 
 
 * Startup Changes in Emacs 32.1

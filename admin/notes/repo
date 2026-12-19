@@ -151,28 +151,3 @@ the bug only occurs with native compilation enabled.
 Note that this runs 'git clean -xdff', which deletes **any and all
 untracked files**, so it is best to run it in a throwaway Git worktree.
 You can create these using 'C-x v w c' from inside Emacs.
-
-* Maintaining ChangeLog history
-
-Older ChangeLog entries are kept in history files named ChangeLog.1,
-ChangeLog.2, etc., and can be edited just as any other source files
-can.  Newer ChangeLog entries are stored in the repository as commit
-messages, which cannot be edited directly.
-
-'make ChangeLog' copies newer ChangeLog entries into a file
-'ChangeLog' that is intended to be put into the distribution tarball.
-This ChangeLog file is not put into the repository.
-
-'make change-history' copies all newer ChangeLog entries into the
-start of the newest ChangeLog history file.  These ChangeLog entries
-are thereafter considered to be old, so later uses of 'make ChangeLog'
-and/or 'make change-history' will no longer copy the entries.
-
-To alter ChangeLog history, run 'make change-history' and commit the
-changes made by that command.  Then edit the ChangeLog history files
-manually and commit those changes in a second, distinct commit.
-Currently this is only known to be safe to do on a release branch, not
-on master.  Merge the changes back to master in the usual way.
-Altering ChangeLog history like this can make things harder for those
-who handle merging branches and Emacs releases, so reserve it for
-correcting more serious mistakes.
