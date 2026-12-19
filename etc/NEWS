@@ -124,6 +124,15 @@ The 'edt' library and its keyboard files ('edt-lk201', 'edt-pc',
 'edt-vt100' and 'edt-mapper'), "etc/edt-user.el" and the EDT manual are
 gone, so 'edt-emulation-on' no longer exists.
 
+** Support for some old terminals has been removed.
+The terminal initialization files for the IBM AT386 console, the HP
+Bobcat, SGI's xwsh and winterm, the Sony NEWS, Sun terminals, the
+TeleVideo 970 and the Wyse 50 ("term/AT386.el", "term/bobcat.el",
+"term/iris-ansi.el", "term/news.el", "term/sun.el", "term/tvi970.el"
+and "term/wyse50.el") are gone.  These terminals now get only the key
+bindings described by their terminfo entries.  The DEC VT100 and VT200
+family keeps its support, including "term/lk201.el".
+
 
 * Startup Changes in Emacs 32.1
 

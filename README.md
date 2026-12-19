@@ -38,6 +38,11 @@ The simplifications made so far:
 - **No EDT emulation.**  The emulation of DEC's EDT editor has been
   removed.
 
+- **Fewer terminal types.**  The support for old hardware terminals and
+  consoles (AT386, Bobcat, SGI, Sony NEWS, Sun, TeleVideo 970 and Wyse
+  50) has been removed; current terminal emulators and the DEC VT100
+  family are still supported.
+
 ## Code size
 
 The size of the source tree after each simplification, counted as the
@@ -54,6 +59,7 @@ the change from the forked GNU Emacs sources.
 | Games removed | 417,532 | 1,854,790 | 392,391 | 1,886,265 | 4,550,978 | -0.44% | -10.11% |
 | ChangeLogs removed | 417,532 | 1,854,758 | 392,366 | 657,351 | 3,322,007 | -27.00% | -34.38% |
 | EDT emulation removed | 417,532 | 1,851,330 | 391,427 | 657,360 | 3,317,649 | -0.13% | -34.47% |
+| Old terminals removed | 417,532 | 1,850,434 | 391,427 | 657,301 | 3,316,694 | -0.03% | -34.49% |
 
 ## Relationship to GNU Emacs
 
