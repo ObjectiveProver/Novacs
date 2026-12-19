@@ -13,54 +13,6 @@
 
 
 
-;;; Generated autoloads from play/5x5.el
-
-(autoload '5x5 "5x5"
-"Play 5x5.
-
-The object of 5x5 is very simple, by moving around the grid and flipping
-squares you must fill the grid.
-
-5x5 keyboard bindings are:
-\\<5x5-mode-map>
-Flip                        \\[5x5-flip-current]
-Move up                     \\[5x5-up]
-Move down                   \\[5x5-down]
-Move left                   \\[5x5-left]
-Move right                  \\[5x5-right]
-Start new game              \\[5x5-new-game]
-New game with random grid   \\[5x5-randomize]
-Random cracker              \\[5x5-crack-randomly]
-Mutate current cracker      \\[5x5-crack-mutating-current]
-Mutate best cracker         \\[5x5-crack-mutating-best]
-Mutate xor cracker          \\[5x5-crack-xor-mutate]
-Solve with Calc             \\[5x5-solve-suggest]
-Rotate left Calc Solutions  \\[5x5-solve-rotate-left]
-Rotate right Calc Solutions \\[5x5-solve-rotate-right]
-Quit current game           \\[5x5-quit-game]
-
-(fn &optional SIZE)" t)
-(autoload '5x5-crack-randomly "5x5"
-"Attempt to crack 5x5 using random solutions." t)
-(autoload '5x5-crack-mutating-current "5x5"
-"Attempt to crack 5x5 by mutating the current solution." t)
-(autoload '5x5-crack-mutating-best "5x5"
-"Attempt to crack 5x5 by mutating the best solution." t)
-(autoload '5x5-crack-xor-mutate "5x5"
-"Attempt to crack 5x5 by xoring the current and best solution.
-Mutate the result." t)
-(autoload '5x5-crack "5x5"
-"Attempt to find a solution for 5x5.
-
-`5x5-crack' takes the argument BREEDER which should be a function that takes
-two parameters, the first will be a grid vector array that is the current
-solution and the second will be the best solution so far.  The function
-should return a grid vector array that is the new solution.
-
-(fn BREEDER)" t)
-(register-definition-prefixes "5x5" '("5x5-"))
-
-
 ;;; Generated autoloads from vc/add-log.el
 
 (put 'change-log-default-name 'safe-local-variable #'string-or-null-p)
@@ -844,35 +796,6 @@ directory, so that Emacs will know its current contents.
 (register-definition-prefixes "ange-ftp" '("ange-ftp-" "ftp-error" "internal-ange-ftp-mode"))
 
 
-;;; Generated autoloads from play/animate.el
-
-(autoload 'animate-string "animate"
-"Display STRING animations starting at position VPOS, HPOS.
-The characters start at randomly chosen places,
-and all slide in parallel to their final positions,
-passing through `animate-n-steps' positions before the final ones.
-If HPOS is nil (or omitted), center the string horizontally
-in the current window.
-
-(fn STRING VPOS &optional HPOS)")
-(autoload 'animate-sequence "animate"
-"Display animation strings from LIST-OF-STRING with buffer *Animation*.
-Strings will be separated from each other by SPACE lines.
- When the variable `animation-buffer-name' is non-nil display
-animation in the buffer named by variable's value, creating the
-buffer if one does not exist.
-
-(fn LIST-OF-STRINGS SPACE)")
-(autoload 'animate-birthday-present "animate"
-"Return a birthday present in the buffer *Birthday-Present*.
-When optional arg NAME is non-nil or called-interactively, prompt for
-NAME of birthday present receiver and return a birthday present in
-the buffer *Birthday-Present-for-Name*.
-
-(fn &optional NAME)" t)
-(register-definition-prefixes "animate" '("animat"))
-
-
 ;;; Generated autoloads from ansi-color.el
 
 (push '(ansi-color 3 4 2) package--builtin-versions)
@@ -906,50 +829,6 @@ variable, and is meant to be used in `compilation-filter-hook'.")
 This function depends on the variable `ansi-osc-for-compilation-buffer',
 and is meant to be used in `compilation-filter-hook'.")
 (register-definition-prefixes "ansi-osc" '("ansi-osc-"))
-
-
-;;; Generated autoloads from progmodes/antlr-mode.el
-
-(push '(antlr-mode 3 2 0) package--builtin-versions)
-(autoload 'antlr-show-makefile-rules "antlr-mode"
-"Show Makefile rules for all grammar files in the current directory.
-This command is for ANTLR v2 grammars only.
-
-If the `major-mode' of the current buffer has the value `makefile-mode',
-the rules are directory inserted at point.  Otherwise, a *Help* buffer
-is shown with the rules which are also put into the `kill-ring' for
-\\[yank].
-
-This command considers import/export vocabularies and grammar
-inheritance and provides a value for the \"-glib\" option if necessary.
-Customize variable `antlr-makefile-specification' for the appearance of
-the rules.
-
-If the file for a super-grammar cannot be determined, special file names
-are used according to variable `antlr-unknown-file-formats' and a
-commentary with value `antlr-help-unknown-file-text' is added.  The
-*Help* buffer always starts with the text in `antlr-help-rules-intro'." t)
-(autoload 'antlr-mode "antlr-mode"
-"Major mode for editing ANTLR grammar files.
-
-In addition to any hooks its parent mode `prog-mode' might have run,
-this mode runs the hook `antlr-mode-hook', as the final or penultimate
-step during initialization.
-
-\\{antlr-mode-map}" t)
-(autoload 'antlr-v4-mode "antlr-mode"
-"Major mode for editing ANTLR v4 grammar files.
-
-In addition to any hooks its parent mode `antlr-mode' might have run,
-this mode runs the hook `antlr-v4-mode-hook', as the final or
-penultimate step during initialization.
-
-\\{antlr-v4-mode-map}" t)
-(autoload 'antlr-set-tabs "antlr-mode"
-"Use ANTLR's convention for TABs according to `antlr-tab-offset-alist'.
-Used in `antlr-mode' for cc-mode-based languages.
-It is probably better to automatically deduce the TAB setting.")
-(register-definition-prefixes "antlr-mode" '("antlr-"))
 
 
 ;;; Generated autoloads from calendar/appt.el
@@ -2089,124 +1968,6 @@ If HEADER-ONLY is non-nil only decode header and return filename.
 (register-definition-prefixes "binhex" '("binhex-"))
 
 
-;;; Generated autoloads from play/blackbox.el
-
-(autoload 'blackbox "blackbox"
-"Play blackbox.
-Optional prefix argument is the number of balls; the default is 4.
-
-What is blackbox?
-
-Blackbox is a game of hide and seek played on an 8 by 8 grid (the
-Blackbox).  Your opponent (Emacs, in this case) has hidden several
-balls (usually 4) within this box.  By shooting rays into the box and
-observing where they emerge it is possible to deduce the positions of
-the hidden balls.  The fewer rays you use to find the balls, the lower
-your score.
-
-Overview of play:
-
-\\<blackbox-mode-map>To play blackbox, type \\[blackbox].  An optional prefix argument
-specifies the number of balls to be hidden in the box; the default is
-four.
-
-The cursor can be moved around the box with the standard cursor
-movement keys.
-
-To shoot a ray, move the cursor to the edge of the box and press SPC.
-The result will be determined and the playfield updated.
-
-You may place or remove balls in the box by moving the cursor into the
-box and pressing \\[bb-romp].
-
-When you think the configuration of balls you have placed is correct,
-press \\[bb-done].  You will be informed whether you are correct or
-not, and be given your score.  Your score is the number of letters and
-numbers around the outside of the box plus five for each incorrectly
-placed ball.  If you placed any balls incorrectly, they will be
-indicated with `x', and their actual positions indicated with `o'.
-
-Details:
-
-There are three possible outcomes for each ray you send into the box:
-
-	Detour: the ray is deflected and emerges somewhere other than
-		where you sent it in.  On the playfield, detours are
-		denoted by matching pairs of numbers -- one where the
-		ray went in, and the other where it came out.
-
-	Reflection: the ray is reflected and emerges in the same place
-		it was sent in.  On the playfield, reflections are
-		denoted by the letter `R'.
-
-	Hit:	the ray strikes a ball directly and is absorbed.  It does
-		not emerge from the box.  On the playfield, hits are
-		denoted by the letter `H'.
-
-The rules for how balls deflect rays are simple and are best shown by
-example.
-
-As a ray approaches a ball it is deflected ninety degrees.  Rays can
-be deflected multiple times.  In the diagrams below, the dashes
-represent empty box locations and the letter `O' represents a ball.
-The entrance and exit points of each ray are marked with numbers as
-described under \"Detour\" above.  Note that the entrance and exit
-points are always interchangeable.  `*' denotes the path taken by the
-ray.
-
-Note carefully the relative positions of the ball and the ninety
-degree deflection it causes.
-
-    1
-  - * - - - - - -         - - - - - - - -         - - - - - - - -
-  - * - - - - - -         - - - - - - - -         - - - - - - - -
-1 * * - - - - - -         - - - - - - - -         - O - - - - O -
-  - - O - - - - -         - - O - - - - -         - - * * * * - -
-  - - - - - - - -         - - - * * * * * 2     3 * * * - - * - -
-  - - - - - - - -         - - - * - - - -         - - - O - * - -
-  - - - - - - - -         - - - * - - - -         - - - - * * - -
-  - - - - - - - -         - - - * - - - -         - - - - * - O -
-                                2                         3
-
-As mentioned above, a reflection occurs when a ray emerges from the same point
-it was sent in.  This can happen in several ways:
-
-
-  - - - - - - - -         - - - - - - - -          - - - - - - - -
-  - - - - O - - -         - - O - O - - -          - - - - - - - -
-R * * * * - - - -         - - - * - - - -          O - - - - - - -
-  - - - - O - - -         - - - * - - - -        R - - - - - - - -
-  - - - - - - - -         - - - * - - - -          - - - - - - - -
-  - - - - - - - -         - - - * - - - -          - - - - - - - -
-  - - - - - - - -       R * * * * - - - -          - - - - - - - -
-  - - - - - - - -         - - - - O - - -          - - - - - - - -
-
-In the first example, the ray is deflected downwards by the upper
-ball, then left by the lower ball, and finally retraces its path to
-its point of origin.  The second example is similar.  The third
-example is a bit anomalous but can be rationalized by realizing the
-ray never gets a chance to get into the box.  Alternatively, the ray
-can be thought of as being deflected downwards and immediately
-emerging from the box.
-
-A hit occurs when a ray runs straight into a ball:
-
-  - - - - - - - -         - - - - - - - -          - - - - - - - -
-  - - - - - - - -         - - - - - - - -          - - - - O - - -
-  - - - - - - - -         - - - - O - - -        H * * * * - - - -
-  - - - - - - - -       H * * * * O - - -          - - - * - - - -
-  - - - - - - - -         - - - - O - - -          - - - O - - - -
-H * * * O - - - -         - - - - - - - -          - - - - - - - -
-  - - - - - - - -         - - - - - - - -          - - - - - - - -
-  - - - - - - - -         - - - - - - - -          - - - - - - - -
-
-Be sure to compare the second example of a hit with the first example of
-a reflection.
-
-(fn NUM)" t)
-(register-definition-prefixes "blackbox" '("bb-" "blackbox-"))
-
-
 ;;; Generated autoloads from bookmark.el
 
  (keymap-set ctl-x-r-map "b" #'bookmark-jump)
@@ -2431,7 +2192,7 @@ This is used by the `browse-url-at-point', `browse-url-at-mouse', and
 Also see `browse-url-secondary-browser-function' and
 `browse-url-handlers'.")
 (custom-autoload 'browse-url-browser-function "browse-url" t)
-(defvar browse-url-default-handlers '(("\\`mailto:" . browse-url--mailto) ("\\`man:" . browse-url--man) ("\\`irc6?s?://" . browse-url--irc) (browse-url--non-html-file-url-p . browse-url-emacs))
+(defvar browse-url-default-handlers '(("\\`mailto:" . browse-url--mailto) ("\\`man:" . browse-url--man) (browse-url--non-html-file-url-p . browse-url-emacs))
 "Like `browse-url-handlers' but populated by Emacs and packages.
 
 Emacs and external packages capable of browsing certain URLs
@@ -2666,11 +2427,6 @@ When called non-interactively, optional second argument NEW-WINDOW is
 used instead of `browse-url-new-window-flag'.
 
 (fn URL &optional NEW-BUFFER)" t)
-(autoload 'browse-url-irc "browse-url"
-"Call `url-irc' directly after parsing URL.
-This function is a fit for options like `gnus-button-alist'.
-
-(fn URL &rest _)")
 (autoload 'browse-url-mail "browse-url"
 "Open a new mail message buffer within Emacs for the RFC 2368 URL.
 Default to using the mailto: URL around or before point as the
@@ -2755,24 +2511,6 @@ name of buffer configuration.
 
 (fn ARG)" t)
 (register-definition-prefixes "bs" '("bs-"))
-
-
-;;; Generated autoloads from play/bubbles.el
-
-(autoload 'bubbles "bubbles"
-"Play Bubbles game.
-\\<bubbles-mode-map>
-The goal is to remove all bubbles with as few moves as possible.
-\\[bubbles-plop] on a bubble removes that bubble and all
-connected bubbles of the same color.  Unsupported bubbles fall
-down, and columns that do not contain any bubbles suck the
-columns on its right towards the left.
-
-\\[bubbles-set-game-easy] sets the difficulty to easy.
-\\[bubbles-set-game-medium] sets the difficulty to medium.
-\\[bubbles-set-game-difficult] sets the difficulty to difficult.
-\\[bubbles-set-game-hard] sets the difficulty to hard." t)
-(register-definition-prefixes "bubbles" '("bubbles-"))
 
 
 ;;; Generated autoloads from progmodes/bug-reference.el
@@ -4142,34 +3880,6 @@ See the documentation of `define-ccl-program' for the detail of CCL program.
 (register-definition-prefixes "cedet-idutils" '("cedet-idutils-"))
 
 
-;;; Generated autoloads from progmodes/cfengine.el
-
-(push '(cfengine 1 4) package--builtin-versions)
-(autoload 'cfengine3-mode "cfengine"
-"Major mode for editing CFEngine3 input.
-There are no special keybindings by default.
-
-Action blocks are treated as defuns, i.e. \\[beginning-of-defun] moves
-to the action header.
-
-In addition to any hooks its parent mode `prog-mode' might have run,
-this mode runs the hook `cfengine3-mode-hook', as the final or
-penultimate step during initialization." t)
-(autoload 'cfengine2-mode "cfengine"
-"Major mode for editing CFEngine2 input.
-There are no special keybindings by default.
-
-Action blocks are treated as defuns, i.e. \\[beginning-of-defun] moves
-to the action header.
-
-In addition to any hooks its parent mode `prog-mode' might have run,
-this mode runs the hook `cfengine2-mode-hook', as the final or
-penultimate step during initialization." t)
-(autoload 'cfengine-auto-mode "cfengine"
-"Choose `cfengine2-mode' or `cfengine3-mode' by buffer contents." t)
-(register-definition-prefixes "cfengine" '("cfengine"))
-
-
 ;;; Generated autoloads from char-fold.el
 
 (autoload 'char-fold-to-regexp "char-fold"
@@ -5111,11 +4821,6 @@ on third call it again advances points to the next difference and so on.
 (register-definition-prefixes "compat" '("compat-"))
 
 
-;;; Generated autoloads from image/compface.el
-
-(register-definition-prefixes "compface" '("uncompface"))
-
-
 ;;; Generated autoloads from progmodes/compile.el
 
 (defvar compilation-mode-hook nil
@@ -5461,7 +5166,7 @@ list.")
 
 ;;; Generated autoloads from emacs-lisp/cond-star.el
 
-(push '(cond-star 1 0) package--builtin-versions)
+(push '(cond-star 1 1) package--builtin-versions)
 (autoload 'cond* "cond-star"
 "Extended form of traditional Lisp `cond' construct.
 A `cond*' construct is a series of clauses, and a clause
@@ -5788,31 +5493,6 @@ during initialization.
 ;;; Generated autoloads from cedet/ede/config.el
 
 (register-definition-prefixes "ede/config" '("ede-"))
-
-
-;;; Generated autoloads from play/cookie1.el
-
-(autoload 'cookie "cookie1"
-"Return a random phrase from PHRASE-FILE.
-When the phrase file is read in, display STARTMSG at the beginning
-of load, ENDMSG at the end.
-Interactively, PHRASE-FILE defaults to `cookie-file', unless that
-is nil or a prefix argument is used.
-
-(fn PHRASE-FILE &optional STARTMSG ENDMSG)" t)
-(autoload 'cookie-insert "cookie1"
-"Insert random phrases from PHRASE-FILE; COUNT of them.
-When the phrase file is read in, display STARTMSG at the beginning
-of load, ENDMSG at the end.
-
-(fn PHRASE-FILE &optional COUNT STARTMSG ENDMSG)")
-(autoload 'cookie-snarf "cookie1"
-"Read the PHRASE-FILE, return it as a vector of strings.
-Emit STARTMSG and ENDMSG before and after.  Cache the result; second
-and subsequent calls on the same file won't go to disk.
-
-(fn PHRASE-FILE &optional STARTMSG ENDMSG)")
-(register-definition-prefixes "cookie1" '("cookie"))
 
 
 ;;; Generated autoloads from emacs-lisp/copyright.el
@@ -6201,89 +5881,6 @@ on what is seen near point.
 ;;; Generated autoloads from cedet/semantic/ctxt.el
 
 (register-definition-prefixes "semantic/ctxt" '("semantic-"))
-
-
-;;; Generated autoloads from emulation/cua-base.el
-
-(defvar cua-mode nil
-"Non-nil if Cua mode is enabled.
-See the `cua-mode' command
-for a description of this minor mode.
-Setting this variable directly does not take effect;
-either customize it (see the info node `Easy Customization')
-or call the function `cua-mode'.")
-(custom-autoload 'cua-mode "cua-base" nil)
-(autoload 'cua-mode "cua-base"
-"Toggle Common User Access style editing (CUA mode).
-
-CUA mode is a global minor mode.  When enabled, typed text
-replaces the active selection, and you can use C-z, C-x, C-c, and
-C-v to undo, cut, copy, and paste in addition to the normal Emacs
-bindings.  The C-x and C-c keys only do cut and copy when the
-region is active, so in most cases, they do not conflict with the
-normal function of these prefix keys.
-
-If you really need to perform a command which starts with one of
-the prefix keys even when the region is active, you have three
-options:
-- press the prefix key twice very quickly (within 0.2 seconds),
-- press the prefix key and the following key within 0.2 seconds, or
-- use the SHIFT key with the prefix key, i.e. C-S-x or C-S-c.
-
-You can customize `cua-enable-cua-keys' to completely disable the
-CUA bindings, or `cua-prefix-override-inhibit-delay' to change
-the prefix fallback behavior.
-
-This is a global minor mode.  If called interactively, toggle the `Cua
-mode' mode.  If the prefix argument is positive, enable the mode, and if
-it is zero or negative, disable the mode.
-
-If called from Lisp, toggle the mode if ARG is `toggle'.  Enable the
-mode if ARG is nil, omitted, or is a positive number.  Disable the mode
-if ARG is a negative number.
-
-To check whether the minor mode is enabled in the current buffer,
-evaluate `(default-value \\='cua-mode)'.
-
-The mode's hook is called both when the mode is enabled and when it is
-disabled.
-
-(fn &optional ARG)" t)
-(autoload 'cua-selection-mode "cua-base"
-"Enable CUA selection mode without the C-z/C-x/C-c/C-v bindings.
-
-(fn ARG)" t)
-(register-definition-prefixes "cua-base" '("cua-"))
-
-
-;;; Generated autoloads from emulation/cua-gmrk.el
-
-(register-definition-prefixes "cua-gmrk" '("cua-"))
-
-
-;;; Generated autoloads from emulation/cua-rect.el
-
-(autoload 'cua-rectangle-mark-mode "cua-rect"
-"Toggle the region as rectangular.
-
-Activates the region if needed.  Only lasts until the region is deactivated.
-
-This is a minor mode.  If called interactively, toggle the
-`Cua-Rectangle-Mark mode' mode.  If the prefix argument is positive,
-enable the mode, and if it is zero or negative, disable the mode.
-
-If called from Lisp, toggle the mode if ARG is `toggle'.  Enable the
-mode if ARG is nil, omitted, or is a positive number.  Disable the mode
-if ARG is a negative number.
-
-To check whether the minor mode is enabled in the current buffer,
-evaluate the variable `cua-rectangle-mark-mode'.
-
-The mode's hook is called both when the mode is enabled and when it is
-disabled.
-
-(fn &optional ARG)" t)
-(register-definition-prefixes "cua-rect" '("cua-"))
 
 
 ;;; Generated autoloads from emacs-lisp/cursor-sensor.el
@@ -6946,127 +6543,6 @@ string denoting the bus address.  The value nil defaults to `:session'.
 (register-definition-prefixes "dbus" '("dbus-"))
 
 
-;;; Generated autoloads from progmodes/dcl-mode.el
-
-(autoload 'dcl-mode "dcl-mode"
-"Major mode for editing DCL-files.
-
-This mode indents command lines in blocks.  (A block is commands between
-THEN-ELSE-ENDIF and between lines matching dcl-block-begin-regexp and
-dcl-block-end-regexp.)
-
-Labels are indented to a fixed position unless they begin or end a block.
-Whole-line comments (matching dcl-comment-line-regexp) are not indented.
-Data lines are not indented.
-
-Key bindings:
-
-\\{dcl-mode-map}
-Commands not usually bound to keys:
-
-\\[dcl-save-nondefault-options]		Save changed options
-\\[dcl-save-all-options]		Save all options
-\\[dcl-save-option]			Save any option
-\\[dcl-save-mode]			Save buffer mode
-
-Variables controlling indentation style and extra features:
-
- dcl-basic-offset
-    Extra indentation within blocks.
-
- dcl-continuation-offset
-    Extra indentation for continued lines.
-
- dcl-margin-offset
-    Indentation for the first command line in a file or SUBROUTINE.
-
- dcl-margin-label-offset
-    Indentation for a label.
-
- dcl-comment-line-regexp
-    Lines matching this regexp will not be indented.
-
- dcl-block-begin-regexp
- dcl-block-end-regexp
-    Regexps that match command lines that begin and end, respectively,
-    a block of command lines that will be given extra indentation.
-    Command lines between THEN-ELSE-ENDIF are always indented; these variables
-    make it possible to define other places to indent.
-    Set to nil to disable this feature.
-
- dcl-calc-command-indent-function
-    Can be set to a function that customizes indentation for command lines.
-    Two such functions are included in the package:
-	dcl-calc-command-indent-multiple
-	dcl-calc-command-indent-hang
-
- dcl-calc-cont-indent-function
-    Can be set to a function that customizes indentation for continued lines.
-    One such function is included in the package:
-	dcl-calc-cont-indent-relative    (set by default)
-
- dcl-tab-always-indent
-    If t, pressing TAB always indents the current line.
-    If nil, pressing TAB indents the current line if point is at the left
-    margin.
-
- dcl-electric-characters
-    Non-nil causes lines to be indented at once when a label, ELSE or ENDIF is
-    typed.
-
- dcl-electric-reindent-regexps
-    Use this variable and function dcl-electric-character to customize
-    which words trigger electric indentation.
-
- dcl-tempo-comma
- dcl-tempo-left-paren
- dcl-tempo-right-paren
-    These variables control the look of expanded templates.
-
- dcl-imenu-generic-expression
-    Default value for `imenu-generic-expression'.  The default includes
-    SUBROUTINE labels in the main listing and sub-listings for
-    other labels, CALL, GOTO and GOSUB statements.
-
- dcl-imenu-label-labels
- dcl-imenu-label-goto
- dcl-imenu-label-gosub
- dcl-imenu-label-call
-    Change the text that is used as sub-listing labels in imenu.
-
-Turning on DCL mode calls the value of the variable `dcl-mode-hook'
-with no args, if that value is non-nil.
-
-
-The following example uses the default values for all variables:
-
-$! This is a comment line that is not indented (it matches
-$! dcl-comment-line-regexp)
-$! Next follows the first command line.  It is indented dcl-margin-offset.
-$       i = 1
-$       ! Other comments are indented like command lines.
-$       ! A margin label indented dcl-margin-label-offset:
-$ label:
-$       if i.eq.1
-$       then
-$           ! Lines between THEN-ELSE and ELSE-ENDIF are
-$           ! indented dcl-basic-offset
-$           loop1: ! This matches dcl-block-begin-regexp...
-$               ! ...so this line is indented dcl-basic-offset
-$               text = \"This \" + - ! is a continued line
-                       \"lined up with the command line\"
-$               type sys$input
-Data lines are not indented at all.
-$           endloop1: ! This matches dcl-block-end-regexp
-$       endif
-$
-
-
-There is some minimal font-lock support (see vars
-`dcl-font-lock-defaults' and `dcl-font-lock-keywords')." t)
-(register-definition-prefixes "dcl-mode" '("dcl-"))
-
-
 ;;; Generated autoloads from emacs-lisp/debug.el
 
 (autoload 'debug "debug"
@@ -7156,31 +6632,6 @@ To specify a nil argument interactively, exit with an empty minibuffer.
 ;;; Generated autoloads from cedet/semantic/debug.el
 
 (register-definition-prefixes "semantic/debug" '("semantic-debug-"))
-
-
-;;; Generated autoloads from play/decipher.el
-
-(autoload 'decipher "decipher"
-"Format a buffer of ciphertext for cryptanalysis and enter Decipher mode." t)
-(autoload 'decipher-mode "decipher"
-"Major mode for decrypting monoalphabetic substitution ciphers.
-Lower-case letters enter plaintext.
-Upper-case letters are commands.
-
-The buffer is made read-only so that normal Emacs commands cannot
-modify it.
-
-The most useful commands are:
-\\<decipher-mode-map>
-\\[decipher-digram-list]  Display a list of all digrams & their frequency
-\\[decipher-frequency-count]  Display the frequency of each ciphertext letter
-\\[decipher-adjacency-list]  Show adjacency list for current letter (lists letters appearing next to it)
-\\[decipher-make-checkpoint]  Save the current cipher alphabet (checkpoint)
-\\[decipher-restore-checkpoint]  Restore a saved cipher alphabet (checkpoint)
-
-This mode runs the hook `decipher-mode-hook', as the final or
-penultimate step during initialization." t)
-(register-definition-prefixes "decipher" '("decipher-"))
 
 
 ;;; Generated autoloads from cedet/semantic/decorate.el
@@ -8663,20 +8114,6 @@ disabled.
 (register-definition-prefixes "display-line-numbers" '("display-line-numbers-" "header-line-indent--"))
 
 
-;;; Generated autoloads from play/dissociate.el
-
-(autoload 'dissociated-press "dissociate"
-"Dissociate the text of the current buffer.
-Output goes in buffer named *Dissociation*,
-which is redisplayed each time text is added to it.
-Every so often the user must say whether to continue.
-If ARG is positive, require ARG chars of continuity.
-If ARG is negative, require -ARG words of continuity.
-Default is 2.
-
-(fn &optional ARG)" t)
-
-
 ;;; Generated autoloads from dnd.el
 
 (defvar dnd-protocol-alist '(("^file:///" . dnd-open-local-file) ("^file://[^/]" . dnd-open-file) ("^file:/[^/]" . dnd-open-local-file) ("^file:[^/]" . dnd-open-local-file) ("^\\(https?\\|ftp\\|nfs\\)://" . dnd-open-file))
@@ -8732,54 +8169,6 @@ Turning on DNS mode runs `dns-mode-hook'.
 (register-definition-prefixes "semantic/doc" '("semantic-doc"))
 
 
-;;; Generated autoloads from doc-view.el
-
-(autoload 'doc-view-mode-p "doc-view"
-"Return non-nil if document type TYPE is available for `doc-view'.
-Document types are symbols like `dvi', `ps', `pdf', `epub',
-`cbz', `fb2', `xps', `oxps', or `odf' (any OpenDocument format).
-
-(fn TYPE)")
-(autoload 'doc-view-mode "doc-view"
-"Major mode in DocView buffers.
-
-DocView Mode is an Emacs document viewer.  It displays PDF, PS
-and DVI files (as PNG or SVG images) in Emacs buffers.
-
-You can use \\<doc-view-mode-map>\\[doc-view-toggle-display] to
-toggle between displaying the document or editing it as text.
-\\{doc-view-mode-map}" t)
-(autoload 'doc-view-mode-maybe "doc-view"
-"Switch to `doc-view-mode' if possible.
-If the required external tools are not available, then fallback
-to the next best mode.")
-(autoload 'doc-view-minor-mode "doc-view"
-"Toggle displaying buffer via Doc View (Doc View minor mode).
-
-See the command `doc-view-mode' for more information on this mode.
-
-This is a minor mode.  If called interactively, toggle the `Doc-View
-minor mode' mode.  If the prefix argument is positive, enable the mode,
-and if it is zero or negative, disable the mode.
-
-If called from Lisp, toggle the mode if ARG is `toggle'.  Enable the
-mode if ARG is nil, omitted, or is a positive number.  Disable the mode
-if ARG is a negative number.
-
-To check whether the minor mode is enabled in the current buffer,
-evaluate the variable `doc-view-minor-mode'.
-
-The mode's hook is called both when the mode is enabled and when it is
-disabled.
-
-(fn &optional ARG)" t)
-(autoload 'doc-view-bookmark-jump "doc-view"
-"
-
-(fn BMK)")
-(register-definition-prefixes "doc-view" '("doc-view-"))
-
-
 ;;; Generated autoloads from progmodes/dockerfile-ts-mode.el
 
 (autoload 'dockerfile-ts-mode "dockerfile-ts-mode"
@@ -8798,13 +8187,6 @@ is t or contains the mode name.")
 (register-definition-prefixes "dockerfile-ts-mode" '("dockerfile-ts-mode--"))
 
 
-;;; Generated autoloads from play/doctor.el
-
-(autoload 'doctor "doctor"
-"Switch to *doctor* buffer and start giving psychotherapy." t)
-(register-definition-prefixes "doctor" '("doc"))
-
-
 ;;; Generated autoloads from cedet/srecode/document.el
 
 (register-definition-prefixes "srecode/document" '("srecode-document-"))
@@ -8813,21 +8195,6 @@ is t or contains the mode name.")
 ;;; Generated autoloads from dom.el
 
 (register-definition-prefixes "dom" '("dom-"))
-
-
-;;; Generated autoloads from dos-fns.el
-
-(register-definition-prefixes "dos-fns" '("dos"))
-
-
-;;; Generated autoloads from dos-vars.el
-
-(register-definition-prefixes "dos-vars" '("dos-codepage-setup-hook" "msdos-shells"))
-
-
-;;; Generated autoloads from dos-w32.el
-
-(register-definition-prefixes "dos-w32" '("file-name-buffer-file-type-alist" "find-" "w32-"))
 
 
 ;;; Generated autoloads from double.el
@@ -8854,18 +8221,6 @@ disabled.
 
 (fn &optional ARG)" t)
 (register-definition-prefixes "double" '("double-"))
-
-
-;;; Generated autoloads from play/dunnet.el
-
-(autoload 'dunnet "dunnet"
-"Switch to *dungeon* buffer and start game." t)
-(register-definition-prefixes "dunnet" '("dun" "obj-special"))
-
-
-;;; Generated autoloads from dynamic-setting.el
-
-(register-definition-prefixes "dynamic-setting" '("dynamic-setting-handle-config-changed-event" "font-setting-change-default-font"))
 
 
 ;;; Generated autoloads from emacs-lisp/easy-mmode.el
@@ -9026,266 +8381,6 @@ CSS contains a list of syntax specifications of the form (CHAR . SYNTAX).
 (define-obsolete-function-alias 'easy-mmode-define-global-mode #'define-globalized-minor-mode "30.1")
 (define-obsolete-function-alias 'define-global-minor-mode #'define-globalized-minor-mode "31.1")
 (register-definition-prefixes "easy-mmode" '("easy-mmode-"))
-
-
-;;; Generated autoloads from progmodes/ebnf-abn.el
-
-(register-definition-prefixes "ebnf-abn" '("ebnf-abn-"))
-
-
-;;; Generated autoloads from progmodes/ebnf-bnf.el
-
-(register-definition-prefixes "ebnf-bnf" '("ebnf-"))
-
-
-;;; Generated autoloads from progmodes/ebnf-dtd.el
-
-(register-definition-prefixes "ebnf-dtd" '("ebnf-dtd-"))
-
-
-;;; Generated autoloads from progmodes/ebnf-ebx.el
-
-(register-definition-prefixes "ebnf-ebx" '("ebnf-ebx-"))
-
-
-;;; Generated autoloads from progmodes/ebnf-iso.el
-
-(register-definition-prefixes "ebnf-iso" '("ebnf-"))
-
-
-;;; Generated autoloads from progmodes/ebnf-otz.el
-
-(register-definition-prefixes "ebnf-otz" '("ebnf-"))
-
-
-;;; Generated autoloads from progmodes/ebnf-yac.el
-
-(register-definition-prefixes "ebnf-yac" '("ebnf-yac-"))
-
-
-;;; Generated autoloads from progmodes/ebnf2ps.el
-
-(autoload 'ebnf-customize "ebnf2ps"
-"Customization for ebnf group." t)
-(autoload 'ebnf-print-directory "ebnf2ps"
-"Generate and print a PostScript syntactic chart image of DIRECTORY.
-
-If DIRECTORY is nil, it's used `default-directory'.
-
-The files in DIRECTORY that matches `ebnf-file-suffix-regexp' (which see) are
-processed.
-
-See also `ebnf-print-buffer'.
-
-(fn &optional DIRECTORY)" t)
-(autoload 'ebnf-print-file "ebnf2ps"
-"Generate and print a PostScript syntactic chart image of the file FILE.
-
-If optional arg DO-NOT-KILL-BUFFER-WHEN-DONE is non-nil, the buffer isn't
-killed after process termination.
-
-See also `ebnf-print-buffer'.
-
-(fn FILE &optional DO-NOT-KILL-BUFFER-WHEN-DONE)" t)
-(autoload 'ebnf-print-buffer "ebnf2ps"
-"Generate and print a PostScript syntactic chart image of the buffer.
-
-When called with a numeric prefix argument (\\[universal-argument]), prompts the user for
-the name of a file to save the PostScript image in, instead of sending
-it to the printer.
-
-More specifically, the FILENAME argument is treated as follows: if it
-is nil, send the image to the printer.  If FILENAME is a string, save
-the PostScript image in a file with that name.  If FILENAME is a
-number, prompt the user for the name of the file to save in.
-
-(fn &optional FILENAME)" t)
-(autoload 'ebnf-print-region "ebnf2ps"
-"Generate and print a PostScript syntactic chart image of the region.
-Like `ebnf-print-buffer', but prints just the current region.
-
-(fn FROM TO &optional FILENAME)" t)
-(autoload 'ebnf-spool-directory "ebnf2ps"
-"Generate and spool a PostScript syntactic chart image of DIRECTORY.
-
-If DIRECTORY is nil, it's used `default-directory'.
-
-The files in DIRECTORY that matches `ebnf-file-suffix-regexp' (which see) are
-processed.
-
-See also `ebnf-spool-buffer'.
-
-(fn &optional DIRECTORY)" t)
-(autoload 'ebnf-spool-file "ebnf2ps"
-"Generate and spool a PostScript syntactic chart image of the file FILE.
-
-If optional arg DO-NOT-KILL-BUFFER-WHEN-DONE is non-nil, the buffer isn't
-killed after process termination.
-
-See also `ebnf-spool-buffer'.
-
-(fn FILE &optional DO-NOT-KILL-BUFFER-WHEN-DONE)" t)
-(autoload 'ebnf-spool-buffer "ebnf2ps"
-"Generate and spool a PostScript syntactic chart image of the buffer.
-Like `ebnf-print-buffer' except that the PostScript image is saved in a
-local buffer to be sent to the printer later.
-
-Use the command `ebnf-despool' to send the spooled images to the printer." t)
-(autoload 'ebnf-spool-region "ebnf2ps"
-"Generate a PostScript syntactic chart image of the region and spool locally.
-Like `ebnf-spool-buffer', but spools just the current region.
-
-Use the command `ebnf-despool' to send the spooled images to the printer.
-
-(fn FROM TO)" t)
-(autoload 'ebnf-eps-directory "ebnf2ps"
-"Generate EPS files from EBNF files in DIRECTORY.
-
-If DIRECTORY is nil, it's used `default-directory'.
-
-The files in DIRECTORY that matches `ebnf-file-suffix-regexp' (which see) are
-processed.
-
-See also `ebnf-eps-buffer'.
-
-(fn &optional DIRECTORY)" t)
-(autoload 'ebnf-eps-file "ebnf2ps"
-"Generate an EPS file from EBNF file FILE.
-
-If optional arg DO-NOT-KILL-BUFFER-WHEN-DONE is non-nil, the buffer isn't
-killed after EPS generation.
-
-See also `ebnf-eps-buffer'.
-
-(fn FILE &optional DO-NOT-KILL-BUFFER-WHEN-DONE)" t)
-(autoload 'ebnf-eps-buffer "ebnf2ps"
-"Generate a PostScript syntactic chart image of the buffer in an EPS file.
-
-Generate an EPS file for each production in the buffer.
-The EPS file name has the following form:
-
-   <PREFIX><PRODUCTION>.eps
-
-<PREFIX>     is given by variable `ebnf-eps-prefix'.
-	     The default value is \"ebnf--\".
-
-<PRODUCTION> is the production name.
-	     Some characters in the production file name are replaced to
-	     produce a valid file name.  For example, the production name
-	     \"A/B + C\" is modified to produce \"A_B_+_C\", and the EPS
-	     file name used in this case will be \"ebnf--A_B_+_C.eps\".
-
-WARNING: This function does *NOT* ask any confirmation to override existing
-	 files." t)
-(autoload 'ebnf-eps-region "ebnf2ps"
-"Generate a PostScript syntactic chart image of the region in an EPS file.
-
-Generate an EPS file for each production in the region.
-The EPS file name has the following form:
-
-   <PREFIX><PRODUCTION>.eps
-
-<PREFIX>     is given by variable `ebnf-eps-prefix'.
-	     The default value is \"ebnf--\".
-
-<PRODUCTION> is the production name.
-	     Some characters in the production file name are replaced to
-	     produce a valid file name.  For example, the production name
-	     \"A/B + C\" is modified to produce \"A_B_+_C\", and the EPS
-	     file name used in this case will be \"ebnf--A_B_+_C.eps\".
-
-WARNING: This function does *NOT* ask any confirmation to override existing
-	 files.
-
-(fn FROM TO)" t)
-(defalias 'ebnf-despool #'ps-despool)
-(autoload 'ebnf-syntax-directory "ebnf2ps"
-"Do a syntactic analysis of the files in DIRECTORY.
-
-If DIRECTORY is nil, use `default-directory'.
-
-Only the files in DIRECTORY that match `ebnf-file-suffix-regexp' (which see)
-are processed.
-
-See also `ebnf-syntax-buffer'.
-
-(fn &optional DIRECTORY)" t)
-(autoload 'ebnf-syntax-file "ebnf2ps"
-"Do a syntactic analysis of the named FILE.
-
-If optional arg DO-NOT-KILL-BUFFER-WHEN-DONE is non-nil, the buffer isn't
-killed after syntax checking.
-
-See also `ebnf-syntax-buffer'.
-
-(fn FILE &optional DO-NOT-KILL-BUFFER-WHEN-DONE)" t)
-(autoload 'ebnf-syntax-buffer "ebnf2ps"
-"Do a syntactic analysis of the current buffer." t)
-(autoload 'ebnf-syntax-region "ebnf2ps"
-"Do a syntactic analysis of a region.
-
-(fn FROM TO)" t)
-(autoload 'ebnf-setup "ebnf2ps"
-"Return the current ebnf2ps setup.")
-(autoload 'ebnf-find-style "ebnf2ps"
-"Return style definition if NAME is already defined; otherwise, return nil.
-
-See `ebnf-style-database' documentation.
-
-(fn NAME)" t)
-(autoload 'ebnf-insert-style "ebnf2ps"
-"Insert a new style NAME with inheritance INHERITS and values VALUES.
-
-See `ebnf-style-database' documentation.
-
-(fn NAME INHERITS &rest VALUES)" t)
-(autoload 'ebnf-delete-style "ebnf2ps"
-"Delete style NAME.
-
-See `ebnf-style-database' documentation.
-
-(fn NAME)" t)
-(autoload 'ebnf-merge-style "ebnf2ps"
-"Merge values of style NAME with style VALUES.
-
-See `ebnf-style-database' documentation.
-
-(fn NAME &rest VALUES)" t)
-(autoload 'ebnf-apply-style "ebnf2ps"
-"Set STYLE as the current style.
-
-Returns the old style symbol.
-
-See `ebnf-style-database' documentation.
-
-(fn STYLE)" t)
-(autoload 'ebnf-reset-style "ebnf2ps"
-"Reset current style.
-
-Returns the old style symbol.
-
-See `ebnf-style-database' documentation.
-
-(fn &optional STYLE)" t)
-(autoload 'ebnf-push-style "ebnf2ps"
-"Push the current style onto a stack and set STYLE as the current style.
-
-Returns the old style symbol.
-
-See also `ebnf-pop-style'.
-
-See `ebnf-style-database' documentation.
-
-(fn &optional STYLE)" t)
-(autoload 'ebnf-pop-style "ebnf2ps"
-"Pop a style from the stack of pushed styles and set it as the current style.
-
-Returns the old style symbol.
-
-See also `ebnf-push-style'.
-
-See `ebnf-style-database' documentation." t)
-(register-definition-prefixes "ebnf2ps" '("ebnf-"))
 
 
 ;;; Generated autoloads from progmodes/ebrowse.el
@@ -9985,42 +9080,9 @@ or nil, use a compact 80-column format.
 (register-definition-prefixes "edmacro" '("edmacro-"))
 
 
-;;; Generated autoloads from emulation/edt.el
-
-(autoload 'edt-set-scroll-margins "edt"
-"Set scroll margins.
-Argument TOP is the top margin in number of lines or percent of window.
-Argument BOTTOM is the bottom margin in number of lines or percent of window.
-
-(fn TOP BOTTOM)" t)
-(autoload 'edt-emulation-on "edt"
-"Turn on EDT Emulation." t)
-(register-definition-prefixes "edt" '("edt-"))
-
-
-;;; Generated autoloads from emulation/edt-lk201.el
-
-(register-definition-prefixes "edt-lk201" '("*EDT-keys*"))
-
-
-;;; Generated autoloads from emulation/edt-mapper.el
-
-(register-definition-prefixes "edt-mapper" '("edt-"))
-
-
-;;; Generated autoloads from emulation/edt-pc.el
-
-(register-definition-prefixes "edt-pc" '("*EDT-keys*"))
-
-
-;;; Generated autoloads from emulation/edt-vt100.el
-
-(register-definition-prefixes "edt-vt100" '("edt-set-term-width-"))
-
-
 ;;; Generated autoloads from progmodes/eglot.el
 
-(push '(eglot 1 26) package--builtin-versions)
+(push '(eglot 1 27) package--builtin-versions)
 (define-obsolete-function-alias 'eglot-update #'eglot-upgrade-eglot "29.1")
 (autoload 'eglot "eglot"
 "Start LSP server for PROJECT's buffers under MANAGED-MAJOR-MODES.
@@ -11199,293 +10261,6 @@ a single minimum version string.
 (register-definition-prefixes "epg-config" '("epg-"))
 
 
-;;; Generated autoloads from erc/erc.el
-
-(push '(erc 5 7 -4) package--builtin-versions)
-(dolist (symbol '( erc-sasl erc-spelling ; 29
-                  erc-imenu erc-nicks)) ; 30
- (custom-add-load symbol symbol))
-(autoload 'erc-select-read-args "erc"
-"Prompt for connection parameters and return them in a plist.
-By default, collect `:server', `:port', `:nickname', and
-`:password'.  With a non-nil prefix argument, also prompt for
-`:user' and `:full-name'.  Also return various environmental
-properties needed by entry-point commands, like `erc-tls'.")
-(autoload 'erc-server-select "erc"
-"Interactively connect to a server from `erc-server-alist'." t)
-(make-obsolete 'erc-server-select 'erc-tls "30.1")
-(autoload 'erc "erc"
-"Connect to an Internet Relay Chat SERVER on a non-TLS PORT.
-Use NICK and USER, when non-nil, to inform the IRC commands of
-the same name, possibly factoring in a non-nil FULL-NAME as well.
-When PASSWORD is non-nil, also send an opening server password
-via the \"PASS\" command.  Interactively, prompt for SERVER,
-PORT, NICK, and PASSWORD, along with USER and FULL-NAME when
-given a prefix argument.  Non-interactively, expect the rarely
-needed ID parameter, when non-nil, to be a symbol or a string for
-naming the server buffer and identifying the connection
-unequivocally.  Once connected, return the server buffer.  (See
-Info node `(erc) Connecting' for details about all mentioned
-parameters.)
-
-Together with `erc-tls', this command serves as the main entry
-point for ERC, the powerful, modular, and extensible IRC client.
-Non-interactively, both commands accept the following keyword
-arguments, with their defaults supplied by the indicated
-\"compute\" functions:
-
-  :server    `erc-compute-server'
-  :port      `erc-compute-port'
-  :nick      `erc-compute-nick'
-  :user      `erc-compute-user'
-  :password   N/A
-  :full-name `erc-compute-full-name'
-  :id'        N/A
-
-For example, when called in the following manner
-
-   (erc :server \"irc.libera.chat\" :full-name \"J. Random Hacker\")
-
-ERC assigns SERVER and FULL-NAME the associated keyword values
-and defers to `erc-compute-port', `erc-compute-user', and
-`erc-compute-nick' for those respective parameters.
-
-(fn &key SERVER PORT NICK USER PASSWORD FULL-NAME ID)" t)
-(defalias 'erc-select #'erc)
-(autoload 'erc-tls "erc"
-"Connect to an IRC server over a TLS-encrypted connection.
-Interactively, prompt for SERVER, PORT, NICK, and PASSWORD, along
-with USER and FULL-NAME when given a prefix argument.
-Non-interactively, also accept a CLIENT-CERTIFICATE, which should
-be a list containing the file name of the certificate's key
-followed by that of the certificate itself.  Alternatively,
-accept a value of t instead of a list, to tell ERC to query
-`auth-source' for the certificate's details.
-
-Example client certificate (CertFP) usage:
-
-    (erc-tls :server \"irc.libera.chat\" :port 6697
-             :client-certificate
-             \\='(\"/home/bandali/my-key.pem\"
-               \"/home/bandali/my-cert.pem\"))
-
-See the alternative entry-point command `erc' as well as Info
-node `(erc) Connecting' for a fuller description of the various
-parameters, like ID.
-
-(fn &key SERVER PORT NICK USER PASSWORD FULL-NAME CLIENT-CERTIFICATE ID)" t)
-(autoload 'erc-handle-irc-url "erc"
-"Use ERC to IRC on HOST:PORT in CHANNEL.
-If ERC is already connected to HOST:PORT, simply /join CHANNEL.
-Otherwise, connect to HOST:PORT as NICK and /join CHANNEL.
-
-Beginning with ERC 5.5, new connections require human intervention.
-Customize `erc-url-connect-function' to override this.
-
-(fn HOST PORT CHANNEL NICK PASSWORD &optional SCHEME)")
-(register-definition-prefixes "erc" '("erc-"))
-
-
-;;; Generated autoloads from erc/erc-autoaway.el
-
-(register-definition-prefixes "erc-autoaway" '("erc-auto"))
-
-
-;;; Generated autoloads from erc/erc-backend.el
-
-(register-definition-prefixes "erc-backend" '("erc-"))
-
-
-;;; Generated autoloads from erc/erc-button.el
-
-(register-definition-prefixes "erc-button" '("erc-"))
-
-
-;;; Generated autoloads from erc/erc-capab.el
-
-(register-definition-prefixes "erc-capab" '("erc-capab-identify-"))
-
-
-;;; Generated autoloads from erc/erc-common.el
-
-(register-definition-prefixes "erc-common" '("define-erc-module" "erc-"))
-
-
-;;; Generated autoloads from erc/erc-compat.el
-
-(register-definition-prefixes "erc-compat" '("erc-"))
-
-
-;;; Generated autoloads from erc/erc-dcc.el
-
-(register-definition-prefixes "erc-dcc" '("erc-" "pcomplete/erc-mode/"))
-
-
-;;; Generated autoloads from erc/erc-desktop-notifications.el
-
-(register-definition-prefixes "erc-desktop-notifications" '("erc-"))
-
-
-;;; Generated autoloads from erc/erc-ezbounce.el
-
-(register-definition-prefixes "erc-ezbounce" '("erc-ezb-"))
-
-
-;;; Generated autoloads from erc/erc-fill.el
-
-(register-definition-prefixes "erc-fill" '("erc-"))
-
-
-;;; Generated autoloads from erc/erc-goodies.el
-
-(register-definition-prefixes "erc-goodies" '("erc-"))
-
-
-;;; Generated autoloads from erc/erc-ibuffer.el
-
-(register-definition-prefixes "erc-ibuffer" '("erc-"))
-
-
-;;; Generated autoloads from erc/erc-identd.el
-
-(register-definition-prefixes "erc-identd" '("erc-identd-"))
-
-
-;;; Generated autoloads from erc/erc-imenu.el
-
-(register-definition-prefixes "erc-imenu" '("erc-"))
-
-
-;;; Generated autoloads from erc/erc-join.el
-
-(register-definition-prefixes "erc-join" '("erc-"))
-
-
-;;; Generated autoloads from erc/erc-lang.el
-
-(register-definition-prefixes "erc-lang" '("erc-cmd-LANG" "iso-639-1-languages" "language"))
-
-
-;;; Generated autoloads from erc/erc-list.el
-
-(register-definition-prefixes "erc-list" '("erc-"))
-
-
-;;; Generated autoloads from erc/erc-log.el
-
-(register-definition-prefixes "erc-log" '("erc-"))
-
-
-;;; Generated autoloads from erc/erc-match.el
-
-(register-definition-prefixes "erc-match" '("erc-"))
-
-
-;;; Generated autoloads from erc/erc-menu.el
-
-(register-definition-prefixes "erc-menu" '("erc-menu-"))
-
-
-;;; Generated autoloads from erc/erc-netsplit.el
-
-(register-definition-prefixes "erc-netsplit" '("erc-"))
-
-
-;;; Generated autoloads from erc/erc-networks.el
-
-(autoload 'erc-determine-network "erc-networks"
-"Return the name of the network or \"Unknown\" as a symbol.
-Use the server parameter NETWORK if provided, otherwise parse the
-server name and search for a match in `erc-networks-alist'.")
-(make-obsolete 'erc-determine-network '"maybe see `erc-networks--determine'" "29.1")
-(register-definition-prefixes "erc-networks" '("erc-"))
-
-
-;;; Generated autoloads from erc/erc-nicks.el
-
-(register-definition-prefixes "erc-nicks" '("erc-nicks-"))
-
-
-;;; Generated autoloads from erc/erc-notify.el
-
-(register-definition-prefixes "erc-notify" '("erc-"))
-
-
-;;; Generated autoloads from erc/erc-page.el
-
-(register-definition-prefixes "erc-page" '("erc-"))
-
-
-;;; Generated autoloads from erc/erc-pcomplete.el
-
-(register-definition-prefixes "erc-pcomplete" '("erc-" "pcomplete"))
-
-
-;;; Generated autoloads from erc/erc-replace.el
-
-(register-definition-prefixes "erc-replace" '("erc-replace-"))
-
-
-;;; Generated autoloads from erc/erc-ring.el
-
-(register-definition-prefixes "erc-ring" '("erc-"))
-
-
-;;; Generated autoloads from erc/erc-sasl.el
-
-(register-definition-prefixes "erc-sasl" '("erc-sasl-"))
-
-
-;;; Generated autoloads from erc/erc-services.el
-
-(register-definition-prefixes "erc-services" '("erc-"))
-
-
-;;; Generated autoloads from erc/erc-settings.el
-
-(register-definition-prefixes "erc-settings" '("erc-settings"))
-
-
-;;; Generated autoloads from erc/erc-sound.el
-
-(register-definition-prefixes "erc-sound" '("erc-"))
-
-
-;;; Generated autoloads from erc/erc-speedbar.el
-
-(register-definition-prefixes "erc-speedbar" '("erc-"))
-
-
-;;; Generated autoloads from erc/erc-spelling.el
-
-(register-definition-prefixes "erc-spelling" '("erc-spelling-"))
-
-
-;;; Generated autoloads from erc/erc-stamp.el
-
-(register-definition-prefixes "erc-stamp" '("erc-"))
-
-
-;;; Generated autoloads from erc/erc-status-sidebar.el
-
-(register-definition-prefixes "erc-status-sidebar" '("erc-status-sidebar-"))
-
-
-;;; Generated autoloads from erc/erc-track.el
-
-(register-definition-prefixes "erc-track" '("erc-"))
-
-
-;;; Generated autoloads from erc/erc-truncate.el
-
-(register-definition-prefixes "erc-truncate" '("erc-"))
-
-
-;;; Generated autoloads from erc/erc-xdcc.el
-
-(register-definition-prefixes "erc-xdcc" '("erc-"))
-
-
 ;;; Generated autoloads from emacs-lisp/ert.el
 
 (autoload 'ert-deftest "ert"
@@ -12567,11 +11342,6 @@ file modes.")
 (register-definition-prefixes "executable" '("executable-"))
 
 
-;;; Generated autoloads from image/exif.el
-
-(register-definition-prefixes "exif" '("exif-"))
-
-
 ;;; Generated autoloads from expand.el
 
 (autoload 'expand-add-abbrevs "expand"
@@ -12984,53 +11754,6 @@ FUNCTION must return an explanation when the test fails and
 ;;; Generated autoloads from cedet/semantic/analyze/fcn.el
 
 (register-definition-prefixes "semantic/analyze/fcn" '("semantic-analyze-"))
-
-
-;;; Generated autoloads from mail/feedmail.el
-
-(push '(feedmail 11) package--builtin-versions)
-(autoload 'feedmail-send-it "feedmail"
-"Send the current mail buffer using the Feedmail package.
-This is a suitable value for `send-mail-function'.  It can be used
-with various lower-level mechanisms to provide features such as queueing.")
-(autoload 'feedmail-run-the-queue-no-prompts "feedmail"
-"Like `feedmail-run-the-queue', but suppress confirmation prompts.
-
-(fn &optional ARG)" t)
-(autoload 'feedmail-run-the-queue-global-prompt "feedmail"
-"Like `feedmail-run-the-queue', but with a global confirmation prompt.
-This is generally most useful if run non-interactively, since you can
-bail out with an appropriate answer to the global confirmation prompt.
-
-(fn &optional ARG)" t)
-(autoload 'feedmail-run-the-queue "feedmail"
-"Visit each message in the feedmail queue directory and send it out.
-Return value is a list of three things: number of messages sent, number of
-messages skipped, and number of non-message things in the queue (commonly
-backup file names and the like).
-
-(fn &optional ARG)" t)
-(autoload 'feedmail-queue-reminder "feedmail"
-"Perform some kind of reminder activity about queued and draft messages.
-Called with an optional symbol argument which says what kind of event
-is triggering the reminder activity.  The default is `on-demand', which
-is what you typically would use if you were putting this in your Emacs start-up
-or mail hook code.  Other recognized values for WHAT-EVENT (these are passed
-internally by feedmail):
-
-   after-immediate      (a message has just been sent in immediate mode)
-   after-queue          (a message has just been queued)
-   after-draft          (a message has just been placed in the draft directory)
-   after-run            (the queue has just been run, possibly sending messages)
-
-WHAT-EVENT is used as a key into the table `feedmail-queue-reminder-alist'.  If
-the associated value is a function, it is called without arguments and is
-expected to perform the reminder activity.  You can supply your own reminder
-functions by redefining `feedmail-queue-reminder-alist'.  If you don't want any
-reminders, you can set `feedmail-queue-reminder-alist' to nil.
-
-(fn &optional WHAT-EVENT)" t)
-(register-definition-prefixes "feedmail" '("feedmail-"))
 
 
 ;;; Generated autoloads from ffap.el
@@ -14407,55 +13130,6 @@ with no args, if that value is non-nil." t)
 (register-definition-prefixes "fortran" '("fortran-"))
 
 
-;;; Generated autoloads from play/fortune.el
-
-(autoload 'fortune-add-fortune "fortune"
-"Add STRING to a fortune file FILE.
-
-Interactively, if called with a prefix argument,
-read the file name to use.  Otherwise use the value of `fortune-file'.
-
-(fn STRING FILE)" t)
-(autoload 'fortune-from-region "fortune"
-"Append the current region to a local fortune-like data file.
-
-Interactively, if called with a prefix argument,
-read the file name to use.  Otherwise use the value of `fortune-file'.
-
-(fn BEG END FILE)" t)
-(autoload 'fortune-compile "fortune"
-"Compile fortune file.
-
-If called with a prefix asks for the FILE to compile, otherwise uses
-the value of `fortune-file'.  This currently cannot handle directories.
-
-(fn &optional FILE)" t)
-(autoload 'fortune-to-signature "fortune"
-"Create signature from output of the fortune program.
-
-If called with a prefix asks for the FILE to choose the fortune from,
-otherwise uses the value of `fortune-file'.  If you want to have fortune
-choose from a set of files in a directory, call interactively with prefix
-and choose the directory as the fortune-file.
-
-(fn &optional FILE)" t)
-(autoload 'fortune-message "fortune"
-"Display a fortune cookie to the mini-buffer.
-If called with a prefix, it has the same behavior as `fortune'.
-Optional FILE is a fortune file from which a cookie will be selected.
-
-(fn &optional FILE)" t)
-(autoload 'fortune "fortune"
-"Display a fortune cookie.
-If called with a prefix asks for the FILE to choose the fortune from,
-otherwise uses the value of `fortune-file'.  If you want to have fortune
-choose from a set of files in a directory, call interactively with prefix
-and choose the directory as the fortune-file.
-
-(fn &optional FILE)" t)
-(register-definition-prefixes "fortune" '("fortune-"))
-
-
 ;;; Generated autoloads from frameset.el
 
 (defvar frameset-session-filter-alist (append '((left . frameset-filter-iconified) (minibuffer . frameset-filter-minibuffer) (top . frameset-filter-iconified)) (mapcar (lambda (p) (cons p :never)) frame-internal-parameters))
@@ -14641,16 +13315,6 @@ If BITMAP already exists, the existing definition is replaced."))
 ;;; Generated autoloads from cedet/semantic/fw.el
 
 (register-definition-prefixes "semantic/fw" '("semantic"))
-
-
-;;; Generated autoloads from play/gamegrid.el
-
-(register-definition-prefixes "gamegrid" '("gamegrid-"))
-
-
-;;; Generated autoloads from play/gametree.el
-
-(register-definition-prefixes "gametree" '("gametree-"))
 
 
 ;;; Generated autoloads from cedet/semantic/bovine/gcc.el
@@ -15276,21 +13940,6 @@ Files matching `gnus-face-omit-files' are not considered." t)
 (register-definition-prefixes "gnus-fun" '("gnus-"))
 
 
-;;; Generated autoloads from gnus/gnus-gravatar.el
-
-(autoload 'gnus-treat-from-gravatar "gnus-gravatar"
-"Display gravatar in the From header.
-If gravatar is already displayed, remove it.
-
-(fn &optional FORCE)" '(gnus-article-mode gnus-summary-mode))
-(autoload 'gnus-treat-mail-gravatar "gnus-gravatar"
-"Display gravatars in the Cc and To headers.
-If gravatars are already displayed, remove them.
-
-(fn &optional FORCE)" '(gnus-article-mode gnus-summary-mode))
-(register-definition-prefixes "gnus-gravatar" '("gnus-gravatar-"))
-
-
 ;;; Generated autoloads from gnus/gnus-group.el
 
 (autoload 'gnus-fetch-group "gnus-group"
@@ -15351,11 +14000,6 @@ Usage: emacs -batch -l ~/.emacs -l gnus -f gnus-batch-score" t)
 ;;; Generated autoloads from gnus/gnus-logic.el
 
 (register-definition-prefixes "gnus-logic" '("gnus-"))
-
-
-;;; Generated autoloads from gnus/gnus-mh.el
-
-(register-definition-prefixes "gnus-mh" '("gnus-"))
 
 
 ;;; Generated autoloads from gnus/gnus-ml.el
@@ -15595,11 +14239,6 @@ LIST1 and LIST2 have to be sorted over <.
 (register-definition-prefixes "gnus-rfc1843" '("rfc1843-"))
 
 
-;;; Generated autoloads from gnus/gnus-rmail.el
-
-(register-definition-prefixes "gnus-rmail" '("gnus-"))
-
-
 ;;; Generated autoloads from gnus/gnus-salt.el
 
 (register-definition-prefixes "gnus-salt" '("gnus-"))
@@ -15748,31 +14387,6 @@ is t or contains the mode name.")
 (register-definition-prefixes "go-ts-mode" '("go-"))
 
 
-;;; Generated autoloads from play/gomoku.el
-
-(autoload 'gomoku "gomoku"
-"Start a Gomoku game between you and Emacs.
-
-If a game is in progress, this command allows you to resume it.
-If optional arguments N and M are given, an N by M board is used.
-If prefix arg is given for N, M is prompted for.
-
-You and Emacs play in turn by marking a free square.  You mark it with X
-and Emacs marks it with O.  The winner is the first to get five contiguous
-marks horizontally, vertically or in diagonal.
-
-You play by moving the cursor over the square you choose and hitting
-\\<gomoku-mode-map>\\[gomoku-human-plays].
-
-This program actually plays a simplified or archaic version of the
-Gomoku game, and ought to be upgraded to use the full modern rules.
-
-Use \\[describe-mode] for more info.
-
-(fn &optional N M)" t)
-(register-definition-prefixes "gomoku" '("gomoku-"))
-
-
 ;;; Generated autoloads from net/goto-addr.el
 
 (autoload 'goto-address-at-point "goto-addr"
@@ -15888,24 +14502,6 @@ final or penultimate step during initialization.
 ;;; Generated autoloads from cedet/semantic/grammar.el
 
 (register-definition-prefixes "semantic/grammar" '("semantic-"))
-
-
-;;; Generated autoloads from image/gravatar.el
-
-(autoload 'gravatar-retrieve "gravatar"
-"Asynchronously retrieve a gravatar for MAIL-ADDRESS.
-When finished, call CALLBACK as (apply CALLBACK GRAVATAR CBARGS),
-where GRAVATAR is either an image descriptor, or the symbol
-`error' if the retrieval failed.
-
-(fn MAIL-ADDRESS CALLBACK &optional CBARGS)")
-(autoload 'gravatar-retrieve-synchronously "gravatar"
-"Synchronously retrieve a gravatar for MAIL-ADDRESS.
-Value is either an image descriptor, or the symbol `error' if the
-retrieval failed.
-
-(fn MAIL-ADDRESS)")
-(register-definition-prefixes "gravatar" '("gravatar-"))
 
 
 ;;; Generated autoloads from progmodes/grep.el
@@ -16377,20 +14973,6 @@ binding mode.
 (register-definition-prefixes "gv" '("gv-" "make-obsolete-generalized-variable"))
 
 
-;;; Generated autoloads from play/handwrite.el
-
-(autoload 'handwrite "handwrite"
-"Turn the buffer into a \"handwritten\" document.
-The functions `handwrite-10pt', `handwrite-11pt', `handwrite-12pt'
-and `handwrite-13pt' set up for various sizes of output.
-
-Variables: `handwrite-linespace'     (default 12)
-           `handwrite-fontsize'      (default 11)
-           `handwrite-numlines'      (default 60)
-           `handwrite-pagenumbering' (default nil)" t)
-(register-definition-prefixes "handwrite" '("handwrite-" "menu-bar-handwrite-map"))
-
-
 ;;; Generated autoloads from leim/quail/hangul.el
 
 (autoload 'hangul-input-method-activate "quail/hangul"
@@ -16405,23 +14987,6 @@ HELP-TEXT is a text set in `hangul-input-method-help-text'.
 ;;; Generated autoloads from language/hanja-util.el
 
 (register-definition-prefixes "hanja-util" '("han"))
-
-
-;;; Generated autoloads from play/hanoi.el
-
-(autoload 'hanoi "hanoi"
-"Towers of Hanoi diversion.  Use NRINGS rings.
-
-(fn NRINGS)" t)
-(autoload 'hanoi-unix "hanoi"
-"Towers of Hanoi, 32-bit UNIX doomsday version.
-Display 32-ring towers that have been progressing at one move per
-second since 1970-01-01 00:00:00 UTC.
-
-Repent before ring 31 moves." t)
-(autoload 'hanoi-unix-64 "hanoi"
-"Like `hanoi-unix', but with a 64-bit clock." t)
-(register-definition-prefixes "hanoi" '("hanoi-"))
 
 
 ;;; Generated autoloads from progmodes/heex-ts-mode.el
@@ -18095,48 +16660,7 @@ The mode's hook is called both when the mode is enabled and when it is
 disabled.
 
 (fn &optional ARG)" t)
-(when (locate-library "obsolete/iswitchb")
- (autoload 'iswitchb-mode "iswitchb" "Toggle Iswitchb mode." t)
- (make-obsolete 'iswitchb-mode
-   "use `icomplete-mode' or `ido-mode' instead." "24.4"))
 (register-definition-prefixes "icomplete" '("icomplete-"))
-
-
-;;; Generated autoloads from progmodes/icon.el
-
-(autoload 'icon-mode "icon"
-"Major mode for editing Icon code.
-Expression and list commands understand all Icon brackets.
-Tab indents for Icon code.
-Paragraphs are separated by blank lines only.
-Delete converts tabs to spaces as it moves back.
-\\{icon-mode-map}
-Variables controlling indentation style:
- icon-tab-always-indent
-    Non-nil means TAB in Icon mode should always reindent the current line,
-    regardless of where in the line point is when the TAB command is used.
- icon-auto-newline
-    Non-nil means automatically newline before and after braces
-    inserted in Icon code.
- icon-indent-level
-    Indentation of Icon statements within surrounding block.
-    The surrounding block's indentation is the indentation
-    of the line on which the open-brace appears.
- icon-continued-statement-offset
-    Extra indentation given to a substatement, such as the
-    then-clause of an if or body of a while.
- icon-continued-brace-offset
-    Extra indentation given to a brace that starts a substatement.
-    This is in addition to `icon-continued-statement-offset'.
- icon-brace-offset
-    Extra indentation for line if it starts with an open brace.
- icon-brace-imaginary-offset
-    An open brace following other text is treated as if it were
-    this far to the right of the start of its line.
-
-Turning on Icon mode calls the value of the variable `icon-mode-hook'
-with no args, if that value is non-nil." t)
-(register-definition-prefixes "icon" '("beginning-of-icon-defun" "calculate-icon-indent" "electric-icon-brace" "end-of-icon-defun" "icon-" "indent-icon-exp" "mark-icon-function"))
 
 
 ;;; Generated autoloads from emacs-lisp/icons.el
@@ -18407,590 +16931,6 @@ See `inferior-emacs-lisp-mode' for details.
 ;;; Generated autoloads from mail/ietf-drums-date.el
 
 (register-definition-prefixes "ietf-drums-date" '("date-parse-error" "ietf-drums-"))
-
-
-;;; Generated autoloads from iimage.el
-
-(autoload 'iimage-mode "iimage"
-"Toggle Iimage mode on or off.
-
-This is a minor mode.  If called interactively, toggle the `Iimage mode'
-mode.  If the prefix argument is positive, enable the mode, and if it is
-zero or negative, disable the mode.
-
-If called from Lisp, toggle the mode if ARG is `toggle'.  Enable the
-mode if ARG is nil, omitted, or is a positive number.  Disable the mode
-if ARG is a negative number.
-
-To check whether the minor mode is enabled in the current buffer,
-evaluate the variable `iimage-mode'.
-
-The mode's hook is called both when the mode is enabled and when it is
-disabled.
-
-(fn &optional ARG)" t)
-(register-definition-prefixes "iimage" '("iimage-" "turn-off-iimage-mode"))
-
-
-;;; Generated autoloads from image.el
-
-(autoload 'image-type-from-data "image"
-"Determine the image type from image data DATA.
-Value is a symbol specifying the image type or nil if type cannot
-be determined.
-
-(fn DATA)")
-(autoload 'image-type-from-buffer "image"
-"Determine the image type from data in the current buffer.
-Value is a symbol specifying the image type or nil if type cannot
-be determined.")
-(autoload 'image-type-from-file-header "image"
-"Determine the type of image file FILE from its first few bytes.
-Value is a symbol specifying the image type, or nil if type cannot
-be determined.
-
-(fn FILE)")
-(autoload 'image-type-from-file-name "image"
-"Determine the type of image file FILE from its name.
-Value is a symbol specifying the image type, or nil if type cannot
-be determined.
-
-(fn FILE)")
-(make-obsolete 'image-type-from-file-name 'image-supported-file-p "29.1")
-(autoload 'image-supported-file-p "image"
-"Return non-nil if Emacs can display the specified image FILE.
-The returned value is a symbol specifying the image type of FILE,
-or nil if Emacs cannot display that image type or if the type
-cannot be determined.
-
-(fn FILE)")
-(autoload 'image-type "image"
-"Determine and return image type.
-SOURCE is an image file name or image data.
-Optional TYPE is a symbol describing the image type.  If TYPE is omitted
-or nil, try to determine the image type from its first few bytes
-of image data.  If that doesn't work, and SOURCE is a file name,
-use its file extension as image type.
-
-Optional DATA-P non-nil means SOURCE is a string containing image
-data.  If DATA-P is a symbol with a name on the format
-`image/jpeg', that may be used as a hint to determine the image
-type if we can't otherwise guess it.
-
-(fn SOURCE &optional TYPE DATA-P)")
-(autoload 'image-type-available-p "image"
-"Return t if image type TYPE is available.
-Image types are symbols like `xbm' or `jpeg'.
-
-(fn TYPE)")
-(autoload 'image-type-auto-detected-p "image"
-"Return t if the current buffer contains an auto-detectable image.
-This function is intended to be used from `magic-fallback-mode-alist'.
-
-The buffer is considered to contain an auto-detectable image if
-its beginning matches an image type in `image-type-header-regexps',
-and that image type is present in `image-type-auto-detectable' with a
-non-nil value.  If that value is non-nil, but not t, then the image type
-must be available.")
-(autoload 'create-image "image"
-"Create an image from FILE-OR-DATA.
-FILE-OR-DATA is an image file name or image data.  If it is a relative
-file name, the function will look for it along `image-load-path'.
-
-Optional TYPE is a symbol describing the image type.  If TYPE is omitted
-or nil, try to determine the image type from its first few bytes
-of image data.  If that doesn't work, and FILE-OR-DATA is a file name,
-use its file extension as image type.
-
-Optional DATA-P non-nil means FILE-OR-DATA is a string containing image data.
-
-Optional PROPS are additional image attributes to assign to the image,
-like, e.g. `:mask MASK'.  See Info node `(elisp)Image Descriptors' for
-the list of supported properties; see the nodes following that node
-for properties specific to certain image types.
-
-If the property `:scale' is not given and the display has a high
-resolution (more exactly, when the average width of a character
-in the default font is more than 10 pixels), the image is
-automatically scaled up in proportion to the default font.
-
-Value is the image created, or nil if images of type TYPE are not supported.
-
-Images should not be larger than specified by `max-image-size'.
-
-(fn FILE-OR-DATA &optional TYPE DATA-P &rest PROPS)")
-(autoload 'put-image "image"
-"Put image IMAGE in front of POS in the current buffer.
-IMAGE must be an image created with `create-image' or `defimage'.
-IMAGE is displayed by putting an overlay into the current buffer with a
-`before-string' STRING that has a `display' property whose value is the
-image.  STRING defaults to \"x\" if it's nil or omitted.
-Upon success, this function returns the created overlay with its
-`put-image' property set to t.
-
-POS may be an integer or marker.
-AREA is where to display the image.  AREA nil or omitted means
-display it in the text area, a value of `left-margin' means
-display it in the left marginal area, a value of `right-margin'
-means display it in the right marginal area.
-
-(fn IMAGE POS &optional STRING AREA)")
-(autoload 'insert-image "image"
-"Insert IMAGE into current buffer at point.
-IMAGE is displayed by inserting STRING into the current buffer
-with a `display' property whose value is the image.
-
-STRING defaults to a single space if you omit it, which means
-that the inserted image will behave as whitespace syntactically.
-
-AREA is where to display the image.  AREA nil or omitted means
-display it in the text area, a value of `left-margin' means
-display it in the left marginal area, a value of `right-margin'
-means display it in the right marginal area.
-
-SLICE specifies slice of IMAGE to insert.  SLICE nil or omitted
-means insert whole image.  SLICE is a list (X Y WIDTH HEIGHT)
-specifying the X and Y positions and WIDTH and HEIGHT of image area
-to insert.  A float value 0.0 - 1.0 means relative to the width or
-height of the image; integer values are taken as pixel values.
-
-Normally `isearch' is able to search for STRING in the buffer
-even if it's hidden behind a displayed image.  If INHIBIT-ISEARCH
-is non-nil, this is inhibited.
-
-(fn IMAGE &optional STRING AREA SLICE INHIBIT-ISEARCH)")
-(autoload 'insert-sliced-image "image"
-"Insert IMAGE into current buffer at point.
-IMAGE is displayed by inserting STRING into the current buffer
-with a `display' property whose value is the image.  The default
-STRING is a single space.
-AREA is where to display the image.  AREA nil or omitted means
-display it in the text area, a value of `left-margin' means
-display it in the left marginal area, a value of `right-margin'
-means display it in the right marginal area.
-The image is automatically split into ROWS x COLS slices.
-
-(fn IMAGE &optional STRING AREA ROWS COLS)")
-(autoload 'remove-images "image"
-"Remove images between START and END in BUFFER.
-Remove only images that were put in BUFFER with calls to `put-image'.
-BUFFER nil or omitted means use the current buffer.
-
-(fn START END &optional BUFFER)")
-(autoload 'find-image "image"
-"Find an image that satisfies one of a list of image specifications.
-
-SPECS is a list of image specifications.
-
-Each image specification in SPECS is a property list.  The
-contents of a specification are image type dependent; see the
-info node `(elisp)Image Descriptors' for details.  All specifications
-must at least contain either the property `:file FILE' or `:data DATA',
-where FILE is the file from which to load the image, and DATA is a
-string containing the actual image data.  If the property `:type TYPE'
-is omitted or nil, try to determine the image type from its first few
-bytes of image data.  If that doesn't work, and the property `:file
-FILE' provide a file name, use its file extension as indication of the
-image type.  If `:type TYPE' is provided, it must match the actual type
-determined for FILE or DATA by `create-image'.
-
-The function returns the image specification for the first specification
-in the list whose TYPE is supported and FILE, if specified, exists.  It
-returns nil if no specification in the list can be satisfied.
-
-If CACHE is non-nil, results are cached and returned on subsequent calls.
-
-The image is looked for in `image-load-path'.
-
-Image files should not be larger than specified by `max-image-size'.
-
-(fn SPECS &optional CACHE)")
-(autoload 'defimage "image"
-"Define SYMBOL as an image, and return SYMBOL.
-
-SPECS is a list of image specifications.  DOC is an optional
-documentation string.
-
-Each image specification in SPECS is a property list.  The contents of
-a specification are image type dependent.  All specifications must at
-least contain the properties `:type TYPE' and either `:file FILE' or
-`:data DATA', where TYPE is a symbol specifying the image type,
-e.g. `xbm', FILE is the file to load the image from, and DATA is a
-string containing the actual image data.  The first image
-specification whose TYPE is supported, and FILE exists, is used to
-define SYMBOL.
-
-Example:
-
-   (defimage test-image ((:type xpm :file \"~/test1.xpm\")
-                         (:type xbm :file \"~/test1.xbm\")))
-
-(fn SYMBOL SPECS &optional DOC)" nil t)
-(function-put 'defimage 'doc-string-elt 3)
-(autoload 'imagemagick-register-types "image"
-"Register file types that can be handled by ImageMagick.
-This function is called at startup, after loading the init file.
-It registers the ImageMagick types returned by `imagemagick-filter-types'.
-
-Registered image types are added to `auto-mode-alist', so that
-Emacs visits them in Image mode.  They are also added to
-`image-type-file-name-regexps', so that the `image-type' function
-recognizes these files as having image type `imagemagick'.
-
-If Emacs is compiled without ImageMagick support, this does nothing.")
-(autoload 'image-at-point-p "image"
-"Return non-nil if there is an image at point.")
-(register-definition-prefixes "image" '("find-image--cache" "image" "unknown-image-type"))
-
-
-;;; Generated autoloads from image/image-converter.el
-
-(autoload 'image-converter-add-handler "image-converter"
-"Make Emacs use CONVERTER to parse image files whose names end with SUFFIX.
-CONVERTER is a function with two arguments, the file name or a string
-with the image data, and a non-nil value if the first argument is image data.
-The converter should produce the image in the current buffer, converted to
-the format given by `image-convert-to-format'.
-SUFFIX should not include the leading dot.
-
-(fn SUFFIX CONVERTER)")
-(register-definition-prefixes "image-converter" '("image-convert"))
-
-
-;;; Generated autoloads from image/image-crop.el
-
-(autoload 'image-cut "image-crop"
-"Cut a rectangle from the image under point, filling it with COLOR.
-COLOR defaults to the value of `image-cut-color'.
-Interactively, with prefix argument, prompt for COLOR to use.
-
-This command presents the image with a rectangular area superimposed
-on it, and allows moving and resizing the area to define which
-part of it to cut.
-
-While moving/resizing the cutting area, the following key bindings
-are available:
-
-`q':   Exit without changing anything.
-`RET': Crop/cut the image.
-`m':   Make mouse movements move the rectangle instead of altering the
-       rectangle shape.
-`s':   Same as `m', but make the rectangle into a square first.
-
-After cutting the image, you can save it by `M-x image-save' or
-\\<image-map>\\[image-save] when point is over the image.
-
-(fn &optional COLOR)" t)
-(autoload 'image-crop "image-crop"
-"Crop the image under point.
-This command presents the image with a rectangular area superimposed
-on it, and allows moving and resizing the area to define which
-part of it to crop.
-
-While moving/resizing the cropping area, the following key bindings
-are available:
-
-`q':   Exit without changing anything.
-`RET': Crop/cut the image.
-`m':   Make mouse movements move the rectangle instead of altering the
-       rectangle shape.
-`s':   Same as `m', but make the rectangle into a square first.
-
-After cropping the image, you can save it by `M-x image-save' or
-\\<image-map>\\[image-save] when point is over the image.
-
-When called from Lisp, if CUT is non-nil, remove a rectangle from
-the image instead of cropping the image.  In that case, CUT should
-be the name of a color to fill the rectangle.
-
-(fn &optional CUT)" t)
-(register-definition-prefixes "image-crop" '("image-c"))
-
-
-;;; Generated autoloads from image/image-dired.el
-
-(push '(image-dired 0 5) package--builtin-versions)
-(put 'image-dired-thumbnail-storage 'safe-local-variable (lambda (x) (eq x 'per-directory)))
-(autoload 'image-dired-dired-with-window-configuration "image-dired"
-"Open directory DIR and create a default window configuration.
-
-Convenience command that:
-
- - opens Dired in folder DIR;
- - splits windows in most useful (?) way; and
- - sets `truncate-lines' to t
-
-After the command has finished, you would typically mark some
-image files in Dired and type
-\\[image-dired-display-thumbs] (`image-dired-display-thumbs').
-
-If called with prefix argument ARG, skip splitting of windows.
-
-The current window configuration is saved and can be restored by
-calling `image-dired-restore-window-configuration'.
-
-(fn DIR &optional ARG)" t)
-(autoload 'image-dired-display-thumbs "image-dired"
-"Display thumbnails of all marked files, in `image-dired-thumbnail-buffer'.
-If a thumbnail image does not exist for a file, it is created on the
-fly.  With prefix argument ARG, display only thumbnail for file at
-point (this is useful if you have marked some files but want to show
-another one).
-
-Recommended usage is to split the current frame horizontally so that
-you have the Dired buffer in the left window and the
-`image-dired-thumbnail-buffer' buffer in the right window.
-
-With optional argument APPEND, append thumbnail to thumbnail buffer
-instead of erasing it first.
-
-Optional argument DO-NOT-POP controls if `pop-to-buffer' should be
-used or not.  If non-nil, use `display-buffer' instead of
-`pop-to-buffer'.  This is used from functions like
-`image-dired-next-line-and-display' and
-`image-dired-previous-line-and-display' where we do not want the
-thumbnail buffer to be selected.
-
-(fn &optional ARG APPEND DO-NOT-POP)" '(nil dired-mode))
-(autoload 'image-dired-show-all-from-dir "image-dired"
-"Make a thumbnail buffer for all images in DIRNAME and display it.
-
-The DIRNAME argument is passed along to `dired', and can therefore be
-either a string with wildcards or a cons, as described in the
-documentation for that function.  Refer to it for more details.
-
-If the number of image files in DIR exceeds
-`image-dired-show-all-from-dir-max-files', ask for confirmation
-before creating the thumbnail buffer.  If that variable is nil,
-never ask for confirmation.
-
-Any file matching `image-dired--file-name-regexp' is considered an
-image file.
-
-(fn DIRNAME)" t)
-(defalias 'image-dired 'image-dired-show-all-from-dir)
-(autoload 'image-dired-bookmark-jump "image-dired"
-"Default bookmark handler for Image-Dired buffers.
-
-(fn BOOKMARK)")
-(define-obsolete-function-alias 'tumme #'image-dired "24.4")
-(define-obsolete-function-alias 'image-dired-setup-dired-keybindings #'image-dired-minor-mode "26.1")
-(register-definition-prefixes "image-dired" '("image-dired-"))
-
-
-;;; Generated autoloads from image/image-dired-dired.el
-
-(autoload 'image-dired-dired-toggle-marked-thumbs "image-dired-dired"
-"Toggle thumbnails in front of marked file names in the Dired buffer.
-If no file is marked, toggle display of thumbnail on the current file's line.
-ARG, if non-nil (interactively, the prefix argument), specifies the files
-whose thumbnail display to toggle instead of the marked files: if ARG is an
-integer, use the next ARG (or previous -ARG, if ARG<0) files; if ARG is
-the symbol `marked', use only the marked files, if any; any other value of
-ARG means toggle thumbnail display of the current line's file.
-
-(fn &optional ARG)" '(dired-mode))
-(autoload 'image-dired-jump-thumbnail-buffer "image-dired-dired"
-"Jump to thumbnail buffer." '(dired-mode))
-(autoload 'image-dired-minor-mode "image-dired-dired"
-"Setup easy-to-use keybindings for Image-Dired in Dired mode.
-
-This minor mode adds these additional bindings:
-\\<image-dired-minor-mode-map>
-  \\[image-dired-next-line-and-display]		Move to next line and display thumbnail image.
-  \\[image-dired-previous-line-and-display]		Move to previous line and display thumbnail image.
-  \\[image-dired-mark-and-display-next]		Mark current file and display next thumbnail image.
-  \\[image-dired-jump-thumbnail-buffer]		Jump to thumbnail buffer.
-
-For reference, these are the default Image-Dired bindings that
-are always available in Dired:
-\\<dired-mode-map>
-  \\[image-dired-display-thumbs]		Display thumbnails of all marked files.
-  \\[image-dired-tag-files]		Tag marked file(s).
-  \\[image-dired-delete-tag]		Remove tag for selected file(s).
-  \\[image-dired-jump-thumbnail-buffer]		Jump to thumbnail buffer.
-  \\[image-dired-dired-display-image]		Display current image file.
-  \\[image-dired-dired-display-external]		Display file at point using an external viewer.
-  \\[image-dired-display-thumbs-append]		Append thumbnails to thumbnail buffer.
-  \\[image-dired-display-thumb]		Display thumbnails of all marked files.
-  \\[image-dired-dired-comment-files]		Add comment to current or marked files in Dired.
-  \\[image-dired-mark-tagged-files]		Use REGEXP to mark files with matching tag.
-  \\[image-dired-dired-toggle-marked-thumbs]	Toggle thumbnails in front of file names.
-  \\[image-dired-dired-edit-comment-and-tags]		Edit comment and tags of marked images.
-
-This is a minor mode.  If called interactively, toggle the `Image-Dired
-minor mode' mode.  If the prefix argument is positive, enable the mode,
-and if it is zero or negative, disable the mode.
-
-If called from Lisp, toggle the mode if ARG is `toggle'.  Enable the
-mode if ARG is nil, omitted, or is a positive number.  Disable the mode
-if ARG is a negative number.
-
-To check whether the minor mode is enabled in the current buffer,
-evaluate the variable `image-dired-minor-mode'.
-
-The mode's hook is called both when the mode is enabled and when it is
-disabled.
-
-(fn &optional ARG)" t)
-(autoload 'image-dired-display-thumbs-append "image-dired-dired"
-"Append thumbnails to `image-dired-thumbnail-buffer'." '(dired-mode))
-(autoload 'image-dired-display-thumb "image-dired-dired"
-"Shorthand for `image-dired-display-thumbs' with prefix argument." '(dired-mode))
-(autoload 'image-dired-dired-display-external "image-dired-dired"
-"Display file at point using an external viewer.
-The viewer is specified by the value of `image-dired-external-viewer'." '(dired-mode))
-(autoload 'image-dired-dired-display-image "image-dired-dired"
-"Display current image file.
-See documentation for `image-dired-display-image' for more information.
-
-(fn &optional _)" '(dired-mode))
-(set-advertised-calling-convention 'image-dired-dired-display-image 'nil '"29.1")
-(autoload 'image-dired-mark-tagged-files "image-dired-dired"
-"Mark files whose tag matches REGEXP.
-A `tag' is a keyword, a piece of meta data, associated with an
-image file and stored in image-dired's database file.  This command
-prompts for a regexp, and then matches it against all the tags
-of all the image files in the database file.  The files that have a
-matching tag will be marked in the Dired buffer.
-
-(fn REGEXP)" '(dired-mode))
-(register-definition-prefixes "image-dired-dired" '("image-dired-"))
-
-
-;;; Generated autoloads from image/image-dired-external.el
-
-(register-definition-prefixes "image-dired-external" '("image-dired-"))
-
-
-;;; Generated autoloads from image/image-dired-tags.el
-
-(autoload 'image-dired-tag-files "image-dired-tags"
-"Tag file(s) which are marked in a Dired buffer.
-With prefix ARG, tag the file at point.
-
-(fn ARG)" '(dired-mode))
-(autoload 'image-dired-delete-tag "image-dired-tags"
-"Remove tag for selected file(s).
-With prefix argument ARG, remove tag from file at point.
-
-(fn ARG)" '(dired-mode))
-(autoload 'image-dired-dired-comment-files "image-dired-tags"
-"Add comment to current or marked files in Dired." '(dired-mode))
-(autoload 'image-dired-dired-edit-comment-and-tags "image-dired-tags"
-"Edit comment and tags of current or marked image files.
-Edit comment and tags for all marked image files in an
-easy-to-use form." '(dired-mode))
-(register-definition-prefixes "image-dired-tags" '("image-dired-"))
-
-
-;;; Generated autoloads from image/image-dired-util.el
-
-(register-definition-prefixes "image-dired-util" '("image-dired-"))
-
-
-;;; Generated autoloads from image-file.el
-
-(defvar image-file-name-extensions '("png" "jpeg" "jpg" "gif" "tiff" "tif" "xbm" "xpm" "pbm" "pgm" "ppm" "pnm" "svg" "webp")
-"A list of image-file filename extensions.
-Filenames having one of these extensions are considered image files,
-in addition to those matching `image-file-name-regexps'.
-
-See `auto-image-file-mode'; if `auto-image-file-mode' is enabled,
-setting this variable directly does not take effect unless
-`auto-image-file-mode' is re-enabled; this happens automatically when
-the variable is set using \\[customize].")
-(custom-autoload 'image-file-name-extensions "image-file" nil)
-(defvar image-file-name-regexps nil
-"List of regexps matching image-file filenames.
-Filenames matching one of these regexps are considered image files,
-in addition to those with an extension in `image-file-name-extensions'.
-
-See function `auto-image-file-mode'; if `auto-image-file-mode' is
-enabled, setting this variable directly does not take effect unless
-`auto-image-file-mode' is re-enabled; this happens automatically when
-the variable is set using \\[customize].")
-(custom-autoload 'image-file-name-regexps "image-file" nil)
-(autoload 'image-file-name-regexp "image-file"
-"Return a regular expression matching image-file filenames.")
-(autoload 'insert-image-file "image-file"
-"Insert the image file FILE into the current buffer.
-Optional arguments VISIT, BEG, END, and REPLACE are interpreted
-as for the command `insert-file-contents'.  Return list of
-absolute file name and number of characters inserted.
-
-(fn FILE &optional VISIT BEG END REPLACE)")
-(defvar auto-image-file-mode nil
-"Non-nil if Auto-Image-File mode is enabled.
-See the `auto-image-file-mode' command
-for a description of this minor mode.
-Setting this variable directly does not take effect;
-either customize it (see the info node `Easy Customization')
-or call the function `auto-image-file-mode'.")
-(custom-autoload 'auto-image-file-mode "image-file" nil)
-(autoload 'auto-image-file-mode "image-file"
-"Toggle visiting of image files as images (Auto Image File mode).
-
-An image file is one whose name has an extension in
-`image-file-name-extensions', or matches a regexp in
-`image-file-name-regexps'.
-
-This is a global minor mode.  If called interactively, toggle the
-`Auto-Image-File mode' mode.  If the prefix argument is positive, enable
-the mode, and if it is zero or negative, disable the mode.
-
-If called from Lisp, toggle the mode if ARG is `toggle'.  Enable the
-mode if ARG is nil, omitted, or is a positive number.  Disable the mode
-if ARG is a negative number.
-
-To check whether the minor mode is enabled in the current buffer,
-evaluate `(default-value \\='auto-image-file-mode)'.
-
-The mode's hook is called both when the mode is enabled and when it is
-disabled.
-
-(fn &optional ARG)" t)
-(register-definition-prefixes "image-file" '("image-file-"))
-
-
-;;; Generated autoloads from image-mode.el
-
-(autoload 'image-mode "image-mode"
-"Major mode for image files.
-You can use \\<image-mode-map>\\[image-toggle-display] or \\[image-toggle-hex-display] to toggle between display
-as an image and display as text or hex.
-
-Key bindings:
-\\{image-mode-map}" t)
-(autoload 'image-minor-mode "image-mode"
-"Toggle Image minor mode in this buffer.
-
-Image minor mode provides the key \\<image-mode-map>\\[image-toggle-display], to switch back to
-`image-mode' and display an image file as the actual image.
-
-This is a minor mode.  If called interactively, toggle the `Image minor
-mode' mode.  If the prefix argument is positive, enable the mode, and if
-it is zero or negative, disable the mode.
-
-If called from Lisp, toggle the mode if ARG is `toggle'.  Enable the
-mode if ARG is nil, omitted, or is a positive number.  Disable the mode
-if ARG is a negative number.
-
-To check whether the minor mode is enabled in the current buffer,
-evaluate the variable `image-minor-mode'.
-
-The mode's hook is called both when the mode is enabled and when it is
-disabled.
-
-(fn &optional ARG)" t)
-(autoload 'image-mode-to-text "image-mode"
-"Set current buffer's modes be a non-image major mode, plus `image-minor-mode'.
-A non-image major mode displays an image file as text.")
-(autoload 'image-bookmark-jump "image-mode"
-"
-
-(fn BMK)")
-(register-definition-prefixes "image-mode" '("image-"))
 
 
 ;;; Generated autoloads from net/imap.el
@@ -19628,17 +17568,6 @@ macro to define a function that should not be inlined.
 (register-definition-prefixes "isearch-x" '("isearch-"))
 
 
-;;; Generated autoloads from isearchb.el
-
-(push '(isearchb 1 5) package--builtin-versions)
-(autoload 'isearchb-activate "isearchb"
-"Active isearchb mode for subsequent alphanumeric keystrokes.
-Executing this command again will terminate the search; or, if
-the search has not yet begun, will toggle to the last buffer
-accessed via isearchb." t)
-(register-definition-prefixes "isearchb" '("isearchb"))
-
-
 ;;; Generated autoloads from international/iso-ascii.el
 
 (register-definition-prefixes "iso-ascii" '("iso-ascii-"))
@@ -19936,7 +17865,6 @@ in your init file:
    (add-hook \\='message-send-hook #\\='ispell-message)  ;; GNUS 5
    (add-hook \\='news-inews-hook #\\='ispell-message)    ;; GNUS 4
    (add-hook \\='mail-send-hook  #\\='ispell-message)
-   (add-hook \\='mh-before-send-letter-hook #\\='ispell-message)
 
 You can bind this to a key in GNUS or mail by adding to
 `news-reply-mode-hook' or `mail-mode-hook' the following lambda expression:
@@ -20164,7 +18092,7 @@ penultimate step during initialization.
 
 ;;; Generated autoloads from jsonrpc.el
 
-(push '(jsonrpc 1 0 30) package--builtin-versions)
+(push '(jsonrpc 1 0 31) package--builtin-versions)
 (register-definition-prefixes "jsonrpc" '("jsonrpc-"))
 
 
@@ -20595,22 +18523,6 @@ the following form evaluates to nil:
 (register-definition-prefixes "semantic/lex-spp" '("define-lex-spp-" "semantic-lex-"))
 
 
-;;; Generated autoloads from play/life.el
-
-(autoload 'life "life"
-"Run Conway's Life simulation.
-The starting pattern is randomly selected from `life-patterns'.
-
-Prefix arg is the number of tenths of a second to sleep between
-generations (the default is `life-step-time').
-
-When called from Lisp, optional argument STEP-TIME is the time to
-sleep in seconds.
-
-(fn &optional STEP-TIME)" t)
-(register-definition-prefixes "life" '("life-"))
-
-
 ;;; Generated autoloads from cedet/ede/linux.el
 
 (register-definition-prefixes "ede/linux" '("ede-linux-" "project-linux-"))
@@ -20805,7 +18717,6 @@ penultimate step during initialization.
 "Non-nil if running on a system type that uses the \"lp\" command.")
 (defvar printer-name (and (eq system-type 'ms-dos) "PRN")
 "The name of a local printer to which data is sent for printing.
-(Note that PostScript files are sent to `ps-printer-name', which see.)
 
 On Unix-like systems, a string value should be a name understood by
 lpr's -P option; otherwise the value should be nil.
@@ -21119,11 +19030,10 @@ This function normally would be called when the message is sent.")
 
 ;;; Generated autoloads from mail/mail-utils.el
 
-(defvar mail-use-rfc822 nil
-"If non-nil, use a full, hairy RFC 822 (or later) parser on mail addresses.
-Otherwise, (the default) use a smaller, somewhat faster, and
-often correct parser.")
-(custom-autoload 'mail-use-rfc822 "mail-utils" t)
+(defcustom rmail-spool-directory (cond ((file-exists-p "/var/mail") "/var/mail/") ((file-exists-p "/var/spool/mail") "/var/spool/mail/") ((memq system-type '(hpux usg-unix-v)) "/usr/mail/") (t "/usr/spool/mail/"))
+"Name of directory used by system mailer for delivering new mail.
+Its name should end with a slash." :initialize #'custom-initialize-delay :type 'directory :group 'mail)
+(custom-autoload 'rmail-spool-directory "mail-utils" t)
 (defvar mail-dont-reply-to-names nil
 "Regexp specifying addresses to prune from a reply message.
 If this is nil, it is set the first time you compose a reply, to
@@ -21136,7 +19046,7 @@ also the To field, unless this would leave an empty To field.")
 "List of localized \"Re\" abbreviations in various languages.
 Each component can be a regular expression or a simple string.  Matching
 is done case-insensitively.  Used to initialize the legacy
-`rmail-re-abbrevs' and `message-subject-re-regexp' user options.")
+`message-subject-re-regexp' user option.")
 (custom-autoload 'mail-re-regexps "mail-utils" nil)
 (autoload 'mail-file-babyl-p "mail-utils"
 "Return non-nil if FILE is a Babyl file.
@@ -21950,12 +19860,6 @@ Optional DIGEST will use digest to forward.
 "
 
 (fn FORWARD-BUFFER &optional DIGEST)")
-(autoload 'message-forward-rmail-make-body "message"
-"
-
-(fn FORWARD-BUFFER)")
-(autoload 'message-insinuate-rmail "message"
-"Let RMAIL use message to forward." t)
 (autoload 'message-resend "message"
 "Resend the current article to ADDRESS.
 
@@ -22039,269 +19943,6 @@ penultimate step during initialization.
 
 \\{metapost-mode-map}" t)
 (register-definition-prefixes "meta-mode" '("meta"))
-
-
-;;; Generated autoloads from mh-e/mh-acros.el
-
-(register-definition-prefixes "mh-acros" '("mh-" "with-mh-folder-updating"))
-
-
-;;; Generated autoloads from mh-e/mh-alias.el
-
-(register-definition-prefixes "mh-alias" '("mh-"))
-
-
-;;; Generated autoloads from mh-e/mh-buffers.el
-
-(register-definition-prefixes "mh-buffers" '("mh-"))
-
-
-;;; Generated autoloads from mh-e/mh-comp.el
-
-(autoload 'mh-smail "mh-comp"
-"Compose a message with the MH mail system.
-See `mh-send' for more details on composing mail." t)
-(autoload 'mh-smail-other-window "mh-comp"
-"Compose a message with the MH mail system in other window.
-See `mh-send' for more details on composing mail." t)
-(autoload 'mh-smail-batch "mh-comp"
-"Compose a message with the MH mail system.
-
-This function does not prompt the user for any header fields, and
-thus is suitable for use by programs that want to create a mail
-buffer. Users should use \\[mh-smail] to compose mail.
-
-Optional arguments for setting certain fields include TO,
-SUBJECT, and OTHER-HEADERS. Additional arguments are IGNORED.
-
-This function remains for Emacs 21 compatibility. New
-applications should use `mh-user-agent-compose'.
-
-(fn &optional TO SUBJECT OTHER-HEADERS &rest IGNORED)")
-(define-mail-user-agent 'mh-e-user-agent 'mh-user-agent-compose 'mh-send-letter 'mh-fully-kill-draft 'mh-before-send-letter-hook)
-(autoload 'mh-user-agent-compose "mh-comp"
-"Set up mail composition draft with the MH mail system.
-This is the `mail-user-agent' entry point to MH-E. This function
-conforms to the contract specified by `define-mail-user-agent'
-which means that this function should accept the same arguments
-as `compose-mail'.
-
-The optional arguments TO and SUBJECT specify recipients and the
-initial Subject field, respectively.
-
-OTHER-HEADERS is an alist specifying additional header fields.
-Elements look like (HEADER . VALUE) where both HEADER and VALUE
-are strings.
-
-Any additional arguments are IGNORED.
-
-(fn &optional TO SUBJECT OTHER-HEADERS &rest IGNORED)")
-(autoload 'mh-send-letter "mh-comp"
-"Save draft and send message.
-
-When you are all through editing a message, you send it with this
-command. You can give a prefix argument ARG to monitor the first stage
-of the delivery; this output can be found in a buffer called \"*MH-E
-Mail Delivery*\".
-
-The hook `mh-before-send-letter-hook' is run at the beginning of
-this command. For example, if you want to check your spelling in
-your message before sending, add the function `ispell-message'.
-
-Unless `mh-insert-auto-fields' had previously been called
-manually, the function `mh-insert-auto-fields' is called to
-insert fields based upon the recipients. If fields are added, you
-are given a chance to see and to confirm these fields before the
-message is actually sent. You can do away with this confirmation
-by turning off the option `mh-auto-fields-prompt-flag'.
-
-In case the MH \"send\" program is installed under a different name,
-use `mh-send-prog' to tell MH-E the name.
-
-The hook `mh-annotate-msg-hook' is run after annotating the
-message and scan line.
-
-(fn &optional ARG)" t)
-(autoload 'mh-fully-kill-draft "mh-comp"
-"Quit editing and delete draft message.
-
-If for some reason you are not happy with the draft, you can use
-this command to kill the draft buffer and delete the draft
-message. Use the command \\[kill-buffer] if you don't want to
-delete the draft message." t)
-(register-definition-prefixes "mh-comp" '("mh-"))
-
-
-;;; Generated autoloads from mh-e/mh-e.el
-
-(push '(mh-e 8 6 -4) package--builtin-versions)
-(put 'mh-progs 'risky-local-variable t)
-(put 'mh-lib 'risky-local-variable t)
-(put 'mh-lib-progs 'risky-local-variable t)
-(autoload 'mh-version "mh-e"
-"Display version information about MH-E and the MH mail handling system." t)
-(register-definition-prefixes "mh-e" '("defcustom-mh" "defface-mh" "defgroup-mh" "mh-"))
-
-
-;;; Generated autoloads from mh-e/mh-folder.el
-
-(autoload 'mh-rmail "mh-folder"
-"Incorporate new mail with MH.
-Scan an MH folder if ARG is non-nil.
-
-This function is an entry point to MH-E, the Emacs interface to
-the MH mail system.
-
-(fn &optional ARG)" t)
-(autoload 'mh-nmail "mh-folder"
-"Check for new mail in inbox folder.
-Scan an MH folder if ARG is non-nil.
-
-This function is an entry point to MH-E, the Emacs interface to
-the MH mail system.
-
-(fn &optional ARG)" t)
-(autoload 'mh-folder-mode "mh-folder"
-"Major MH-E mode for \"editing\" an MH folder scan listing.
-\\<mh-folder-mode-map>
-You can show the message the cursor is pointing to, and step through
-the messages. Messages can be marked for deletion or refiling into
-another folder; these commands are executed all at once with a
-separate command.
-
-Options that control this mode can be changed with
-\\[customize-group]; specify the \"mh\" group. In particular, please
-see the `mh-scan-format-file' option if you wish to modify scan's
-format.
-
-When a folder is visited, the hook `mh-folder-mode-hook' is run.
-
-Ranges
-======
-Many commands that operate on individual messages, such as
-`mh-forward' or `mh-refile-msg' take a RANGE argument. This argument
-can be used in several ways.
-
-If you provide the prefix argument (\\[universal-argument]) to
-these commands, then you will be prompted for the message range.
-This can be any valid MH range which can include messages,
-sequences, and the abbreviations (described in the mh(1) man
-page):
-
-<num1>-<num2>
-    Indicates all messages in the range <num1> to <num2>, inclusive.
-    The range must be nonempty.
-
-<num>:N
-<num>:+N
-<num>:-N
-    Up to N messages beginning with (or ending with) message num. Num
-    may be any of the predefined symbols: first, prev, cur, next or
-    last.
-
-first:N
-prev:N
-next:N
-last:N
-    The first, previous, next or last messages, if they exist.
-
-all
-    All of the messages.
-
-For example, a range that shows all of these things is `1 2 3
-5-10 last:5 unseen'.
-
-If the option `transient-mark-mode' is set to t and you set a
-region in the MH-Folder buffer, then the MH-E command will
-perform the operation on all messages in that region.
-
-\\{mh-folder-mode-map}" t)
-(register-definition-prefixes "mh-folder" '("mh-"))
-
-
-;;; Generated autoloads from mh-e/mh-funcs.el
-
-(register-definition-prefixes "mh-funcs" '("mh-"))
-
-
-;;; Generated autoloads from mh-e/mh-identity.el
-
-(register-definition-prefixes "mh-identity" '("mh-"))
-
-
-;;; Generated autoloads from mh-e/mh-inc.el
-
-(register-definition-prefixes "mh-inc" '("mh-inc-spool-"))
-
-
-;;; Generated autoloads from mh-e/mh-junk.el
-
-(register-definition-prefixes "mh-junk" '("mh-"))
-
-
-;;; Generated autoloads from mh-e/mh-letter.el
-
-(register-definition-prefixes "mh-letter" '("mh-"))
-
-
-;;; Generated autoloads from mh-e/mh-limit.el
-
-(register-definition-prefixes "mh-limit" '("mh-"))
-
-
-;;; Generated autoloads from mh-e/mh-mime.el
-
-(register-definition-prefixes "mh-mime" '("mh-"))
-
-
-;;; Generated autoloads from mh-e/mh-print.el
-
-(register-definition-prefixes "mh-print" '("mh-p"))
-
-
-;;; Generated autoloads from mh-e/mh-scan.el
-
-(register-definition-prefixes "mh-scan" '("mh-"))
-
-
-;;; Generated autoloads from mh-e/mh-search.el
-
-(register-definition-prefixes "mh-search" '("mh-"))
-
-
-;;; Generated autoloads from mh-e/mh-seq.el
-
-(register-definition-prefixes "mh-seq" '("mh-"))
-
-
-;;; Generated autoloads from mh-e/mh-show.el
-
-(register-definition-prefixes "mh-show" '("mh-"))
-
-
-;;; Generated autoloads from mh-e/mh-speed.el
-
-(register-definition-prefixes "mh-speed" '("mh-"))
-
-
-;;; Generated autoloads from mh-e/mh-thread.el
-
-(register-definition-prefixes "mh-thread" '("mh-"))
-
-
-;;; Generated autoloads from mh-e/mh-tool-bar.el
-
-(register-definition-prefixes "mh-tool-bar" '("mh-tool-bar-"))
-
-
-;;; Generated autoloads from mh-e/mh-utils.el
-
-(register-definition-prefixes "mh-utils" '("mh-"))
-
-
-;;; Generated autoloads from mh-e/mh-xface.el
-
-(register-definition-prefixes "mh-xface" '("mh-"))
 
 
 ;;; Generated autoloads from textmodes/mhtml-mode.el
@@ -22483,15 +20124,7 @@ ARG defaults to 1.  When called interactively, ARG is the prefix
 numeric argument.
 
 (fn &optional ARG)" t)
-(autoload 'butterfly "misc"
-"Use butterflies to flip the desired bit on the drive platter.
-Open hands and let the delicate wings flap once.  The disturbance
-ripples outward, changing the flow of the eddy currents in the
-upper atmosphere.  These cause momentary pockets of higher-pressure
-air to form, which act as lenses that deflect incoming cosmic rays,
-focusing them to strike the drive platter and flip the desired bit.
-You can type \\`M-x butterfly C-M-c' to run it.  This is a permuted
-variation of `C-x M-c M-butterfly' from url `https://xkcd.com/378/'." t)
+(defvar-local list-dynamic-libraries--loaded-only-p)
 (autoload 'list-dynamic-libraries "misc"
 "Display a list of all dynamic libraries known to Emacs.
 (These are the libraries listed in `dynamic-library-alist'.)
@@ -22602,20 +20235,6 @@ you can later apply as a patch after reviewing the changes.
 
 (fn REGEXP TO-STRING &optional DELIMITED)" t)
 (register-definition-prefixes "misearch" '("misearch-unload-function" "multi-"))
-
-
-;;; Generated autoloads from progmodes/mixal-mode.el
-
-(push '(mixal-mode 0 4) package--builtin-versions)
-(autoload 'mixal-mode "mixal-mode"
-"Major mode for the mixal asm language.
-
-In addition to any hooks its parent mode `prog-mode' might have run,
-this mode runs the hook `mixal-mode-hook', as the final or penultimate
-step during initialization.
-
-\\{mixal-mode-map}" t)
-(register-definition-prefixes "mixal-mode" '("mixal-"))
 
 
 ;;; Generated autoloads from gnus/mm-archive.el
@@ -22808,61 +20427,6 @@ will be computed and used.
 (register-definition-prefixes "mode-local" '("def" "describe-mode-local-bindings" "fetch-overload" "get-mode-local-parent" "make-obsolete-overload" "mode-local-" "setq-mode-local" "with-mode-local" "xref-mode-local-"))
 
 
-;;; Generated autoloads from progmodes/modula2.el
-
-(defalias 'modula-2-mode 'm2-mode)
-(autoload 'm2-mode "modula2"
-"This is a mode intended to support program development in Modula-2.
-All control constructs of Modula-2 can be reached by typing C-c
-followed by the first character of the construct.
-\\<m2-mode-map>
-  \\[m2-begin] begin         \\[m2-case] case
-  \\[m2-definition] definition    \\[m2-else] else
-  \\[m2-for] for           \\[m2-header] header
-  \\[m2-if] if            \\[m2-module] module
-  \\[m2-loop] loop          \\[m2-or] or
-  \\[m2-procedure] procedure     Control-c Control-w with
-  \\[m2-record] record        \\[m2-stdio] stdio
-  \\[m2-type] type          \\[m2-until] until
-  \\[m2-var] var           \\[m2-while] while
-  \\[m2-export] export        \\[m2-import] import
-  \\[m2-begin-comment] begin-comment \\[m2-end-comment] end-comment
-  \\[suspend-emacs] suspend Emacs     \\[m2-toggle] toggle
-  \\[m2-compile] compile           \\[m2-next-error] next-error
-  \\[m2-link] link
-
-   `m2-indent' controls the number of spaces for each indentation.
-   `m2-compile-command' holds the command to compile a Modula-2 program.
-   `m2-link-command' holds the command to link a Modula-2 program.
-
-In addition to any hooks its parent mode `prog-mode' might have run,
-this mode runs the hook `m2-mode-hook', as the final or penultimate
-step during initialization." t)
-(register-definition-prefixes "modula2" '("m2-" "m3-font-lock-keywords"))
-
-
-;;; Generated autoloads from play/morse.el
-
-(autoload 'morse-region "morse"
-"Convert plain text in region to Morse code.
-See <https://en.wikipedia.org/wiki/Morse_code>.
-
-(fn BEG END)" t)
-(autoload 'unmorse-region "morse"
-"Convert Morse coded text in region to plain text.
-
-(fn BEG END)" t)
-(autoload 'nato-region "morse"
-"Convert plain text in region to NATO spelling alphabet.
-
-(fn BEG END)" t)
-(autoload 'denato-region "morse"
-"Convert NATO spelling alphabet text in region to plain text.
-
-(fn BEG END)" t)
-(register-definition-prefixes "morse" '("morse-code" "nato-alphabet"))
-
-
 ;;; Generated autoloads from mouse-copy.el
 
 (register-definition-prefixes "mouse-copy" '("mouse-"))
@@ -22920,13 +20484,6 @@ To test this function, evaluate:
 (register-definition-prefixes "mpc" '("mpc-"))
 
 
-;;; Generated autoloads from play/mpuz.el
-
-(autoload 'mpuz "mpuz"
-"Multiplication puzzle with GNU Emacs." t)
-(register-definition-prefixes "mpuz" '("mpuz-"))
-
-
 ;;; Generated autoloads from cedet/semantic/mru-bookmark.el
 
 (register-definition-prefixes "semantic/mru-bookmark" '("global-semantic-mru-bookmark-mode" "semantic-"))
@@ -22964,16 +20521,6 @@ disabled.
 
 (fn &optional ARG)" t)
 (register-definition-prefixes "msb" '("mouse-select-buffer" "msb"))
-
-
-;;; Generated autoloads from mail/mspools.el
-
-(autoload 'mspools-show "mspools"
-"Show the list of non-empty spool files in the *spools* buffer.
-Buffer is not displayed if SHOW is non-nil.
-
-(fn &optional NOSHOW)" t)
-(register-definition-prefixes "mspools" '("mspools-"))
 
 
 ;;; Generated autoloads from international/mule-diag.el
@@ -23473,9 +21020,6 @@ writes.  See `make-network-process' for details.
   `auth-source' when `:client-certificate' is not specified
   customize `network-stream-use-client-certificates' to t.
 
-:use-starttls-if-possible is a boolean that says to do opportunistic
-STARTTLS upgrades even if Emacs doesn't have built-in TLS functionality.
-
 :warn-unless-encrypted, if non-nil, warn the user if the connection
 isn't encrypted (i.e. STARTTLS failed).  Additionally, setting
 :return-list non-nil allows capturing any error response.
@@ -23504,63 +21048,6 @@ gnutls-boot (as returned by `gnutls-boot-parameters').
 (register-definition-prefixes "network-stream" '("network-stream-"))
 
 
-;;; Generated autoloads from net/newst-backend.el
-
-(autoload 'newsticker-running-p "newst-backend"
-"Check whether newsticker is running.
-Return t if newsticker is running, nil otherwise.  Newsticker is
-considered to be running if the newsticker timer list is not empty.")
-(autoload 'newsticker-start "newst-backend"
-"Start the newsticker.
-Start the timers for display and retrieval.  If the newsticker, i.e. the
-timers, are running already a warning message is printed unless
-DO-NOT-COMPLAIN-IF-RUNNING is not nil.
-Run `newsticker-start-hook' if newsticker was not running already.
-
-(fn &optional DO-NOT-COMPLAIN-IF-RUNNING)" t)
-(register-definition-prefixes "newst-backend" '("newsticker-"))
-
-
-;;; Generated autoloads from net/newst-plainview.el
-
-(autoload 'newsticker-plainview "newst-plainview"
-"Start newsticker plainview." t)
-(register-definition-prefixes "newst-plainview" '("newsticker-"))
-
-
-;;; Generated autoloads from net/newst-reader.el
-
-(autoload 'newsticker-show-news "newst-reader"
-"Start reading news.  You may want to bind this to a key." t)
-(register-definition-prefixes "newst-reader" '("newsticker-"))
-
-
-;;; Generated autoloads from net/newst-ticker.el
-
-(autoload 'newsticker-ticker-running-p "newst-ticker"
-"Check whether newsticker's actual ticker is running.
-Return t if ticker is running, nil otherwise.  Newsticker is
-considered to be running if the newsticker timer list is not
-empty.")
-(autoload 'newsticker-start-ticker "newst-ticker"
-"Start newsticker's ticker (but not the news retrieval).
-Start display timer for the actual ticker if wanted and not
-running already." t)
-(register-definition-prefixes "newst-ticker" '("newsticker-"))
-
-
-;;; Generated autoloads from net/newst-treeview.el
-
-(autoload 'newsticker-treeview "newst-treeview"
-"Start newsticker treeview." t)
-(register-definition-prefixes "newst-treeview" '("newsticker-"))
-
-
-;;; Generated autoloads from net/newsticker.el
-
-(register-definition-prefixes "newsticker" '("newsticker-version"))
-
-
 ;;; Generated autoloads from gnus/nnagent.el
 
 (register-definition-prefixes "nnagent" '("nnagent-"))
@@ -23569,11 +21056,6 @@ running already." t)
 ;;; Generated autoloads from gnus/nnatom.el
 
 (register-definition-prefixes "nnatom" '("nnatom-"))
-
-
-;;; Generated autoloads from gnus/nnbabyl.el
-
-(register-definition-prefixes "nnbabyl" '("nnbabyl-"))
 
 
 ;;; Generated autoloads from gnus/nndiary.el
@@ -24145,45 +21627,6 @@ ARG is the prefix argument received when calling interactively the function.
 (register-definition-prefixes "oc-natbib" '("org-cite-natbib-"))
 
 
-;;; Generated autoloads from progmodes/octave.el
-
- (add-to-list 'auto-mode-alist '("\\.m\\'" . octave-maybe-mode))
-(autoload 'octave-maybe-mode "octave"
-"Select `octave-mode' if the current buffer seems to hold Octave code.")
-(autoload 'octave-mode "octave"
-"Major mode for editing Octave code.
-
-Octave is a high-level language, primarily intended for numerical
-computations.  It provides a convenient command line interface
-for solving linear and nonlinear problems numerically.  Function
-definitions can also be stored in files and used in batch mode.
-
-See Info node `(octave-mode) Using Octave Mode' for more details.
-
-Key bindings:
-\\{octave-mode-map}
-
-In addition to any hooks its parent mode `prog-mode' might have run,
-this mode runs the hook `octave-mode-hook', as the final or
-penultimate step during initialization." t)
-(autoload 'inferior-octave "octave"
-"Run an inferior Octave process, I/O via `inferior-octave-buffer'.
-This buffer is put in Inferior Octave mode.  See `inferior-octave-mode'.
-
-Unless ARG is non-nil, switches to this buffer.
-
-The elements of the list `inferior-octave-startup-args' are sent as
-command line arguments to the inferior Octave process on startup.
-
-Additional commands to be executed on startup can be provided either in
-the file specified by `inferior-octave-startup-file' or by the default
-startup file, `~/.emacs-octave'.
-
-(fn &optional ARG)" t)
-(defalias 'run-octave 'inferior-octave)
-(register-definition-prefixes "octave" '("inferior-octave-" "octave-"))
-
-
 ;;; Generated autoloads from international/ogonek.el
 
 (register-definition-prefixes "ogonek" '("ogonek-"))
@@ -24202,11 +21645,6 @@ startup file, `~/.emacs-octave'.
 ;;; Generated autoloads from org/ol-bibtex.el
 
 (register-definition-prefixes "ol-bibtex" '("org-"))
-
-
-;;; Generated autoloads from org/ol-docview.el
-
-(register-definition-prefixes "ol-docview" '("org-docview-"))
 
 
 ;;; Generated autoloads from org/ol-doi.el
@@ -26344,11 +23782,6 @@ Turning on Perl mode runs the normal hook `perl-mode-hook'." t)
 (register-definition-prefixes "perl-mode" '("perl-"))
 
 
-;;; Generated autoloads from pgtk-dnd.el
-
-(register-definition-prefixes "pgtk-dnd" '("pgtk-dnd-"))
-
-
 ;;; Generated autoloads from progmodes/php-ts-mode.el
 
 (autoload 'php-ts-mode "php-ts-mode"
@@ -26588,19 +24021,6 @@ Called through `file-coding-system-alist', before the file is visited for real.
 (register-definition-prefixes "po" '("po-"))
 
 
-;;; Generated autoloads from play/pong.el
-
-(autoload 'pong "pong"
-"Play pong and waste time.
-This is an implementation of the classical game pong.
-Move left and right bats and try to bounce the ball to your opponent.
-
-pong-mode keybindings:\\<pong-mode-map>
-
-\\{pong-mode-map}" t)
-(register-definition-prefixes "pong" '("pong-"))
-
-
 ;;; Generated autoloads from net/pop3.el
 
 (autoload 'pop3-movemail "pop3"
@@ -26674,481 +24094,6 @@ the bounds of a region containing Lisp code to pretty-print.
 
 (fn SEXP &optional END)")
 (register-definition-prefixes "pp" '("pp-"))
-
-
-;;; Generated autoloads from printing.el
-
-(autoload 'pr-interface "printing"
-"Activate the printing interface buffer.
-
-If BUFFER is nil, the current buffer is used for printing.
-
-For more information, type \\[pr-interface-help].
-
-(fn &optional BUFFER)" t)
-(autoload 'pr-ps-directory-preview "printing"
-"Preview directory using ghostview.
-
-Interactively, the command prompts for N-UP printing number, a directory, a
-file name regexp for matching and, when you use a prefix argument (\\[universal-argument]), the
-command prompts the user for a file name, and saves the PostScript image in
-that file instead of saving it in a temporary file.
-
-Noninteractively, if N-UP is nil, prompts for N-UP printing number.  If DIR is
-nil, prompts for DIRectory.  If FILE-REGEXP is nil, prompts for
-FILE(name)-REGEXP.  The argument FILENAME is treated as follows: if it's nil,
-save the image in a temporary file.  If FILENAME is a string, save the
-PostScript image in a file with that name.  If FILENAME is t, prompts for a
-file name.
-
-See also documentation for `pr-list-directory'.
-
-(fn N-UP DIR FILE-REGEXP &optional FILENAME)" t)
-(autoload 'pr-ps-directory-using-ghostscript "printing"
-"Print directory using PostScript through ghostscript.
-
-Interactively, the command prompts for N-UP printing number, a directory, a
-file name regexp for matching and, when you use a prefix argument (\\[universal-argument]), the
-command prompts the user for a file name, and saves the PostScript image in
-that file instead of saving it in a temporary file.
-
-Noninteractively, if N-UP is nil, prompts for N-UP printing number.  If DIR is
-nil, prompts for DIRectory.  If FILE-REGEXP is nil, prompts for
-FILE(name)-REGEXP.  The argument FILENAME is treated as follows: if it's nil,
-save the image in a temporary file.  If FILENAME is a string, save the
-PostScript image in a file with that name.  If FILENAME is t, prompts for a
-file name.
-
-See also documentation for `pr-list-directory'.
-
-(fn N-UP DIR FILE-REGEXP &optional FILENAME)" t)
-(autoload 'pr-ps-directory-print "printing"
-"Print directory using PostScript printer.
-
-Interactively, the command prompts for N-UP printing number, a directory, a
-file name regexp for matching and, when you use a prefix argument (\\[universal-argument]), the
-command prompts the user for a file name, and saves the PostScript image in
-that file instead of saving it in a temporary file.
-
-Noninteractively, if N-UP is nil, prompts for N-UP printing number.  If DIR is
-nil, prompts for DIRectory.  If FILE-REGEXP is nil, prompts for
-FILE(name)-REGEXP.  The argument FILENAME is treated as follows: if it's nil,
-save the image in a temporary file.  If FILENAME is a string, save the
-PostScript image in a file with that name.  If FILENAME is t, prompts for a
-file name.
-
-See also documentation for `pr-list-directory'.
-
-(fn N-UP DIR FILE-REGEXP &optional FILENAME)" t)
-(autoload 'pr-ps-directory-ps-print "printing"
-"Print directory using PostScript printer or through ghostscript.
-
-It depends on `pr-print-using-ghostscript'.
-
-Interactively, the command prompts for N-UP printing number, a directory, a
-file name regexp for matching and, when you use a prefix argument (\\[universal-argument]), the
-command prompts the user for a file name, and saves the PostScript image in
-that file instead of saving it in a temporary file.
-
-Noninteractively, if N-UP is nil, prompts for N-UP printing number.  If DIR is
-nil, prompts for DIRectory.  If FILE-REGEXP is nil, prompts for
-FILE(name)-REGEXP.  The argument FILENAME is treated as follows: if it's nil,
-save the image in a temporary file.  If FILENAME is a string, save the
-PostScript image in a file with that name.  If FILENAME is t, prompts for a
-file name.
-
-See also documentation for `pr-list-directory'.
-
-(fn N-UP DIR FILE-REGEXP &optional FILENAME)" t)
-(autoload 'pr-ps-buffer-preview "printing"
-"Preview buffer using ghostview.
-
-Interactively, the command prompts for N-UP printing number and, when you use a
-prefix argument (\\[universal-argument]), the command prompts the user for a file name, and saves
-the PostScript image in that file instead of saving it in a temporary file.
-
-Noninteractively, if N-UP is nil, prompts for N-UP printing number.  The
-argument FILENAME is treated as follows: if it's nil, save the image in a
-temporary file.  If FILENAME is a string, save the PostScript image in a file
-with that name.  If FILENAME is t, prompts for a file name.
-
-(fn N-UP &optional FILENAME)" t)
-(autoload 'pr-ps-buffer-using-ghostscript "printing"
-"Print buffer using PostScript through ghostscript.
-
-Interactively, the command prompts for N-UP printing number and, when you use a
-prefix argument (\\[universal-argument]), the command prompts the user for a file name, and saves
-the PostScript image in that file instead of sending it to the printer.
-
-Noninteractively, if N-UP is nil, prompts for N-UP printing number.  The
-argument FILENAME is treated as follows: if it's nil, send the image to the
-printer.  If FILENAME is a string, save the PostScript image in a file with
-that name.  If FILENAME is t, prompts for a file name.
-
-(fn N-UP &optional FILENAME)" t)
-(autoload 'pr-ps-buffer-print "printing"
-"Print buffer using PostScript printer.
-
-Interactively, the command prompts for N-UP printing number and, when you use a
-prefix argument (\\[universal-argument]), the command prompts the user for a file name, and saves
-the PostScript image in that file instead of sending it to the printer.
-
-Noninteractively, if N-UP is nil, prompts for N-UP printing number.  The
-argument FILENAME is treated as follows: if it's nil, send the image to the
-printer.  If FILENAME is a string, save the PostScript image in a file with
-that name.  If FILENAME is t, prompts for a file name.
-
-(fn N-UP &optional FILENAME)" t)
-(autoload 'pr-ps-buffer-ps-print "printing"
-"Print buffer using PostScript printer or through ghostscript.
-
-It depends on `pr-print-using-ghostscript'.
-
-Interactively, the command prompts for N-UP printing number and, when you use a
-prefix argument (\\[universal-argument]), the command prompts the user for a file name, and saves
-the PostScript image in that file instead of sending it to the printer.
-
-Noninteractively, if N-UP is nil, prompts for N-UP printing number.  The
-argument FILENAME is treated as follows: if it's nil, send the image to the
-printer.  If FILENAME is a string, save the PostScript image in a file with
-that name.  If FILENAME is t, prompts for a file name.
-
-(fn N-UP &optional FILENAME)" t)
-(autoload 'pr-ps-region-preview "printing"
-"Preview region using ghostview.
-
-See also `pr-ps-buffer-preview'.
-
-(fn N-UP &optional FILENAME)" t)
-(autoload 'pr-ps-region-using-ghostscript "printing"
-"Print region using PostScript through ghostscript.
-
-See also `pr-ps-buffer-using-ghostscript'.
-
-(fn N-UP &optional FILENAME)" t)
-(autoload 'pr-ps-region-print "printing"
-"Print region using PostScript printer.
-
-See also `pr-ps-buffer-print'.
-
-(fn N-UP &optional FILENAME)" t)
-(autoload 'pr-ps-region-ps-print "printing"
-"Print region using PostScript printer or through ghostscript.
-
-See also `pr-ps-buffer-ps-print'.
-
-(fn N-UP &optional FILENAME)" t)
-(autoload 'pr-ps-mode-preview "printing"
-"Preview major mode using ghostview.
-
-See also `pr-ps-buffer-preview'.
-
-(fn N-UP &optional FILENAME)" t)
-(autoload 'pr-ps-mode-using-ghostscript "printing"
-"Print major mode using PostScript through ghostscript.
-
-See also `pr-ps-buffer-using-ghostscript'.
-
-(fn N-UP &optional FILENAME)" t)
-(autoload 'pr-ps-mode-print "printing"
-"Print major mode using PostScript printer.
-
-See also `pr-ps-buffer-print'.
-
-(fn N-UP &optional FILENAME)" t)
-(autoload 'pr-ps-mode-ps-print "printing"
-"Print major mode using PostScript or through ghostscript.
-
-See also `pr-ps-buffer-ps-print'.
-
-(fn N-UP &optional FILENAME)" t)
-(autoload 'pr-printify-directory "printing"
-"Replace nonprinting characters in directory with printable representations.
-The printable representations use ^ (for ASCII control characters) or hex.
-The characters tab, linefeed, space, return and formfeed are not affected.
-
-Interactively, the command prompts for a directory and a file name regexp for
-matching.
-
-Noninteractively, if DIR is nil, prompts for DIRectory.  If FILE-REGEXP is nil,
-prompts for FILE(name)-REGEXP.
-
-See also documentation for `pr-list-directory'.
-
-(fn &optional DIR FILE-REGEXP)" t)
-(autoload 'pr-printify-buffer "printing"
-"Replace nonprinting characters in buffer with printable representations.
-The printable representations use ^ (for ASCII control characters) or hex.
-The characters tab, linefeed, space, return and formfeed are not affected." t)
-(autoload 'pr-printify-region "printing"
-"Replace nonprinting characters in region with printable representations.
-The printable representations use ^ (for ASCII control characters) or hex.
-The characters tab, linefeed, space, return and formfeed are not affected." t)
-(autoload 'pr-txt-directory "printing"
-"Print directory using text printer.
-
-Interactively, the command prompts for a directory and a file name regexp for
-matching.
-
-Noninteractively, if DIR is nil, prompts for DIRectory.  If FILE-REGEXP is nil,
-prompts for FILE(name)-REGEXP.
-
-See also documentation for `pr-list-directory'.
-
-(fn &optional DIR FILE-REGEXP)" t)
-(autoload 'pr-txt-buffer "printing"
-"Print buffer using text printer." t)
-(autoload 'pr-txt-region "printing"
-"Print region using text printer." t)
-(autoload 'pr-txt-mode "printing"
-"Print major mode using text printer." t)
-(autoload 'pr-despool-preview "printing"
-"Preview spooled PostScript.
-
-Interactively, when you use a prefix argument (\\[universal-argument]), the command prompts the
-user for a file name, and saves the spooled PostScript image in that file
-instead of saving it in a temporary file.
-
-Noninteractively, the argument FILENAME is treated as follows: if it is nil,
-save the image in a temporary file.  If FILENAME is a string, save the
-PostScript image in a file with that name.
-
-(fn &optional FILENAME)" t)
-(autoload 'pr-despool-using-ghostscript "printing"
-"Print spooled PostScript using ghostscript.
-
-Interactively, when you use a prefix argument (\\[universal-argument]), the command prompts the
-user for a file name, and saves the spooled PostScript image in that file
-instead of sending it to the printer.
-
-Noninteractively, the argument FILENAME is treated as follows: if it is nil,
-send the image to the printer.  If FILENAME is a string, save the PostScript
-image in a file with that name.
-
-(fn &optional FILENAME)" t)
-(autoload 'pr-despool-print "printing"
-"Send the spooled PostScript to the printer.
-
-Interactively, when you use a prefix argument (\\[universal-argument]), the command prompts the
-user for a file name, and saves the spooled PostScript image in that file
-instead of sending it to the printer.
-
-Noninteractively, the argument FILENAME is treated as follows: if it is nil,
-send the image to the printer.  If FILENAME is a string, save the PostScript
-image in a file with that name.
-
-(fn &optional FILENAME)" t)
-(autoload 'pr-despool-ps-print "printing"
-"Send the spooled PostScript to the printer or use ghostscript to print it.
-
-Interactively, when you use a prefix argument (\\[universal-argument]), the command prompts the
-user for a file name, and saves the spooled PostScript image in that file
-instead of sending it to the printer.
-
-Noninteractively, the argument FILENAME is treated as follows: if it is nil,
-send the image to the printer.  If FILENAME is a string, save the PostScript
-image in a file with that name.
-
-(fn &optional FILENAME)" t)
-(autoload 'pr-ps-file-preview "printing"
-"Preview PostScript file FILENAME.
-
-(fn FILENAME)" t)
-(autoload 'pr-ps-file-up-preview "printing"
-"Preview PostScript file FILENAME.
-
-(fn N-UP IFILENAME &optional OFILENAME)" t)
-(autoload 'pr-ps-file-using-ghostscript "printing"
-"Print PostScript file FILENAME using ghostscript.
-
-(fn FILENAME)" t)
-(autoload 'pr-ps-file-print "printing"
-"Print PostScript file FILENAME.
-
-(fn FILENAME)" t)
-(autoload 'pr-ps-file-ps-print "printing"
-"Send PostScript file FILENAME to printer or use ghostscript to print it.
-
-(fn FILENAME)" t)
-(autoload 'pr-ps-file-up-ps-print "printing"
-"Process a PostScript file IFILENAME and send it to printer.
-
-Interactively, the command prompts for N-UP printing number, for an input
-PostScript file IFILENAME and, when you use a prefix argument (\\[universal-argument]), the
-command prompts the user for an output PostScript file name OFILENAME, and
-saves the PostScript image in that file instead of sending it to the printer.
-
-Noninteractively, if N-UP is nil, prompts for N-UP printing number.  The
-argument IFILENAME is treated as follows: if it's t, prompts for an input
-PostScript file name; otherwise, it *must* be a string that it's an input
-PostScript file name.  The argument OFILENAME is treated as follows: if it's
-nil, send the image to the printer.  If OFILENAME is a string, save the
-PostScript image in a file with that name.  If OFILENAME is t, prompts for a
-file name.
-
-(fn N-UP IFILENAME &optional OFILENAME)" t)
-(autoload 'pr-toggle-file-duplex "printing"
-"Toggle duplex for PostScript file." t)
-(autoload 'pr-toggle-file-tumble "printing"
-"Toggle tumble for PostScript file.
-
-If tumble is off, produces a printing suitable for binding on the left or
-right.
-If tumble is on, produces a printing suitable for binding at the top or
-bottom." t)
-(autoload 'pr-toggle-file-landscape "printing"
-"Toggle landscape for PostScript file." t)
-(autoload 'pr-toggle-ghostscript "printing"
-"Toggle printing using ghostscript." t)
-(autoload 'pr-toggle-faces "printing"
-"Toggle printing with faces." t)
-(autoload 'pr-toggle-spool "printing"
-"Toggle spooling." t)
-(autoload 'pr-toggle-duplex "printing"
-"Toggle duplex." t)
-(autoload 'pr-toggle-tumble "printing"
-"Toggle tumble.
-
-If tumble is off, produces a printing suitable for binding on the left or
-right.
-If tumble is on, produces a printing suitable for binding at the top or
-bottom." t)
-(autoload 'pr-toggle-landscape "printing"
-"Toggle landscape." t)
-(autoload 'pr-toggle-upside-down "printing"
-"Toggle upside-down." t)
-(autoload 'pr-toggle-line "printing"
-"Toggle line number." t)
-(autoload 'pr-toggle-zebra "printing"
-"Toggle zebra stripes." t)
-(autoload 'pr-toggle-header "printing"
-"Toggle printing header." t)
-(autoload 'pr-toggle-header-frame "printing"
-"Toggle printing header frame." t)
-(autoload 'pr-toggle-lock "printing"
-"Toggle menu lock." t)
-(autoload 'pr-toggle-region "printing"
-"Toggle whether the region is automagically detected." t)
-(autoload 'pr-toggle-mode "printing"
-"Toggle auto mode." t)
-(autoload 'pr-customize "printing"
-"Customization of the `printing' group.
-
-(fn &rest IGNORE)" t)
-(autoload 'lpr-customize "printing"
-"Customization of the `lpr' group.
-
-(fn &rest IGNORE)" t)
-(autoload 'pr-help "printing"
-"Help for the printing package.
-
-(fn &rest IGNORE)" t)
-(autoload 'pr-ps-name "printing"
-"Interactively select a PostScript printer." t)
-(autoload 'pr-txt-name "printing"
-"Interactively select a text printer." t)
-(autoload 'pr-ps-utility "printing"
-"Interactively select a PostScript utility." t)
-(autoload 'pr-show-ps-setup "printing"
-"Show current ps-print settings.
-
-(fn &rest IGNORE)" t)
-(autoload 'pr-show-pr-setup "printing"
-"Show current printing settings.
-
-(fn &rest IGNORE)" t)
-(autoload 'pr-show-lpr-setup "printing"
-"Show current lpr settings.
-
-(fn &rest IGNORE)" t)
-(autoload 'pr-ps-fast-fire "printing"
-"Fast fire function for PostScript printing.
-
-If a region is active, the region will be printed instead of the whole buffer.
-Also if the current major-mode is defined in `pr-mode-alist', the settings in
-`pr-mode-alist' will be used, that is, the current buffer or region will be
-printed using `pr-ps-mode-ps-print'.
-
-
-Interactively, you have the following situations:
-
-   \\[pr-ps-fast-fire]
-      The command prompts the user for a N-UP value and printing will
-      immediately be done using the current active printer.
-
-   \\[universal-argument]   \\[pr-ps-fast-fire]
-   \\[universal-argument] 0 \\[pr-ps-fast-fire]
-      The command prompts the user for a N-UP value and also for a current
-      PostScript printer, then printing will immediately be done using the new
-      current active printer.
-
-   \\[universal-argument] 1 \\[pr-ps-fast-fire]
-      The command prompts the user for a N-UP value and also for a file name,
-      and saves the PostScript image in that file instead of sending it to the
-      printer.
-
-   \\[universal-argument] 2 \\[pr-ps-fast-fire]
-      The command prompts the user for a N-UP value, then for a current
-      PostScript printer and, finally, for a file name.  Then change the active
-      printer to that chosen by user and saves the PostScript image in
-      that file instead of sending it to the printer.
-
-
-Noninteractively, the argument N-UP should be a positive integer greater than
-zero and the argument SELECT is treated as follows:
-
-   If it's nil, send the image to the printer.
-
-   If it's a list or an integer lesser or equal to zero, the command prompts
-   the user for a current PostScript printer, then printing will immediately
-   be done using the new current active printer.
-
-   If it's an integer equal to 1, the command prompts the user for a file name
-   and saves the PostScript image in that file instead of sending it to the
-   printer.
-
-   If it's an integer greater or equal to 2, the command prompts the user for a
-   current PostScript printer and for a file name.  Then change the active
-   printer to that chosen by user and saves the PostScript image in that file
-   instead of sending it to the printer.
-
-   If it's a symbol which it's defined in `pr-ps-printer-alist', it's the new
-   active printer and printing will immediately be done using the new active
-   printer.
-
-   Otherwise, send the image to the printer.
-
-
-Note that this command always behaves as if `pr-auto-region' and `pr-auto-mode'
-are both set to t.
-
-(fn N-UP &optional SELECT)" t)
-(autoload 'pr-txt-fast-fire "printing"
-"Fast fire function for text printing.
-
-If a region is active, the region will be printed instead of the whole buffer.
-Also if the current major-mode is defined in `pr-mode-alist', the settings in
-`pr-mode-alist' will be used, that is, the current buffer or region will be
-printed using `pr-txt-mode'.
-
-Interactively, when you use a prefix argument (\\[universal-argument]), the command prompts the
-user for a new active text printer.
-
-Noninteractively, the argument SELECT-PRINTER is treated as follows:
-
-   If it's nil, the printing is sent to the current active text printer.
-
-   If it's a symbol which it's defined in `pr-txt-printer-alist', it's the new
-   active printer and printing will immediately be done using the new active
-   printer.
-
-   If it's non-nil, the command prompts the user for a new active text printer.
-
-Note that this command always behaves as if `pr-auto-region' and `pr-auto-mode'
-are both set to t.
-
-(fn &optional SELECT-PRINTER)" t)
-(register-definition-prefixes "printing" '("lpr-setup" "pr-"))
 
 
 ;;; Generated autoloads from proced.el
@@ -27561,51 +24506,6 @@ value is `non-remote', show the project name only for local files.")
 (register-definition-prefixes "ede/project-am" '("project-am-"))
 
 
-;;; Generated autoloads from progmodes/prolog.el
-
-(autoload 'prolog-mode "prolog"
-"Major mode for editing Prolog code.
-
-Blank lines and `%%...' separate paragraphs.  `%'s starts a comment
-line and comments can also be enclosed in /* ... */.
-
-If an optional argument SYSTEM is non-nil, set up mode for the given system.
-
-To find out what version of Prolog mode you are running, enter
-\\[prolog-mode-version].
-
-Commands:
-\\{prolog-mode-map}
-
-In addition to any hooks its parent mode `prog-mode' might have run,
-this mode runs the hook `prolog-mode-hook', as the final or
-penultimate step during initialization." t)
-(autoload 'mercury-mode "prolog"
-"Major mode for editing Mercury programs.
-Actually this is just customized `prolog-mode'.
-
-In addition to any hooks its parent mode might have run, this mode
-runs the hook `mercury-mode-hook', as the final or penultimate step
-during initialization.
-
-\\{mercury-mode-map}" t)
-(autoload 'run-prolog "prolog"
-"Run an inferior Prolog process, input and output via buffer *prolog*.
-With prefix argument ARG, restart the Prolog process if running before.
-
-(fn ARG)" t)
-(register-definition-prefixes "prolog" '("mercury-mode-map" "prolog-"))
-
-
-;;; Generated autoloads from ps-bdf.el
-
-(defvar bdf-directory-list (if (memq system-type '(ms-dos windows-nt)) (list (expand-file-name "fonts/bdf" installation-directory)) '("/usr/local/share/emacs/fonts/bdf"))
-"List of directories to search for `BDF' font files.
-The default value is (\"/usr/local/share/emacs/fonts/bdf\").")
-(custom-autoload 'bdf-directory-list "ps-bdf" t)
-(register-definition-prefixes "ps-bdf" '("bdf-"))
-
-
 ;;; Generated autoloads from progmodes/ps-mode.el
 
 (push '(ps-mode 1 1 9) package--builtin-versions)
@@ -27647,180 +24547,6 @@ point to the corresponding spot in the PostScript window, if input
 to the interpreter was sent from that window.
 Typing \\<ps-run-mode-map>\\[ps-run-goto-error] when the cursor is at the number has the same effect." t)
 (register-definition-prefixes "ps-mode" '("ps-"))
-
-
-;;; Generated autoloads from ps-mule.el
-
-(register-definition-prefixes "ps-mule" '("ps-mule-"))
-
-
-;;; Generated autoloads from ps-print.el
-
-(defvar ps-page-dimensions-database (list (list 'a4 (/ (* 72 21.0) 2.54) (/ (* 72 29.7) 2.54) "A4") (list 'a3 (/ (* 72 29.7) 2.54) (/ (* 72 42.0) 2.54) "A3") (list 'letter (* 72 8.5) (* 72 11.0) "Letter") (list 'legal (* 72 8.5) (* 72 14.0) "Legal") (list 'letter-small (* 72 7.68) (* 72 10.16) "LetterSmall") (list 'tabloid (* 72 11.0) (* 72 17.0) "Tabloid") (list 'ledger (* 72 17.0) (* 72 11.0) "Ledger") (list 'statement (* 72 5.5) (* 72 8.5) "Statement") (list 'executive (* 72 7.5) (* 72 10.0) "Executive") (list 'a4small (* 72 7.47) (* 72 10.85) "A4Small") (list 'b4 (* 72 10.125) (* 72 14.33) "B4") (list 'b5 (* 72 7.16) (* 72 10.125) "B5") '(addresslarge 236.0 99.0 "AddressLarge") '(addresssmall 236.0 68.0 "AddressSmall") '(cuthanging13 90.0 222.0 "CutHanging13") '(cuthanging15 90.0 114.0 "CutHanging15") '(diskette 181.0 136.0 "Diskette") '(eurofilefolder 139.0 112.0 "EuropeanFilefolder") '(eurofoldernarrow 526.0 107.0 "EuroFolderNarrow") '(eurofolderwide 526.0 136.0 "EuroFolderWide") '(euronamebadge 189.0 108.0 "EuroNameBadge") '(euronamebadgelarge 223.0 136.0 "EuroNameBadgeLarge") '(filefolder 230.0 37.0 "FileFolder") '(jewelry 76.0 136.0 "Jewelry") '(mediabadge 180.0 136.0 "MediaBadge") '(multipurpose 126.0 68.0 "MultiPurpose") '(retaillabel 90.0 104.0 "RetailLabel") '(shipping 271.0 136.0 "Shipping") '(slide35mm 26.0 104.0 "Slide35mm") '(spine8mm 187.0 26.0 "Spine8mm") '(topcoated 425.19685 136.0 "TopCoatedPaper") '(topcoatedpaper 396.0 136.0 "TopcoatedPaper150") '(vhsface 205.0 127.0 "VHSFace") '(vhsspine 400.0 50.0 "VHSSpine") '(zipdisk 156.0 136.0 "ZipDisk"))
-"List associating a symbolic paper type to its width, height and doc media.
-See `ps-paper-type'.")
-(custom-autoload 'ps-page-dimensions-database "ps-print" t)
-(defvar ps-paper-type 'letter
-"Specify the size of paper to format for.
-Should be one of the paper types defined in `ps-page-dimensions-database', for
-example `letter', `legal' or `a4'.")
-(custom-autoload 'ps-paper-type "ps-print" t)
-(defvar ps-print-color-p t
-"Specify how buffer's text color is printed.
-
-Valid values are:
-
-   nil		Do not print colors.
-
-   t		Print colors.
-
-   black-white	Print colors on black/white printer.
-		See also `ps-black-white-faces'.
-
-Any other value is treated as t.")
-(custom-autoload 'ps-print-color-p "ps-print" t)
-(autoload 'ps-print-customize "ps-print"
-"Customization of ps-print group." t)
-(autoload 'ps-print-buffer "ps-print"
-"Generate and print a PostScript image of the buffer.
-
-Interactively, when you use a prefix argument (\\[universal-argument]), the command prompts the
-user for a file name, and saves the PostScript image in that file instead of
-sending it to the printer.
-
-Noninteractively, the argument FILENAME is treated as follows: if it is nil,
-send the image to the printer.  If FILENAME is a string, save the PostScript
-image in a file with that name.
-
-(fn &optional FILENAME)" t)
-(autoload 'ps-print-buffer-with-faces "ps-print"
-"Generate and print a PostScript image of the buffer.
-Like `ps-print-buffer', but includes font, color, and underline information in
-the generated image.  This command works only if you are using a window system,
-so it has a way to determine color values.
-
-(fn &optional FILENAME)" t)
-(autoload 'ps-print-region "ps-print"
-"Generate and print a PostScript image of the region.
-Like `ps-print-buffer', but prints just the current region.
-
-(fn FROM TO &optional FILENAME)" t)
-(autoload 'ps-print-region-with-faces "ps-print"
-"Generate and print a PostScript image of the region.
-Like `ps-print-region', but includes font, color, and underline information in
-the generated image.  This command works only if you are using a window system,
-so it has a way to determine color values.
-
-(fn FROM TO &optional FILENAME)" t)
-(autoload 'ps-spool-buffer "ps-print"
-"Generate and spool a PostScript image of the buffer.
-Like `ps-print-buffer' except that the PostScript image is saved in a local
-buffer to be sent to the printer later.
-
-Use the command `ps-despool' to send the spooled images to the printer." t)
-(autoload 'ps-spool-buffer-with-faces "ps-print"
-"Generate and spool a PostScript image of the buffer.
-Like the command `ps-spool-buffer', but includes font, color, and underline
-information in the generated image.  This command works only if you are using
-a window system, so it has a way to determine color values.
-
-Use the command `ps-despool' to send the spooled images to the printer." t)
-(autoload 'ps-spool-region "ps-print"
-"Generate a PostScript image of the region and spool locally.
-Like `ps-spool-buffer', but spools just the current region.
-
-Use the command `ps-despool' to send the spooled images to the printer.
-
-(fn FROM TO)" t)
-(autoload 'ps-spool-region-with-faces "ps-print"
-"Generate a PostScript image of the region and spool locally.
-Like `ps-spool-region', but includes font, color, and underline information in
-the generated image.  This command works only if you are using a window system,
-so it has a way to determine color values.
-
-Use the command `ps-despool' to send the spooled images to the printer.
-
-(fn FROM TO)" t)
-(autoload 'ps-despool "ps-print"
-"Send the spooled PostScript to the printer.
-
-Interactively, when you use a prefix argument (\\[universal-argument]), the command prompts the
-user for a file name, and saves the spooled PostScript image in that file
-instead of sending it to the printer.
-
-Noninteractively, the argument FILENAME is treated as follows: if it is nil,
-send the image to the printer.  If FILENAME is a string, save the PostScript
-image in a file with that name.
-
-(fn &optional FILENAME)" t)
-(autoload 'ps-line-lengths "ps-print"
-"Display the correspondence between a line length and a font size.
-Done using the current ps-print setup.
-Try: pr -t file | awk \\='{printf \"%3d %s
-\", length($0), $0}\\=' | sort -r | head" t)
-(autoload 'ps-nb-pages-buffer "ps-print"
-"Display number of pages to print this buffer, for various font heights.
-The table depends on the current ps-print setup.
-
-(fn NB-LINES)" t)
-(autoload 'ps-nb-pages-region "ps-print"
-"Display number of pages to print the region, for various font heights.
-The table depends on the current ps-print setup.
-
-(fn NB-LINES)" t)
-(autoload 'ps-setup "ps-print"
-"Return the current PostScript-generation setup.")
-(autoload 'ps-extend-face-list "ps-print"
-"Extend face in ALIST-SYM.
-
-If optional MERGE-P is non-nil, extensions in FACE-EXTENSION-LIST are merged
-with face extension in ALIST-SYM; otherwise, overrides.
-
-If optional ALIST-SYM is nil, `ps-print-face-extension-alist' is used;
-otherwise, it should be an alist symbol.
-
-The elements in FACE-EXTENSION-LIST are like those for `ps-extend-face'.
-
-See `ps-extend-face' for documentation.
-
-(fn FACE-EXTENSION-LIST &optional MERGE-P ALIST-SYM)")
-(autoload 'ps-extend-face "ps-print"
-"Extend face in ALIST-SYM.
-
-If optional MERGE-P is non-nil, extensions in FACE-EXTENSION list are merged
-with face extensions in ALIST-SYM; otherwise, overrides.
-
-If optional ALIST-SYM is nil, `ps-print-face-extension-alist' is used;
-otherwise, it should be an alist symbol.
-
-The elements of FACE-EXTENSION list have the form:
-
-   (FACE-NAME FOREGROUND BACKGROUND EXTENSION...)
-
-FACE-NAME is a face name symbol.
-
-FOREGROUND and BACKGROUND may be nil or a string that denotes the
-foreground and background colors respectively.
-
-EXTENSION is one of the following symbols:
-   bold      - use bold font.
-   italic    - use italic font.
-   underline - put a line under text.
-   strikeout - like underline, but the line is in middle of text.
-   overline  - like underline, but the line is over the text.
-   shadow    - text will have a shadow.
-   box       - text will be surrounded by a box.
-   outline   - print characters as hollow outlines.
-
-If EXTENSION is any other symbol, it is ignored.
-
-(fn FACE-EXTENSION &optional MERGE-P ALIST-SYM)")
-(register-definition-prefixes "ps-print" '("ps-"))
-
-
-;;; Generated autoloads from ps-samp.el
-
-(register-definition-prefixes "ps-samp" '("ps-"))
 
 
 ;;; Generated autoloads from pulse.el
@@ -28201,54 +24927,6 @@ of each directory.
 (register-definition-prefixes "range" '("range-"))
 
 
-;;; Generated autoloads from net/rcirc.el
-
-(autoload 'rcirc "rcirc"
-"Connect to all servers in `rcirc-server-alist'.
-
-Do not connect to a server if it is already connected.
-
-If ARG is non-nil, instead prompt for connection parameters.
-
-(fn ARG)" t)
-(defalias 'irc 'rcirc)
-(autoload 'rcirc-connect "rcirc"
-"Connect to SERVER.
-The arguments PORT, NICK, USER-NAME, FULL-NAME, PASSWORD,
-ENCRYPTION, CERTFP, SERVER-ALIAS are interpreted as in
-`rcirc-server-alist'.  STARTUP-CHANNELS is a list of channels
-that are joined after authentication.
-
-(fn SERVER &optional PORT NICK USER-NAME FULL-NAME STARTUP-CHANNELS PASSWORD ENCRYPTION SERVER-ALIAS CERTFP)")
-(defvar rcirc-track-minor-mode nil
-"Non-nil if Rcirc-Track minor mode is enabled.
-See the `rcirc-track-minor-mode' command
-for a description of this minor mode.
-Setting this variable directly does not take effect;
-either customize it (see the info node `Easy Customization')
-or call the function `rcirc-track-minor-mode'.")
-(custom-autoload 'rcirc-track-minor-mode "rcirc" nil)
-(autoload 'rcirc-track-minor-mode "rcirc"
-"Global minor mode for tracking activity in rcirc buffers.
-
-This is a global minor mode.  If called interactively, toggle the
-`Rcirc-Track minor mode' mode.  If the prefix argument is positive,
-enable the mode, and if it is zero or negative, disable the mode.
-
-If called from Lisp, toggle the mode if ARG is `toggle'.  Enable the
-mode if ARG is nil, omitted, or is a positive number.  Disable the mode
-if ARG is a negative number.
-
-To check whether the minor mode is enabled in the current buffer,
-evaluate `(default-value \\='rcirc-track-minor-mode)'.
-
-The mode's hook is called both when the mode is enabled and when it is
-disabled.
-
-(fn &optional ARG)" t)
-(register-definition-prefixes "rcirc" '("rcirc-" "with-rcirc-"))
-
-
 ;;; Generated autoloads from emacs-lisp/re-builder.el
 
 (defalias 'regexp-builder 're-builder)
@@ -28467,13 +25145,13 @@ disabled.
 
 ;;; Generated autoloads from progmodes/refactor.el
 
-(push '(refactor 0 1 1) package--builtin-versions)
+(push '(refactor 0 1 2) package--builtin-versions)
 (autoload 'refactor "refactor"
 "Find refactoring actions between BEG and END, and offer to run them.
 
 If RKIND, a symbol, is non-nil, restrict search to actions of that kind
-and its sub-kinds; interactively with a prefix arg, choose from
-`refactor-kinds'.
+and its sub-kinds; interactively with a prefix arg, choose from the
+kinds active in the current buffer.
 
 Interactively, BEG and END default to automatically calculated bounds
 and a prefix argument prompts for KIND.  If invoked by a mouse event,
@@ -29030,411 +25708,6 @@ Intended to be used in `ring-bell-function'.")
 "Indicate ringing the bell by flashing the echo area.
 Intended to be used in `ring-bell-function'.")
 (register-definition-prefixes "ring-bell-fns" '("flash-face-"))
-
-
-;;; Generated autoloads from mail/rmail.el
-
-(defvar rmail-file-name "~/RMAIL"
-"Name of user's primary mail file.")
-(custom-autoload 'rmail-file-name "rmail" t)
-(defcustom rmail-spool-directory (cond ((file-exists-p "/var/mail") "/var/mail/") ((file-exists-p "/var/spool/mail") "/var/spool/mail/") ((memq system-type '(hpux usg-unix-v)) "/usr/mail/") (t "/usr/spool/mail/"))
-"Name of directory used by system mailer for delivering new mail.
-Its name should end with a slash." :initialize #'custom-initialize-delay :type 'directory :group 'rmail)
-(custom-autoload 'rmail-spool-directory "rmail" t)
-(autoload 'rmail-movemail-variant-p "rmail"
-"Return t if the current movemail variant is any of VARIANTS.
-Currently known variants are `emacs' and `mailutils'.
-
-(fn &rest VARIANTS)")
-(defvar rmail-user-mail-address-regexp nil
-"Regexp matching user mail addresses.
-If non-nil, this variable is used to identify the correspondent
-when receiving new mail.  If it matches the address of the sender,
-the recipient is taken as correspondent of a mail.
-If nil (default value), your `user-login-name' and `user-mail-address'
-are used to exclude yourself as correspondent.
-
-Usually you don't have to set this variable, except if you collect mails
-sent by you under different user names.
-Then it should be a regexp matching your mail addresses.
-
-Setting this variable has an effect only before reading a mail.")
-(custom-autoload 'rmail-user-mail-address-regexp "rmail" t)
-(defvar rmail-ignored-headers (concat "^via:\\|^mail-from:\\|^origin:\\|^references:\\|^sender:" "\\|^status:\\|^received:\\|^x400-originator:\\|^x400-recipients:" "\\|^x400-received:\\|^x400-mts-identifier:\\|^x400-content-type:" "\\|^\\(resent-\\|\\)message-id:\\|^summary-line:\\|^resent-date:" "\\|^nntp-posting-host:\\|^path:\\|^x-char.*:\\|^x-face:\\|^face:" "\\|^x-mailer:\\|^delivered-to:\\|^lines:" "\\|^content-transfer-encoding:\\|^x-coding-system:" "\\|^return-path:\\|^errors-to:\\|^return-receipt-to:" "\\|^precedence:\\|^mime-version:" "\\|^list-owner:\\|^list-help:\\|^list-post:\\|^list-subscribe:" "\\|^list-id:\\|^list-unsubscribe:\\|^list-archive:" "\\|^content-length:\\|^nntp-posting-date:\\|^user-agent" "\\|^importance:\\|^envelope-to:\\|^delivery-date\\|^openpgp:" "\\|^mbox-line:\\|^cancel-lock:" "\\|^DomainKey-Signature:\\|^dkim-signature:" "\\|^ARC-.*:" "\\|^Received-SPF:" "\\|^Authentication-Results:" "\\|^resent-face:\\|^resent-x.*:\\|^resent-organization:\\|^resent-openpgp:" "\\|^x-.*:")
-"Regexp to match header fields that Rmail should normally hide.
-(See also `rmail-nonignored-headers', which overrides this regexp.)
-This variable is used for reformatting the message header,
-which normally happens once for each message,
-when you view the message for the first time in Rmail.
-To make a change in this variable take effect
-for a message that you have already viewed,
-go to that message and type \\[rmail-toggle-header] twice.")
-(custom-autoload 'rmail-ignored-headers "rmail" t)
-(defvar rmail-displayed-headers nil
-"Regexp to match Header fields that Rmail should display.
-If nil, display all header fields except those matched by
-`rmail-ignored-headers'.")
-(custom-autoload 'rmail-displayed-headers "rmail" t)
-(defvar rmail-retry-ignored-headers (concat "^x-authentication-warning:\\|^x-detected-operating-system:\\|" "^x-spam[-a-z]*:\\|^arc-.*:\\|" "^content-type:\\|^content-transfer-encoding:\\|" "^mime-version:\\|^message-id:\\|^x-google-smtp-source:\\|" "^x-received:\\|^received-spf:\\|" "^authentication-results:\\|^dkim-signature:")
-"Headers that should be stripped when retrying a failed message.")
-(custom-autoload 'rmail-retry-ignored-headers "rmail" t)
-(defvar rmail-highlighted-headers "^From:\\|^Subject:"
-"Regexp to match Header fields that Rmail should normally highlight.
-A value of nil means don't highlight.  Uses the face `rmail-highlight'.")
-(custom-autoload 'rmail-highlighted-headers "rmail" t)
-(defvar rmail-primary-inbox-list nil
-"List of files that are inboxes for your primary mail file `rmail-file-name'.
-If this is nil, uses the environment variable MAIL.  If that is
-unset, uses a file named by the function `user-login-name' in the
-directory `rmail-spool-directory' (whose value depends on the
-operating system).  For example, \"/var/mail/USER\".")
-(custom-autoload 'rmail-primary-inbox-list "rmail" t)
-(defvar rmail-secondary-file-directory "~/"
-"Directory for additional secondary Rmail files.")
-(custom-autoload 'rmail-secondary-file-directory "rmail" t)
-(defvar rmail-secondary-file-regexp "\\.xmail\\'"
-"Regexp for which files are secondary Rmail files.")
-(custom-autoload 'rmail-secondary-file-regexp "rmail" t)
-(defvar rmail-mode-hook nil
-"List of functions to call when Rmail is invoked.")
-(defvar rmail-show-message-hook nil
-"List of functions to call when Rmail displays a message.")
-(custom-autoload 'rmail-show-message-hook "rmail" t)
-(defvar rmail-file-coding-system nil
-"Coding system used in RMAIL file.
-
-This is set to nil by default.")
-(defvar rmail-insert-mime-forwarded-message-function nil
-"Function to insert a message in MIME format so it can be forwarded.
-This function is called if `rmail-enable-mime' and
-`rmail-enable-mime-composing' are non-nil.
-It is called with one argument FORWARD-BUFFER, which is a
-buffer containing the message to forward.  The current buffer
-is the outgoing mail buffer.")
-(autoload 'rmail "rmail"
-"Read and edit incoming mail.
-Moves messages into file named by `rmail-file-name' and edits that
-file in RMAIL Mode.
-Type \\[describe-mode] once editing that file, for a list of RMAIL commands.
-
-May be called with file name as argument; then performs rmail editing on
-that file, but does not copy any new mail into the file.
-Interactively, if you supply a prefix argument, then you
-have a chance to specify a file name with the minibuffer.
-
-If `rmail-display-summary' is non-nil, make a summary for this RMAIL file.
-
-(fn &optional FILE-NAME-ARG)" t)
-(autoload 'rmail-mode "rmail"
-"Rmail Mode is used by \\<rmail-mode-map>\\[rmail] for editing Rmail files.
-All normal editing commands are turned off.
-Instead, these commands are available:
-
-\\[rmail-beginning-of-message]	Move point to front of this message.
-\\[rmail-end-of-message]	Move point to bottom of this message.
-\\[scroll-up]	Scroll to next screen of this message.
-\\[scroll-down]	Scroll to previous screen of this message.
-\\[rmail-next-undeleted-message]	Move to Next non-deleted message.
-\\[rmail-previous-undeleted-message]	Move to Previous non-deleted message.
-\\[rmail-next-message]	Move to Next message whether deleted or not.
-\\[rmail-previous-message]	Move to Previous message whether deleted or not.
-\\[rmail-first-message]	Move to the first message in Rmail file.
-\\[rmail-last-message]	Move to the last message in Rmail file.
-\\[rmail-show-message]	Jump to message specified by numeric position in file.
-\\[rmail-search]	Search for string and show message it is found in.
-\\[rmail-delete-forward]	Delete this message, move to next nondeleted.
-\\[rmail-delete-backward]	Delete this message, move to previous nondeleted.
-\\[rmail-undelete-previous-message]	Undelete message.  Tries current message, then earlier messages
-	till a deleted message is found.
-\\[rmail-edit-current-message]	Edit the current message.  \\[rmail-cease-edit] to return to Rmail.
-\\[rmail-epa-decrypt]	Decrypt the current message.
-\\[rmail-expunge]	Expunge deleted messages.
-\\[rmail-expunge-and-save]	Expunge and save the file.
-\\[rmail-quit]       Quit Rmail: expunge, save, then switch to another buffer.
-\\[save-buffer] Save without expunging.
-\\[rmail-get-new-mail]	Move new mail from system spool directory into this file.
-\\[rmail-mail]	Mail a message (same as \\[mail-other-window]).
-\\[rmail-continue]	Continue composing outgoing message started before.
-\\[rmail-reply]	Reply to this message.  Like \\[rmail-mail] but initializes some fields.
-\\[rmail-retry-failure]	Send this message again.  Used on a mailer failure message.
-\\[rmail-forward]	Forward this message to another user.
-\\[rmail-output]	Output (append) this message to another mail file.
-\\[rmail-output-as-seen]	Output (append) this message to file as it's displayed.
-\\[rmail-output-body-to-file]	Save message body to a file.  Default filename comes from Subject line.
-\\[rmail-input]	Input Rmail file.  Run Rmail on that file.
-\\[rmail-add-label]	Add label to message.  It will be displayed in the mode line.
-\\[rmail-kill-label]	Kill label.  Remove a label from current message.
-\\[rmail-next-labeled-message]   Move to Next message with specified label
-          (label defaults to last one specified).
-          Standard labels: filed, unseen, answered, forwarded, deleted.
-          Any other label is present only if you add it with \\[rmail-add-label].
-\\[rmail-previous-labeled-message]   Move to Previous message with specified label
-\\[rmail-summary]	Show headers buffer, with a one line summary of each message.
-\\[rmail-summary-by-labels]	Summarize only messages with particular label(s).
-\\[rmail-summary-by-recipients]   Summarize only messages with particular recipient(s).
-\\[rmail-summary-by-regexp]   Summarize only messages with particular regexp(s).
-\\[rmail-summary-by-topic]   Summarize only messages with subject line regexp(s).
-\\[rmail-toggle-header]	Toggle display of complete header." t)
-(autoload 'rmail-input "rmail"
-"Run Rmail on file FILENAME.
-
-(fn FILENAME)" t)
-(autoload 'rmail-set-remote-password "rmail"
-"Set PASSWORD to be used for retrieving mail from a POP or IMAP server.
-
-(fn PASSWORD)" t)
-(register-definition-prefixes "rmail" '("mail-" "rmail-"))
-
-
-;;; Generated autoloads from mail/rmail-spam-filter.el
-
-(register-definition-prefixes "rmail-spam-filter" '("rmail-" "rsf-"))
-
-
-;;; Generated autoloads from mail/rmailedit.el
-
-(autoload 'rmail-edit-current-message "rmailedit"
-"Edit the contents of this message." t)
-(register-definition-prefixes "rmailedit" '("rmail-"))
-
-
-;;; Generated autoloads from mail/rmailkwd.el
-
-(autoload 'rmail-add-label "rmailkwd"
-"Add LABEL to labels associated with current RMAIL message.
-Completes (see `rmail-read-label') over known labels when reading.
-LABEL may be a symbol or string.  Only one label is allowed.
-
-(fn LABEL)" t)
-(autoload 'rmail-kill-label "rmailkwd"
-"Remove LABEL from labels associated with current RMAIL message.
-Completes (see `rmail-read-label') over known labels when reading.
-LABEL may be a symbol or string.  Only one label is allowed.
-
-(fn LABEL)" t)
-(autoload 'rmail-read-label "rmailkwd"
-"Read a label with completion, prompting with PROMPT.
-Completions are chosen from `rmail-label-obarray'.  The default
-is `rmail-last-label', if that is non-nil.  Updates `rmail-last-label'
-according to the choice made, and returns a symbol.
-
-(fn PROMPT)")
-(autoload 'rmail-previous-labeled-message "rmailkwd"
-"Show previous message with one of the labels LABELS.
-LABELS should be a comma-separated list of label names.
-If LABELS is empty, the last set of labels specified is used.
-With prefix argument N moves backward N messages with these labels.
-
-(fn N LABELS)" t)
-(autoload 'rmail-next-labeled-message "rmailkwd"
-"Show next message with one of the labels LABELS.
-LABELS should be a comma-separated list of label names.
-If LABELS is empty, the last set of labels specified is used.
-With prefix argument N moves forward N messages with these labels.
-
-(fn N LABELS)" t)
-(register-definition-prefixes "rmailkwd" '("rmail-"))
-
-
-;;; Generated autoloads from mail/rmailmm.el
-
-(autoload 'rmail-mime "rmailmm"
-"Toggle the display of a MIME message.
-
-The actual behavior depends on the value of `rmail-enable-mime'.
-
-If `rmail-enable-mime' is non-nil (the default), this command toggles
-the display of a MIME message between decoded presentation form and
-raw data.  With optional prefix argument ARG, it toggles the display only
-of the MIME entity at point, if there is one.  The optional argument
-STATE forces a particular display state, rather than toggling.
-`raw' forces raw mode, any other non-nil value forces decoded mode.
-
-If `rmail-enable-mime' is nil, this creates a temporary \"*RMAIL*\"
-buffer holding a decoded copy of the message.  Inline content-types
-are handled according to `rmail-mime-media-type-handlers-alist'.
-By default, this displays text and multipart messages, and offers to
-download attachments as specified by `rmail-mime-attachment-dirs-alist'.
-The arguments ARG and STATE have no effect in this case.
-
-(fn &optional ARG STATE)" t)
-(register-definition-prefixes "rmailmm" '("rmail-"))
-
-
-;;; Generated autoloads from mail/rmailmsc.el
-
-(autoload 'set-rmail-inbox-list "rmailmsc"
-"Set the inbox list of the current RMAIL file to FILE-NAME.
-You can specify one file name, or several names separated by commas.
-If FILE-NAME is empty, remove any existing inbox list.
-
-This applies only to the current session.
-
-(fn FILE-NAME)" t)
-
-
-;;; Generated autoloads from mail/rmailout.el
-
-(put 'rmail-output-file-alist 'risky-local-variable t)
-(autoload 'rmail-output "rmailout"
-"Append this message to mail file FILE-NAME.
-Writes mbox format, unless FILE-NAME exists and is Babyl format, in which
-case it writes Babyl.
-
-Interactively, the default file name comes from `rmail-default-file',
-which is updated to the name you use in this command.  In all uses, if
-FILE-NAME is not absolute, it is expanded with the directory part of
-`rmail-default-file'.
-
-If a buffer is visiting FILE-NAME, adds the text to that buffer
-rather than saving the file directly.  If the buffer is an Rmail
-buffer, updates it accordingly.
-
-This command always outputs the complete message header, even if
-the header display is currently pruned.
-
-If `rmail-output-reset-deleted-flag' is non-nil, the message's
-deleted flag is reset in the message appended to the destination
-file.  Otherwise, the appended message will remain marked as
-deleted if it was deleted before invoking this command.
-
-Optional prefix argument COUNT (default 1) says to output that
-many consecutive messages, starting with the current one (ignoring
-deleted messages, unless `rmail-output-reset-deleted-flag' is
-non-nil).  If `rmail-delete-after-output' is non-nil, deletes
-messages after output.
-
-The optional third argument NOATTRIBUTE, if non-nil, says not to
-set the `filed' attribute, and not to display a \"Wrote file\"
-message (if writing a file directly).
-
-Set the optional fourth argument NOT-RMAIL non-nil if you call this
-from a non-Rmail buffer.  In this case, COUNT is ignored.
-
-(fn FILE-NAME &optional COUNT NOATTRIBUTE NOT-RMAIL)" t)
-(autoload 'rmail-output-as-seen "rmailout"
-"Append this message to mbox file named FILE-NAME.
-The details are as for `rmail-output', except that:
-  i) the header is output as currently seen
- ii) this function cannot write to Babyl files
-iii) an Rmail buffer cannot be visiting FILE-NAME
-
-Note that if NOT-RMAIL is non-nil, there is no difference between this
-function and `rmail-output'.  This argument may be removed in future,
-so you should call `rmail-output' directly in that case.
-
-(fn FILE-NAME &optional COUNT NOATTRIBUTE NOT-RMAIL)" t)
-(autoload 'rmail-output-body-to-file "rmailout"
-"Write this message body to the file FILE-NAME.
-Interactively, the default file name comes from either the message
-\"Subject\" header, or from `rmail-default-body-file'.  Updates the value
-of `rmail-default-body-file' accordingly.  In all uses, if FILE-NAME
-is not absolute, it is expanded with the directory part of
-`rmail-default-body-file'.
-
-Note that this overwrites FILE-NAME (after confirmation), rather
-than appending to it.  Deletes the message after writing if
-`rmail-delete-after-output' is non-nil.
-
-(fn FILE-NAME)" t)
-(register-definition-prefixes "rmailout" '("rmail-"))
-
-
-;;; Generated autoloads from mail/rmailsort.el
-
-(autoload 'rmail-sort-by-date "rmailsort"
-"Sort messages of current Rmail buffer by \"Date\" header.
-If prefix argument REVERSE is non-nil, sorts in reverse order.
-
-(fn REVERSE)" t)
-(autoload 'rmail-sort-by-subject "rmailsort"
-"Sort messages of current Rmail buffer by \"Subject\" header.
-Ignores any \"Re: \" prefix.  If prefix argument REVERSE is
-non-nil, sorts in reverse order.
-
-(fn REVERSE)" t)
-(autoload 'rmail-sort-by-author "rmailsort"
-"Sort messages of current Rmail buffer by author.
-This uses either the \"From\" or \"Sender\" header, downcased.
-If prefix argument REVERSE is non-nil, sorts in reverse order.
-
-(fn REVERSE)" t)
-(autoload 'rmail-sort-by-recipient "rmailsort"
-"Sort messages of current Rmail buffer by recipient.
-This uses either the \"To\" or \"Apparently-To\" header, downcased.
-If prefix argument REVERSE is non-nil, sorts in reverse order.
-
-(fn REVERSE)" t)
-(autoload 'rmail-sort-by-correspondent "rmailsort"
-"Sort messages of current Rmail buffer by other correspondent.
-This uses either the \"From\", \"Sender\", \"To\", or
-\"Apparently-To\" header, downcased.  Uses the first header not
-excluded by `mail-dont-reply-to-names'.  If prefix argument
-REVERSE is non-nil, sorts in reverse order.
-
-(fn REVERSE)" t)
-(autoload 'rmail-sort-by-lines "rmailsort"
-"Sort messages of current Rmail buffer by the number of lines.
-If prefix argument REVERSE is non-nil, sorts in reverse order.
-
-(fn REVERSE)" t)
-(autoload 'rmail-sort-by-labels "rmailsort"
-"Sort messages of current Rmail buffer by labels.
-LABELS is a comma-separated list of labels.  The order of these
-labels specifies the order of messages: messages with the first
-label come first, messages with the second label come second, and
-so on.  Messages that have none of these labels come last.
-If prefix argument REVERSE is non-nil, sorts in reverse order.
-
-(fn REVERSE LABELS)" t)
-(register-definition-prefixes "rmailsort" '("rmail-"))
-
-
-;;; Generated autoloads from mail/rmailsum.el
-
-(autoload 'rmail-summary "rmailsum"
-"Display a summary of all messages, one line per message." t)
-(autoload 'rmail-summary-by-thread "rmailsum"
-"Display a summary of messages in the same discussion thread as MSGNUM.
-Interactively, prompt for MSGNUM, defaulting to the current message.
-Threads are based on the \"Subject\", \"References\" and \"In-reply-to\"
-headers of the messages.
-
-(fn &optional MSGNUM)" t)
-(autoload 'rmail-summary-by-labels "rmailsum"
-"Display a summary of all messages with one or more LABELS.
-LABELS should be a string containing the desired labels, separated by commas.
-
-(fn LABELS)" t)
-(autoload 'rmail-summary-by-recipients "rmailsum"
-"Display a summary of all messages with the given RECIPIENTS.
-Normally checks the To, From and Cc fields of headers;
-but if PRIMARY-ONLY is non-nil (prefix arg given),
- only look in the To and From fields.
-RECIPIENTS is a regular expression.
-
-(fn RECIPIENTS &optional PRIMARY-ONLY)" t)
-(autoload 'rmail-summary-by-regexp "rmailsum"
-"Display a summary of all messages according to regexp REGEXP.
-If the regular expression is found in the header of the message
-(including in the date and other lines, as well as the subject line),
-Emacs will list the message in the summary.
-
-(fn REGEXP)" t)
-(autoload 'rmail-summary-by-topic "rmailsum"
-"Display a summary of all messages with the given SUBJECT.
-Normally checks just the Subject field of headers; but when prefix
-argument WHOLE-MESSAGE is non-nil, looks in the whole message.
-SUBJECT is a regular expression.
-
-(fn SUBJECT &optional WHOLE-MESSAGE)" t)
-(autoload 'rmail-summary-by-senders "rmailsum"
-"Display a summary of all messages whose \"From\" field matches SENDERS.
-SENDERS is a regular expression.  The default for SENDERS matches the
-sender of the current message.
-
-(fn SENDERS)" t)
-(register-definition-prefixes "rmailsum" '("rmail-"))
 
 
 ;;; Generated autoloads from nxml/rng-cmpct.el
@@ -30361,8 +26634,7 @@ the variable `mail-envelope-from', with `user-mail-address' as fallback.
 
 On most systems, specifying the envelope-from address is a
 privileged operation.  This variable affects sendmail and
-smtpmail -- if you use feedmail to send mail, see instead the
-variable `feedmail-deduce-envelope-from'.")
+smtpmail.")
 (custom-autoload 'mail-specify-envelope-from "sendmail" t)
 (defvar mail-self-blind nil
 "Non-nil means insert Bcc to self in messages to be sent.
@@ -31171,48 +27443,6 @@ Turning on Sieve mode runs `sieve-mode-hook'.
 (register-definition-prefixes "ede/simple" '("ede-simple-"))
 
 
-;;; Generated autoloads from progmodes/simula.el
-
-(autoload 'simula-mode "simula"
-"Major mode for editing SIMULA code.
-\\{simula-mode-map}
-Variables controlling indentation style:
- `simula-indent-level'
-    Indentation of SIMULA statements with respect to containing block.
- `simula-substatement-offset'
-    Extra indentation after DO, THEN, ELSE, WHEN and OTHERWISE.
- `simula-continued-statement-offset' 3
-    Extra indentation for lines not starting a statement or substatement,
-    e.g. a nested FOR-loop.  If value is a list, each line in a multiple-
-    line continued statement will have the car of the list extra indentation
-    with respect to the previous line of the statement.
- `simula-label-offset' -4711
-    Offset of SIMULA label lines relative to usual indentation.
- `simula-if-indent' (0 . 0)
-    Extra indentation of THEN and ELSE with respect to the starting IF.
-    Value is a cons cell, the car is extra THEN indentation and the cdr
-    extra ELSE indentation.  IF after ELSE is indented as the starting IF.
- `simula-inspect-indent' (0 . 0)
-    Extra indentation of WHEN and OTHERWISE with respect to the
-    corresponding INSPECT.  Value is a cons cell, the car is
-    extra WHEN indentation and the cdr extra OTHERWISE indentation.
- `simula-electric-indent' nil
-    If this variable is non-nil, `simula-indent-line'
-    will check the previous line to see if it has to be reindented.
- `simula-abbrev-keyword' `upcase'
-    Determine how SIMULA keywords will be expanded.  Value is one of
-    the symbols `upcase', `downcase', `capitalize', (as in) `abbrev-table',
-    or nil if they should not be changed.
- `simula-abbrev-stdproc' `abbrev-table'
-    Determine how standard SIMULA procedure and class names will be
-    expanded.  Value is one of the symbols `upcase', `downcase', `capitalize',
-    (as in) `abbrev-table', or nil if they should not be changed.
-
-Turning on SIMULA mode calls the value of the variable simula-mode-hook
-with no arguments, if that value is non-nil." t)
-(register-definition-prefixes "simula" '("simula-"))
-
-
 ;;; Generated autoloads from leim/quail/sisheng.el
 
 (register-definition-prefixes "quail/sisheng" '("quail-make-sisheng-rules" "sisheng-"))
@@ -31421,26 +27651,6 @@ interactively.  If there's no argument, do it at the current buffer.
 (register-definition-prefixes "smtpmail" '("smtpmail-"))
 
 
-;;; Generated autoloads from play/snake.el
-
-(autoload 'snake "snake"
-"Play the Snake game.
-Move the snake around without colliding with its tail or with the border.
-
-Eating dots causes the snake to get longer.
-
-Snake mode keybindings:
-   \\<snake-mode-map>
-\\[snake-start-game]	Starts a new game of Snake
-\\[snake-end-game]	Terminates the current game
-\\[snake-pause-game]	Pauses (or resumes) the current game
-\\[snake-move-left]	Makes the snake move left
-\\[snake-move-right]	Makes the snake move right
-\\[snake-move-up]	Makes the snake move up
-\\[snake-move-down]	Makes the snake move down" t)
-(register-definition-prefixes "snake" '("snake-"))
-
-
 ;;; Generated autoloads from net/snmp-mode.el
 
 (autoload 'snmp-mode "snmp-mode"
@@ -31616,80 +27826,6 @@ This function is suitable for execution in an init file.
 
 (fn &optional ARG)" t)
 (register-definition-prefixes "solar" '("calendar-" "diary-sunrise-sunset" "solar-"))
-
-
-;;; Generated autoloads from play/solitaire.el
-
-(autoload 'solitaire "solitaire"
-"Play Solitaire.
-
-To play Solitaire, type \\[solitaire].
-\\<solitaire-mode-map>
-Move around the board using the cursor keys.
-Move stones using \\[solitaire-move] followed by a direction key.
-Undo moves using \\[solitaire-undo].
-Check for possible moves using \\[solitaire-do-check].
-(The variable `solitaire-auto-eval' controls whether to automatically
-check after each move or undo.)
-
-What is Solitaire?
-
-I don't know who invented this game, but it seems to be rather old and
-its origin seems to be northern Africa.  Here's how to play:
-Initially, the board will look similar to this:
-
-	Le Solitaire
-	============
-
-		o   o   o
-
-		o   o   o
-
-	o   o   o   o   o   o   o
-
-	o   o   o   .   o   o   o
-
-	o   o   o   o   o   o   o
-
-		o   o   o
-
-		o   o   o
-
-Let's call the o's stones and the .'s holes.  One stone fits into one
-hole.  As you can see, all holes but one are occupied by stones.  The
-aim of the game is to get rid of all but one stone, leaving that last
-one in the middle of the board if you're cool.
-
-A stone can be moved if there is another stone next to it, and a hole
-after that one.  Thus there must be three fields in a row, either
-horizontally or vertically, up, down, left or right, which look like
-this:  o  o  .
-
-Then the first stone is moved to the hole, jumping over the second,
-which therefore is taken away.  The above thus `evaluates' to:  .  .  o
-
-That's all.  Here's the board after two moves:
-
-		o   o   o
-
-		.   o   o
-
-	o   o   .   o   o   o   o
-
-	o   .   o   o   o   o   o
-
-	o   o   o   o   o   o   o
-
-		o   o   o
-
-		o   o   o
-
-Pick your favorite shortcuts:
-
-\\{solitaire-mode-map}
-
-(fn ARG)" t)
-(register-definition-prefixes "solitaire" '("solitaire-"))
 
 
 ;;; Generated autoloads from cedet/semantic/sort.el
@@ -31975,15 +28111,6 @@ no such frame exists, create it.  If `speedbar-prefer-window' is
 non-nil, select the speedbar window; if no such window exists,
 create it." t)
 (register-definition-prefixes "speedbar" '("speedbar-"))
-
-
-;;; Generated autoloads from play/spook.el
-
-(autoload 'spook "spook"
-"Add that special touch of class to your outgoing mail." t)
-(autoload 'snarf-spooks "spook"
-"Return a vector containing the lines from `spook-phrases-file'.")
-(register-definition-prefixes "spook" '("spook-phrase"))
 
 
 ;;; Generated autoloads from progmodes/sql.el
@@ -32545,125 +28672,6 @@ Also see `string-edit'.
 (register-definition-prefixes "string-edit" '("string-edit-"))
 
 
-;;; Generated autoloads from strokes.el
-
-(autoload 'strokes-global-set-stroke "strokes"
-"Interactively give STROKE the global binding as COMMAND.
-Works just like `global-set-key', except for strokes.  COMMAND is
-a symbol naming an interactively-callable function.  STROKE is a
-list of sampled positions on the stroke grid as described in the
-documentation for the `strokes-define-stroke' function.
-
-See also `strokes-global-set-stroke-string'.
-
-(fn STROKE COMMAND)" t)
-(autoload 'strokes-read-stroke "strokes"
-"Read a simple stroke (interactively) and return the stroke.
-Optional PROMPT in minibuffer displays before and during stroke reading.
-This function will display the stroke interactively as it is being
-entered in the strokes buffer if the variable
-`strokes-use-strokes-buffer' is non-nil.
-Optional EVENT is acceptable as the starting event of the stroke.
-
-(fn &optional PROMPT EVENT)")
-(autoload 'strokes-read-complex-stroke "strokes"
-"Read a complex stroke (interactively) and return the stroke.
-Optional PROMPT in minibuffer displays before and during stroke reading.
-Note that a complex stroke allows the user to pen-up and pen-down.  This
-is implemented by allowing the user to paint with button 1 or button 2 and
-then complete the stroke with button 3.
-Optional EVENT is acceptable as the starting event of the stroke.
-
-(fn &optional PROMPT EVENT)")
-(autoload 'strokes-do-stroke "strokes"
-"Read a simple stroke from the user and then execute its command.
-This must be bound to a mouse event.
-
-(fn EVENT)" t)
-(autoload 'strokes-do-complex-stroke "strokes"
-"Read a complex stroke from the user and then execute its command.
-This must be bound to a mouse event.
-
-(fn EVENT)" t)
-(autoload 'strokes-describe-stroke "strokes"
-"Displays the command which STROKE maps to, reading STROKE interactively.
-
-(fn STROKE)" t)
-(autoload 'strokes-help "strokes"
-"Get instruction on using the Strokes package." t)
-(autoload 'strokes-load-user-strokes "strokes"
-"Load user-defined strokes from file named by `strokes-file'." t)
-(autoload 'strokes-list-strokes "strokes"
-"Pop up a buffer containing an alphabetical listing of strokes in STROKES-MAP.
-With CHRONOLOGICAL prefix arg (\\[universal-argument]) list strokes chronologically
-by command name.
-If STROKES-MAP is not given, `strokes-global-map' will be used instead.
-
-(fn &optional CHRONOLOGICAL STROKES-MAP)" t)
-(defvar strokes-mode nil
-"Non-nil if Strokes mode is enabled.
-See the `strokes-mode' command
-for a description of this minor mode.
-Setting this variable directly does not take effect;
-either customize it (see the info node `Easy Customization')
-or call the function `strokes-mode'.")
-(custom-autoload 'strokes-mode "strokes" nil)
-(autoload 'strokes-mode "strokes"
-"Toggle Strokes mode, a global minor mode.
-
-\\<strokes-mode-map>
-Strokes are pictographic mouse gestures which invoke commands.
-Strokes are invoked with \\[strokes-do-stroke].  You can define
-new strokes with \\[strokes-global-set-stroke].  See also
-\\[strokes-do-complex-stroke] for `complex' strokes.
-
-To use strokes for pictographic editing, such as Chinese/Japanese, use
-\\[strokes-compose-complex-stroke], which draws strokes and inserts them.
-Encode/decode your strokes with \\[strokes-encode-buffer],
-\\[strokes-decode-buffer].
-
-\\{strokes-mode-map}
-
-This is a global minor mode.  If called interactively, toggle the
-`Strokes mode' mode.  If the prefix argument is positive, enable the
-mode, and if it is zero or negative, disable the mode.
-
-If called from Lisp, toggle the mode if ARG is `toggle'.  Enable the
-mode if ARG is nil, omitted, or is a positive number.  Disable the mode
-if ARG is a negative number.
-
-To check whether the minor mode is enabled in the current buffer,
-evaluate `(default-value \\='strokes-mode)'.
-
-The mode's hook is called both when the mode is enabled and when it is
-disabled.
-
-(fn &optional ARG)" t)
-(autoload 'strokes-decode-buffer "strokes"
-"Decode stroke strings in BUFFER and display their corresponding glyphs.
-Optional BUFFER defaults to the current buffer.
-Optional FORCE non-nil will ignore the buffer's read-only status.
-
-(fn &optional BUFFER FORCE)" t)
-(autoload 'strokes-compose-complex-stroke "strokes"
-"Read a complex stroke and insert its glyph into the current buffer." t)
-(register-definition-prefixes "strokes" '("strokes-"))
-
-
-;;; Generated autoloads from play/studly.el
-
-(autoload 'studlify-region "studly"
-"Studlify-case the region.
-
-(fn BEGIN END)" t)
-(autoload 'studlify-word "studly"
-"Studlify-case the current word, or COUNT words if given an argument.
-
-(fn COUNT)" t)
-(autoload 'studlify-buffer "studly"
-"Studlify-case the current buffer." t)
-
-
 ;;; Generated autoloads from emacs-lisp/subr-x.el
 
 (defsubst string-join (strings &optional separator)
@@ -32994,12 +29002,6 @@ The region need not be active (and typically isn't when this
 function is called).  Also, the hook `sc-pre-hook' is run before,
 and `sc-post-hook' is run after the guts of this function.")
 (register-definition-prefixes "supercite" '("sc-"))
-
-
-;;; Generated autoloads from svg.el
-
-(push '(svg 1 1) package--builtin-versions)
-(register-definition-prefixes "svg" '("svg-"))
 
 
 ;;; Generated autoloads from cedet/semantic/symref.el
@@ -33970,27 +29972,6 @@ If BYTE-COMPILE is non-nil, byte compile each function after instrumenting.
 (autoload 'testcover-this-defun "testcover"
 "Start coverage on function under point." t)
 (register-definition-prefixes "testcover" '("testcover-"))
-
-
-;;; Generated autoloads from play/tetris.el
-
-(autoload 'tetris "tetris"
-"Play the Tetris game.
-Shapes drop from the top of the screen, and the user has to move and
-rotate the shape to fit in with those at the bottom of the screen so
-as to form complete rows.
-
-`tetris-mode' keybindings:
-\\<tetris-mode-map>
-\\[tetris-start-game]	Start a new game of Tetris
-\\[tetris-end-game]	Terminate the current game
-\\[tetris-pause-game]	Pause (or resume) the current game
-\\[tetris-move-left]	Move the shape one square to the left
-\\[tetris-move-right]	Move the shape one square to the right
-\\[tetris-rotate-prev]	Rotate the shape clockwise
-\\[tetris-rotate-next]	Rotate the shape anticlockwise
-\\[tetris-move-bottom]	Drop the shape to the bottom of the playing area" t)
-(register-definition-prefixes "tetris" '("tetris-"))
 
 
 ;;; Generated autoloads from textmodes/tex-mode.el
@@ -35518,11 +31499,6 @@ Run BODY." (declare (indent 0) (debug t)) `(let ((file-name-handler-alist (copy-
 (register-definition-prefixes "tramp-adb" '("tramp-"))
 
 
-;;; Generated autoloads from net/tramp-androidsu.el
-
-(register-definition-prefixes "tramp-androidsu" '("tramp-"))
-
-
 ;;; Generated autoloads from net/tramp-cache.el
 
 (register-definition-prefixes "tramp-cache" '("tramp-" "with-tramp-"))
@@ -36117,19 +32093,6 @@ which specify the range to operate on.
 (fn START END)" t)
 
 
-;;; Generated autoloads from mail/undigest.el
-
-(autoload 'undigestify-rmail-message "undigest"
-"Break up a digest message into its constituent messages.
-Leaves original message, deleted, before the undigestified messages." t)
-(autoload 'unforward-rmail-message "undigest"
-"Extract a forwarded message from the containing message.
-This puts the forwarded message into a separate rmail message following
-the containing message.  This command is only useful when messages are
-forwarded with `rmail-enable-mime-composing' set to nil." t)
-(register-definition-prefixes "undigest" '("rmail-"))
-
-
 ;;; Generated autoloads from leim/quail/uni-input.el
 
 (autoload 'ucs-input-activate "quail/uni-input"
@@ -36141,22 +32104,6 @@ While this input method is active, the variable
 
 (fn &optional ARG)")
 (register-definition-prefixes "quail/uni-input" '("ucs-input-"))
-
-
-;;; Generated autoloads from mail/unrmail.el
-
-(autoload 'batch-unrmail "unrmail"
-"Convert old-style Rmail Babyl files to mbox format.
-Specify the input Rmail Babyl file names as command line arguments.
-For each Rmail file, the corresponding output file name
-is made by adding `.mail' at the end.
-For example, invoke `emacs -batch -f batch-unrmail RMAIL'.")
-(autoload 'unrmail "unrmail"
-"Convert old-style Rmail Babyl file FILE to mbox format file TO-FILE.
-The variable `unrmail-mbox-format' controls which mbox format to use.
-
-(fn FILE TO-FILE)" t)
-(register-definition-prefixes "unrmail" '("unrmail-mbox-format"))
 
 
 ;;; Generated autoloads from emacs-lisp/unsafep.el
@@ -36470,18 +32417,6 @@ if it had been inserted from a file named URL.
 ;;; Generated autoloads from url/url-imap.el
 
 (register-definition-prefixes "url-imap" '("url-imap"))
-
-
-;;; Generated autoloads from url/url-irc.el
-
-(autoload 'url-irc "url-irc"
-"
-
-(fn URL)")
-(defconst url-ircs-default-port 6697
-"Default port for IRCS connections.")
-(defalias 'url-ircs 'url-irc)
-(register-definition-prefixes "url-irc" '("url-irc-"))
 
 
 ;;; Generated autoloads from url/url-ldap.el
@@ -38279,785 +34214,6 @@ For a description of possible values, see `vc-check-master-templates'.")
 (register-definition-prefixes "vcursor" '("vcursor-"))
 
 
-;;; Generated autoloads from progmodes/vera-mode.el
-
-(push '(vera-mode 2 28) package--builtin-versions)
- (add-to-list 'auto-mode-alist '("\\.vr[hi]?\\'" . vera-mode))
-(autoload 'vera-mode "vera-mode"
-"Major mode for editing Vera code.
-
-Usage:
-------
-
-  INDENTATION:  Typing `TAB' at the beginning of a line indents the line.
-    The amount of indentation is specified by option `vera-basic-offset'.
-    Indentation can be done for an entire region (`M-C-\\') or buffer (menu).
-    `TAB' always indents the line if option `vera-intelligent-tab' is nil.
-
-  WORD/COMMAND COMPLETION:  Typing `TAB' after a (not completed) word looks
-    for a word in the buffer or a Vera keyword that starts alike, inserts it
-    and adjusts case.  Re-typing `TAB' toggles through alternative word
-    completions.
-
-    Typing `TAB' after a non-word character inserts a tabulator stop (if not
-    at the beginning of a line).  `M-TAB' always inserts a tabulator stop.
-
-  COMMENTS:  `C-c C-c' comments out a region if not commented out, and
-    uncomments a region if already commented out.
-
-  HIGHLIGHTING (fontification):  Vera keywords, predefined types and
-    constants, function names, declaration names, directives, as well as
-    comments and strings are highlighted using different colors.
-
-  VERA VERSION:  OpenVera 1.4 and Vera version 6.2.8.
-
-
-Maintenance:
-------------
-
-To submit a bug report, use the corresponding menu entry within Vera Mode.
-Add a description of the problem and include a reproducible test case.
-
-Feel free to send questions and enhancement requests to <reto@gnu.org>.
-
-Official distribution is at
-URL `https://www.iis.ee.ethz.ch/~zimmi/emacs/vera-mode.html'
-
-
-                                                  The Vera Mode Maintainer
-                                               Reto Zimmermann <reto@gnu.org>
-
-Key bindings:
--------------
-
-\\{vera-mode-map}
-
-In addition to any hooks its parent mode `prog-mode' might have run,
-this mode runs the hook `vera-mode-hook', as the final or penultimate
-step during initialization." t)
-(register-definition-prefixes "vera-mode" '("vera-"))
-
-
-;;; Generated autoloads from progmodes/verilog-mode.el
-
-(push '(verilog-mode 2026 8 31 185049335) package--builtin-versions)
-(autoload 'verilog-mode "verilog-mode"
-"Major mode for editing Verilog code.
-\\<verilog-mode-map>
-See \\[describe-function] verilog-auto (\\[verilog-auto]) for details on how
-AUTOs can improve coding efficiency.
-
-Use \\[verilog-faq] for a pointer to frequently asked questions.
-
-NEWLINE, TAB indents for Verilog code.
-Delete converts tabs to spaces as it moves back.
-
-Supports highlighting.
-
-Turning on Verilog mode calls the value of the variable `verilog-mode-hook'
-with no args, if that value is non-nil.
-
-Variables controlling indentation/edit style:
-
- variable `verilog-indent-level'      (default 3)
-   Indentation of Verilog statements with respect to containing block.
- `verilog-indent-level-module'        (default 3)
-   Absolute indentation of Module level Verilog statements.
-   Set to 0 to get initial and always statements lined up
-   on the left side of your screen.
- `verilog-indent-level-declaration'   (default 3)
-   Indentation of declarations with respect to containing block.
-   Set to 0 to get them list right under containing block.
- `verilog-indent-level-behavioral'    (default 3)
-   Indentation of first begin in a task or function block
-   Set to 0 to get such code to lined up underneath the task or
-   function keyword.
- `verilog-indent-level-directive'     (default 1)
-   Indentation of \\=`ifdef/\\=`endif blocks.
- `verilog-indent-ignore-multiline-defines' (default t)
-   Non-nil means ignore indentation on lines that are part of a multiline
-   define.
- `verilog-indent-ignore-regexp'     (default nil
-   Regexp that matches lines that should be ignored for indentation.
- `verilog-cexp-indent'              (default 1)
-   Indentation of Verilog statements broken across lines i.e.:
-      if (a)
-        begin
- `verilog-case-indent'              (default 2)
-   Indentation for case statements.
- `verilog-auto-newline'             (default nil)
-   Non-nil means automatically newline after semicolons and the punctuation
-   mark after an end.
- `verilog-auto-indent-on-newline'   (default t)
-   Non-nil means automatically indent line after newline.
- `verilog-tab-always-indent'        (default t)
-   Non-nil means TAB in Verilog mode should always reindent the current line,
-   regardless of where in the line point is when the TAB command is used.
- `verilog-indent-begin-after-if'    (default t)
-   Non-nil means to indent begin statements following a preceding
-   if, else, while, for and repeat statements, if any.  Otherwise,
-   the begin is lined up with the preceding token.  If t, you get:
-      if (a)
-         begin // amount of indent based on `verilog-cexp-indent'
-   otherwise you get:
-      if (a)
-      begin
- `verilog-indent-class-inside-pkg'  (default t)
-   Non-nil means indent classes inside packages.
-   Otherwise, classes have zero indentation.
- `verilog-auto-endcomments'         (default t)
-   Non-nil means a comment /* ... */ is set after the ends which ends
-   cases, tasks, functions and modules.
-   The type and name of the object will be set between the braces.
- `verilog-minimum-comment-distance' (default 10)
-   Minimum distance (in lines) between begin and end required before a comment
-   will be inserted.  Setting this variable to zero results in every
-   end acquiring a comment; the default avoids too many redundant
-   comments in tight quarters.
- `verilog-align-decl-expr-comments' (default t)
-   Non-nil means align declaration and expressions comments.
- `verilog-align-comment-distance'   (default 1)
-   Distance (in spaces) between longest declaration and comments.
-   Only works if `verilog-align-decl-expr-comments' is non-nil.
- `verilog-align-assign-expr'        (default nil)
-   Non-nil means align expressions of continuous assignments.
- `verilog-align-typedef-regexp'     (default nil)
-   Regexp that matches user typedefs for declaration alignment.
- `verilog-align-typedef-words'      (default nil)
-   List of words that match user typedefs for declaration alignment.
- `verilog-auto-lineup'              (default `declarations')
-   List of contexts where auto lineup of code should be done.
-
-Variables controlling other actions:
-
- `verilog-linter'                   (default `none')
-   Unix program to call to run the lint checker.  This is the default
-   command for \\[compile-command] and \\[verilog-auto-save-compile].
-
-See \\[customize] for the complete list of variables.
-
-AUTO expansion functions are, in part:
-
-    \\[verilog-auto]  Expand AUTO statements.
-    \\[verilog-delete-auto]  Remove the AUTOs.
-    \\[verilog-inject-auto]  Insert AUTOs for the first time.
-
-Some other functions are:
-
-    \\[completion-at-point]    Complete word with appropriate possibilities.
-    \\[verilog-mark-defun]  Mark function.
-    \\[verilog-beg-of-defun]  Move to beginning of current function.
-    \\[verilog-end-of-defun]  Move to end of current function.
-    \\[verilog-label-be]  Label matching begin ... end, fork ... join, etc
-                          statements.
-
-    \\[verilog-comment-region]  Put marked area in a comment.
-    \\[verilog-uncomment-region]  Uncomment an area commented with
-                                  \\[verilog-comment-region].
-    \\[verilog-insert-block]  Insert begin ... end.
-    \\[verilog-star-comment]    Insert /* ... */.
-
-    \\[verilog-sk-always]  Insert an always @(AS) begin .. end block.
-    \\[verilog-sk-begin]  Insert a begin .. end block.
-    \\[verilog-sk-case]  Insert a case block, prompting for details.
-    \\[verilog-sk-for]  Insert a for (...) begin .. end block, prompting for
-                        details.
-    \\[verilog-sk-generate]  Insert a generate .. endgenerate block.
-    \\[verilog-sk-header]  Insert a header block at the top of file.
-    \\[verilog-sk-initial]  Insert an initial begin .. end block.
-    \\[verilog-sk-fork]  Insert a fork begin .. end .. join block.
-    \\[verilog-sk-module]  Insert a module .. (/*AUTOARG*/);.. endmodule block.
-    \\[verilog-sk-ovm-class]  Insert an OVM Class block.
-    \\[verilog-sk-uvm-object]  Insert an UVM Object block.
-    \\[verilog-sk-uvm-component]  Insert an UVM Component block.
-    \\[verilog-sk-primitive]  Insert a primitive .. (.. );.. endprimitive block.
-    \\[verilog-sk-repeat]  Insert a repeat (..) begin .. end block.
-    \\[verilog-sk-specify]  Insert a specify .. endspecify block.
-    \\[verilog-sk-task]  Insert a task .. begin .. end endtask block.
-    \\[verilog-sk-while]  Insert a while (...) begin .. end block,
-                       prompting for details.
-    \\[verilog-sk-casex]  Insert a casex (...) item: begin.. end endcase block,
-                       prompting for details.
-    \\[verilog-sk-casez]  Insert a casez (...) item: begin.. end endcase block,
-                       prompting for details.
-    \\[verilog-sk-if]  Insert an if (..) begin .. end block.
-    \\[verilog-sk-else-if]  Insert an else if (..) begin .. end block.
-    \\[verilog-sk-comment]  Insert a comment block.
-    \\[verilog-sk-assign]  Insert an assign .. = ..; statement.
-    \\[verilog-sk-function]  Insert a function .. begin .. end endfunction
-                             block.
-    \\[verilog-sk-input]  Insert an input declaration, prompting for details.
-    \\[verilog-sk-output]  Insert an output declaration, prompting for details.
-    \\[verilog-sk-state-machine]  Insert a state machine definition, prompting
-                                  for details.
-    \\[verilog-sk-inout]  Insert an inout declaration, prompting for details.
-    \\[verilog-sk-wire]  Insert a wire declaration, prompting for details.
-    \\[verilog-sk-reg]  Insert a register declaration, prompting for details.
-    \\[verilog-sk-define-signal]  Define signal under point as a register at
-                                  the top of the module.
-
-All key bindings can be seen in a Verilog-buffer with \\[describe-bindings].
-Key bindings specific to `verilog-mode-map' are:
-
-\\{verilog-mode-map}" t)
-(register-definition-prefixes "verilog-mode" '("electric-verilog-" "verilog-" "vl-"))
-
-
-;;; Generated autoloads from progmodes/vhdl-mode.el
-
-(autoload 'vhdl-mode "vhdl-mode"
-"Major mode for editing VHDL code.
-
-Usage:
-------
-
-  TEMPLATE INSERTION (electrification):
-    After typing a VHDL keyword and entering `SPC', you are prompted for
-    arguments while a template is generated for that VHDL construct.  Typing
-    `RET' or `C-g' at the first (mandatory) prompt aborts the current
-    template generation.  Optional arguments are indicated by square
-    brackets and removed if the queried string is left empty.  Prompts for
-    mandatory arguments remain in the code if the queried string is left
-    empty.  They can be queried again by `C-c C-t C-q'.  Enabled
-    electrification is indicated by `/e' in the mode line.
-
-      Typing `M-SPC' after a keyword inserts a space without calling the
-    template generator.  Automatic template generation (i.e.
-    electrification) can be disabled (enabled) by typing `C-c C-m C-e' or by
-    setting option `vhdl-electric-mode' (see OPTIONS).
-
-      Template generators can be invoked from the VHDL menu, by key
-    bindings, by typing `C-c C-i C-c' and choosing a construct, or by typing
-    the keyword (i.e. first word of menu entry not in parenthesis) and
-    `SPC'.  The following abbreviations can also be used: arch, attr, cond,
-    conf, comp, cons, func, inst, pack, sig, var.
-
-      Template styles can be customized in customization group
-    `vhdl-template' (see OPTIONS).
-
-
-  HEADER INSERTION:
-    A file header can be inserted by `C-c C-t C-h'.  A file footer
-    (template at the end of the file) can be inserted by `C-c C-t C-f'.
-    See customization group `vhdl-header'.
-
-
-  STUTTERING:
-    Double striking of some keys inserts cumbersome VHDL syntax elements.
-    Stuttering can be disabled (enabled) by typing `C-c C-m C-s' or by
-    option `vhdl-stutter-mode'.  Enabled stuttering is indicated by `/s' in
-    the mode line.  The stuttering keys and their effects are:
-
-      ;;   -->  \" : \"       [   -->  (        --    -->  comment
-      ;;;  -->  \" := \"      [[  -->  [        --CR  -->  comment-out code
-      ..   -->  \" => \"      ]   -->  )        ---   -->  horizontal line
-      ,,   -->  \" <= \"      ]]  -->  ]        ----  -->  display comment
-      ==   -->  \" == \"      \\='\\='  -->  \\\"
-
-
-  WORD COMPLETION:
-    Typing `TAB' after a (not completed) word looks for a VHDL keyword or a
-    word in the buffer that starts alike, inserts it and adjusts case.
-    Re-typing `TAB' toggles through alternative word completions.  This also
-    works in the minibuffer (i.e. in template generator prompts).
-
-      Typing `TAB' after `(' looks for and inserts complete parenthesized
-    expressions (e.g. for array index ranges).  All keywords as well as
-    standard types and subprograms of VHDL have predefined abbreviations
-    (e.g., type \"std\" and `TAB' will toggle through all standard types
-    beginning with \"std\").
-
-      Typing `TAB' after a non-word character indents the line if at the
-    beginning of a line (i.e. no preceding non-blank characters), and
-    inserts a tabulator stop otherwise.  `M-TAB' always inserts a tabulator
-    stop.
-
-
-  COMMENTS:
-        `--'       puts a single comment.
-        `---'      draws a horizontal line for separating code segments.
-        `----'     inserts a display comment, i.e. two horizontal lines
-                   with a comment in between.
-        `--CR'     comments out code on that line.  Re-hitting CR comments
-                   out following lines.
-        `C-c C-c'  comments out a region if not commented out,
-                   uncomments a region if already commented out.  Option
-                   `comment-style' defines where the comment characters
-                   should be placed (beginning of line, indent, etc.).
-
-      You are prompted for comments after object definitions (i.e. signals,
-    variables, constants, ports) and after subprogram and process
-    specifications if option `vhdl-prompt-for-comments' is non-nil.
-    Comments are automatically inserted as additional labels (e.g. after
-    begin statements) and as help comments if `vhdl-self-insert-comments' is
-    non-nil.
-
-      Inline comments (i.e. comments after a piece of code on the same line)
-    are indented at least to `vhdl-inline-comment-column'.  Comments go at
-    maximum to `vhdl-end-comment-column'.  `RET' after a space in a comment
-    will open a new comment line.  Typing beyond `vhdl-end-comment-column'
-    in a comment automatically opens a new comment line.  `M-q' re-fills
-    multi-line comments.
-
-
-  INDENTATION:
-    `TAB' indents a line if at the beginning of the line.  The amount of
-    indentation is specified by option `vhdl-basic-offset'.  `C-c C-i C-l'
-    always indents the current line (is bound to `TAB' if option
-    `vhdl-intelligent-tab' is nil).  If a region is active, `TAB' indents
-    the entire region.
-
-      Indentation can be done for a group of lines (`C-c C-i C-g'), a region
-    (`M-C-\\') or the entire buffer (menu).  Argument and port lists are
-    indented normally (nil) or relative to the opening parenthesis (non-nil)
-    according to option `vhdl-argument-list-indent'.
-
-      If option `vhdl-indent-tabs-mode' is nil, spaces are used instead of
-    tabs.  \\[tabify] and \\[untabify] allow the conversion of spaces to
-    tabs and vice versa.
-
-      Syntax-based indentation can be very slow in large files.  Option
-    `vhdl-indent-syntax-based' allows you to use faster but simpler indentation.
-
-      Option `vhdl-indent-comment-like-next-code-line' controls whether
-    comment lines are indented like the preceding or like the following code
-    line.
-
-
-  ALIGNMENT:
-    The alignment functions align operators, keywords, and inline comments
-    to beautify the code.  `C-c C-a C-a' aligns a group of consecutive lines
-    separated by blank lines, `C-c C-a C-i' a block of lines with same
-    indent.  `C-c C-a C-l' aligns all lines belonging to a list enclosed by
-    a pair of parentheses (e.g. port clause/map, argument list), and `C-c
-    C-a C-d' all lines within the declarative part of a design unit.  `C-c
-    C-a M-a' aligns an entire region.  `C-c C-a C-c' aligns inline comments
-    for a group of lines, and `C-c C-a M-c' for a region.
-
-      If option `vhdl-align-groups' is non-nil, groups of code lines
-    separated by special lines (see option `vhdl-align-group-separate') are
-    aligned individually.  If option `vhdl-align-same-indent' is non-nil,
-    blocks of lines with same indent are aligned separately.  Some templates
-    are automatically aligned after generation if option `vhdl-auto-align'
-    is non-nil.
-
-      Alignment tries to align inline comments at
-    `vhdl-inline-comment-column' and tries inline comment not to exceed
-    `vhdl-end-comment-column'.
-
-      `C-c C-x M-w' fixes up whitespace in a region.  That is, operator
-    symbols are surrounded by one space, and multiple spaces are eliminated.
-
-
-  CODE FILLING:
-    Code filling allows you to condense code (e.g. sensitivity lists or port
-    maps) by removing comments and newlines and re-wrapping so that all
-    lines are maximally filled (block filling).  `C-c C-f C-f' fills a list
-    enclosed by parenthesis, `C-c C-f C-g' a group of lines separated by
-    blank lines, `C-c C-f C-i' a block of lines with same indent, and
-    `C-c C-f M-f' an entire region.
-
-
-  CODE BEAUTIFICATION:
-    `C-c M-b' and `C-c C-b' beautify the code of a region or of the entire
-    buffer respectively.  This includes indentation, alignment, and case
-    fixing.  Code beautification can also be run non-interactively using the
-    command:
-
-      emacs -batch -l ~/.emacs filename.vhd -f vhdl-beautify-buffer
-
-
-  PORT TRANSLATION:
-    Generic and port clauses from entity or component declarations can be
-    copied (`C-c C-p C-w') and pasted as entity and component declarations,
-    as component instantiations and corresponding internal constants and
-    signals, as a generic map with constants as actual generics, and as
-    internal signal initializations (menu).
-
-      To include formals in component instantiations, see option
-    `vhdl-association-list-with-formals'.  To include comments in pasting,
-    see options `vhdl-include-...-comments'.
-
-      A clause with several generic/port names on the same line can be
-    flattened (`C-c C-p C-f') so that only one name per line exists.  The
-    direction of ports can be reversed (`C-c C-p C-r'), i.e., inputs become
-    outputs and vice versa, which can be useful in testbenches.  (This
-    reversion is done on the internal data structure and is only reflected
-    in subsequent paste operations.)
-
-      Names for actual ports, instances, testbenches, and
-    design-under-test instances can be derived from existing names according
-    to options `vhdl-...-name'.  See customization group `vhdl-port'.
-
-
-  SUBPROGRAM TRANSLATION:
-    Similar functionality exists for copying/pasting the interface of
-    subprograms (function/procedure).  A subprogram interface can be copied
-    and then pasted as a subprogram declaration, body or call (uses
-    association list with formals).
-
-
-  TESTBENCH GENERATION:
-    A copied port can also be pasted as a testbench.  The generated
-    testbench includes an entity, an architecture, and an optional
-    configuration.  The architecture contains the component declaration and
-    instantiation of the DUT as well as internal constant and signal
-    declarations.  Additional user-defined templates can be inserted.  The
-    names used for entity/architecture/configuration/DUT as well as the file
-    structure to be generated can be customized. See customization group
-   `vhdl-testbench'.
-
-
-  KEY BINDINGS:
-    Key bindings (`C-c ...') exist for most commands (see in menu).
-
-
-  VHDL MENU:
-    All commands can be found in the VHDL menu including their key bindings.
-
-
-  FILE BROWSER:
-    The speedbar allows browsing of directories and file contents.  It can
-    be accessed from the VHDL menu and is automatically opened if option
-    `vhdl-speedbar-auto-open' is non-nil.
-
-      In speedbar, open files and directories with `mouse-2' on the name and
-    browse/rescan their contents with `mouse-2'/`S-mouse-2' on the `+'.
-
-
-  DESIGN HIERARCHY BROWSER:
-    The speedbar can also be used for browsing the hierarchy of design units
-    contained in the source files of the current directory or the specified
-    projects (see option `vhdl-project-alist').
-
-      The speedbar can be switched between file, directory hierarchy and
-    project hierarchy browsing mode in the speedbar menu or by typing `f',
-    `h' or `H' in speedbar.
-
-      In speedbar, open design units with `mouse-2' on the name and browse
-    their hierarchy with `mouse-2' on the `+'.  Ports can directly be copied
-    from entities and components (in packages).  Individual design units and
-    complete designs can directly be compiled (\"Make\" menu entry).
-
-      The hierarchy is automatically updated upon saving a modified source
-    file when option `vhdl-speedbar-update-on-saving' is non-nil.  The
-    hierarchy is only updated for projects that have been opened once in the
-    speedbar.  The hierarchy is cached between Emacs sessions in a file (see
-    options in group `vhdl-speedbar').
-
-      Simple design consistency checks are done during scanning, such as
-    multiple declarations of the same unit or missing primary units that are
-    required by secondary units.
-
-
-  STRUCTURAL COMPOSITION:
-    Enables simple structural composition.  `C-c C-m C-n' creates a skeleton
-    for a new component.  Subcomponents (i.e. component declaration and
-    instantiation) can be automatically placed from a previously read port
-    (`C-c C-m C-p') or directly from the hierarchy browser (`P').  Finally,
-    all subcomponents can be automatically connected using internal signals
-    and ports (`C-c C-m C-w') following these rules:
-      - subcomponent actual ports with same name are considered to be
-        connected by a signal (internal signal or port)
-      - signals that are only inputs to subcomponents are considered as
-        inputs to this component -> input port created
-      - signals that are only outputs from subcomponents are considered as
-        outputs from this component -> output port created
-      - signals that are inputs to AND outputs from subcomponents are
-        considered as internal connections -> internal signal created
-
-      Purpose:  With appropriate naming conventions it is possible to
-    create higher design levels with only a few mouse clicks or key
-    strokes.  A new design level can be created by simply generating a new
-    component, placing the required subcomponents from the hierarchy
-    browser, and wiring everything automatically.
-
-      Note: Automatic wiring only works reliably on templates of new
-    components and component instantiations that were created by VHDL mode.
-
-      Component declarations can be placed in a components package (option
-    `vhdl-use-components-package') which can be automatically generated for
-    an entire directory or project (`C-c C-m M-p').  The VHDL'93 direct
-    component instantiation is also supported (option
-    `vhdl-use-direct-instantiation').
-
-      Configuration declarations can automatically be generated either from
-    the menu (`C-c C-m C-f') (for the architecture the cursor is in) or from
-    the speedbar menu (for the architecture under the cursor).  The
-    configurations can optionally be hierarchical (i.e. include all
-    component levels of a hierarchical design, option
-    `vhdl-compose-configuration-hierarchical') or include subconfigurations
-    (option `vhdl-compose-configuration-use-subconfiguration').  For
-    subcomponents in hierarchical configurations, the most-recently-analyzed
-    (mra) architecture is selected.  If another architecture is desired, it
-    can be marked as most-recently-analyzed (speedbar menu) before
-    generating the configuration.
-
-      Note: Configurations of subcomponents (i.e. hierarchical configuration
-    declarations) are currently not considered when displaying
-    configurations in speedbar.
-
-      See the options group `vhdl-compose' for all relevant user options.
-
-
-  SOURCE FILE COMPILATION:
-    The syntax of the current buffer can be analyzed by calling a VHDL
-    compiler (menu, `C-c C-k').  The compiler to be used is specified by
-    option `vhdl-compiler'.  The available compilers are listed in option
-    `vhdl-compiler-alist' including all required compilation command,
-    command options, compilation directory, and error message syntax
-    information.  New compilers can be added.
-
-      All the source files of an entire design can be compiled by the `make'
-    command (menu, `C-c M-C-k') if an appropriate Makefile exists.
-
-
-  MAKEFILE GENERATION:
-    Makefiles can be generated automatically by an internal generation
-    routine (`C-c M-k').  The library unit dependency information is
-    obtained from the hierarchy browser.  Makefile generation can be
-    customized for each compiler in option `vhdl-compiler-alist'.
-
-      Makefile generation can also be run non-interactively using the
-    command:
-
-        emacs -batch -l ~/.emacs -l vhdl-mode
-              [-compiler compilername] [-project projectname]
-              -f vhdl-generate-makefile
-
-      The Makefile's default target \"all\" compiles the entire design, the
-    target \"clean\" removes it and the target \"library\" creates the
-    library directory if not existent.  These target names can be customized
-    by option `vhdl-makefile-default-targets'.  The Makefile also includes a
-    target for each primary library unit which allows selective compilation
-    of this unit, its secondary units and its subhierarchy (example:
-    compilation of a design specified by a configuration).  User specific
-    parts can be inserted into a Makefile with option
-    `vhdl-makefile-generation-hook'.
-
-    Limitations:
-      - Only library units and dependencies within the current library are
-        considered.  Makefiles for designs that span multiple libraries are
-        not (yet) supported.
-      - Only one-level configurations are supported (also hierarchical),
-        but configurations that go down several levels are not.
-      - The \"others\" keyword in configurations is not supported.
-
-
-  PROJECTS:
-    Projects can be defined in option `vhdl-project-alist' and a current
-    project be selected using option `vhdl-project' (permanently) or from
-    the menu or speedbar (temporarily).  For each project, title and
-    description strings (for the file headers), source files/directories
-    (for the hierarchy browser and Makefile generation), library name, and
-    compiler-dependent options, exceptions and compilation directory can be
-    specified.  Compilation settings overwrite the settings of option
-    `vhdl-compiler-alist'.
-
-      Project setups can be exported (i.e. written to a file) and imported.
-    Imported setups are not automatically saved in `vhdl-project-alist' but
-    can be saved afterwards in its customization buffer.  When starting
-    Emacs with VHDL Mode (i.e. load a VHDL file or use \"emacs -l
-    vhdl-mode\") in a directory with an existing project setup file, it is
-    automatically loaded and its project activated if option
-    `vhdl-project-autoload' is non-nil.  Names/paths of the project setup
-    files can be specified in option `vhdl-project-file-name'.  Multiple
-    project setups can be automatically loaded from global directories.
-    This is an alternative to specifying project setups with option
-    `vhdl-project-alist'.
-
-
-  SPECIAL MENUS:
-    As an alternative to the speedbar, an index menu can be added (set
-    option `vhdl-index-menu' to non-nil) or made accessible as a mouse menu
-    (e.g. add \"(global-set-key [S-down-mouse-3] \\='imenu)\" to your start-up
-    file) for browsing the file contents (is not populated if buffer is
-    larger than 256000).  Also, a source file menu can be
-    added (set option `vhdl-source-file-menu' to non-nil) for browsing the
-    current directory for VHDL source files.
-
-
-  VHDL STANDARDS:
-    The VHDL standards to be used are specified in option `vhdl-standard'.
-    Available standards are: VHDL'87/'93(02)/'08, VHDL-AMS, and Math Packages.
-
-
-  KEYWORD CASE:
-    Lower and upper case for keywords and standardized types, attributes,
-    and enumeration values is supported.  If the option
-    `vhdl-upper-case-keywords' is set to non-nil, keywords can be typed in
-    lower case and are converted into upper case automatically (not for
-    types, attributes, and enumeration values).  The case of keywords,
-    types, attributes,and enumeration values can be fixed for an entire
-    region (menu) or buffer (`C-c C-x C-c') according to the options
-    `vhdl-upper-case-{keywords,types,attributes,enum-values}'.
-
-
-  HIGHLIGHTING (fontification):
-    Keywords and standardized types, attributes, enumeration values, and
-    function names (controlled by option `vhdl-highlight-keywords'), as well
-    as comments, strings, and template prompts are highlighted using
-    different colors.  Unit, subprogram, signal, variable, constant,
-    parameter and generic/port names in declarations as well as labels are
-    highlighted if option `vhdl-highlight-names' is non-nil.
-
-      Additional reserved words or words with a forbidden syntax (e.g. words
-    that should be avoided) can be specified in option
-    `vhdl-forbidden-words' or `vhdl-forbidden-syntax' and be highlighted in
-    a warning color (option `vhdl-highlight-forbidden-words').  Verilog
-    keywords are highlighted as forbidden words if option
-    `vhdl-highlight-verilog-keywords' is non-nil.
-
-      Words with special syntax can be highlighted by specifying their
-    syntax and color in option `vhdl-special-syntax-alist' and by setting
-    option `vhdl-highlight-special-words' to non-nil.  This allows you to
-    establish some naming conventions (e.g. to distinguish different kinds
-    of signals or other objects by using name suffices) and to support them
-    visually.
-
-      Option `vhdl-highlight-case-sensitive' can be set to non-nil in order
-    to support case-sensitive highlighting.  However, keywords are then only
-    highlighted if written in lower case.
-
-      Code between \"translate_off\" and \"translate_on\" pragmas is
-    highlighted using a different background color if option
-    `vhdl-highlight-translate-off' is non-nil.
-
-      For documentation and customization of the used colors see
-    customization group `vhdl-highlight-faces' (\\[customize-group]).  For
-    highlighting of matching parenthesis, see customization group
-    `paren-showing'.  Automatic buffer highlighting is turned on/off by
-    option `global-font-lock-mode' (`font-lock-auto-fontify' in XEmacs).
-
-
-  USER MODELS:
-    VHDL models (templates) can be specified by the user and made accessible
-    in the menu, through key bindings (`C-c C-m ...'), or by keyword
-    electrification.  See option `vhdl-model-alist'.
-
-
-  HIDE/SHOW:
-    The code of blocks, processes, subprograms, component declarations and
-    instantiations, generic/port clauses, and configuration declarations can
-    be hidden using the `Hide/Show' menu or by pressing `S-mouse-2' within
-    the code (see customization group `vhdl-menu').  XEmacs: limited
-    functionality due to old `hideshow.el' package.
-
-
-  CODE UPDATING:
-    - Sensitivity List: `C-c C-u C-s' updates the sensitivity list of the
-      current process, `C-c C-u M-s' of all processes in the current buffer.
-      Limitations:
-        - Only declared local signals (ports, signals declared in
-          architecture and blocks) are automatically inserted.
-        - Global signals declared in packages are not automatically inserted.
-          Insert them once manually (will be kept afterwards).
-        - Out parameters of procedures are considered to be read.
-      Use option `vhdl-entity-file-name' to specify the entity file name
-      (used to obtain the port names).
-      Use option `vhdl-array-index-record-field-in-sensitivity-list' to
-      specify whether to include array indices and record fields in
-      sensitivity lists.
-
-
-  CODE FIXING:
-    `C-c C-x C-p' fixes the closing parenthesis of a generic/port clause
-    (e.g., if the closing parenthesis is on the wrong line or is missing).
-
-
-  PRINTING:
-    PostScript printing with different faces (an optimized set of faces is
-    used if `vhdl-print-customize-faces' is non-nil) or colors (if
-    `ps-print-color-p' is non-nil) is possible using the standard Emacs
-    PostScript printing commands.  Option `vhdl-print-two-column' defines
-    appropriate default settings for nice landscape two-column printing.
-    The paper format can be set by option `ps-paper-type'.  Do not forget to
-    switch `ps-print-color-p' to nil for printing on black-and-white
-    printers.
-
-
-  OPTIONS:
-    User options allow customization of VHDL Mode.  All options are
-    accessible from the \"Options\" menu entry.  Simple options (switches
-    and choices) can directly be changed, while for complex options a
-    customization buffer is opened.  Changed options can be saved for future
-    sessions using the \"Save Options\" menu entry.
-
-      Options and their detailed descriptions can also be accessed by using
-    the \"Customize\" menu entry or the command \\[customize-option]
-    (\\[customize-group] for groups).  Some customizations only take effect
-    after some action (read the NOTE in the option documentation).
-    Customization can also be done globally (i.e. site-wide, read the
-    INSTALL file).
-
-      Not all options are described in this documentation, so go and see
-    what other useful user options there are (\\[vhdl-customize] or menu)!
-
-
-  FILE EXTENSIONS:
-    As default, files with extensions \".vhd\" and \".vhdl\" are
-    automatically recognized as VHDL source files.  To add an extension
-    \".xxx\", add the following line to your Emacs start-up file (`.emacs'):
-
-      (push \\='(\"\\\\.xxx\\\\\\='\" . vhdl-mode) auto-mode-alist)
-
-
-  HINTS:
-    - To start Emacs with open VHDL hierarchy browser without having to load
-      a VHDL file first, use the command:
-
-        emacs -l vhdl-mode -f speedbar-frame-mode
-
-    - Type `C-g C-g' to interrupt long operations or if Emacs hangs.
-
-    - Some features only work on properly indented code.
-
-
-  RELEASE NOTES:
-    See also the release notes (menu) for added features in new releases.
-
-
-Maintenance:
-------------
-
-To submit a bug report, enter \\[vhdl-submit-bug-report] within VHDL Mode.
-Add a description of the problem and include a reproducible test case.
-
-Questions and enhancement requests can be sent to <reto@gnu.org>.
-
-The `vhdl-mode-announce' mailing list informs about new VHDL Mode releases.
-The `vhdl-mode-victims' mailing list informs about new VHDL Mode beta
-releases.  You are kindly invited to participate in beta testing.  Subscribe
-to above mailing lists by sending an email to <reto@gnu.org>.
-
-VHDL Mode is officially distributed at
-https://guest.iis.ee.ethz.ch/~zimmi/emacs/vhdl-mode.html
-where the latest version can be found.
-
-
-Known problems:
----------------
-
-- XEmacs: Incorrect start-up when automatically opening speedbar.
-- XEmacs: Indentation in XEmacs 21.4 (and higher).
-- Indentation incorrect for new `postponed' VHDL keyword.
-- Indentation incorrect for `protected body' construct.
-
-
-                                                The VHDL Mode Authors
-                                            Reto Zimmermann and Rod Whitby
-
-Key bindings:
--------------
-
-\\{vhdl-mode-map}
-
-In addition to any hooks its parent mode `prog-mode' might have run,
-this mode runs the hook `vhdl-mode-hook', as the final or penultimate
-step during initialization." t)
-(register-definition-prefixes "vhdl-mode" '("vhdl-"))
-
-
 ;;; Generated autoloads from language/viet-util.el
 
 (autoload 'viet-encode-viscii-char "viet-util"
@@ -39331,52 +34487,6 @@ This function runs the normal hook `view-mode-hook'.
 (register-definition-prefixes "view" '("View-" "view-"))
 
 
-;;; Generated autoloads from emulation/viper.el
-
-(push '(viper 3 14 2) package--builtin-versions)
-(autoload 'toggle-viper-mode "viper"
-"Toggle Viper on/off.
-If Viper is enabled, turn it off.  Otherwise, turn it on." t)
-(autoload 'viper-mode "viper"
-"Turn on Viper emulation of Vi in Emacs.  See Info node `(viper)Top'." t)
-(register-definition-prefixes "viper" '("viper-"))
-
-
-;;; Generated autoloads from emulation/viper-cmd.el
-
-(register-definition-prefixes "viper-cmd" '("viper-"))
-
-
-;;; Generated autoloads from emulation/viper-ex.el
-
-(register-definition-prefixes "viper-ex" '("ex-" "viper-"))
-
-
-;;; Generated autoloads from emulation/viper-init.el
-
-(register-definition-prefixes "viper-init" '("viper-"))
-
-
-;;; Generated autoloads from emulation/viper-keym.el
-
-(register-definition-prefixes "viper-keym" '("viper-"))
-
-
-;;; Generated autoloads from emulation/viper-macs.el
-
-(register-definition-prefixes "viper-macs" '("ex-" "viper-"))
-
-
-;;; Generated autoloads from emulation/viper-mous.el
-
-(register-definition-prefixes "viper-mous" '("viper-"))
-
-
-;;; Generated autoloads from emulation/viper-util.el
-
-(register-definition-prefixes "viper-util" '("viper"))
-
-
 ;;; Generated autoloads from leim/quail/viqr.el
 
 (register-definition-prefixes "quail/viqr" '("viet-quail-define-rules"))
@@ -39436,34 +34546,6 @@ Visual-Wrap-Prefix mode.
 ;;; Generated autoloads from emacs-lisp/vtable.el
 
 (register-definition-prefixes "vtable" '("vtable"))
-
-
-;;; Generated autoloads from w32-fns.el
-
-(register-definition-prefixes "w32-fns" '("w32-"))
-
-
-;;; Generated autoloads from w32-vars.el
-
-(register-definition-prefixes "w32-vars" '("w32-"))
-
-
-;;; Generated autoloads from image/wallpaper.el
-
-(put 'wallpaper-setter-create 'lisp-indent-function 1)
-(autoload 'wallpaper-set "wallpaper"
-"Set the desktop background to FILE in a graphical environment.
-
-On GNU/Linux and other Unix-like systems, this relies on an
-external command.  Which command to use is automatically detected
-in most cases, but can be manually customized with the user
-options `wallpaper-command' and `wallpaper-command-args'.
-
-On MS-Windows and Haiku systems, no external command is needed,
-so the value of `wallpaper-commands' is ignored.
-
-(fn FILE)" t)
-(register-definition-prefixes "wallpaper" '("wallpaper-"))
 
 
 ;;; Generated autoloads from emacs-lisp/warnings.el
@@ -40891,11 +35973,6 @@ Word-Wrap-Whitespace mode.
 (register-definition-prefixes "word-wrap-mode" '("word-wrap-whitespace-characters"))
 
 
-;;; Generated autoloads from x-dnd.el
-
-(register-definition-prefixes "x-dnd" '("x-dnd-"))
-
-
 ;;; Generated autoloads from xdg.el
 
 (register-definition-prefixes "xdg" '("xdg-"))
@@ -41196,23 +36273,6 @@ disabled.
 (register-definition-prefixes "xt-mouse" '("turn-o" "xt-mouse-epoch" "xterm-mouse-"))
 
 
-;;; Generated autoloads from xwidget.el
-
-(autoload 'xwidget-webkit-browse-url "xwidget"
-"Ask xwidget-webkit to browse URL.
-NEW-SESSION specifies whether to create a new xwidget-webkit session.
-Interactively, URL defaults to the string looking like a url around point.
-
-(fn URL &optional NEW-SESSION)" t)
-(autoload 'xwidget-webkit-bookmark-jump-handler "xwidget"
-"Jump to the web page bookmarked by the bookmark record BOOKMARK.
-If `xwidget-webkit-bookmark-jump-new-session' is non-nil, create
-a new xwidget-webkit session, otherwise use an existing session.
-
-(fn BOOKMARK)")
-(register-definition-prefixes "xwidget" '("xwidget-"))
-
-
 ;;; Generated autoloads from textmodes/yaml-ts-mode.el
 
 (autoload 'yaml-ts-mode "yaml-ts-mode"
@@ -41273,19 +36333,6 @@ data (a string).
 ;;; Generated autoloads from net/zeroconf.el
 
 (register-definition-prefixes "zeroconf" '("zeroconf-"))
-
-
-;;; Generated autoloads from play/zone.el
-
-(autoload 'zone "zone"
-"Zone out, completely.
-With a prefix argument the user is prompted for a program to run.
-When called from Lisp the optional argument PGM can be used to
-run a specific program.  The program must be a member of
-`zone-programs'.
-
-(fn &optional PGM)" t)
-(register-definition-prefixes "zone" '("zone-"))
 
 ;;; End of scraped data
 
