@@ -438,17 +438,6 @@ where
 		     (setq remark (list "cua-mode replacement" 'cua-mode))
 		     (setq where "Same key")
 		     nil)
-		    ;; viper-mode specials:
-		    ((and (boundp 'viper-mode-string)
-			  (boundp 'viper-current-state)
-			  (eq viper-current-state 'vi-state)
-			  (or (and (eq def-fun 'isearch-forward)
-				   (eq key-fun 'viper-isearch-forward))
-			      (and (eq def-fun 'isearch-backward)
-				   (eq key-fun 'viper-isearch-backward))))
-		     ;; These bindings works as the default bindings,
-		     ;; return t
-		     t)
 		    ((when normal-erase-is-backspace
 		       (or (and (equal key [C-delete])
 				(equal key-fun 'kill-word))
@@ -503,10 +492,7 @@ with some explanatory links."
 			     tutorial--default-keys
 			     "\\|")
 		  "\\)[[:punct:][:space:]]")))
-    ;; Need the custom button face for viper buttons:
-    (if (boundp 'viper-mode-string) (require 'cus-edit))
-
-    (if (or changed-keys (boundp 'viper-mode-string))
+    (if changed-keys
 	(let ((head  (get-lang-string tutorial--lang 'tut-chgdhead))
 	      (head2 (get-lang-string tutorial--lang 'tut-chgdhead2)))
 	  (when (and head head2)
@@ -714,18 +700,7 @@ When the tutorial buffer is killed the content and the point
 position in the buffer is saved so that the tutorial may be
 resumed later."
   (interactive "P")
-  (if (boundp 'viper-current-state)
-      (let ((prompt1
-             "You can not run the Emacs tutorial directly because you have \
-enabled Viper.")
-	    (prompt2 "\nThere is however a Viper tutorial you can run instead.
-Run the Viper tutorial? "))
-	(if (fboundp 'viper-tutorial)
-	    (if (y-or-n-p (concat prompt1 prompt2))
-		(progn (message "")
-                       (funcall #'viper-tutorial 0))
-	      (message "Tutorial aborted by user"))
-	  (message prompt1)))
+  (progn
     (let* ((lang (cond
                   (arg
                    (minibuffer-with-setup-hook #'minibuffer-completion-help

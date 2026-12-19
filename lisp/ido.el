@@ -1618,25 +1618,15 @@ to one of:
   `ido-file-completion-map'
   `ido-buffer-completion-map'
 
-If option `ido-context-switch-command' is non-nil or `viper-mode'
-is enabled then some keybindings are changed in the keymap."
+If option `ido-context-switch-command' is non-nil then some
+keybindings are changed in the keymap."
   ;; generated every time so that it can inherit new functions.
-  (let ((map (make-sparse-keymap))
-	(viper-p (if (boundp 'viper-mode) viper-mode)))
-    (when viper-p
-      (define-key map [remap viper-intercept-ESC-key] 'ignore))
+  (let ((map (make-sparse-keymap)))
     (pcase ido-cur-item
       ((or 'file 'dir)
        (when ido-context-switch-command
 	 (define-key map "\C-x\C-b" ido-context-switch-command)
 	 (define-key map "\C-x\C-d" 'ignore))
-       (when viper-p
-	 (define-key map [remap viper-backward-char]
-	   'ido-delete-backward-updir)
-	 (define-key map [remap viper-del-backward-char-in-insert]
-	   'ido-delete-backward-updir)
-	 (define-key map [remap viper-delete-backward-word]
-	   'ido-delete-backward-word-updir))
        (set-keymap-parent map
 			  (if (eq ido-cur-item 'file)
 			      ido-file-completion-map
@@ -2840,10 +2830,6 @@ The optional FALLBACK-COMMAND argument indicates which command to run."
 	(ido-up-directory t)))
    ((and ido-pre-merge-state (string-equal (car ido-pre-merge-state) ido-text))
     (ido-undo-merge-work-directory (substring ido-text 0 -1) t t))
-   ((eq this-original-command 'viper-backward-char)
-    (funcall this-original-command (prefix-numeric-value count)))
-   ((eq this-original-command 'viper-del-backward-char-in-insert)
-    (funcall this-original-command))
    (t
     (delete-char (- (prefix-numeric-value count))))))
 
@@ -2853,9 +2839,7 @@ The optional FALLBACK-COMMAND argument indicates which command to run."
   (if (= (minibuffer-prompt-end) (point))
       (if (not count)
 	  (ido-up-directory t))
-    (if (eq this-original-command 'viper-delete-backward-word)
-	(funcall this-original-command (prefix-numeric-value count))
-      (backward-kill-word (prefix-numeric-value count)))))
+    (backward-kill-word (prefix-numeric-value count))))
 
 (defun ido-get-work-directory (&optional incr must-match)
   (let ((n (length ido-work-directory-list))

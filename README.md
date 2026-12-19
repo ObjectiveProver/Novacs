@@ -58,6 +58,8 @@ The simplifications made so far:
 - **One mail reader.**  Rmail has been removed; Gnus reads mail and
   news.  Sending mail and `movemail` are unchanged.
 
+- **No Viper.**  The vi emulation package has been removed.
+
 ## Code size
 
 The size of the source tree after each simplification, counted as the
@@ -80,6 +82,7 @@ the change from the forked GNU Emacs sources.
 | IRC clients removed | 417,532 | 1,766,538 | 375,613 | 642,486 | 3,202,169 | -2.30% | -36.75% |
 | Feed reader removed | 417,532 | 1,758,945 | 374,991 | 642,476 | 3,193,944 | -0.26% | -36.91% |
 | Rmail removed | 417,532 | 1,742,112 | 373,057 | 642,486 | 3,175,187 | -0.59% | -37.28% |
+| Viper removed | 417,532 | 1,729,000 | 368,487 | 641,729 | 3,156,748 | -0.58% | -37.65% |
 
 ## Relationship to GNU Emacs
 

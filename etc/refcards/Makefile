@@ -28,8 +28,7 @@ PDF_ENGLISH = \
 	gnus-refcard.pdf \
 	orgcard.pdf \
 	refcard.pdf \
-	survival.pdf \
-	viperCard.pdf
+	survival.pdf
 
 PDF_CZECH = \
 	cs-dired-ref.pdf \
@@ -328,12 +327,6 @@ survival.pdf: $(survival_deps)
 	$(ENVADD) pdftex survival.tex
 survival.dvi: $(survival_deps)
 	$(ENVADD) tex survival.tex
-
-vipercard_deps = viperCard.tex emacsver.tex pdflayout.sty
-viperCard.pdf: $(vipercard_deps)
-	$(ENVADD) pdftex viperCard.tex
-viperCard.dvi: $(vipercard_deps)
-	$(ENVADD) tex viperCard.tex
 
 
 .PHONY: clean

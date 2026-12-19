@@ -6,4 +6,4 @@ INFO_COMMON = auth autotype bovine calc ccmode cl dbus dired-x		\
 	modus-themes nxml-mode octave-mode org pcl-cvs	\
 	reftex remember sasl sc semantic ses sieve smtpmail	\
 	speedbar srecode todo-mode tramp transient url use-package	\
-	vhdl-mode viper vtable widget wisent woman
+	vhdl-mode vtable widget wisent woman
