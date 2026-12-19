@@ -142,7 +142,6 @@ would otherwise be.")
 (defvar finder--builtins-alist
   '(("calc" . calc)
     ("ede"  . ede)
-    ("erc"  . erc)
     ("eshell" . eshell)
     ("gnus" . gnus)
     ("international" . emacs)

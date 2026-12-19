@@ -52,7 +52,6 @@ emacs_run_codespell ()
 ^lisp/language/ethio-util.el|\
 ^lisp/ldefs-boot.el|\
 ^lisp/leim/.*|\
-^test/lisp/erc/resources/.*|\
 ^test/lisp/net/puny-resources/IdnaTestV2.txt|\
 ^test/manual/(etags|indent)/.*|\
 ^test/src/regex-resources/.*" |\

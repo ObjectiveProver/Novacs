@@ -539,7 +539,6 @@ can guess how to load the mode's definition.")
     (isearch-mode nil)
     (vc-mode nil)
     (vc-dir-mode nil)
-    (erc-track-minor-mode nil)
     (savehist-mode nil))
   "Table mapping minor mode variables to minor mode functions.
 Each entry has the form (NAME RESTORE-FUNCTION).

@@ -186,7 +186,7 @@ $(foreach ifile,$(INFO_TARGETS),$(eval $(call info_template,$(ifile))))
 ## Extra dependencies.
 
 ## FIXME Updating this list manually is unreliable.
-need_emacsver = calc cl dired-x efaq erc forms ido	\
+need_emacsver = calc cl dired-x efaq forms ido	\
 	newsticker reftex remember use-package woman
 need_emacsver_prefix = $(addprefix ${buildinfodir}/,${need_emacsver})
 

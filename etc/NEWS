@@ -102,8 +102,7 @@ Because of this:
   '--with-gameuser' and the variable 'shared-game-score-directory' no
   longer exist.
 
-- Gnus no longer has the 'W m' command ('gnus-summary-morse-message'),
-  and ERC no longer has the 'unmorse' module.
+- Gnus no longer has the 'W m' command ('gnus-summary-morse-message').
 
 - The default value of 'type-break-demo-functions' is now just
   '(type-break-demo-boring)'; the Life and Towers of Hanoi demos are
@@ -152,6 +151,16 @@ the Message function 'message-send-mail-with-mh' and the variable
 choices of 'mail-user-agent' and 'read-mail-command'.  Gnus's 'nnmh'
 back end, which reads MH-style mail directories by itself, is still
 available.
+
+** The IRC clients ERC and rcirc have been removed.
+The "lisp/erc" directory, "rcirc.el", their manuals and "etc/ERC-NEWS"
+are gone, and so is "url-irc.el".  Emacs no longer opens "irc:" URLs
+itself: the option 'browse-url-irc-function' and the commands
+'browse-url-irc' and 'url-irc' no longer exist, and such URLs are now
+passed to the browser like other URLs.  'bug-reference-mode' no longer
+has setup functions for ERC and rcirc, but
+'bug-reference-setup-from-irc-alist' and
+'bug-reference-maybe-setup-from-irc' remain for third-party clients.
 
 
 * Startup Changes in Emacs 32.1
@@ -730,14 +739,6 @@ Now, like with 'browse-url', a prefix argument to these commands inverts
 the meaning of 'browse-url-new-window-flag' instead of always meaning to
 use a new window.  (This was always how it was intended to work, there
 was a bug.)
-
-** Rcirc
-
----
-*** Prefix argument to 'rcirc-browse-url' enhanced.
-Now, like with 'browse-url', a prefix argument to this command inverts
-the meaning of 'browse-url-new-window-flag' instead of always meaning to
-use a new window.
 
 ** Desktop
 

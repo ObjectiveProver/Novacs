@@ -3992,9 +3992,8 @@ mailreader @ref{Gnus} and @ref{Rmail} are supported.
 
 @item
 Setup for IRC channels configurable by the variable
-@code{bug-reference-setup-from-irc-alist}.  The built-in IRC clients
-Rcirc, @xref{Top, Rcirc,, rcirc, The Rcirc Manual}, and ERC,
-@xref{Top, ERC,, erc, The ERC Manual}, are supported.
+@code{bug-reference-setup-from-irc-alist}.  Emacs has no built-in IRC
+client, but third-party clients can use it (see below).
 @end enumerate
 
 For almost all of those modes, it's enough to simply enable
@@ -4010,12 +4009,6 @@ setup.
 
 ;; Rmail
 (add-hook 'rmail-show-message-hook #'bug-reference-mode-force-auto-setup)
-
-;; Rcirc
-(add-hook 'rcirc-mode-hook #'bug-reference-mode)
-
-;; ERC
-(add-hook 'erc-mode-hook #'bug-reference-mode)
 @end smallexample
 
 In the Rmail case, instead of the mode hook, the

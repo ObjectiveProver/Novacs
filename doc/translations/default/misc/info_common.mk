@@ -1,9 +1,9 @@
 ## Info files to build and install on all platforms.
 INFO_COMMON = auth autotype bovine calc ccmode cl dbus dired-x		\
 	ebrowse ede ediff efaq eglot eieio emacs-gnutls		\
-	emacs-mime epa erc ert eshell eudc eww flymake forms gnus	\
+	emacs-mime epa ert eshell eudc eww flymake forms gnus	\
 	htmlfontify ido info mairix-el message		\
 	modus-themes newsticker nxml-mode octave-mode org pcl-cvs	\
-	rcirc reftex remember sasl sc semantic ses sieve smtpmail	\
+	reftex remember sasl sc semantic ses sieve smtpmail	\
 	speedbar srecode todo-mode tramp transient url use-package	\
 	vhdl-mode viper vtable widget wisent woman

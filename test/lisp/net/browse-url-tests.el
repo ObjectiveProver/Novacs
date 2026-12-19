@@ -57,13 +57,10 @@
   (should-not (browse-url-select-handler "man:ls" 'external)))
 
 (ert-deftest browse-url-tests-select-handler-irc ()
-  (should (eq (browse-url-select-handler "irc://localhost" 'internal)
-              'browse-url--irc))
+  ;; Emacs has no IRC client, so irc: URLs go to the browser.
+  (should-not (browse-url-select-handler "irc://localhost" 'internal))
   (should-not (browse-url-select-handler "irc://localhost" 'external))
-  (should (eq (browse-url-select-handler "irc6://localhost")
-              'browse-url--irc))
-  (should (eq (browse-url-select-handler "ircs://tester@irc.gnu.org/#chan")
-              'browse-url--irc)))
+  (should-not (browse-url-select-handler "ircs://tester@irc.gnu.org/#chan")))
 
 (ert-deftest browse-url-tests-select-handler-file ()
   (should (eq (browse-url-select-handler "file://foo.txt")

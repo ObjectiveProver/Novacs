@@ -224,11 +224,11 @@ These directories are searched after those in `Info-directory-list'."
 (defcustom Info-url-alist
   '((("auth" "autotype" "bovine" "calc" "ccmode" "cl" "dbus" "dired-x"
       "ebrowse" "ede" "ediff" "efaq" "eglot" "eieio"
-      "eintr" "elisp" "emacs" "emacs-gnutls" "emacs-mime" "epa" "erc"
+      "eintr" "elisp" "emacs" "emacs-gnutls" "emacs-mime" "epa"
       "ert" "eshell" "eudc" "eww" "flymake" "forms" "gnus"
       "htmlfontify" "ido" "info" "mairix-el" "message"
       "modus-themes" "newsticker" "nxml-mode" "octave-mode"
-      "org" "pcl-cvs" "rcirc" "reftex" "remember" "sasl" "sc"
+      "org" "pcl-cvs" "reftex" "remember" "sasl" "sc"
       "semantic" "ses" "sieve" "smtpmail" "speedbar" "srecode"
       "todo-mode" "tramp" "transient" "url" "use-package" "vhdl-mode"
       "viper" "vtable" "widget" "wisent" "woman") .

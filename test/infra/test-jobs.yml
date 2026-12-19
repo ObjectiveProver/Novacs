@@ -176,23 +176,6 @@ test-lisp-emulation-inotify:
     target: emacs-inotify
     make_params: -C test check-lisp-emulation
 
-test-lisp-erc-inotify:
-  stage: normal
-  extends: [.job-template, .test-template]
-  needs:
-    - job: build-image-inotify
-      optional: true
-  rules:
-    - if: '$CI_PIPELINE_SOURCE == "schedule"'
-      when: never
-    - changes:
-        - lisp/erc/*.el
-        - test/lisp/erc/*resources/**
-        - test/lisp/erc/*.el
-  variables:
-    target: emacs-inotify
-    make_params: -C test check-lisp-erc
-
 test-lisp-eshell-inotify:
   stage: normal
   extends: [.job-template, .test-template]

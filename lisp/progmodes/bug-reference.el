@@ -547,8 +547,9 @@ From, and Cc against HEADER-REGEXP in
   "An alist for setting up `bug-reference-mode' in IRC modes.
 
 This takes action if `bug-reference-mode' is enabled in IRC
-channels using one of Emacs's IRC clients.  Currently, rcirc and
-ERC are supported.
+channels of an IRC client that calls
+`bug-reference-maybe-setup-from-irc' from a function in
+`bug-reference-auto-setup-functions'.
 
 Each element has the form
 
@@ -588,34 +589,6 @@ corresponding BUG-REGEXP and URL-FORMAT are set."
             (setq-local bug-reference-url-format (nth 3 config))
             (throw 'setup-done t)))))))
 
-(defvar rcirc-target)
-(defvar rcirc-server-buffer)
-(defvar rcirc-server)
-
-(defun bug-reference-try-setup-from-rcirc ()
-  "Try setting up `bug-reference-mode' based on rcirc channel and server.
-Test each configuration in `bug-reference-setup-from-irc-alist'
-and set it if applicable."
-  (when (derived-mode-p 'rcirc-mode)
-    (bug-reference-maybe-setup-from-irc
-     rcirc-target
-     (and rcirc-server-buffer
-          (buffer-live-p rcirc-server-buffer)
-          (with-current-buffer rcirc-server-buffer
-            rcirc-server)))))
-
-(declare-function erc-format-target "erc")
-(declare-function erc-network-name "erc-networks")
-
-(defun bug-reference-try-setup-from-erc ()
-  "Try setting up `bug-reference-mode' based on ERC channel and server.
-Test each configuration in `bug-reference-setup-from-irc-alist'
-and set it if applicable."
-  (when (derived-mode-p 'erc-mode)
-    (bug-reference-maybe-setup-from-irc
-     (erc-format-target)
-     (erc-network-name))))
-
 (defvar bug-reference-auto-setup-functions nil
   "Functions trying to auto-setup `bug-reference-mode'.
 These functions are run after `bug-reference-mode' has been
@@ -654,9 +627,7 @@ have been run, the auto-setup is inhibited.")
 ;; before bug-reference.el is loaded.
 (dolist (fn (list #'bug-reference-try-setup-from-vc
                   #'bug-reference-try-setup-from-gnus
-                  #'bug-reference-try-setup-from-rmail
-                  #'bug-reference-try-setup-from-rcirc
-                  #'bug-reference-try-setup-from-erc))
+                  #'bug-reference-try-setup-from-rmail))
   (add-hook 'bug-reference-auto-setup-functions fn))
 
 (defun bug-reference--run-auto-setup ()

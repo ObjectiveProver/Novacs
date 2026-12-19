@@ -8,12 +8,9 @@
  (0.04 ":Alis@hub.uk NOTICE tester :[...]")
  (0.01 ":Alis@hub.uk NOTICE tester :/SQUERY Alis LIST mask [-options]")
  (0.08 ":Alis@hub.uk NOTICE tester :Searches for a channel")
-        (erc-scenarios-common-say "/SQUERY alis help list")
   (should (equal '((regexp . "(string-match-p \"^[fo]+\" \"foobar\")\n    => 0"))
        (or "comm" "comma" "comman" "command" "commands"
-      (when (and (not (or skipp erc-timestamp-format))
       (unless skipp
-           (skipp (or (and erc-stamp--skip-when-invisible invisible)
 ;; if you type "foo", but typing just "fo" doesn't show the preview.
  (Emacs main thre), pid 32619 (org.gnu.emacs)
 F DEBUG   : pid: 32619, tid: 32644, name: Emacs main thre  >>> org.gnu.emacs <<<
@@ -95,7 +92,6 @@ order but are now listed consecutively en bloc.
 	650a664ccd Let imenu to work on the menu bar when its list is a singl...
              "\\(?:Currentl?y\\|Now\\) drawing from '\\(AC\\|Battery\\) Power'"
 	      ;; Move done items en bloc to top of done items section.
-	* erc-complete.el: * added docfixes (thanks ore)
   (interactive "DDelete directory from file cache: ")
    some Agian scripts.  */
 	Rename from "Gnus Maintainance Guide".
@@ -1379,8 +1375,6 @@ from server-external-socket-initialised, since it should be
 	* sc.el (sc-consistent-cite-p): Renamed from sc-consistant-cite-p.
 	bibtex-name-alignement.
    "d-elete, u-ndelete, x-punge, f-ind, o-ther window, R-ename, C-opy, h-elp"))
-	(erc-coding-sytem-for-target): Removed.
-	(erc-coding-sytem-for-target): New.
 Paul Raines (raines at slac.stanford.edu),
     "union" "unsafe" "use" "where" "while" (crate) (self) (super)
 	term-ansi-face-alredy-done.
@@ -1593,8 +1587,6 @@ Optional DETECTIN is an autoload cons from `ede-detect-directory-for-project'
 				;; Postpone readin hook till we map
 	      ;; Don't make undo entries for readin.
   :nicky!uhuser@host212223.dialin.fnordisp.net PRIVMSG #lazybastards :Hello!
-         (skipp (or (bound-and-true-p erc-stamp--display-margin-mode)
-         (erc--msg-prop-overrides `(,@(and skipp `((erc--skip stamp)))
     ("\\.\\(flc\\|fli\\|rle\\|iff\\|pfx\\|avi\\|sme\\|rpza\\|dl\\|qt\\|rsrc\\|mov\\)$" "xanim")
     ("\\.sme$" "video/sme")
      ("pl" :default "Indeks tabel")
@@ -1744,7 +1736,6 @@ Timo Savola, Jorgen Sch@"afer, Holger Schauer, William Schelter, Ralph
      (df '((defualt :foreground "cyan"))))
 All the characters whose Unicode general-category is Nd now have the
 ;;; Each character whose Unicode general-category is Nd gets the digit
-        (skipp (or (erc--memq-msg-prop 'erc--skip 'stamp)
     (when (and fullp culled (not skipp) (< 1 beg 3 end))
                 ((not skipp))
 	(elisp--safe-macroexpand-all): Make the warning more discrete.

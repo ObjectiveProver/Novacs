@@ -2771,7 +2771,7 @@ the buffer when the point is before or within the last prompt.
 Eshell provides a facility for defining extension modules so that they
 can be disabled and enabled without having to unload and reload them,
 and to provide a common parent Customize group for the
-modules.@footnote{ERC provides a similar module facility.}
+modules.
 
 @menu
 * Optional modules::

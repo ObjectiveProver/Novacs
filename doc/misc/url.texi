@@ -405,7 +405,6 @@ for specific schemes.
 * mailto::                      Sending email.
 * news/nntp/snews::             Usenet news.
 * telnet/tn3270::               Remote host connectivity.
-* irc::                         Internet Relay Chat.
 * data::                        Embedded data URLs.
 * nfs::                         Networked File System.
 * ldap::                        Lightweight Directory Access Protocol.
@@ -722,38 +721,6 @@ To handle telnet and tn3270 URLs, a @code{telnet} or @code{tn3270}
 (the program names and arguments are hardcoded) session is run in a
 @code{terminal-emulator} buffer.  Well-known ports are used if the URL
 does not specify a port.
-
-@node irc
-@section irc
-@cindex IRC
-@cindex Internet Relay Chat
-@cindex ZEN IRC
-@cindex ERC
-@cindex rcirc
-
-  The @code{irc} scheme is defined in the Internet Draft at
-@url{https://www.w3.org/Addressing/draft-mirashi-url-irc-01.txt} (which
-was never approved as an RFC).  Such URLs have the form
-
-@example
-irc://@var{host}:@var{port}/@var{target},@var{needpass}
-@end example
-
-@noindent
-and are retrieved by opening an @acronym{IRC} session using the
-function specified by @code{url-irc-function}.
-
-@defopt url-irc-function
-The value of this option is a function, which is called to open an IRC
-connection for @code{irc} URLs.  This function must take five
-arguments, @var{host}, @var{port}, @var{channel}, @var{user} and
-@var{password}.  The @var{channel} argument specifies the channel to
-join immediately, and may be @code{nil}.
-
-The default is @code{url-irc-rcirc}, which uses the Rcirc package.
-Other options are @code{url-irc-erc} (which uses ERC) and
-@code{url-irc-zenirc} (which uses ZenIRC).
-@end defopt
 
 @node data
 @section data
@@ -1124,7 +1091,7 @@ servers on your local network.
 @defvar socks-username
 This is the username to use when authenticating yourself to the
 @sc{socks} server.  By default, this is your login name.  In versions
-4 and 4a, ERC uses this for the @samp{ID} field.
+4 and 4a, this is used for the @samp{ID} field.
 @end defvar
 @defvar socks-timeout
 This controls how long, in seconds, to wait for responses from the

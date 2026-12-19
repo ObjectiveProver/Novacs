@@ -64,9 +64,6 @@ be included.")
     "def-edebug-spec"
     ;; Hmm... this is getting ugly:
     "define-widget"
-    "define-erc-module"
-    "define-erc-response-handler"
-    "defun-rcirc-command"
     "define-short-documentation-group"
     "def-edebug-elem-spec"
     "defvar-mode-local"
