@@ -548,15 +548,13 @@ This means that images will be automatically loaded, for instance."
   :version "28.1"
   :group 'gnus-article)
 
-;; Note that "Rmail format" is mbox since Emacs 23, but Babyl before.
-(defcustom gnus-default-article-saver 'gnus-summary-save-in-rmail
+(defcustom gnus-default-article-saver 'gnus-summary-save-in-mail
   "A function to save articles in your favorite format.
 The function will be called by way of the `gnus-summary-save-article'
-command, and friends such as `gnus-summary-save-article-rmail'.
+command, and friends such as `gnus-summary-save-article-mail'.
 
 Gnus provides the following functions:
 
-* `gnus-summary-save-in-rmail' (Rmail format)
 * `gnus-summary-save-in-mail' (Unix mail format)
 * `gnus-summary-save-in-file' (article format)
 * `gnus-summary-save-body-in-file' (article body)
@@ -586,8 +584,7 @@ specifies headers to be saved.  If it is omitted,
 `gnus-save-all-headers' and `gnus-saved-headers' control what
 headers should be saved."
   :group 'gnus-article-saving
-  :type '(radio (function-item gnus-summary-save-in-rmail)
-		(function-item gnus-summary-save-in-mail)
+  :type '(radio (function-item gnus-summary-save-in-mail)
 		(function-item gnus-summary-save-in-file)
 		(function-item gnus-summary-save-body-in-file)
 		(function-item gnus-summary-save-in-vm)
@@ -635,12 +632,6 @@ Otherwise, raw articles will be saved."
 		     (const :tag "Emacs internal" emacs-mule)
 		     (const :tag "escape-quoted" escape-quoted))))
 	  (symbol :tag "Coding system")))
-
-(defcustom gnus-rmail-save-name 'gnus-plain-save-name
-  "A function generating a file name to save articles in Rmail format.
-The function is called with NEWSGROUP, HEADERS, and optional LAST-FILE."
-  :group 'gnus-article-saving
-  :type 'function)
 
 (defcustom gnus-mail-save-name 'gnus-plain-save-name
   "A function generating a file name to save articles in Unix mail format.
@@ -4041,24 +4032,6 @@ This format is defined by the `gnus-article-time-format' variable."
   (when (eq (car (gnus-find-method-for-group group)) 'nndoc)
     (gnus-group-get-parameter group 'save-article-group)))
 
-(defun gnus-summary-save-in-rmail (&optional filename)
-  "Append this article to Rmail file.
-Optional argument FILENAME specifies file name.
-Directory to save to is default to `gnus-article-save-directory'."
-  (setq filename (gnus-read-save-file-name
-		  "Save %s in rmail file" filename
-		  gnus-rmail-save-name gnus-newsgroup-name
-		  gnus-current-headers 'gnus-newsgroup-last-rmail))
-  (with-current-buffer gnus-save-article-buffer
-    (save-excursion
-      (save-restriction
-	(widen)
-	;; Note that unlike gnus-summary-save-in-mail, there is no
-	;; check to see if filename is Babyl.  Rmail in Emacs 23 does
-	;; not use Babyl.
-	(gnus-output-to-rmail filename))))
-  filename)
-
 (defun gnus-summary-save-in-mail (&optional filename)
   "Append this article to Unix mail file.
 Optional argument FILENAME specifies file name.
@@ -4071,11 +4044,7 @@ Directory to save to is default to `gnus-article-save-directory'."
     (save-excursion
       (save-restriction
 	(widen)
-	(if (and (file-readable-p filename)
-		 (file-regular-p filename)
-		 (mail-file-babyl-p filename))
-	    (gnus-output-to-rmail filename)
-	  (gnus-output-to-mail filename)))))
+	(gnus-output-to-mail filename))))
   filename)
 
 (put 'gnus-summary-save-in-file :decode t)

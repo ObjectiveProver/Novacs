@@ -55,6 +55,9 @@ The simplifications made so far:
 - **No feed reader.**  Newsticker, the RSS and Atom reader, has been
   removed.
 
+- **One mail reader.**  Rmail has been removed; Gnus reads mail and
+  news.  Sending mail and `movemail` are unchanged.
+
 ## Code size
 
 The size of the source tree after each simplification, counted as the
@@ -76,6 +79,7 @@ the change from the forked GNU Emacs sources.
 | MH-E removed | 417,532 | 1,828,583 | 379,986 | 651,340 | 3,277,441 | -1.02% | -35.26% |
 | IRC clients removed | 417,532 | 1,766,538 | 375,613 | 642,486 | 3,202,169 | -2.30% | -36.75% |
 | Feed reader removed | 417,532 | 1,758,945 | 374,991 | 642,476 | 3,193,944 | -0.26% | -36.91% |
+| Rmail removed | 417,532 | 1,742,112 | 373,057 | 642,486 | 3,175,187 | -0.59% | -37.28% |
 
 ## Relationship to GNU Emacs
 

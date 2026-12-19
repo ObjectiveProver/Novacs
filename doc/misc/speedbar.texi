@@ -77,7 +77,7 @@ on.  @xref{Basic Navigation}.
 * Basic Navigation:: Basics of speedbar common between all modes.
 * File Mode::        Summarizing files.
 * Buffer Mode::      Summarizing buffers.
-* Minor Modes::      Additional minor modes such as Info and RMAIL.
+* Minor Modes::      Additional minor modes such as Info and GDB.
 * Customizing::      Changing speedbar behavior.
 * Extending::        Extend speedbar for your own project.
 * GNU Free Documentation License:: The license for this documentation.
@@ -427,7 +427,6 @@ A typical session might look like this:
  [+] rpm.el #
  [+] sb-gud.el #
  [+] sb-info.el #
- [+] sb-rmail.el #
  [+] sb-w3.el
  [-] speedbar.el *!
   @{+@} Types
@@ -591,32 +590,10 @@ will follow the general rules of their major counterparts in terms of
 key bindings and visuals, but will have specialized behaviors.
 
 @menu
-* RMAIL::  Managing folders.
 * Info::   Browsing topics.
 * GDB::    Watching expressions or managing the current
             stack trace.
 @end menu
-
-@node RMAIL
-@section RMAIL
-@cindex RMAIL
-
-When using RMAIL, speedbar will display two sections.  The first is a
-layer one reply button.  Clicking here will initialize a reply buffer
-showing only this email address in the @samp{To:} field.
-
-The second section lists all RMAIL folders in the same directory as your
-main RMAIL folder.  The general rule is that RMAIL folders always appear
-in all caps, or numbers.  It is possible to save mail in folders with
-lower case letters, but there is no clean way of detecting such RMAIL folders
-without opening them all.
-
-Each folder can be visited by clicking the name.  You can move mail from
-the current RMAIL folder into a different folder by clicking the
-@samp{<M>} button.  The @samp{M} stands for Move.
-
-In this way you can manage your existing RMAIL folders fairly easily
-using the mouse.
 
 @node Info
 @section Info
@@ -923,7 +900,7 @@ buffer.  This mode might not be useful for any other kind of data or
 mode, or may just be more useful that a files or buffers based mode when
 working with a specialized mode.
 
-Examples that already exist for speedbar include RMAIL, Info, and gdb.
+Examples that already exist for speedbar include Info and gdb.
 These modes display information specific to the major mode shown in the
 attached frame.
 

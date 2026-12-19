@@ -103,11 +103,6 @@
 ;;		  (lambda ()
 ;;	             (keymap-local-set "C-c C-z f" 'browse-url-of-dired-file)))
 
-;; Browse URLs in mail messages under RMAIL by clicking mouse-2:
-;;	(add-hook 'rmail-mode-hook (lambda () ; rmail-mode startup
-;;	  (keymap-set rmail-mode-map [mouse-2] 'browse-url-at-mouse)))
-;; Alternatively, add `goto-address' to `rmail-show-message-hook'.
-
 ;; Gnus provides a standard feature to activate URLs in article
 ;; buffers for invocation of browse-url.
 

@@ -2437,10 +2437,9 @@ Fontify the region between BEG and END, quietly unless VERBOSE is non-nil."
   (view-mode 1))
 
 ;; Following code from Dave Love <fx@gnu.org>.
-;; Import Outlook-format appointments from mail messages in Gnus or
-;; Rmail using command `diary-from-outlook'.  This, or the specialized
-;; functions `diary-from-outlook-gnus' and `diary-from-outlook-rmail',
-;; could be run from hooks to notice appointments automatically (in
+;; Import Outlook-format appointments from mail messages in Gnus
+;; using command `diary-from-outlook'.  This, or the specialized
+;; function `diary-from-outlook-gnus', could be run from hooks to notice appointments automatically (in
 ;; which case they will prompt about adding to the diary).  The
 ;; message formats recognized are customizable through `diary-outlook-formats'.
 
@@ -2497,46 +2496,23 @@ automatically."
 
 (custom-add-option 'gnus-article-prepare-hook 'diary-from-outlook-gnus)
 
-(defvar rmail-buffer)
-
-(defun diary-from-outlook-rmail (&optional noconfirm)
-  "Maybe snarf diary entry from Outlook-generated message in Rmail.
-Unless the optional argument NOCONFIRM is non-nil (which is the case when
-this function is called interactively), then if an entry is found the
-user is asked to confirm its addition."
-  (interactive "p")
-  ;; FIXME maybe the body needs rmail-mm decoding, in which case
-  ;; there is no single buffer with both body and subject, sigh.
-  (with-current-buffer rmail-buffer
-    (let ((subject (mail-fetch-field "subject"))
-          (body (buffer-substring (save-excursion
-                                    (rfc822-goto-eoh)
-                                    (point))
-                                  (point-max))))
-      (when (diary-from-outlook-internal subject body t)
-        (when (or noconfirm (y-or-n-p "Snarf diary entry? "))
-          (diary-from-outlook-internal subject body)
-          (message "Diary entry added"))))))
-
 (defvar diary-from-outlook-function nil
   "If non-nil, a function of one argument for `diary-from-outlook' to call.
 If the current buffer contains an Outlook-style appointment message,
 this function should extract it into a diary entry.  If the argument is
 nil, it should ask for confirmation before adding this entry to the diary.
-For examples, see `diary-from-outlook-rmail' and `diary-from-outlook-gnus'.")
+For an example, see `diary-from-outlook-gnus'.")
 
 (defun diary-from-outlook (&optional noconfirm)
   "Maybe snarf diary entry from current Outlook-generated message.
 Uses `diary-from-outlook-function' if that is non-nil, else
-`diary-from-outlook-rmail' for Rmail or `diary-from-outlook-gnus' for Gnus.
+`diary-from-outlook-gnus' for Gnus.
 Unless the optional argument NOCONFIRM is non-nil (which is the
 case when this function is called interactively), then if an
 entry is found the user is asked to confirm its addition."
   (interactive "p")
   (let ((func (cond
                (diary-from-outlook-function)
-               ((eq major-mode 'rmail-mode)
-                #'diary-from-outlook-rmail)
                ((memq major-mode '(gnus-summary-mode gnus-article-mode))
                 #'diary-from-outlook-gnus)
                (t (error "Don't know how to snarf in `%s'" major-mode)))))

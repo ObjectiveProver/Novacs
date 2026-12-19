@@ -1534,7 +1534,6 @@ the type of the variable (string, integer, character, etc).")
   "Locally bound in each summary buffer to indicate if server has been agentized.")
 (defvar gnus-newsgroup-begin nil)
 (defvar gnus-newsgroup-end nil)
-(defvar gnus-newsgroup-last-rmail nil)
 (defvar gnus-newsgroup-last-mail nil)
 (defvar gnus-newsgroup-last-folder nil)
 (defvar gnus-newsgroup-last-file nil)
@@ -1677,7 +1676,7 @@ This list will always be a subset of gnus-newsgroup-undownloaded.")
     gnus-newsgroup-selection
 
     gnus-newsgroup-begin gnus-newsgroup-end
-    gnus-newsgroup-last-rmail gnus-newsgroup-last-mail
+    gnus-newsgroup-last-mail
     gnus-newsgroup-last-folder gnus-newsgroup-last-file
     gnus-newsgroup-last-directory
     gnus-newsgroup-auto-expire
@@ -2335,7 +2334,6 @@ increase the score of each group you read."
         "o" #'gnus-summary-save-article
         "m" #'gnus-summary-save-article-mail
         "F" #'gnus-summary-write-article-file
-        "r" #'gnus-summary-save-article-rmail
         "f" #'gnus-summary-save-article-file
         "b" #'gnus-summary-save-article-body-file
         "B" #'gnus-summary-write-article-body-file
@@ -2578,7 +2576,6 @@ gnus-summary-show-article-from-menu-as-charset-%s" cs))))
 	       :help "Save article in file"]
 	      ["Save in Unix mail format..." gnus-summary-save-article-mail t]
 	      ["Save in VM folder..." gnus-summary-save-article-vm t]
-	      ["Save in RMAIL mbox..." gnus-summary-save-article-rmail t]
 	      ["Save body in file..." gnus-summary-save-article-body-file t]
 	      ["Pipe through a filter..." gnus-summary-pipe-output t]
 	      ["Print with Muttprint..." gnus-summary-muttprint t]
@@ -12256,17 +12253,6 @@ save those articles instead."
   (interactive "P" gnus-summary-mode)
   (require 'gnus-art)
   (let ((gnus-default-article-saver 'gnus-summary-save-in-mail))
-    (gnus-summary-save-article arg)))
-
-(defun gnus-summary-save-article-rmail (&optional arg)
-  "Append the current article to an rmail file.
-If N is a positive number, save the N next articles.
-If N is a negative number, save the N previous articles.
-If N is nil and any articles have been marked with the process mark,
-save those articles instead."
-  (interactive "P" gnus-summary-mode)
-  (require 'gnus-art)
-  (let ((gnus-default-article-saver 'gnus-summary-save-in-rmail))
     (gnus-summary-save-article arg)))
 
 (defun gnus-summary-save-article-file (&optional arg)

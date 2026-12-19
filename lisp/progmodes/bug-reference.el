@@ -519,25 +519,6 @@ and set it if applicable."
                     (push val header-values))))))
           (bug-reference-maybe-setup-from-mail nil header-values))))))
 
-(defun bug-reference-try-setup-from-rmail ()
-  "Try setting up `bug-reference-mode' from the current rmail mail.
-Guesses suitable `bug-reference-bug-regexp' and
-`bug-reference-url-format' values by matching the current Rmail
-file's name against GROUP-REGEXP and the values of List-Id, To,
-From, and Cc against HEADER-REGEXP in
-`bug-reference-setup-from-mail-alist'."
-  (when (and bug-reference-mode
-             (derived-mode-p 'rmail-mode))
-    (let (header-values)
-      (save-excursion
-        (goto-char (point-min))
-        (dolist (field '("list-id" "to" "from" "cc"))
-          (let ((val (mail-fetch-field field)))
-            (when val
-              (push val header-values)))))
-      (bug-reference-maybe-setup-from-mail
-       (buffer-file-name) header-values))))
-
 (defvar bug-reference-setup-from-irc-alist
   `((,(concat "#" (regexp-opt '("emacs" "gnus" "org-mode" "rcirc"
                                 "erc") 'words))
@@ -626,8 +607,7 @@ have been run, the auto-setup is inhibited.")
 ;;
 ;; before bug-reference.el is loaded.
 (dolist (fn (list #'bug-reference-try-setup-from-vc
-                  #'bug-reference-try-setup-from-gnus
-                  #'bug-reference-try-setup-from-rmail))
+                  #'bug-reference-try-setup-from-gnus))
   (add-hook 'bug-reference-auto-setup-functions fn))
 
 (defun bug-reference--run-auto-setup ()
@@ -694,8 +674,8 @@ Enabling `bug-reference-mode' runs its auto-setup only if
 set already.  This function sets the latter to nil
 buffer-locally, so that the auto-setup will always run.
 
-This is mostly intended for MUA modes like `rmail-mode' where the
-same buffer is reused for different contexts."
+This is mostly intended for MUA modes where the same buffer is
+reused for different contexts."
   (setq-local bug-reference-url-format nil)
   (bug-reference-mode))
 

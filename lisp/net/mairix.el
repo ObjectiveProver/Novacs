@@ -31,8 +31,7 @@
 ;; Features of mairix.el:
 ;;
 ;; * Query mairix with a search term.
-;; * Currently supported Emacs mail programs: RMail, Gnus (mbox only),
-;;   and VM.
+;; * Currently supported Emacs mail programs: Gnus (mbox only) and VM.
 ;; * Generate search queries using graphical widgets.
 ;; * Generate search queries based on currently displayed mail.
 ;; * Save regularly used searches in your .emacs customize section.
@@ -48,7 +47,7 @@
 ;; has more features and is better integrated with Gnus.  This
 ;; interface is essentially a stripped down version of nnmairix.el.
 ;;
-;; Currently, RMail, Gnus (with mbox files), and VM are supported as
+;; Currently, Gnus (with mbox files) and VM are supported as
 ;; mail programs, but it is pretty easy to interface it with other
 ;; ones as well.  Please see the docs and the source for details.
 ;; In a nutshell: include your favorite mail program in
@@ -136,17 +135,15 @@ threads (nil or t).  Note that the file will be prefixed by
 			       file)
 		       (boolean :tag "Threads"))))
 
-(defcustom mairix-mail-program 'rmail
+(defcustom mairix-mail-program 'gnus
   "Mail program used to display search results.
-Currently RMail, Gnus (mbox), and VM are supported.  If you use Gnus
+Currently Gnus (mbox) and VM are supported.  If you use Gnus
 with maildir, use nnmairix.el instead."
-  :type '(choice (const :tag "RMail" rmail)
-		 (const :tag "Gnus mbox" gnus)
+  :type '(choice (const :tag "Gnus mbox" gnus)
 		 (const :tag "VM" vm)))
 
 (defcustom mairix-display-functions
-  '((rmail mairix-rmail-display)
-    (gnus mairix-gnus-ephemeral-nndoc)
+  '((gnus mairix-gnus-ephemeral-nndoc)
     (vm mairix-vm-display))
   "Specifies which function should be called for displaying search results.
 This is an alist where each entry consists of a symbol from
@@ -157,8 +154,7 @@ the mailbox file produced by mairix as the single argument."
 		       (function))))
 
 (defcustom mairix-get-mail-header-functions
-  '((rmail mairix-rmail-fetch-field)
-    (gnus mairix-gnus-fetch-field)
+  '((gnus mairix-gnus-fetch-field)
     (vm mairix-vm-fetch-field))
   "Specifies function for obtaining a header field from the current mail.
 This is an alist where each entry consists of a symbol from
@@ -206,50 +202,6 @@ Currently there are `threads' and `flags'.")
 (defvar mairix-searches-changed nil)
 
 ;;;; Interface functions for Emacs mail programs
-
-;;; RMail
-
-(declare-function rmail-summary-displayed "rmail" ())
-(declare-function rmail-summary "rmailsum" ()) ; autoloaded in rmail
-
-(defun mairix-rmail-display (folder)
-  "Display mbox file FOLDER with RMail."
-  (require 'rmail)
-  (let (show-summary)
-    ;; If it exists, select existing RMail window
-    (when (and (boundp 'rmail-buffer)
-	       rmail-buffer)
-      (set-buffer rmail-buffer)
-      (when (get-buffer-window rmail-buffer)
-	(select-window (get-buffer-window rmail-buffer))
-	(setq show-summary (rmail-summary-displayed))))
-    ;; check if folder is already open and if so, kill it
-    (when (get-buffer (file-name-nondirectory folder))
-      (set-buffer
-       (get-buffer (file-name-nondirectory folder)))
-      (set-buffer-modified-p nil)
-      (kill-buffer nil))
-    (rmail folder)
-    ;; Update summary if necessary
-    (when show-summary
-      (rmail-summary))))
-
-(defvar rmail-buffer)
-
-;; Fetching mail header field:
-(defun mairix-rmail-fetch-field (field)
-  "Get mail header FIELD for current message using RMail."
-  (unless (and (boundp 'rmail-buffer)
-	       rmail-buffer)
-    (error "No RMail buffer available"))
-  ;; At this point, we are in rmail mode, so the rmail funcs are loaded.
-  (if (fboundp 'rmail-get-header)	; Emacs 23
-      (rmail-get-header field)
-    (with-current-buffer rmail-buffer
-      (save-restriction
-	;; Don't warn about this when compiling Emacs 23.
-	(with-no-warnings (rmail-narrow-to-non-pruned-header))
-	(mail-fetch-field field)))))
 
 ;;; Gnus
 

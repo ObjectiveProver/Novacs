@@ -395,12 +395,7 @@ runs the normal hook `display-time-hook' after each update."
 	      (run-at-time t display-time-interval
 			   'display-time-event-handler))
 	;; Make the time appear right away.
-	(display-time-update)
-	;; When you get new mail, clear "Mail" from the mode line.
-	(add-hook 'rmail-after-get-new-mail-hook
-		  'display-time-event-handler))
-    (remove-hook 'rmail-after-get-new-mail-hook
-		 'display-time-event-handler)))
+	(display-time-update))))
 
 
 ;;; Obsolete names

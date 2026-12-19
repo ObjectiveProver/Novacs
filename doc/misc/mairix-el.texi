@@ -97,7 +97,7 @@ database.  It also lets you easily create search queries using graphical
 widgets, similar to a customization buffer.
 
 Currently, @code{mairix.el} is only tested with mbox output together
-with RMail, Gnus, or VM as the Emacs mail program.  However, it should
+with Gnus or VM as the Emacs mail program.  However, it should
 also work with Maildir or MH, and it should be very easy to integrate
 other Emacs mail programs into @code{mairix.el}
 (@pxref{Extending}).
@@ -176,8 +176,8 @@ First, put @code{mairix.el} in your Emacs search path and put
 preferences for mairix.el.  The most important items are @emph{Mairix
 File Path}, @emph{Mairix Search File} and @emph{Mairix Mail Program}.
 The latter specifies which mail program should be used to display the
-mairix search results.  Currently, RMail, Gnus with mbox files, and VM
-are supported.  If you use Gnus with maildir or mh, use the native
+mairix search results.  Currently, Gnus with mbox files and VM are
+supported.  If you use Gnus with maildir or mh, use the native
 Gnus back end nnmairix instead.
 
 If you use another Emacs mail program which is not yet supported by
@@ -190,8 +190,7 @@ Now you should be ready to go. @xref{Using}, for the available commands.
 @chapter Using mairix.el
 
 There are currently no default key bindings for mairix.el, since those
-should depend on the used mail program and I personally do not use
-RMail, so I wouldn't know which key bindings are reasonable.  I hope some
+should depend on the used mail program.  I hope some
 day this will change and @code{mairix.el} will come with some good
 key bindings for the different mail programs.  Feel free to send me your
 suggestions.  Until then, define some bindings yourself.  Here's a quick
@@ -317,15 +316,13 @@ do the following:
 @item Write a display function
 Write a function that displays the mairix search results.  This function
 will be called from @code{mairix.el} with the mail file/folder as the
-single argument.  For example, the function @code{mairix-rmail-display}
-is currently used for RMail and @code{mairix-gnus-ephemeral-nndoc} is
-used for Gnus.
+single argument.  For example, the function
+@code{mairix-gnus-ephemeral-nndoc} is used for Gnus.
 
 @item Write a get-header function
 Write a function that retrieves a header from the currently active mail.
 The single argument for this function is a string with the header name.
-For examples, see @code{mairix-rmail-fetch-field} and
-@code{mairix-gnus-fetch-field} for RMail and Gnus, respectively.
+For an example, see @code{mairix-gnus-fetch-field} for Gnus.
 
 @item Integrate the functions into mairix.el
 Add your mail program to the defcustom of @code{mairix-mail-program}.

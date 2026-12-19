@@ -46,7 +46,7 @@ a given pattern, Help Key (CTRL-h k) describes a given key sequence,
 and Help Function (CTRL-h f) describes a given Lisp function.
 .PP
 .IR "GNU Emacs" 's
-many special packages handle mail reading (RMail) and sending (Mail),
+many special packages handle mail reading (Gnus) and sending (Mail),
 outline editing (Outline), compiling (Compile), running subshells
 within
 .I Emacs

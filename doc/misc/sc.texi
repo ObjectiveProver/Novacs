@@ -107,7 +107,7 @@ lowercase @samp{upercite}.
 
 @c FIXME: move it above the menu?  --xfq
 Supercite is only useful in conjunction with MUAs and NUAs such as VM,
-Gnus, RMAIL, MH-E, etc.  Supercite is typically called by the MUA after a
+Gnus, etc.  Supercite is typically called by the MUA after a
 reply buffer has been setup.  Thereafter, Supercite's many commands and
 formatting styles are available in that reply buffer until the reply is
 sent.  Supercite is re-initialized in each new reply buffer.

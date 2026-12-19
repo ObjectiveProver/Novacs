@@ -1931,14 +1931,12 @@ buffers that are initialized as mail.
 @findex message-send-mail-with-qmail
 @findex message-smtpmail-send-it
 @findex smtpmail-send-it
-@findex feedmail-send-it
 @findex message-send-mail-with-mailclient
 Function used to send the current buffer as mail.  The default is
 @code{message-send-mail-with-sendmail}, or @code{smtpmail-send-it}
 according to the system.  Other valid values include
 @code{message-send-mail-with-mailclient},
-@code{message-send-mail-with-qmail},
-@code{message-smtpmail-send-it} and @code{feedmail-send-it}.
+@code{message-send-mail-with-qmail} and @code{message-smtpmail-send-it}.
 
 The function
 @code{message-send-mail-with-sendmail} pipes your article to the

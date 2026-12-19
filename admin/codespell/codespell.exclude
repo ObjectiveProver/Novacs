@@ -136,8 +136,6 @@ order but are now listed consecutively en bloc.
 2005-07-12  Lars Hansen  <larsh@soem.dk>
 2011-02-22  Seppo Sade  <sepposade1@gmail.com>  (tiny change)
 2012-09-21  Joel Bion  <jpbion@westvi.com>  (tiny change)
-	* rmail.el: Major changes from Bob Weiner <weiner@pts.mot.com>
-	* rmailsum.el: Big rewrite from weiner@pts.mot.com.
 1995-05-19  Kevin Rodgers  <kevinr@ihs.com>  (tiny change)
 1994-08-29  Tom Tromey  (tromey@creche.colorado.edu)
 1994-07-11  Kevin Rodgers  <kevinr@ihs.com>  (tiny change)
@@ -279,7 +277,6 @@ and BEFORES, AROUNDS and AFTERS are the lists of advices with which ORIG
     (dolist (advice befores)
       (let* ((nam (buffer-substring (match-beginning 2) (match-end 2)))
 	(setq nmlst (cons nam nmlst)
-  "If we are in an rmail summary buffer, then chart out the froms."
 	(let* ((nam (buffer-substring (match-beginning 1) (match-end 1)))
 	       (m (member nam nmlst)))
 	  (message "Scanned username %s" nam)
@@ -1344,8 +1341,6 @@ doc/emacs/docstyle.texi:14: fied ==> field
 	(internal--after-with-seleted-window): New functions.
 	* follow.el (follow-inactive-menu): Rename from follow-deactive-menu.
 	* emacs-lisp/cconv.el (cconv-analyse-form): Warn use of ((λ ...) ...).
-	(feedmail-sendmail-f-doesnt-sell-me-out)
-	Respect feedmail-sendmail-f-doesnt-sell-me-out.
 	* terminal.el (te-get-char, te-tic-sentinel):
 from server-external-socket-initialised, since it should be
 	* lisp/server.el: (server-external-socket-initialised): New

@@ -3740,8 +3740,7 @@ Ediff Control Panel to restore highlighting."
 		    ;; skip, if dired is not forced
 		    nil)
 		   ((memq (ediff-with-current-buffer x major-mode)
-			  '(rmail-mode
-			    vm-mode
+			  '(vm-mode
 			    gnus-article-mode))
 		    x)
 		   ((string-match "^[ *]" (buffer-name x)) nil)

@@ -700,7 +700,6 @@ Mail Sources
 Choosing a Mail Back End
 
 * Unix Mail Box::               Using the (quite) standard Un*x mbox.
-* Babyl::                       Babyl was used by older versions of Rmail.
 * Mail Spool::                  Store your mail in a private spool?
 * MH Spool::                    An mhspool-like back end.
 * Maildir::                     Another one-file-per-message format.
@@ -1485,8 +1484,7 @@ Yet another variable that meddles here is
 but I thought it would be nice to have two of these.  This variable is
 more meant for setting some ground rules, while the other variable is
 used more for user fiddling.  By default this variable makes all new
-groups that come from mail back ends (@code{nnml}, @code{nnbabyl},
-@code{nnfolder}, @code{nnmbox}, @code{nnmh}, @code{nnimap}, and
+groups that come from mail back ends (@code{nnml}, @code{nnfolder}, @code{nnmbox}, @code{nnmh}, @code{nnimap}, and
 @code{nnmaildir}) subscribed.  If you don't like that, just set this
 variable to @code{nil}.
 
@@ -8049,13 +8047,6 @@ Save the current article using the default article saver
 Save the current article in a Unix mail box (mbox) file
 (@code{gnus-summary-save-article-mail}).
 
-@item O r
-@kindex O r @r{(Summary)}
-@findex gnus-summary-save-article-rmail
-Save the current article in Rmail format
-(@code{gnus-summary-save-article-rmail}).  This is mbox since Emacs 23,
-Babyl in older versions.
-
 @item O f
 @kindex O f @r{(Summary)}
 @findex gnus-summary-save-article-file
@@ -8125,29 +8116,17 @@ files.
 
 @vindex gnus-default-article-saver
 You can customize the @code{gnus-default-article-saver} variable to make
-Gnus do what you want it to.  You can use any of the eight ready-made
+Gnus do what you want it to.  You can use any of the seven ready-made
 functions below, or you can create your own.
 
 @table @code
 
-@item gnus-summary-save-in-rmail
-@findex gnus-summary-save-in-rmail
-@vindex gnus-rmail-save-name
-@findex gnus-plain-save-name
-This is the default format, that used by the Rmail package.  Since Emacs
-23, Rmail uses standard mbox format.  Before this, it used the
-@dfn{Babyl} format.  Accordingly, this command writes mbox format since
-Emacs 23, unless appending to an existing Babyl file.  In older versions
-of Emacs, it always uses Babyl format.  Uses the function in the
-@code{gnus-rmail-save-name} variable to get a file name to save the
-article in.  The default is @code{gnus-plain-save-name}.
-
 @item gnus-summary-save-in-mail
 @findex gnus-summary-save-in-mail
 @vindex gnus-mail-save-name
-Save in a Unix mail (mbox) file.  Uses the function in the
-@code{gnus-mail-save-name} variable to get a file name to save the
-article in.  The default is @code{gnus-plain-save-name}.
+Save in a Unix mail (mbox) file.  This is the default.  Uses the
+function in the @code{gnus-mail-save-name} variable to get a file name
+to save the article in.  The default is @code{gnus-plain-save-name}.
 
 @item gnus-summary-save-in-file
 @findex gnus-summary-save-in-file
@@ -10599,7 +10578,7 @@ then ask Google if that fails:
 
 Most of the mail back ends support fetching by @code{Message-ID}, but
 do not do a particularly excellent job at it.  That is, @code{nnmbox},
-@code{nnbabyl}, @code{nnmaildir}, @code{nnml}, are able to locate
+@code{nnmaildir}, @code{nnml}, are able to locate
 articles from any groups, while @code{nnfolder}, and @code{nnimap} are
 only able to locate articles that have been posted to the current
 group.  @code{nnmh} does not support this at all.
@@ -16461,17 +16440,16 @@ be unreasonable, but it might not be what you want.
 If you set @code{mail-sources} to @code{nil}, none of the back ends
 will ever attempt to read incoming mail, which should help.
 
-@vindex nnbabyl-get-new-mail
 @vindex nnmbox-get-new-mail
 @vindex nnml-get-new-mail
 @vindex nnmh-get-new-mail
 @vindex nnfolder-get-new-mail
 This might be too much, if, for instance, you are reading mail quite
-happily with @code{nnml} and just want to peek at some old (pre-Emacs
-23) Rmail file you have stashed away with @code{nnbabyl}.  All back ends have
+happily with @code{nnml} and just want to peek at some old mbox file
+you have stashed away with @code{nnmbox}.  All back ends have
 variables called back-end-@code{get-new-mail}.  If you want to disable
-the @code{nnbabyl} mail reading, you edit the virtual server for the
-group to have a setting where @code{nnbabyl-get-new-mail} to @code{nil}.
+the @code{nnmbox} mail reading, you edit the virtual server for the
+group to have a setting where @code{nnmbox-get-new-mail} to @code{nil}.
 
 All the mail back ends will call @code{nn}*@code{-prepare-save-mail-hook}
 narrowed to the article to be saved before saving it when reading
@@ -16492,7 +16470,6 @@ Spool}).
 
 @menu
 * Unix Mail Box::               Using the (quite) standard Un*x mbox.
-* Babyl::                       Babyl was used by older versions of Rmail.
 * Mail Spool::                  Store your mail in a private spool?
 * MH Spool::                    An mhspool-like back end.
 * Maildir::                     Another one-file-per-message format.
@@ -16534,35 +16511,6 @@ The name of the active file for the mail box.  Default is
 @vindex nnmbox-get-new-mail
 If non-@code{nil}, @code{nnmbox} will read incoming mail and split it
 into groups.  Default is @code{t}.
-@end table
-
-
-@node Babyl
-@subsubsection Babyl
-@cindex nnbabyl
-
-@vindex nnbabyl-active-file
-@vindex nnbabyl-mbox-file
-The @dfn{nnbabyl} back end will use a Babyl mail box to store mail.
-@code{nnbabyl} will add extra headers to each mail article to say which
-group it belongs in.
-
-Virtual server settings:
-
-@table @code
-@item nnbabyl-mbox-file
-@vindex nnbabyl-mbox-file
-The name of the Babyl file.  The default is @file{~/RMAIL}
-
-@item nnbabyl-active-file
-@vindex nnbabyl-active-file
-The name of the active file for the Babyl file.  The default is
-@file{~/.rmail-active}
-
-@item nnbabyl-get-new-mail
-@vindex nnbabyl-get-new-mail
-If non-@code{nil}, @code{nnbabyl} will read incoming mail.  Default is
-@code{t}
 @end table
 
 
@@ -17086,26 +17034,8 @@ to move mail into availability in the Gnus environment.  This makes it
 fast to move into place, but slow to parse, when Gnus has to look at
 what's where.
 
-@item nnbabyl
-
-Once upon a time, there was the DEC-10 and DEC-20, running operating
-systems called TOPS and related things, and the usual (only?)@: mail
-reading environment was a thing called Babyl.  I don't know what format
-was used for mail landing on the system, but Babyl had its own internal
-format to which mail was converted, primarily involving creating a
-spool-file-like entity with a scheme for inserting Babyl-specific
-headers and status bits above the top of each message in the file.
-Rmail was Emacs's first mail reader, it was written by Richard Stallman,
-and Stallman came out of that TOPS/Babyl environment, so he wrote Rmail
-to understand the mail files folks already had in existence.  Gnus (and
-VM, for that matter) continue to support this format because it's
-perceived as having some good qualities in those mailer-specific
-headers/status bits stuff.  Rmail itself still exists as well, of
-course, and is still maintained within Emacs.  Since Emacs 23, it
-uses standard mbox format rather than Babyl.
-
-Both of the above forms leave your mail in a single file on your
-file system, and they must parse that entire file each time you take a
+The above form leaves your mail in a single file on your
+file system, and it must parse that entire file each time you take a
 look at your mail.
 
 @item nnml
@@ -22555,7 +22485,7 @@ for turning it off for all groups beginning with @samp{zz_}:
 
 @lisp
 (setq gnus-auto-subscribed-groups
-      "^\\(nnml\\|nnfolder\\|nnmbox\\|nnmh\\|nnbabyl\\|nnmaildir\\).*:\\([^z]\\|z$\\|\\z[^z]\\|zz$\\|zz[^_]\\|zz_$\\).*")
+      "^\\(nnml\\|nnfolder\\|nnmbox\\|nnmh\\|nnmaildir\\).*:\\([^z]\\|z$\\|\\z[^z]\\|zz$\\|zz[^_]\\|zz_$\\).*")
 @end lisp
 
 @end itemize

@@ -614,9 +614,9 @@ be listening on port 110, the assigned port for the POP3 protocol,
 while the client is trying to connect on port 109, the assigned port
 for the old POP protocol.
 
-*** RMAIL gets error getting new mail.
+*** Gnus gets an error from 'movemail' getting new mail.
 
-RMAIL gets new mail from /usr/spool/mail/$USER using a program
+Gnus can get new mail from /usr/spool/mail/$USER using a program
 called 'movemail'.  This program interlocks with /bin/mail using
 the protocol defined by /bin/mail.
 

@@ -1499,11 +1499,6 @@ lists of strings."
     (while overlays
       (delete-overlay (pop overlays)))))
 
-;; This function used to live in this file, but was moved to a
-;; separate file to avoid pulling in rmail.el when requiring
-;; gnus-util.
-(autoload 'gnus-output-to-rmail "gnus-rmail")
-
 (define-obsolete-function-alias 'gnus-delete-duplicates #'seq-uniq "29.1")
 
 (provide 'gnus-util)

@@ -284,7 +284,6 @@ Eli Zaretskii
 	lisp/progmodes/gdb-mi.el
 	lisp/textmodes/ispell.el
 	lisp/textmodes/flyspell.el
-	lisp/mail/rmail*.el
 
 	Mule
 

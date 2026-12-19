@@ -675,8 +675,7 @@ Never make numbered backups; always make single backups.
 The usual way to set this variable is globally, through your init file
 or the customization buffer.  However, you can set
 @code{version-control} locally in an individual buffer to control the
-making of backups for that buffer's file (@pxref{Locals}).  Some
-modes, such as Rmail mode, set this variable.  You can also have Emacs
+making of backups for that buffer's file (@pxref{Locals}).  You can also have Emacs
 set @code{version-control} locally whenever you visit a given file
 (@pxref{File Variables}).
 

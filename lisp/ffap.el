@@ -60,7 +60,7 @@
 ;; C-S-mouse-3   ffap-menu
 ;;
 ;; ffap-bindings also adds hooks to make the following local bindings
-;; in vm, gnus, and rmail:
+;; in vm and gnus:
 ;;
 ;; M-l         ffap-next, or ffap-gnus-next in gnus (l == "link")
 ;; M-m         ffap-menu, or ffap-gnus-menu in gnus (m == "menu")
@@ -2269,8 +2269,7 @@ This hook is intended to be put in `file-name-at-point-functions'."
 
      (add-hook 'gnus-summary-mode-hook 'ffap-gnus-hook)
      (add-hook 'gnus-article-mode-hook 'ffap-gnus-hook)
-     (add-hook 'vm-mode-hook 'ffap-ro-mode-hook)
-     (add-hook 'rmail-mode-hook 'ffap-ro-mode-hook))
+     (add-hook 'vm-mode-hook 'ffap-ro-mode-hook))
      "List of binding forms evaluated by function `ffap-bindings'.
 A reasonable ffap installation needs just this one line:
   (ffap-bindings)

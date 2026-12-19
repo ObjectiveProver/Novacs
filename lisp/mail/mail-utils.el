@@ -28,6 +28,23 @@
 ;;; Code:
 
 ;;;###autoload
+;;;###autoload
+(defcustom rmail-spool-directory
+  (cond ((file-exists-p "/var/mail")
+	 ;; SVR4 and recent BSD are said to use this.
+	 ;; Rather than trying to know precisely which systems use it,
+	 ;; let's assume this dir is never used for anything else.
+	 "/var/mail/")
+	;; Many GNU/Linux systems use this name.
+	((file-exists-p "/var/spool/mail") "/var/spool/mail/")
+	((memq system-type '(hpux usg-unix-v)) "/usr/mail/")
+        (t "/usr/spool/mail/"))
+  "Name of directory used by system mailer for delivering new mail.
+Its name should end with a slash."
+  :initialize #'custom-initialize-delay
+  :type 'directory
+  :group 'mail)
+
 (defcustom mail-use-rfc822 nil
   "If non-nil, use a full, hairy RFC 822 (or later) parser on mail addresses.
 Otherwise, (the default) use a smaller, somewhat faster, and
@@ -68,12 +85,11 @@ also the To field, unless this would leave an empty To field."
   "List of localized \"Re\" abbreviations in various languages.
 Each component can be a regular expression or a simple string.  Matching
 is done case-insensitively.  Used to initialize the legacy
-`rmail-re-abbrevs' and `message-subject-re-regexp' user options."
+`message-subject-re-regexp' user option."
   :type '(repeat regexp)
   :set (lambda (sym val)
          (custom-set-default sym val)
-         (dolist (sym '(rmail-re-abbrevs
-                        message-subject-re-regexp))
+         (dolist (sym '(message-subject-re-regexp))
            (when (get sym 'standard-value)
              (custom-reevaluate-setting sym))))
   :group 'mail

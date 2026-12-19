@@ -1357,7 +1357,6 @@ slower."
     ("nndir" post-mail prompt-address physical-address)
     ("nneething" none address prompt-address physical-address)
     ("nndoc" none address prompt-address)
-    ("nnbabyl" mail address respool)
     ("nndraft" post-mail)
     ("nnfolder" mail respool address)
     ("nngateway" post-mail address prompt-address physical-address)

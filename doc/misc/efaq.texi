@@ -1496,11 +1496,6 @@ characters, ignoring diacritics, etc.
 The Emacs Web Browser EWW was extended to render text using
 variable-pitch fonts, and got other new features.
 
-@cindex rmail, and HTML mails
-@item
-Rmail can now render HTML mail messages, if Emacs is built with
-libxml2 or if you have the Lynx browser installed.
-
 @cindex support for push commands in VC
 @item
 VC now has basic support for @code{push} commands, implemented for
@@ -4739,8 +4734,6 @@ your init file:
 * Changing the included text prefix::
 * Saving a copy of outgoing mail::
 * Expanding aliases when sending mail::
-* Sorting the messages in an Rmail folder::
-* Rmail writes to /var/spool/mail::
 * Replying to the sender of a message::
 * Automatically starting a mail or news reader::
 * Reading news with Emacs::
@@ -4755,8 +4748,8 @@ your init file:
 @cindex Setting the included text character
 @cindex Quoting in mail messages
 
-If you read mail with Rmail, set the variable @code{mail-yank-prefix}.
-For Gnus, set @code{message-yank-prefix}.  For VM, set
+If you compose mail in Mail mode, set the variable
+@code{mail-yank-prefix}.  For Gnus, set @code{message-yank-prefix}.  For VM, set
 @code{vm-included-text-prefix}.
 
 For fancier control of citations, use Supercite (@pxref{Top,, the Supercite
@@ -4833,60 +4826,14 @@ expansion by moving point to the end of the alias and typing @kbd{C-x a e}
 (@kbd{M-x expand-abbrev}).
 @end itemize
 
-@node Sorting the messages in an Rmail folder
-@section How can I sort the messages in my Rmail folder?
-@cindex Rmail, sorting messages in
-@cindex Folder, sorting messages in an Rmail
-@cindex Sorting messages in an Rmail folder
-
-In Rmail, type @kbd{C-c C-s C-h} to get a list of sorting functions
-and their key bindings.
-
-@node Rmail writes to /var/spool/mail
-@section Why does Rmail need to write to @file{/var/spool/mail}?
-@cindex Rmail and @file{/var/spool/mail}
-@cindex @file{/var/spool/mail} and Rmail
-
-This is the behavior of the @code{movemail} program which Rmail uses.
-This indicates that @code{movemail} is configured to use lock files.
-
-RMS writes:
-
-@quotation
-Certain systems require lock files to interlock access to mail files.
-On these systems, @code{movemail} must write lock files, or you risk losing
-mail.  You simply must arrange to let @code{movemail} write them.
-
-Other systems use the @code{flock} system call to interlock access.  On
-these systems, you should configure @code{movemail} to use @code{flock}.
-@end quotation
-
 @node Replying to the sender of a message
-@section How can I force Rmail to reply to the sender of a message, but not the other recipients?
+@section How can I reply to the sender of a message, but not the other recipients?
 @cindex Replying only to the sender of a message
 @cindex Sender, replying only to
-@cindex Rmail, replying to the sender of a message in
 
-@c isaacson@@seas.upenn.edu
-Ron Isaacson says: When you hit
-@kbd{r} to reply in Rmail, by default it Ccs all of the original
-recipients (everyone on the original @samp{To} and @samp{CC}
-lists).  With a prefix argument (i.e., typing @kbd{C-u} before @kbd{r}),
-it replies only to the sender.  However, going through the whole
-@kbd{C-u} business every time you want to reply is a pain.  This is the
-best fix I've been able to come up with:
-
-@lisp
-(defun rmail-reply-t ()
-  "Reply only to the sender of the current message.  (See rmail-reply.)"
-  (interactive)
-  (rmail-reply t))
-
-(add-hook 'rmail-mode-hook
-  (lambda ()
-    (keymap-set rmail-mode-map "r" 'rmail-reply-t)
-    (keymap-set rmail-mode-map "R" 'rmail-reply)))
-@end lisp
+In Gnus, @kbd{r} (@code{gnus-summary-reply}) replies only to the
+sender of the message, and @kbd{S w} (@code{gnus-summary-wide-reply})
+replies to all the recipients as well.
 
 @node Automatically starting a mail or news reader
 @section How do I make Emacs automatically start my mail/news reader?
@@ -4898,13 +4845,6 @@ To start Emacs in Gnus:
 
 @example
 emacs -f gnus
-@end example
-
-@noindent
-in Rmail:
-
-@example
-emacs -f rmail
 @end example
 
 A more convenient way to start with Gnus:

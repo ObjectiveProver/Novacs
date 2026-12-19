@@ -9849,12 +9849,11 @@ specification for `play-sound'."
     (play-sound sound)))
 
 
-(defcustom read-mail-command 'rmail
+(defcustom read-mail-command 'gnus
   "Your preference for a mail reading package.
 This is used by some keybindings that support reading mail.
 See also `mail-user-agent' concerning sending mail."
-  :type '(radio (function-item :tag "Rmail" :format "%t\n" rmail)
-                (function-item :tag "Gnus" :format "%t\n" gnus)
+  :type '(radio (function-item :tag "Gnus" :format "%t\n" gnus)
                 (function :tag "Other"))
   :version "21.1"
   :group 'mail)
@@ -9913,7 +9912,6 @@ else the end of the last line.  This function obeys RFC 822 (or later)."
 	 "^\\([:\n]\\|[^: \t\n]+[ \t\n]\\)" nil 'move)
     (goto-char (match-beginning 0))))
 
-;; Used by Rmail (e.g., rmail-forward).
 (defvar mail-encode-mml nil
   "If non-nil, mail-user-agent's `sendfunc' command should mml-encode
 the outgoing message before sending it.")

@@ -944,11 +944,8 @@ clicking @kbd{mouse-3} anywhere in the speedbar window (or
 @kbd{mouse-1} on the mode-line) and selecting @samp{Displays} in the
 pop-up menu.
 
-  Some major modes, including Rmail mode, Info, and GUD, have
-specialized ways of putting useful items into the speedbar for you to
-select.  For example, in Rmail mode, the speedbar shows a list of Rmail
-files, and lets you move the current message to another Rmail file by
-clicking on its @samp{<M>} box.
+  Some major modes, including Info and GUD, have specialized ways of
+putting useful items into the speedbar for you to select.
 
 The speedbar can optionally be displayed as a window rather than a
 separate frame, in both terminal and graphics mode.

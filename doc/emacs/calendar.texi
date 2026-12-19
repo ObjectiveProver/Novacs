@@ -1600,12 +1600,8 @@ Imports iCalendar data from the current buffer to an Emacs diary file.
 @end ftable
 
 @code{diary-icalendar-import-buffer} is also suitable for importing
-iCalendar data from email attachments.  For example, with the Rmail mail
-client, you could use:
-
-@example
-(add-hook 'rmail-show-message-hook #'diary-icalendar-import-buffer)
-@end example
+iCalendar data from email attachments, for example from a hook that
+your mail reader runs when it displays a message.
 
 Diary import depends on a number of user-customizable variables, which
 are in the @code{diary-icalendar-import} customization group.  You can
@@ -1831,7 +1827,7 @@ A'', which has no start time).  See the docstring of
 @vindex diary-outlook-formats
 @vindex diary-from-outlook-function
   You can also import diary entries from Outlook-generated appointment
-messages.  While viewing such a message in Rmail or Gnus, do @kbd{M-x
+messages.  While viewing such a message in Gnus, do @kbd{M-x
 diary-from-outlook} to import the entry.  You can make this command
 recognize additional appointment message formats by customizing the
 variable @code{diary-outlook-formats}.  Other mail clients can set

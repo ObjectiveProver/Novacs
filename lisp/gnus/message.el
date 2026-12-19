@@ -56,7 +56,6 @@
 
 (defvar gnus-message-group-art)
 (defvar gnus-list-identifiers) ; gnus-sum is required where necessary
-(defvar rmail-enable-mime-composing)
 
 (defgroup message '((user-mail-address custom-variable)
 		    (user-full-name custom-variable))
@@ -739,8 +738,7 @@ The function accepts 1 parameter which is the matched prefix."
 	 #'message-send-mail-with-mailclient)))
 
 (defun message-default-send-mail-function ()
-  (cond ((eq send-mail-function #'feedmail-send-it) #'feedmail-send-it)
-	((eq send-mail-function #'sendmail-query-once) #'sendmail-query-once)
+  (cond ((eq send-mail-function #'sendmail-query-once) #'sendmail-query-once)
         ((eq send-mail-function #'sendmail-send-it)
          #'message-send-mail-with-sendmail)
 	(t #'message-use-send-mail-function)))
@@ -757,8 +755,8 @@ variable `mail-header-separator'.
 
 Valid values include `message-send-mail-with-sendmail',
 `message-send-mail-with-qmail',
-`message-smtpmail-send-it', `smtpmail-send-it',
-`feedmail-send-it' and `message-send-mail-with-mailclient'.  The
+`message-smtpmail-send-it', `smtpmail-send-it' and
+`message-send-mail-with-mailclient'.  The
 default is system dependent and determined by the function
 `message-send-mail-function'.
 
@@ -768,7 +766,6 @@ See also `send-mail-function'."
 		(function-item message-send-mail-with-qmail)
 		(function-item message-smtpmail-send-it)
                 (function-item :doc "Use SMTPmail package." smtpmail-send-it)
-		(function-item feedmail-send-it)
                 (function-item message-send-mail-with-mailclient)
  		(function :tag "Other"))
   :group 'message-sending
@@ -2085,15 +2082,12 @@ You must have the \"hashcash\" binary installed, see `hashcash-program'."
 (autoload 'gnus-groups-from-server "gnus")
 (autoload 'gnus-open-server "gnus-int")
 (autoload 'gnus-output-to-mail "gnus-util")
-(autoload 'gnus-output-to-rmail "gnus-rmail")
 (autoload 'gnus-request-post "gnus-int")
 (autoload 'gnus-server-string "gnus")
 (autoload 'message-setup-toolbar "messagexmas")
 (autoload 'nndraft-request-associate-buffer "nndraft")
 (autoload 'nndraft-request-expire-articles "nndraft")
 (autoload 'nnvirtual-find-group-art "nnvirtual")
-(autoload 'rmail-msg-is-pruned "rmail")
-(autoload 'rmail-output "rmailout")
 
 (defun message-kill-all-overlays ()
   (mapcar #'delete-overlay (overlays-in (point-min) (point-max))))
@@ -5803,33 +5797,12 @@ The result is a fixnum."
 	    (setq file (expand-file-name file))
 	    (unless (file-exists-p (file-name-directory file))
 	      (make-directory (file-name-directory file) t))
-	    (if (and message-fcc-handler-function
-		     (not (eq message-fcc-handler-function 'rmail-output)))
-		(funcall message-fcc-handler-function file)
-	      ;; FIXME this option, rmail-output (also used if
-	      ;; message-fcc-handler-function is nil) is not
-	      ;; documented anywhere AFAICS.  It should work in Emacs
-	      ;; 23; I suspect it does not work in Emacs 22.
-	      ;; FIXME I don't see the need for the two different cases here.
-	      ;; mail-use-rfc822 makes no difference (in Emacs 23),and
-	      ;; the third argument just controls \"Wrote file\" message.
-	      (if (and (file-readable-p file) (mail-file-babyl-p file))
-		  (rmail-output file 1 nil t)
-		(let ((mail-use-rfc822 t))
-		  (rmail-output file 1 t t))))))))))
+	    (funcall (or message-fcc-handler-function #'message-output)
+		     file)))))))
 
 (defun message-output (filename)
-  "Append this article to Unix/babyl mail file FILENAME."
-  (if (or (and (file-readable-p filename)
-	       (mail-file-babyl-p filename))
-	  ;; gnus-output-to-mail does the wrong thing with live, mbox
-	  ;; Rmail buffers in Emacs 23.
-          ;; https://bugs.debian.org/cgi-bin/bugreport.cgi?bug=597255
-	  (let ((buff (find-buffer-visiting filename)))
-	    (and buff (with-current-buffer buff
-			(eq major-mode 'rmail-mode)))))
-      (gnus-output-to-rmail filename t)
-    (gnus-output-to-mail filename t)))
+  "Append this article to Unix mail file FILENAME."
+  (gnus-output-to-mail filename t))
 
 (defun message-cleanup-headers ()
   "Do various automatic cleanups of the headers."
@@ -7958,25 +7931,6 @@ is for the internal use."
 	  (message-forward-make-body-mime forward-buffer))
       (message-forward-make-body-plain forward-buffer)))
   (message-position-point))
-
-(declare-function rmail-toggle-header "rmail" (&optional arg))
-
-;;;###autoload
-(defun message-forward-rmail-make-body (forward-buffer)
-  (save-window-excursion
-    (set-buffer forward-buffer)
-    (when (rmail-msg-is-pruned)
-      (rmail-toggle-header 0)))
-  (message-forward-make-body forward-buffer))
-
-;; Fixme: Should have defcustom.
-;;;###autoload
-(defun message-insinuate-rmail ()
-  "Let RMAIL use message to forward."
-  (interactive)
-  (setq rmail-enable-mime-composing t)
-  (setq rmail-insert-mime-forwarded-message-function
-	#'message-forward-rmail-make-body))
 
 ;;;###autoload
 (defun message-resend (address)

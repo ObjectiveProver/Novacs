@@ -344,7 +344,7 @@ subscribe all groups from mail-like backends."
   :type '(repeat symbol))
 
 (defcustom gnus-auto-subscribed-groups
-  "^nnml\\|^nnfolder\\|^nnmbox\\|^nnmh\\|^nnbabyl\\|^nnmaildir\\|^nnimap"
+  "^nnml\\|^nnfolder\\|^nnmbox\\|^nnmh\\|^nnmaildir\\|^nnimap"
   "All new groups that match this regexp will be subscribed automatically.
 Note that this variable only deals with new groups.  It has no effect
 whatsoever on old groups.

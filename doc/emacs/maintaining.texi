@@ -3988,7 +3988,7 @@ easiest way to tell bug-reference about it is through
 Setup for email guessing from mail folder/mbox names, and mail header
 values configurable by the variable
 @code{bug-reference-setup-from-mail-alist}.  The built-in news- and
-mailreader @ref{Gnus} and @ref{Rmail} are supported.
+mailreader @ref{Gnus} is supported.
 
 @item
 Setup for IRC channels configurable by the variable
@@ -3996,9 +3996,8 @@ Setup for IRC channels configurable by the variable
 client, but third-party clients can use it (see below).
 @end enumerate
 
-For almost all of those modes, it's enough to simply enable
-@code{bug-reference-mode}; only Rmail requires a slightly different
-setup.
+For those modes, it's enough to simply enable
+@code{bug-reference-mode}.
 
 @smallexample
 ;; Use VC-based setup if file is under version control.
@@ -4006,17 +4005,13 @@ setup.
 
 ;; Gnus (summary & article buffers)
 (add-hook 'gnus-mode-hook #'bug-reference-mode)
-
-;; Rmail
-(add-hook 'rmail-show-message-hook #'bug-reference-mode-force-auto-setup)
 @end smallexample
 
-In the Rmail case, instead of the mode hook, the
-@code{rmail-show-message-hook} has to be used in combination with the
-function @code{bug-reference-mode-force-auto-setup} which activates
-@code{bug-reference-mode} and forces auto-setup.  The reason is that
-with Rmail all messages reside in the same buffer but the setup needs
-to be performed whenever another messages is displayed.
+@findex bug-reference-mode-force-auto-setup
+For mail readers that show all messages in the same buffer, use the
+function @code{bug-reference-mode-force-auto-setup} from the hook that
+runs when another message is displayed.  It activates
+@code{bug-reference-mode} and forces auto-setup each time.
 
 
 @heading Adding support for third-party packages

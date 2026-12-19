@@ -3236,9 +3236,8 @@ done by calling @code{browse-url} as a subroutine
 (@pxref{Browse-URL}).
 
   It can be useful to add @code{goto-address-mode} to mode hooks and
-hooks for displaying an incoming message
-(e.g., @code{rmail-show-message-hook} for Rmail).  This is not needed
-for Gnus, which has similar features of its own.
+hooks for displaying an incoming message.  This is not needed for
+Gnus, which has similar features of its own.
 
 @node FFAP
 @subsection Finding Files and URLs at Point
@@ -3266,7 +3265,7 @@ ffap @key{RET}}.
 @findex ffap-mode
   To enable FFAP, type @kbd{M-x ffap-bindings}.  This makes the
 following key bindings, and also installs hooks for additional FFAP
-functionality in Rmail, Gnus and VM article buffers.
+functionality in Gnus and VM article buffers.
 
 @table @kbd
 @item C-x C-f @var{filename} @key{RET}

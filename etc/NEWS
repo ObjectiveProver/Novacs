@@ -167,6 +167,27 @@ The 'newsticker' library and its parts ("newst-backend.el",
 "newst-plainview.el", "newst-reader.el", "newst-ticker.el" and
 "newst-treeview.el") and its manual are gone.
 
+** The mail reader Rmail has been removed.
+Rmail and its parts ("rmail*.el"), "undigest.el", "unrmail.el",
+"mspools.el" and "feedmail.el" are gone, and so is the Rmail chapter of
+the Emacs manual.  Gnus is now the default 'read-mail-command' and
+'mairix-mail-program'.  "movemail", "sendmail.el", "smtpmail.el" and
+"pop3.el" remain.  Other changes that follow from this:
+
+- Gnus no longer has the Babyl back end 'nnbabyl', the "gnus-rmail.el"
+  library or the 'O r' command ('gnus-summary-save-article-rmail').
+  The default value of 'gnus-default-article-saver' is now
+  'gnus-summary-save-in-mail', which writes mbox files.
+
+- Fcc in Message mode and Mail mode always appends in mbox format; it no
+  longer writes Babyl files or updates Rmail buffers.  The variable
+  'rmail-spool-directory' is still available.
+
+- 'message-insinuate-rmail', 'diary-from-outlook-rmail',
+  'chart-rmail-from', 'dired-rmail' and the option 'dired-bind-vm' no
+  longer exist; in Dired, 'V' now always visits the file with VM.
+  'feedmail-send-it' is no longer a choice for 'send-mail-function'.
+
 
 * Startup Changes in Emacs 32.1
 
@@ -622,13 +643,6 @@ non-nil, 'sgml-close-tag' won't insert optional end tags such as "</p>".
 *** The lists of unclosed and empty tags have been updated.
 The 'sgml-unclosed-tags' and 'sgml-empty-tags' lists now include all
 the HTML5 elements.
-
-** Rmail
-
-+++
-*** Files named "RMAIL" or ending in ".rmail" are now visited in Rmail mode.
-You can now visit such files in Rmail mode using ordinary file-visiting
-commands, such as 'C-x C-f'.
 
 ** Timeclock
 

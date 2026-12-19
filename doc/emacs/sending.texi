@@ -145,10 +145,7 @@ for @dfn{blind carbon copies}.
 
 @item FCC
 The name of a file, to which a copy of the sent message should be
-appended.  Emacs writes the message in mbox format, unless the file is
-in Babyl format (used by Rmail before Emacs 23), in which case Emacs
-writes in Babyl format.  If an Rmail buffer is visiting the file,
-Emacs updates it accordingly.  To specify more than one file, use
+appended.  Emacs writes the message in mbox format.  To specify more than one file, use
 several @samp{FCC} fields, with one file name in each field.
 
 @item Reply-To
@@ -361,7 +358,6 @@ and you don't get a warning if you try to send the same message
 twice).
 
 @cindex SMTP
-@cindex Feedmail
 @cindex Sendmail
 @cindex Mailclient
 @vindex message-send-mail-function
@@ -395,11 +391,6 @@ directly via SMTP.
 @item mailclient-send-it
 Pass the mail buffer on to the system's designated mail client.  See
 the commentary section in the file @file{mailclient.el} for details.
-
-@item feedmail-send-it
-This is similar to @code{sendmail-send-it}, but allows you to queue
-messages for later sending.  See the commentary section in the file
-@file{feedmail.el} for details.
 @end table
 
   When you send a message containing non-@acronym{ASCII} characters,
@@ -499,7 +490,7 @@ Fill each paragraph cited from another message
 to @dfn{cite} a message that you are replying to.  This inserts the
 text of that message into the mail buffer.  This command works only if
 the mail buffer is invoked from a mail reader running in Emacs, such
-as Rmail.
+as Gnus.
 
   By default, Emacs inserts the string @samp{>} in front of each line
 of the cited text; this prefix string is specified by the variable
@@ -670,4 +661,4 @@ buffer, and their commands are different as well.
 @vindex read-mail-command
   Similarly, to specify your preferred method for reading mail,
 customize the variable @code{read-mail-command}.  The default is
-@code{rmail} (@pxref{Rmail}).
+@code{gnus} (@pxref{Gnus}).

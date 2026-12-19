@@ -395,10 +395,9 @@ bin, to allow you to undelete files.)
 @xref{Misc File Ops,Misc File Ops,Miscellaneous File Operations}.
 
 @item Deletion of Messages
-Deleting a message (in Rmail, and other mail clients) means flagging
+Deleting a message (in Gnus, and other mail clients) means flagging
 it to be eliminated from your mail file.  Until you expunge (q.v.@:)
-the Rmail file, you can still undelete the messages you have deleted.
-@xref{Rmail Deletion}.
+the messages, you can still undelete the messages you have deleted.
 
 @item Deletion of Windows
 Deleting a window means eliminating it from the screen.  Other windows
@@ -521,7 +520,7 @@ Short for ``et cetera'' in Latin, which means ``and so on''.
 @xref{Glossary---Balanced Expression}.
 
 @item Expunging
-Expunging an Rmail, Gnus newsgroup, or Dired buffer is an operation
+Expunging a Gnus newsgroup or Dired buffer is an operation
 that truly discards the messages or files you have previously flagged
 for deletion.
 
@@ -738,9 +737,9 @@ many are unfamiliar with it and mistake it for a typo.
 
 @item Inbox
 An inbox is a file in which mail is delivered by the operating system.
-Rmail transfers mail from inboxes to Rmail files in which the
-mail is then stored permanently or until explicitly deleted.
-@xref{Rmail Inbox}.
+Mail readers such as Gnus transfer mail from inboxes to their own
+files, in which the mail is then stored permanently or until explicitly
+deleted.
 
 @anchor{Glossary---Incremental Search}
 @item Incremental Search
@@ -909,7 +908,7 @@ name.  This is how you run commands that are not bound to key sequences.
 Mail means messages sent from one user to another through the computer
 system, to be read at the recipient's convenience.  Emacs has commands for
 composing and sending mail, and for reading and editing the mail you have
-received.  @xref{Sending Mail}.  @xref{Rmail}, for one way to read
+received.  @xref{Sending Mail}.  @xref{Gnus}, for one way to read
 mail with Emacs.
 
 @item Mail Composition Method
@@ -1089,12 +1088,6 @@ prefix key; any two-character sequence starting with @kbd{C-x} is
 therefore a legitimate key sequence.  @xref{Keys}.
 
 @c I don't think this kind of thing needs to be here.
-@ignore
-@item Primary Rmail File
-Your primary Rmail file is the file named @samp{RMAIL} in your home
-directory.  That's where Rmail stores your incoming mail, unless you
-specify a different file name.  @xref{Rmail}.
-@end ignore
 
 @item Primary Selection
 The primary selection is one particular X selection (q.v.); it is the
@@ -1213,11 +1206,6 @@ lets you revert a buffer by re-reading its file from disk.
 
 @c Seems too obvious, also there is nothing special about the format
 @c these days.
-@ignore
-@item Rmail File
-An Rmail file is a file containing text in the format used by
-Rmail for storing mail.  @xref{Rmail}.
-@end ignore
 
 @item Saving
 Saving a buffer means copying its text into the file that was visited
