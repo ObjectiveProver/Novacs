@@ -1123,34 +1123,6 @@ This function should be used with `erc-insert-modify-hook'."
   (when (fboundp 'smiley-region)
     (smiley-region (point-min) (point-max))))
 
-;; Unmorse
-;;;###autoload(autoload 'erc-unmorse-mode "erc-goodies" nil t)
-(define-erc-module unmorse nil
-  "This mode causes morse code in the current channel to be unmorsed."
-  ((add-hook 'erc-insert-modify-hook #'erc-unmorse))
-  ((remove-hook 'erc-insert-modify-hook #'erc-unmorse)))
-
-(defun erc-unmorse ()
-  "Unmorse some text.
-Add this to `erc-insert-modify-hook' if you happen to be on a
-channel that has weird people talking in morse to each other.
-
-See also `unmorse-region'."
-  (goto-char (point-min))
-  (when (re-search-forward "[.-]+[./ -]*[.-]/?" nil t)
-    (save-restriction
-      (narrow-to-region (match-beginning 0) (match-end 0))
-      ;; Turn " / " into "  "
-      (goto-char (point-min))
-      (while (re-search-forward " / " nil t)
-        (replace-match "  "))
-      ;; Turn "/ " into "/"
-      (goto-char (point-min))
-      (while (re-search-forward "/ " nil t)
-        (replace-match "/"))
-      ;; Unmorse region
-      (unmorse-region (point-min) (point-max)))))
-
 ;;; erc-occur
 (defun erc-occur (string &optional proc)
   "Search for STRING in all buffers related to current server.

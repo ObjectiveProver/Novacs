@@ -889,11 +889,6 @@ Someone has written a TECO implementation in Emacs Lisp (to find it,
 see @ref{Packages that do not come with Emacs}); it would be an
 interesting project to run the original TECO Emacs inside of Emacs.
 
-@cindex Why Emacs?
-For some not-so-serious alternative reasons for Emacs to have that
-name, check out the file @file{etc/JOKES} (@pxref{File-name
-conventions}).
-
 @node Latest version of Emacs
 @section What is the latest version of Emacs?
 @cindex Version, latest

@@ -729,8 +729,7 @@ It is the default value of the variable `top-level'."
 	(dolist (filesym '(data-directory doc-directory exec-directory
 					  installation-directory
 					  invocation-directory invocation-name
-					  source-directory
-					  shared-game-score-directory))
+					  source-directory))
 	  (let ((file (symbol-value filesym)))
 	    (if (stringp file)
 		(set filesym (decode-coding-string file coding t)))))))

@@ -86,6 +86,29 @@ removed too.  Some code that used them changed as a result:
   'package-autoload-ensure-default-file' have been removed, as has the
   'html2text' value of 'mm-text-html-renderer'.
 
+** Games and other amusements have been removed.
+The "lisp/play" directory is gone: the games ('tetris', 'snake',
+'pong', 'gomoku', 'dunnet', 'solitaire', 'bubbles', '5x5', 'blackbox',
+'mpuz', 'hanoi', 'life' and 'gamegrid') and the other amusements
+('doctor', 'zone', 'spook', 'fortune', 'morse', 'animate', 'decipher',
+'dissociate', 'studly', 'handwrite' and the rest).  So are the
+'butterfly' command, the Games submenu in the Tools menu, the "Emacs
+Psychotherapist" item in the Help menu, and the files "etc/JOKES",
+"etc/DEVEL.HUMOR" and "etc/future-bug".
+
+Because of this:
+
+- The 'update-game-score' helper program, the 'configure' option
+  '--with-gameuser' and the variable 'shared-game-score-directory' no
+  longer exist.
+
+- Gnus no longer has the 'W m' command ('gnus-summary-morse-message'),
+  and ERC no longer has the 'unmorse' module.
+
+- The default value of 'type-break-demo-functions' is now just
+  '(type-break-demo-boring)'; the Life and Towers of Hanoi demos are
+  gone.
+
 
 * Startup Changes in Emacs 32.1
 

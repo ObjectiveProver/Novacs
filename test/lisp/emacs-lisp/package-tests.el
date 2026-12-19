@@ -742,13 +742,13 @@ but with a different end of line convention (bug#48137)."
   (require 'finder-inf)
   ;; Built-in
   (with-fake-help-buffer
-   (describe-package '5x5)
+   (describe-package 'hl-line)
    (goto-char (point-min))
-   (should (search-forward "5x5 is built-in." nil t))
+   (should (search-forward "hl-line is built-in." nil t))
    ;; Don't assume the descriptions are in any particular order.
    (save-excursion (should (search-forward "Status: Built-in." nil t)))
-   (save-excursion (should (search-forward "Summary: simple little puzzle game" nil t)))
-   (should (search-forward "The aim of 5x5" nil t)))
+   (save-excursion (should (search-forward "Summary: highlight the current line" nil t)))
+   (should (search-forward "Provides a local minor mode" nil t)))
 
   ;; Installed
   (with-package-test ()

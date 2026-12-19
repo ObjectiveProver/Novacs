@@ -105,16 +105,6 @@ abs_top_srcdir=@abs_top_srcdir@
 # to '../configure'.
 archlibdir=@archlibdir@
 
-# User or group of the auxiliary program update-game-score, which is
-# installed on platforms with a game directory shared by multiple users.
-# On other platforms Emacs can update the score files itself.
-gameuser=@gameuser@
-gamegroup=@gamegroup@
-# Where to install game score files, if gameuser or gamegroup is nonempty.
-gamedir=@gamedir@
-# Nonempty if and only if a shared gamedir is used.
-use_gamedir=$(gameuser)$(gamegroup)
-
 # ==================== Utility Programs for the Build =================
 
 # ../configure figures out the correct values for these.
@@ -133,8 +123,7 @@ INSTALLABLES = etags${EXEEXT} emacsclient${EXEEXT} ebrowse${EXEEXT}
 # Things that Emacs runs internally, or during the build process,
 #  which should not be installed in bindir.
 UTILITIES = hexl${EXEEXT} 			 	 \
-	    $(if $(with_mailutils), , movemail${EXEEXT}) \
-            $(and $(use_gamedir), update-game-score${EXEEXT})
+	    $(if $(with_mailutils), , movemail${EXEEXT})
 
 DONT_INSTALL= make-docfile${EXEEXT} make-fingerprint${EXEEXT}
 
@@ -274,26 +263,6 @@ $(DESTDIR)${archlibdir}: all
 	      "$(DESTDIR)${archlibdir}/$$file" || exit; \
 	  done ; \
         fi
-  ifneq (,$(use_gamedir))
-	umask 022 && ${MKDIR_P} "$(DESTDIR)${gamedir}"
-	touch "$(DESTDIR)${gamedir}/snake-scores" \
-	      "$(DESTDIR)${gamedir}/tetris-scores"
-    ifneq (,$(gameuser))
-	-chown ${gameuser} \
-	   "$(DESTDIR)${archlibdir}/update-game-score${EXEEXT}" \
-	   "$(DESTDIR)${gamedir}" && \
-	 chmod u+s,go-r \
-	   "$(DESTDIR)${archlibdir}/update-game-score${EXEEXT}" && \
-	 chmod u=rwx,g=rx,o=rx "$(DESTDIR)${gamedir}"
-    else
-	-chgrp ${gamegroup} \
-	   "$(DESTDIR)${archlibdir}/update-game-score${EXEEXT}" \
-	   "$(DESTDIR)${gamedir}" && \
-	 chmod g+s,o-r \
-	   "$(DESTDIR)${archlibdir}/update-game-score${EXEEXT}" && \
-	 chmod u=rwx,g=rwx,o=rx "$(DESTDIR)${gamedir}"
-    endif
-  endif
 	exp_archlibdir=`cd "$(DESTDIR)${archlibdir}" && pwd -P` && \
 	if [ "$$exp_archlibdir" != "`cd ${srcdir} && pwd -P`" ]; then \
 	  for file in ${SCRIPTS}; do \
@@ -386,11 +355,6 @@ emacsclient${EXEEXT}: ${srcdir}/emacsclient.c $(config_h)
 
 hexl${EXEEXT}: ${srcdir}/hexl.c $(config_h)
 	$(AM_V_CCLD)$(CC) ${ALL_CFLAGS} $< $(LOADLIBES) -o $@
-
-update-game-score${EXEEXT}: ${srcdir}/update-game-score.c $(config_h)
-	$(AM_V_CCLD)$(CC) ${ALL_CFLAGS} \
-	  -DHAVE_SHARED_GAME_DIR="\"$(gamedir)\"" \
-	  $< $(LOADLIBES) -o $@
 
 ifeq ($(SECCOMP_FILTER),1)
 seccomp-filter$(EXEEXT): $(srcdir)/seccomp-filter.c $(config_h)

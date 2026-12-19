@@ -1754,19 +1754,6 @@ init_callproc (void)
 
   sh = getenv ("SHELL");
   Vshell_file_name = build_string (sh ? sh : "/bin/sh");
-
-  Lisp_Object gamedir = Qnil;
-  if (PATH_GAME)
-    {
-      const char *cpath_game = PATH_GAME;
-      Lisp_Object path_game = build_unibyte_string (cpath_game);
-      if (file_accessible_directory_p (path_game))
-	gamedir = path_game;
-      else if (errno != ENOENT && errno != ENOTDIR
-	       )
-	dir_warning ("game dir", path_game);
-    }
-  Vshared_game_score_directory = gamedir;
 }
 
 void
@@ -1824,10 +1811,6 @@ This is the name of the directory in which the build procedure installed
 Emacs's info files; the default value for `Info-default-directory-list'
 includes this.  */);
   Vconfigure_info_directory = build_string (PATH_INFO);
-
-  DEFVAR_LISP ("shared-game-score-directory", Vshared_game_score_directory,
-	       doc: /* Directory of score files for games which come with GNU Emacs.
-If this variable is nil, then Emacs is unable to use a shared directory.  */);
 
   DEFVAR_LISP ("initial-environment", Vinitial_environment,
 	       doc: /* List of environment variables inherited from the parent process.

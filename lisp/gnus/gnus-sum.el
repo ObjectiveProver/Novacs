@@ -2229,7 +2229,6 @@ increase the score of each group you read."
         "f" #'gnus-article-display-x-face
         "l" #'gnus-summary-stop-page-breaking
         "r" #'gnus-summary-caesar-message
-        "m" #'gnus-summary-morse-message
         "t" #'gnus-summary-toggle-header
         "g" #'gnus-treat-smiley
         "v" #'gnus-summary-verbose-headers
@@ -2552,7 +2551,6 @@ gnus-summary-show-article-from-menu-as-charset-%s" cs))))
 	      ["Rot 13" gnus-summary-caesar-message
 	       :help "\"Caesar rotate\" article by 13"]
 	      ["De-IDNA" gnus-summary-idna-message t]
-	      ["Morse decode" gnus-summary-morse-message t]
 	      ["Unix pipe..." gnus-summary-pipe-message t]
 	      ["Add buttons" gnus-article-add-buttons t]
 	      ["Add buttons to head" gnus-article-add-buttons-to-head t]
@@ -9969,27 +9967,6 @@ installed for this command to work."
 	  (while (re-search-forward "\\(xn--[-0-9a-z]+\\)" nil t)
 	    (replace-match (puny-decode-domain (match-string 1))))
 	  (set-window-start (get-buffer-window (current-buffer)) start))))))
-
-(defun gnus-summary-morse-message (&optional _arg)
-  "Morse decode the current article."
-  (interactive nil gnus-summary-mode)
-  (gnus-summary-select-article)
-  (let ((mail-header-separator ""))
-    (gnus-eval-in-buffer-window gnus-article-buffer
-      (save-excursion
-	(save-restriction
-	  (widen)
-	  (let ((pos (window-start))
-		(inhibit-read-only t))
-	    (goto-char (point-min))
-	    (when (message-goto-body)
-	      (gnus-narrow-to-body))
-	    (goto-char (point-min))
-	    (while (search-forward "·" (point-max) t)
-	      (replace-match "."))
-	    (unmorse-region (point-min) (point-max))
-	    (widen)
-	    (set-window-start (get-buffer-window (current-buffer)) pos)))))))
 
 (defun gnus-summary-stop-page-breaking ()
   "Stop page breaking in the current article."

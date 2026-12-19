@@ -529,9 +529,9 @@
   "Test for https://debbugs.gnu.org/72272 ."
   (let* ((dired-hide-details-hide-absolute-location t)
          (dir-name (expand-file-name "lisp" source-directory))
-         (buffer (prog1 (dired (list dir-name "dired.el" "play"))
+         (buffer (prog1 (dired (list dir-name "dired.el" "emacs-lisp"))
                    (dired-insert-subdir (file-name-concat default-directory
-                                                          "play")))))
+                                                          "emacs-lisp")))))
     (unwind-protect
         (progn
           (goto-char (point-min))
@@ -543,7 +543,7 @@
                          (get-text-property (match-beginning 1) 'invisible)))
           (re-search-forward dired-subdir-regexp)
           (goto-char (match-beginning 1))
-          (should (equal "play" (file-name-nondirectory
+          (should (equal "emacs-lisp" (file-name-nondirectory
                                  (directory-file-name (dired-get-subdir)))))
           (should (equal 'dired-hide-details-absolute-location
                          (get-text-property (match-beginning 1) 'invisible))))
@@ -553,9 +553,9 @@
   "Test for https://debbugs.gnu.org/72272 ."
   (let* ((dired-hide-details-hide-absolute-location nil)
          (dir-name (expand-file-name "lisp" source-directory))
-         (buffer (prog1 (dired (list dir-name "dired.el" "play"))
+         (buffer (prog1 (dired (list dir-name "dired.el" "emacs-lisp"))
                    (dired-insert-subdir (file-name-concat default-directory
-                                                          "play")))))
+                                                          "emacs-lisp")))))
     (unwind-protect
         (progn
           (goto-char (point-min))
@@ -566,7 +566,7 @@
           (should-not (get-text-property (match-beginning 1) 'invisible))
           (re-search-forward dired-subdir-regexp)
           (goto-char (match-beginning 1))
-          (should (equal "play" (file-name-nondirectory
+          (should (equal "emacs-lisp" (file-name-nondirectory
                                  (directory-file-name (dired-get-subdir)))))
           (should-not (get-text-property (match-beginning 1) 'invisible)))
       (kill-buffer buffer))))

@@ -1,8 +1,7 @@
+# Novacs
+
 Copyright (C) 2001-2026 Free Software Foundation, Inc.
 See the end of the file for license conditions.
-
-
-NOVACS
 
 Novacs is a simplified and customized GNU Emacs.  Rather than
 configuring a stock Emacs with Lisp packages, it changes Emacs at the
@@ -11,32 +10,43 @@ manuals are modified directly.  It was forked from the GNU Emacs
 development sources (version 32.0.50) and has been modified since
 2026.
 
+## Simplifications
+
 The simplifications made so far:
 
-  - Terminal only.  All graphical display support has been removed
-    (X11, PGTK, macOS/GNUstep, MS-Windows, Haiku and Android).  Novacs
-    runs in a text terminal, either directly or as a daemon that serves
-    'emacsclient -t' frames.
+- **Terminal only.**  All graphical display support has been removed
+  (X11, PGTK, macOS/GNUstep, MS-Windows, Haiku and Android).  Novacs
+  runs in a text terminal, either directly or as a daemon that serves
+  `emacsclient -t` frames.
 
-  - Unix only.  The MS-DOS, MS-Windows and Cygwin ports have been
-    removed.
+- **Unix only.**  The MS-DOS, MS-Windows and Cygwin ports have been
+  removed.
 
-  - No images.  Image display and the libraries built on it have been
-    removed.
+- **No images.**  Image display and the libraries built on it have
+  been removed.
 
-  - No obsolete libraries.  The libraries that GNU Emacs had moved to
-    lisp/obsolete have been removed.
+- **No obsolete libraries.**  The libraries that GNU Emacs had moved to
+  `lisp/obsolete` have been removed.
 
-CODE SIZE
+- **No games.**  The games and other amusements in `lisp/play` have
+  been removed.
+
+## Code size
 
 The size of the source tree after each simplification, counted as the
 lines in its tracked text files.  "Other" covers everything else, such
-as build files, data files under etc/ and the ChangeLogs.
+as build files, data files under `etc/` and the ChangeLogs.  "Change"
+is the change in the total from the previous stage, and "Since fork"
+the change from the forked GNU Emacs sources.
 
-  Stage                      C       Lisp  Texinfo      Other      Total
-  Forked (32.0.50)     716,133  1,942,585  402,643  2,001,379  5,062,740
-  Terminal/Unix only   418,049  1,912,104  397,324  1,887,234  4,614,711
-  Obsolete removed     418,049  1,873,026  392,553  1,887,254  4,570,882
+| Stage | C | Lisp | Texinfo | Other | Total | Change | Since fork |
+|---|--:|--:|--:|--:|--:|--:|--:|
+| Forked (32.0.50) | 716,133 | 1,942,585 | 402,643 | 2,001,379 | 5,062,740 | — | — |
+| Terminal and Unix only | 418,049 | 1,912,104 | 397,324 | 1,887,234 | 4,614,711 | -8.85% | -8.85% |
+| Obsolete libraries removed | 418,049 | 1,873,026 | 392,553 | 1,887,254 | 4,570,882 | -0.95% | -9.72% |
+| Games removed | 417,532 | 1,854,790 | 392,391 | 1,886,265 | 4,550,978 | -0.44% | -10.11% |
+
+## Relationship to GNU Emacs
 
 Novacs is an independent fork and makes no promise to stay compatible
 with GNU Emacs.  It is not part of the GNU Project and is not developed
@@ -44,17 +54,17 @@ or endorsed by the Free Software Foundation.  Please do not report
 problems with Novacs to the GNU Emacs maintainers.
 
 Novacs is distributed under the same terms as GNU Emacs, the GNU
-General Public License version 3 or later (see the file COPYING).  The
-copyright notices of the original GNU Emacs sources are retained.
+General Public License version 3 or later (see the file `COPYING`).
+The copyright notices of the original GNU Emacs sources are retained.
 
-
-NOTE ON COPYRIGHT YEARS
+## Note on copyright years
 
 In copyright notices where the copyright holder is the Free Software
 Foundation, then where a range of years appears, this is an inclusive
 range that applies to every year in the range.  For example: 2005-2008
 represents the years 2005, 2006, 2007, and 2008.
 
+## License
 
 This file is part of GNU Emacs.
 

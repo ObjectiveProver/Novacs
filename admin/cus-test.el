@@ -106,10 +106,9 @@
   "List of variables to disregard by `cus-test-apropos'.")
 
 (defvar cus-test-libs-noloads
-  ;; Loading dunnet in batch mode leads to a Dead end.
   ;; blessmail writes a file.
   ;; characters cannot be loaded twice ("Category `a' is already defined").
-  '("play/dunnet.el" "emulation/edt-mapper.el"
+  '("emulation/edt-mapper.el"
     "loadup.el" "mail/blessmail.el" "international/characters.el"
     "cedet/ede/loaddefs.el" "cedet/semantic/loaddefs.el"
     "net/tramp-loaddefs.el")
@@ -305,7 +304,6 @@ currently defined groups."
 (defun cus-test-load-custom-loads ()
   "Call `custom-load-symbol' on all atoms."
   (interactive)
-  (if noninteractive (let (noninteractive) (require 'dunnet)))
   (mapatoms #'custom-load-symbol)
   (run-hooks 'cus-test-after-load-libs-hook))
 
@@ -435,8 +433,7 @@ in the Emacs source directory."
 	  ((symbolp load)
 	   ;; (condition-case nil (require load) (error nil))
 	   (condition-case alpha
-	       (unless (or (featurep load)
-			   (and noninteractive (eq load 'dunnet)))
+	       (unless (featurep load)
 		 (require load)
 		 (push (list symbol load) cus-test-deps-required))
 	     (error

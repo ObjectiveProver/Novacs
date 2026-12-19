@@ -237,16 +237,6 @@ archlibdir=@archlibdir@
 # Where to put the etc/DOC file.
 etcdocdir=@etcdocdir@
 
-# User or group of the auxiliary program update-game-score, which is
-# installed on platforms with a game directory shared by multiple users.
-# On other platforms Emacs can update the score files itself.
-gameuser=@gameuser@
-gamegroup=@gamegroup@
-# Where to install game score files, if gameuser or gamegroup is nonempty.
-gamedir=@gamedir@
-# Nonempty if and only if a shared gamedir is used.
-use_gamedir=$(gameuser)$(gamegroup)
-
 # ==================== Utility Programs for the Build ====================
 
 # Allow the user to specify the install program.
@@ -396,9 +386,6 @@ etc-emacsver:
 	  ${srcdir}/build-aux/move-if-change emacsver.tex.$$$$ \
 	  ${srcdir}/etc/refcards/emacsver.tex
 
-# The shared gamedir name as a C string literal, or a null ptr if not in use.
-PATH_GAME = $(if $(use_gamedir),"$(gamedir)",((char const *) 0))
-
 # Generate epaths.h from epaths.in.  This target is invoked by 'configure'.
 # See comments in configure.ac for why it is done this way, as opposed
 # to just letting configure generate epaths.h from epaths.in in a
@@ -412,8 +399,7 @@ epaths-force:
 	      exit 1;; \
 	  esac; \
 	done
-	@(gamedir='${gamedir}'; \
-	  sed < ${srcdir}/src/epaths.in > epaths.h.$$$$					\
+	@(sed < ${srcdir}/src/epaths.in > epaths.h.$$$$					\
 	  -e 's;\(#define.*PATH_LOADSEARCH\).*$$;\1 "${standardlisppath}";'		\
 	  -e 's;\(#define.*PATH_REL_LOADSEARCH\).*$$;\1 "${lispdirrel}";'		\
 	  -e 's;\(#define.*PATH_SITELOADSEARCH\).*$$;\1 "${locallisppath}";'		\
@@ -423,7 +409,6 @@ epaths-force:
 	  -e 's;\(#define.*PATH_EXEC\).*$$;\1 "${archlibdir}";'				\
 	  -e 's;\(#define.*PATH_INFO\).*$$;\1 "${infodir}";'				\
 	  -e 's;\(#define.*PATH_DATA\).*$$;\1 "${etcdir}";'				\
-	  -e 's;\(#define.*PATH_GAME\).*$$;\1 $(PATH_GAME);'				\
 	  -e 's;\(#define.*PATH_DOC\).*$$;\1 "${etcdocdir}";') &&			\
 	${srcdir}/build-aux/move-if-change epaths.h.$$$$ src/epaths.h
 
@@ -778,12 +763,6 @@ uninstall: uninstall-doc
 	rm -f "$(DESTDIR)${bindir}/$(EMACS)" "$(DESTDIR)${bindir}/$(EMACSFULL)"
   ifneq ($(systemduserunitdir),)
 	-rm -f "$(DESTDIR)$(systemduserunitdir)/${EMACS_NAME}.service"
-  endif
-  ifneq (,$(use_gamedir))
-	for file in snake-scores tetris-scores; do \
-	  file="$(DESTDIR)${gamedir}/$${file}"; \
-	  [ -s "$${file}" ] || rm -f "$$file"; \
-	done
   endif
 
 # ==================== Cleaning up and miscellanea ====================

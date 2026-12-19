@@ -61,7 +61,6 @@ or using some other method.  @xref{Mail Sending}, for details.
 * Aliases: Mail Aliases.      Abbreviating and grouping mail addresses.
 * Commands: Mail Commands.    Special commands for editing mail being composed.
 * Signature: Mail Signature.  Adding a signature to every message.
-* Amuse: Mail Amusements.     Distracting the NSA; adding fortune messages.
 * Methods: Mail Methods.      Using alternative mail-composition methods.
 @end menu
 
@@ -633,38 +632,6 @@ sent are @code{mail-signature} and @code{mail-signature-file} instead.
 contents are @samp{-- }.  If your signature lacks this prefix, it is
 added for you.  The remainder of your signature should be no more than
 four lines.
-
-@node Mail Amusements
-@section Mail Amusements
-
-@findex spook
-@cindex NSA
-  @kbd{M-x spook} adds a line of randomly chosen keywords to an outgoing
-mail message.  The keywords are chosen from a list of words that suggest
-you are discussing something subversive.
-
-  The idea behind this feature is the suspicion that the
-NSA@footnote{The US National Security Agency.} and other intelligence
-agencies snoop on all electronic mail messages that contain keywords
-suggesting they might find them interesting.  (The agencies say that
-they don't, but that's what they @emph{would} say.)  The idea is that if
-lots of people add suspicious words to their messages, the agencies will
-get so busy with spurious input that they will have to give up reading
-it all.  Whether or not this is true, it at least amuses some people.
-
-@findex fortune-to-signature
-@cindex fortune cookies
-  You can use the @code{fortune} program to put a fortune cookie
-message into outgoing mail.  To do this, add
-@code{fortune-to-signature} to @code{mail-setup-hook}:
-
-@example
-(add-hook 'mail-setup-hook 'fortune-to-signature)
-@end example
-
-@noindent
-You will probably need to set the variable @code{fortune-file} before
-using this.
 
 @node Mail Methods
 @section Mail-Composition Methods

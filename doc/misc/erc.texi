@@ -583,9 +583,6 @@ Track channel activity in the mode-line
 @item truncate
 Truncate buffers to a certain size
 
-@cindex modules, unmorse
-@item unmorse
-Translate morse code in messages
 
 @end table
 

@@ -3819,7 +3819,6 @@
     stamp
     track
     truncate
-    unmorse
     xdcc))
 
 ;; Ensure that `:initialize' doesn't change the ordering of the
@@ -3947,8 +3946,7 @@ keyword :result."
             (erc--find-group 'completion)
             (erc--find-group 'capab-identify)
             ;; No group specified.
-            (erc--find-group 'smiley nil)
-            (erc--find-group 'unmorse nil)))
+            (erc--find-group 'smiley nil)))
    '(erc-services
      erc-stamp
      erc-sound
@@ -3957,7 +3955,6 @@ keyword :result."
      erc-pcomplete
      erc-pcomplete
      erc-capab
-     erc
      erc)))
 
 (ert-deftest erc--sort-modules ()

@@ -9208,11 +9208,6 @@ positions in the alphabet, e.g., @samp{B} (letter #2) -> @samp{O} (letter
 #15).  It is sometimes referred to as ``Caesar rotate'' because Caesar
 is rumored to have employed this form of, uh, somewhat weak encryption.
 
-@item W m
-@kindex W m @r{(Summary)}
-@findex gnus-summary-morse-message
-Morse decode the article buffer (@code{gnus-summary-morse-message}).
-
 @item W i
 @kindex W i @r{(Summary)}
 @findex gnus-summary-idna-message
