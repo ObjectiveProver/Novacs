@@ -43,6 +43,10 @@ The simplifications made so far:
   50) has been removed; current terminal emulators and the DEC VT100
   family are still supported.
 
+- **No MS-Windows or Android leftovers.**  The scripts, manuals and
+  notes that were only for the MS-Windows and Android ports have been
+  removed.
+
 ## Code size
 
 The size of the source tree after each simplification, counted as the
@@ -60,6 +64,7 @@ the change from the forked GNU Emacs sources.
 | ChangeLogs removed | 417,532 | 1,854,758 | 392,366 | 657,351 | 3,322,007 | -27.00% | -34.38% |
 | EDT emulation removed | 417,532 | 1,851,330 | 391,427 | 657,360 | 3,317,649 | -0.13% | -34.47% |
 | Old terminals removed | 417,532 | 1,850,434 | 391,427 | 657,301 | 3,316,694 | -0.03% | -34.49% |
+| Windows and Android leftovers removed | 417,532 | 1,849,895 | 389,012 | 654,881 | 3,311,320 | -0.16% | -34.59% |
 
 ## Relationship to GNU Emacs
 

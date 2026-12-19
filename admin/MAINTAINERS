@@ -309,7 +309,6 @@ Eli Zaretskii
 	Mule
 
 	admin/unidata/*
-	admin/nt/dump.bat
 
 	test/etags/*
 

@@ -492,8 +492,8 @@ an @command{ssh} server:
 @file{@trampfn{plink,user@@host,/path/to/file}}.
 
 
-@anchor{Quick Start Guide su, sudo, doas, run0, androidsu and sg methods}
-@section Using @option{su}, @option{sudo}, @option{doas}, @option{run0}, @option{androidsu} and @option{sg}
+@anchor{Quick Start Guide su, sudo, doas, run0 and sg methods}
+@section Using @option{su}, @option{sudo}, @option{doas}, @option{run0} and @option{sg}
 @cindex method @option{su}
 @cindex @option{su} method
 @cindex method @option{sudo}
@@ -502,8 +502,6 @@ an @command{ssh} server:
 @cindex @option{doas} method
 @cindex method @option{run0}
 @cindex @option{run0} method
-@cindex method @option{androidsu}
-@cindex @option{androidsu} method
 @cindex method @option{sg}
 @cindex @option{sg} method
 
@@ -511,9 +509,7 @@ Sometimes, it is necessary to work on your local host under different
 permissions.  For this, you can use the @option{su} or @option{sudo}
 connection method.  If your system is @code{systemd}-based, there is
 the @option{run0} connection method.  On OpenBSD systems, the
-@option{doas} connection method offers the same functionality.  If
-your local system is Android, use the method @option{androidsu}
-instead of @option{su}.
+@option{doas} connection method offers the same functionality.
 
 These methods use @samp{root} as default user name and the return
 value of @code{(system-name)} as default host name.  Therefore, it is
@@ -859,21 +855,6 @@ Method @option{surs} is the same like method @option{su}, but it uses
 the modern @command{su-rs} program.  It can be used instead wherever
 method @option{su} is mentioned in this manual.  @option{surs} is an
 optional method, @pxref{Optional methods}.
-
-@cindex method @option{androidsu}
-@cindex @option{androidsu} method
-@item @option{androidsu}
-
-Because the default implementation of the @option{su} method and other
-shell-based methods conflict with non-standard @command{su}
-implementations popular among Android users and the restricted
-command-line utilities distributed with that system, a largely
-equivalent @option{androidsu} method is provided for that system with
-workarounds for its many idiosyncrasies, with the exception that
-multi-hops are unsupported.
-
-This is an optional method, @pxref{Optional methods}.  It is enabled by
-default on @code{android} systems only.
 
 @cindex method @option{sudo}
 @cindex @option{sudo} method
@@ -2391,7 +2372,7 @@ value is @t{"-l"}, but some shells, like @command{ksh}, prefer
 @item @t{"connection-timeout"}
 
 @vindex tramp-connection-timeout
-All methods of @file{tramp-androidsu.el}, @file{tramp-gvfs.el},
+All methods of @file{tramp-gvfs.el},
 @file{tramp-rclone.el}, @file{tramp-sh.el} and @file{tramp-sshfs.el}
 use the property @t{"connection-timeout"}.  This is the time (in
 seconds) the initial handshake must finish.  If this connection
@@ -2421,8 +2402,7 @@ to a remote home directory, like @option{adb}, @option{rclone} and
 @item @t{"tmpdir"}
 
 The temporary directory on the remote host.  If not specified, the
-default value is @t{"/data/local/tmp"} for the @option{adb} and
-@option{androidsu} methods, @t{"/C$/Temp"} for the @option{smb}
+default value is @t{"/data/local/tmp"} for the @option{adb} method, @t{"/C$/Temp"} for the @option{smb}
 method, and @t{"/tmp"} otherwise.  @xref{Temporary directory}.
 
 @item @t{"posix"}

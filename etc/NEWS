@@ -133,6 +133,15 @@ and "term/wyse50.el") are gone.  These terminals now get only the key
 bindings described by their terminfo entries.  The DEC VT100 and VT200
 family keeps its support, including "term/lk201.el".
 
+** The leftovers of the MS-Windows and Android ports have been removed.
+This covers the MS-Windows build and packaging scripts in "admin/nt",
+the "admin/download-android-deps.sh" script, the FAQ for Emacs on
+MS-Windows (the "efaq-w32" manual), the Tramp method 'androidsu', which
+only worked when Emacs ran on Android, and the sections of
+"etc/PROBLEMS" about MS-Windows, MS-DOS, Cygwin and Android.  The
+'adb' Tramp method, used to reach Android devices from the local
+machine, is still available.
+
 
 * Startup Changes in Emacs 32.1
 

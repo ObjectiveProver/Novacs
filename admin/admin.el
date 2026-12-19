@@ -297,10 +297,9 @@ ROOT should be the root of an Emacs source tree."
       (while (and (looking-back "\\\\" (- (point) 2))
 		  (zerop (forward-line 1)))
 	(end-of-line))
-      (append (split-string (replace-regexp-in-string
-			     "\\(\\\\\\|\\.info\\)" ""
-			     (buffer-substring start (point))))
-	      '("efaq-w32")))))
+      (split-string (replace-regexp-in-string
+		     "\\(\\\\\\|\\.info\\)" ""
+		     (buffer-substring start (point)))))))
 
 ;; TODO report the progress
 ;;;###autoload
