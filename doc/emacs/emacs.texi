@@ -320,7 +320,6 @@ Killing and Moving Text
 * Cut and Paste::       Clipboard and selections on graphical displays.
 * Accumulating Text::   Other methods to add text to the buffer.
 * Rectangles::          Operating on text in rectangular areas.
-* CUA Bindings::        Using @kbd{C-x}/@kbd{C-c}/@kbd{C-v} to kill and yank.
 
 Deletion and Killing
 

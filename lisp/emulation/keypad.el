@@ -47,8 +47,7 @@
 ;;    +-----------------+--------+
 
 ;; The following keypad setup is used for navigation together with
-;; modes like cua-mode which uses shifted movement keys to extend the
-;; region.
+;; modes which use shifted movement keys to extend the region.
 ;;
 ;;  keypad-setup         => Cursor keys
 ;;  keypad-shifted-setup => Shifted cursor keys

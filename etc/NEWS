@@ -193,6 +193,12 @@ The 'viper' library and its parts, its manual and the Viper reference
 card are gone.  Files named ".viper" are no longer visited in Emacs Lisp
 mode automatically.
 
+** CUA mode has been removed.
+'cua-mode', 'cua-rectangle-mark-mode' and the CUA global mark are gone,
+along with their options and the "CUA Mode" items of the "Options"
+menu.  Use 'rectangle-mark-mode' ('C-x SPC') for rectangles, and
+'delete-selection-mode' to have typed text replace the region.
+
 
 * Startup Changes in Emacs 32.1
 

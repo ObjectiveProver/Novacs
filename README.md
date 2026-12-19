@@ -60,6 +60,9 @@ The simplifications made so far:
 
 - **No Viper.**  The vi emulation package has been removed.
 
+- **No CUA mode.**  The C-x/C-c/C-v emulation has been removed; Emacs
+  keeps its standard key bindings.
+
 ## Code size
 
 The size of the source tree after each simplification, counted as the
@@ -83,6 +86,7 @@ the change from the forked GNU Emacs sources.
 | Feed reader removed | 417,532 | 1,758,945 | 374,991 | 642,476 | 3,193,944 | -0.26% | -36.91% |
 | Rmail removed | 417,532 | 1,742,112 | 373,057 | 642,486 | 3,175,187 | -0.59% | -37.28% |
 | Viper removed | 417,532 | 1,729,000 | 368,487 | 641,729 | 3,156,748 | -0.58% | -37.65% |
+| CUA mode removed | 417,532 | 1,725,527 | 368,421 | 641,739 | 3,153,219 | -0.11% | -37.72% |
 
 ## Relationship to GNU Emacs
 

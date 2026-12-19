@@ -52,12 +52,8 @@ default binding and the current binding.  It also tells in what
 keymap the new binding has been done and how to access the
 function in the default binding from the keyboard.
 
-For `cua-mode' key bindings that try to combine CUA key bindings
-with default Emacs bindings information about this is shown.
+VALUE should have this format:
 
-VALUE should have either of these formats:
-
-  (cua-mode)
   (current-binding KEY-FUN DEF-FUN KEY WHERE)
 
 Where
@@ -75,22 +71,6 @@ Where
      "\n\n")
     (let ((inhibit-read-only t))
       (cond
-       ((eq (car value) 'cua-mode)
-        (insert
-         "CUA mode is enabled.
-
-When CUA mode is enabled, you can use C-z, C-x, C-c, and C-v to
-undo, cut, copy, and paste in addition to the normal Emacs
-bindings.  The C-x and C-c keys only do cut and copy when the
-region is active, so in most cases, they do not conflict with the
-normal function of these prefix keys.
-
-If you really need to perform a command which starts with one of
-the prefix keys even when the region is active, you have three
-options:
-- press the prefix key twice very quickly (within 0.2 seconds),
-- press the prefix key and the following key within 0.2 seconds, or
-- use the SHIFT key with the prefix key, i.e. C-S-x or C-S-c."))
        ((eq (car value) 'current-binding)
         (let ((cb    (nth 1 value))
               (db    (nth 2 value))
@@ -318,8 +298,7 @@ from the Emacs default:\n\n" )
                                   (format "M-x %s" def-fun-txt)
                                 where)))
               ;; Insert a link with more information, for example
-              ;; current binding and keymap or information about
-              ;; cua-mode replacements:
+              ;; current binding and keymap:
               (insert-button (car remark)
                              'action
                              (lambda (b) (interactive)
@@ -348,10 +327,9 @@ where
   WHERE       is a text describing the key sequences to which DEF-FUN is
               bound now (or, if it is remapped, a key sequence
               for the function it is remapped to)
-  REMARK      is a list with info about rebinding. It has either of
-              these formats:
+  REMARK      is a list with info about rebinding. It has this
+              format:
 
-                (TEXT cua-mode)
                 (TEXT current-binding KEY-FUN DEF-FUN KEY WHERE)
 
               Here TEXT is a link text to show to the user.  The
@@ -410,34 +388,6 @@ where
 			  (eq key-fun (command-remapping def-fun)))
 		     ;; Just a remapping, return t
 		     t)
-		    ;; cua-mode specials:
-		    ((and cua-mode
-			  (or (and
-			       (equal key [?\C-v])
-			       (eq key-fun 'cua-paste))
-			      (and
-			       (equal key [?\C-z])
-			       (eq key-fun 'undo))))
-		     (setq remark (list "cua-mode, more info" 'cua-mode))
-		     nil)
-		    ((and cua-mode
-			  (or (and (eq def-fun 'ESC-prefix)
-				   (equal key-fun
-					  '(keymap
-                                            (118 . cua-repeat-replace-region)))
-				   (setq def-fun-txt "\"ESC prefix\""))
-			      (and (eq def-fun 'mode-specific-command-prefix)
-				   (equal key-fun
-					  '(keymap
-					    (timeout . copy-region-as-kill)))
-				   (setq def-fun-txt "\"C-c prefix\""))
-			      (and (eq def-fun 'Control-X-prefix)
-				   (equal key-fun
-					  '(keymap (timeout . kill-region)))
-				   (setq def-fun-txt "\"C-x prefix\""))))
-		     (setq remark (list "cua-mode replacement" 'cua-mode))
-		     (setq where "Same key")
-		     nil)
 		    ((when normal-erase-is-backspace
 		       (or (and (equal key [C-delete])
 				(equal key-fun 'kill-word))
