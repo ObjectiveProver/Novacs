@@ -2760,10 +2760,6 @@ which returns either @code{nil} or the command to activate
 @item :success @var{regexp}
 Regular expression matching a successful @acronym{STARTTLS} negotiation.
 
-@item :use-starttls-if-possible @var{boolean}
-If non-@code{nil}, do opportunistic @acronym{STARTTLS} upgrades even if Emacs
-doesn't have built-in @acronym{TLS} support.
-
 @item :warn-unless-encrypted @var{boolean}
 If non-@code{nil}, warn the user if the final connection type is not
 encrypted.  This is useful for protocols like @acronym{IMAP} and the

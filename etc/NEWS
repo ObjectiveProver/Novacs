@@ -63,6 +63,29 @@ The color functions it provided, such as 'lcms-cam02-ucs' and
 'lcms-temp->white-point', no longer exist, and neither does the
 'configure' option '--without-lcms2'.
 
+** The obsolete libraries have been removed.
+The "lisp/obsolete" directory and every library in it are gone,
+including 'cl', 'iswitchb', 'linum', 'longlines', 'tpu-edt', 'crisp',
+'idlwave', 'pgg', 'tls', 'starttls', 'hashcash', 'html2text',
+'autoload', 'eieio-compat' and 'package-x', together with the IDLWAVE
+and PGG manuals.  'isearchb', which was built on 'iswitchb', has been
+removed too.  Some code that used them changed as a result:
+
+- TLS connections only use the built-in GnuTLS support.  Without it,
+  'open-network-stream' no longer falls back on the external
+  'gnutls-cli' or 'openssl' programs, and its ':use-starttls-if-possible'
+  parameter is gone.
+
+- Gnus no longer offers PGG as a PGP back end; use EasyPG.  OpenPGP key
+  buttons in articles now import keys with EasyPG.
+
+- 'so-long-action' no longer accepts 'longlines-mode'.
+
+- The obsolete commands 'cedet-version', 'semantic-require-version',
+  'gnus-iswitchb-completing-read', 'spam-check-hashcash' and
+  'package-autoload-ensure-default-file' have been removed, as has the
+  'html2text' value of 'mm-text-html-renderer'.
+
 
 * Startup Changes in Emacs 32.1
 

@@ -226,9 +226,9 @@ These directories are searched after those in `Info-directory-list'."
       "ebrowse" "ede" "ediff" "edt" "efaq" "efaq-w32" "eglot" "eieio"
       "eintr" "elisp" "emacs" "emacs-gnutls" "emacs-mime" "epa" "erc"
       "ert" "eshell" "eudc" "eww" "flymake" "forms" "gnus"
-      "htmlfontify" "idlwave" "ido" "info" "mairix-el" "message"
+      "htmlfontify" "ido" "info" "mairix-el" "message"
       "mh-e" "modus-themes" "newsticker" "nxml-mode" "octave-mode"
-      "org" "pcl-cvs" "pgg" "rcirc" "reftex" "remember" "sasl" "sc"
+      "org" "pcl-cvs" "rcirc" "reftex" "remember" "sasl" "sc"
       "semantic" "ses" "sieve" "smtpmail" "speedbar" "srecode"
       "todo-mode" "tramp" "transient" "url" "use-package" "vhdl-mode"
       "viper" "vtable" "widget" "wisent" "woman") .
@@ -4855,7 +4855,7 @@ Advanced commands:
 
 (defvar Info-file-list-for-emacs
   '("ediff" "eudc" "forms" "gnus" "info" ("Info" . "info") ("mh" . "mh-e")
-    "sc" "message" ("dired" . "dired-x") "viper" "idlwave"
+    "sc" "message" ("dired" . "dired-x") "viper"
     ("c" . "ccmode") ("c++" . "ccmode") ("objc" . "ccmode")
     ("java" . "ccmode") ("idl" . "ccmode") ("pike" . "ccmode")
     ("skeleton" . "autotype") ("auto-insert" . "autotype")

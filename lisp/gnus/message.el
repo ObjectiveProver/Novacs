@@ -2809,8 +2809,8 @@ Point is left at the beginning of the narrowed-to region."
   "Display the Message manual.
 
 Prefixed with one \\[universal-argument], display the Emacs MIME
-manual.  With two \\[universal-argument]'s, display the EasyPG or
-PGG manual, depending on the value of `mml2015-use'."
+manual.  With two \\[universal-argument]'s, display the EasyPG
+manual."
   (interactive "p")
   (info (format "(%s)Top"
 		(cond ((eq arg 16)

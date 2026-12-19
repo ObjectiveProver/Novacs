@@ -576,7 +576,6 @@ apply the face `mm-uu-extract'."
 		     (setq charset (mm-charset-to-coding-system charset))
 		     (not (eq charset 'ascii)))
 		;; Assume that buffer's multibyteness is turned off.
-		;; See `mml2015-pgg-clear-decrypt'.
 		(insert (decode-coding-string (prog1
 						  (buffer-string)
 						(erase-buffer)

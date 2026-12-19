@@ -55,9 +55,6 @@
 ;;; Code:
 
 (require 'eieio)
-;; FIXME: See Bug#52971.
-(with-no-warnings
-  (require 'eieio-compat))
 (require 'ert)
 
 (defvar eieio-test-method-order-list nil
@@ -88,40 +85,36 @@
 (defclass eitest-B-base2 () ())
 (defclass eitest-B (eitest-B-base1 eitest-B-base2) ())
 
-(with-suppressed-warnings ((obsolete defmethod)
-                           (obsolete defgeneric)
-                           (obsolete call-next-method)
-                           (obsolete next-method-p))
-  (defmethod eitest-F :BEFORE ((_p eitest-B-base1))
-    (eieio-test-method-store :BEFORE 'eitest-B-base1))
+(cl-defmethod eitest-F :before ((_p eitest-B-base1))
+  (eieio-test-method-store :BEFORE 'eitest-B-base1))
 
-  (defmethod eitest-F :BEFORE ((_p eitest-B-base2))
-    (eieio-test-method-store :BEFORE 'eitest-B-base2))
+(cl-defmethod eitest-F :before ((_p eitest-B-base2))
+  (eieio-test-method-store :BEFORE 'eitest-B-base2))
 
-  (defmethod eitest-F :BEFORE ((_p eitest-B))
-    (eieio-test-method-store :BEFORE 'eitest-B))
+(cl-defmethod eitest-F :before ((_p eitest-B))
+  (eieio-test-method-store :BEFORE 'eitest-B))
 
-  (defmethod eitest-F ((_p eitest-B))
-    (eieio-test-method-store :PRIMARY 'eitest-B)
-    (call-next-method))
+(cl-defmethod eitest-F ((_p eitest-B))
+  (eieio-test-method-store :PRIMARY 'eitest-B)
+  (cl-call-next-method))
 
-  (defmethod eitest-F ((_p eitest-B-base1))
-    (eieio-test-method-store :PRIMARY 'eitest-B-base1)
-    (call-next-method))
+(cl-defmethod eitest-F ((_p eitest-B-base1))
+  (eieio-test-method-store :PRIMARY 'eitest-B-base1)
+  (cl-call-next-method))
 
-  (defmethod eitest-F ((_p eitest-B-base2))
-    (eieio-test-method-store :PRIMARY 'eitest-B-base2)
-    (when (next-method-p)
-      (call-next-method)))
+(cl-defmethod eitest-F ((_p eitest-B-base2))
+  (eieio-test-method-store :PRIMARY 'eitest-B-base2)
+  (when (cl-next-method-p)
+    (cl-call-next-method)))
 
-  (defmethod eitest-F :AFTER ((_p eitest-B-base1))
-    (eieio-test-method-store :AFTER 'eitest-B-base1))
+(cl-defmethod eitest-F :after ((_p eitest-B-base1))
+  (eieio-test-method-store :AFTER 'eitest-B-base1))
 
-  (defmethod eitest-F :AFTER ((_p eitest-B-base2))
-    (eieio-test-method-store :AFTER 'eitest-B-base2))
+(cl-defmethod eitest-F :after ((_p eitest-B-base2))
+  (eieio-test-method-store :AFTER 'eitest-B-base2))
 
-  (defmethod eitest-F :AFTER ((_p eitest-B))
-    (eieio-test-method-store :AFTER 'eitest-B)))
+(cl-defmethod eitest-F :after ((_p eitest-B))
+  (eieio-test-method-store :AFTER 'eitest-B))
 
 (ert-deftest eieio-test-method-order-list-3 ()
   (let ((eieio-test-method-order-list nil)
@@ -142,36 +135,19 @@
     (setq eieio-test-method-order-list (nreverse eieio-test-method-order-list))
     (eieio-test-match ans)))
 
-;;; Test static invocation
-;;
-(with-suppressed-warnings ((obsolete defmethod)
-                           (obsolete defgeneric))
-  (defmethod eitest-H :STATIC ((_class eitest-A))
-    "No need to do work in here."
-    'moose))
-
-(ert-deftest eieio-test-method-order-list-4 ()
-  ;; Both of these situations should succeed.
-  (should (eitest-H 'eitest-A))
-  (let ((eieio-backward-compatibility t))
-    (with-suppressed-warnings ((obsolete eieio-constructor-name-arg))
-      (should (eitest-H (eitest-A nil))))))
-
 ;;; Return value from :PRIMARY
 ;;
-(with-suppressed-warnings ((obsolete defmethod)
-                           (obsolete defgeneric))
-  (defmethod eitest-I :BEFORE ((_a eitest-A))
-    (eieio-test-method-store :BEFORE 'eitest-A)
-    ":before")
+(cl-defmethod eitest-I :before ((_a eitest-A))
+  (eieio-test-method-store :BEFORE 'eitest-A)
+  ":before")
 
-  (defmethod eitest-I :PRIMARY ((_a eitest-A))
-    (eieio-test-method-store :PRIMARY 'eitest-A)
-    ":primary")
+(cl-defmethod eitest-I ((_a eitest-A))
+  (eieio-test-method-store :PRIMARY 'eitest-A)
+  ":primary")
 
-  (defmethod eitest-I :AFTER ((_a eitest-A))
-    (eieio-test-method-store :AFTER 'eitest-A)
-    ":after"))
+(cl-defmethod eitest-I :after ((_a eitest-A))
+  (eieio-test-method-store :AFTER 'eitest-A)
+  ":after")
 
 (ert-deftest eieio-test-method-order-list-5 ()
   (let ((eieio-test-method-order-list nil)
@@ -187,18 +163,13 @@
 (defclass C-base2 () ())
 (defclass C (C-base1 C-base2) ())
 
-(with-suppressed-warnings ((obsolete defmethod)
-                           (obsolete defgeneric)
-                           (obsolete next-method-p)
-                           (obsolete call-next-method))
-  ;; Just use the obsolete name once, to make sure it also works.
-  (defmethod constructor :STATIC ((_p C-base1) &rest _args)
-    (eieio-test-method-store :STATIC 'C-base1)
-    (if (next-method-p) (call-next-method)))
+(cl-defmethod make-instance ((_p (subclass C-base1)) &rest _args)
+  (eieio-test-method-store :STATIC 'C-base1)
+  (if (cl-next-method-p) (cl-call-next-method)))
 
-  (defmethod make-instance :STATIC ((_p C-base2) &rest _args)
-    (eieio-test-method-store :STATIC 'C-base2)
-    (if (next-method-p) (call-next-method))))
+(cl-defmethod make-instance ((_p (subclass C-base2)) &rest _args)
+  (eieio-test-method-store :STATIC 'C-base2)
+  (if (cl-next-method-p) (cl-call-next-method)))
 
 (cl-defmethod make-instance ((_p (subclass C)) &rest _args)
   (eieio-test-method-store :STATIC 'C)
@@ -221,7 +192,7 @@
 
 ;;; Diamond Test
 ;;
-;; For a diamond shaped inheritance structure, (call-next-method) can break.
+;; For a diamond shaped inheritance structure, (cl-call-next-method) can break.
 ;; As such, there are two possible orders.
 
 (defclass D-base0 () () :method-invocation-order :depth-first)
@@ -229,32 +200,28 @@
 (defclass D-base2 (D-base0) () :method-invocation-order :depth-first)
 (defclass D (D-base1 D-base2) () :method-invocation-order :depth-first)
 
-(with-suppressed-warnings ((obsolete defmethod)
-                           (obsolete defgeneric)
-                           (obsolete call-next-method)
-                           (obsolete next-method-p))
-  (defmethod eitest-F ((_p D))
-    "D"
-    (eieio-test-method-store :PRIMARY 'D)
-    (call-next-method))
+(cl-defmethod eitest-F ((_p D))
+  "D"
+  (eieio-test-method-store :PRIMARY 'D)
+  (cl-call-next-method))
 
-  (defmethod eitest-F ((_p D-base0))
-    "D-base0"
-    (eieio-test-method-store :PRIMARY 'D-base0)
-    ;; This should have no next
-    ;; (when (next-method-p) (call-next-method))
-    )
+(cl-defmethod eitest-F ((_p D-base0))
+  "D-base0"
+  (eieio-test-method-store :PRIMARY 'D-base0)
+  ;; This should have no next
+  ;; (when (cl-next-method-p) (cl-call-next-method))
+  )
 
-  (defmethod eitest-F ((_p D-base1))
-    "D-base1"
-    (eieio-test-method-store :PRIMARY 'D-base1)
-    (call-next-method))
+(cl-defmethod eitest-F ((_p D-base1))
+  "D-base1"
+  (eieio-test-method-store :PRIMARY 'D-base1)
+  (cl-call-next-method))
 
-  (defmethod eitest-F ((_p D-base2))
-    "D-base2"
-    (eieio-test-method-store :PRIMARY 'D-base2)
-    (when (next-method-p)
-      (call-next-method))))
+(cl-defmethod eitest-F ((_p D-base2))
+  "D-base2"
+  (eieio-test-method-store :PRIMARY 'D-base2)
+  (when (cl-next-method-p)
+    (cl-call-next-method)))
 
 (ert-deftest eieio-test-method-order-list-7 ()
   (let ((eieio-test-method-order-list nil)
@@ -275,28 +242,24 @@
 (defclass E-base2 (E-base0) () :method-invocation-order :breadth-first)
 (defclass E (E-base1 E-base2) () :method-invocation-order :breadth-first)
 
-(with-suppressed-warnings ((obsolete defmethod)
-                           (obsolete defgeneric)
-                           (obsolete next-method-p)
-                           (obsolete call-next-method))
-  (defmethod eitest-F ((_p E))
-    (eieio-test-method-store :PRIMARY 'E)
-    (call-next-method))
+(cl-defmethod eitest-F ((_p E))
+  (eieio-test-method-store :PRIMARY 'E)
+  (cl-call-next-method))
 
-  (defmethod eitest-F ((_p E-base0))
-    (eieio-test-method-store :PRIMARY 'E-base0)
-    ;; This should have no next
-    ;; (when (next-method-p) (call-next-method))
-    )
+(cl-defmethod eitest-F ((_p E-base0))
+  (eieio-test-method-store :PRIMARY 'E-base0)
+  ;; This should have no next
+  ;; (when (cl-next-method-p) (cl-call-next-method))
+  )
 
-  (defmethod eitest-F ((_p E-base1))
-    (eieio-test-method-store :PRIMARY 'E-base1)
-    (call-next-method))
+(cl-defmethod eitest-F ((_p E-base1))
+  (eieio-test-method-store :PRIMARY 'E-base1)
+  (cl-call-next-method))
 
-  (defmethod eitest-F ((_p E-base2))
-    (eieio-test-method-store :PRIMARY 'E-base2)
-    (when (next-method-p)
-      (call-next-method))))
+(cl-defmethod eitest-F ((_p E-base2))
+  (eieio-test-method-store :PRIMARY 'E-base2)
+  (when (cl-next-method-p)
+    (cl-call-next-method)))
 
 (ert-deftest eieio-test-method-order-list-8 ()
   (let ((eieio-test-method-order-list nil)
@@ -315,32 +278,24 @@
 (defclass eitest-Ja ()
   ())
 
-(with-suppressed-warnings ((obsolete defmethod)
-                           (obsolete defgeneric)
-                           (obsolete next-method-p)
-                           (obsolete call-next-method))
-  (defmethod initialize-instance :after ((_this eitest-Ja) &rest _slots)
-    ;;(message "+Ja")
-    ;; FIXME: Using next-method-p in an after-method is invalid!
-    (when (next-method-p)
-      (call-next-method))
-    ;;(message "-Ja")
-    ))
+(cl-defmethod initialize-instance :after ((_this eitest-Ja) &rest _slots)
+  ;;(message "+Ja")
+  ;; FIXME: Using next-method-p in an after-method is invalid!
+  (when (cl-next-method-p)
+    (cl-call-next-method))
+  ;;(message "-Ja")
+  )
 
 (defclass eitest-Jb ()
   ())
 
-(with-suppressed-warnings ((obsolete defmethod)
-                           (obsolete defgeneric)
-                           (obsolete next-method-p)
-                           (obsolete call-next-method))
-  (defmethod initialize-instance :after ((_this eitest-Jb) &rest _slots)
-    ;;(message "+Jb")
-    ;; FIXME: Using next-method-p in an after-method is invalid!
-    (when (next-method-p)
-      (call-next-method))
-    ;;(message "-Jb")
-    ))
+(cl-defmethod initialize-instance :after ((_this eitest-Jb) &rest _slots)
+  ;;(message "+Jb")
+  ;; FIXME: Using next-method-p in an after-method is invalid!
+  (when (cl-next-method-p)
+    (cl-call-next-method))
+  ;;(message "-Jb")
+  )
 
 (defclass eitest-Jc (eitest-Jb)
   ())
@@ -348,16 +303,12 @@
 (defclass eitest-Jd (eitest-Jc eitest-Ja)
   ())
 
-(with-suppressed-warnings ((obsolete defmethod)
-                           (obsolete defgeneric)
-                           (obsolete next-method-p)
-                           (obsolete call-next-method))
-  (defmethod initialize-instance ((_this eitest-Jd) &rest _slots)
-    ;;(message "+Jd")
-    (when (next-method-p)
-      (call-next-method))
-    ;;(message "-Jd")
-    ))
+(cl-defmethod initialize-instance ((_this eitest-Jd) &rest _slots)
+  ;;(message "+Jd")
+  (when (cl-next-method-p)
+    (cl-call-next-method))
+  ;;(message "-Jd")
+  )
 
 (ert-deftest eieio-test-method-order-list-9 ()
   (should (eitest-Jd)))
@@ -377,36 +328,32 @@
 (defclass CNM-2 (CNM-1-1 CNM-1-2)
   ())
 
-(with-suppressed-warnings ((obsolete defmethod)
-                           (obsolete defgeneric)
-                           (obsolete next-method-p)
-                           (obsolete call-next-method))
-  (defmethod CNM-M ((this CNM-0) args)
-    (push (cons 'CNM-0 (copy-sequence args))
-          eieio-test-call-next-method-arguments)
-    (when (next-method-p)
-      (call-next-method
-       this (cons 'CNM-0 args))))
+(cl-defmethod CNM-M ((this CNM-0) args)
+  (push (cons 'CNM-0 (copy-sequence args))
+        eieio-test-call-next-method-arguments)
+  (when (cl-next-method-p)
+    (cl-call-next-method
+     this (cons 'CNM-0 args))))
 
-  (defmethod CNM-M ((this CNM-1-1) args)
-    (push (cons 'CNM-1-1 (copy-sequence args))
-          eieio-test-call-next-method-arguments)
-    (when (next-method-p)
-      (call-next-method
-       this (cons 'CNM-1-1 args))))
+(cl-defmethod CNM-M ((this CNM-1-1) args)
+  (push (cons 'CNM-1-1 (copy-sequence args))
+        eieio-test-call-next-method-arguments)
+  (when (cl-next-method-p)
+    (cl-call-next-method
+     this (cons 'CNM-1-1 args))))
 
-  (defmethod CNM-M ((_this CNM-1-2) args)
-    (push (cons 'CNM-1-2 (copy-sequence args))
-          eieio-test-call-next-method-arguments)
-    (when (next-method-p)
-      (call-next-method)))
+(cl-defmethod CNM-M ((_this CNM-1-2) args)
+  (push (cons 'CNM-1-2 (copy-sequence args))
+        eieio-test-call-next-method-arguments)
+  (when (cl-next-method-p)
+    (cl-call-next-method)))
 
-  (defmethod CNM-M ((this CNM-2) args)
-    (push (cons 'CNM-2 (copy-sequence args))
-          eieio-test-call-next-method-arguments)
-    (when (next-method-p)
-      (call-next-method
-       this (cons 'CNM-2 args)))))
+(cl-defmethod CNM-M ((this CNM-2) args)
+  (push (cons 'CNM-2 (copy-sequence args))
+        eieio-test-call-next-method-arguments)
+  (when (cl-next-method-p)
+    (cl-call-next-method
+     this (cons 'CNM-2 args))))
 
 (ert-deftest eieio-test-method-order-list-10 ()
   (let ((eieio-test-call-next-method-arguments nil))

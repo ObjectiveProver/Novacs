@@ -25,9 +25,6 @@
 (require 'ert)
 (require 'so-long)
 
-(defvar longlines-mode)
-(declare-function longlines-mode "longlines")
-
 (defvar so-long-tests-memory nil
   "Original values of minor modes and variables.")
 
@@ -47,9 +44,7 @@
        (so-long-tests-assert-preserved))
       (so-long-minor-mode
        (should (eq so-long-minor-mode t))
-       (so-long-tests-assert-overrides))
-      (longlines-mode
-       (should (eq longlines-mode t))))))
+       (so-long-tests-assert-overrides)))))
 
 (defun so-long-tests-assert-reverted (action)
   "Assert that ACTION has been reverted."
@@ -67,9 +62,7 @@
        (so-long-tests-assert-preserved))
       (so-long-minor-mode
        (should-not (eq so-long-minor-mode t))
-       (so-long-tests-assert-overrides-reverted))
-      (longlines-mode
-       (should-not (eq longlines-mode t))))))
+       (so-long-tests-assert-overrides-reverted)))))
 
 (defun so-long-tests-assert-and-revert (action)
   "Assert ACTION, revert it, and then assert the revert."

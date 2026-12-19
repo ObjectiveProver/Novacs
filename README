@@ -24,6 +24,20 @@ The simplifications made so far:
   - No images.  Image display and the libraries built on it have been
     removed.
 
+  - No obsolete libraries.  The libraries that GNU Emacs had moved to
+    lisp/obsolete have been removed.
+
+CODE SIZE
+
+The size of the source tree after each simplification, counted as the
+lines in its tracked text files.  "Other" covers everything else, such
+as build files, data files under etc/ and the ChangeLogs.
+
+  Stage                      C       Lisp  Texinfo      Other      Total
+  Forked (32.0.50)     716,133  1,942,585  402,643  2,001,379  5,062,740
+  Terminal/Unix only   418,049  1,912,104  397,324  1,887,234  4,614,711
+  Obsolete removed     418,049  1,873,026  392,553  1,887,254  4,570,882
+
 Novacs is an independent fork and makes no promise to stay compatible
 with GNU Emacs.  It is not part of the GNU Project and is not developed
 or endorsed by the Free Software Foundation.  Please do not report

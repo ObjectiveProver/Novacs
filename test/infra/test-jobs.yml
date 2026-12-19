@@ -346,23 +346,6 @@ test-lisp-nxml-inotify:
     target: emacs-inotify
     make_params: -C test check-lisp-nxml
 
-test-lisp-obsolete-inotify:
-  stage: normal
-  extends: [.job-template, .test-template]
-  needs:
-    - job: build-image-inotify
-      optional: true
-  rules:
-    - if: '$CI_PIPELINE_SOURCE == "schedule"'
-      when: never
-    - changes:
-        - lisp/obsolete/*.el
-        - test/lisp/obsolete/*resources/**
-        - test/lisp/obsolete/*.el
-  variables:
-    target: emacs-inotify
-    make_params: -C test check-lisp-obsolete
-
 test-lisp-org-inotify:
   stage: normal
   extends: [.job-template, .test-template]

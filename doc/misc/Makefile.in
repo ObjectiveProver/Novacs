@@ -51,7 +51,7 @@ GZIP_PROG = @GZIP_PROG@
 HTML_OPTS = --no-split --html
 
 # Options used only when making info output.
-# (Note that idlwave, info used --nosplit even without the .info extension.)
+# (Note that info used --nosplit even without the .info extension.)
 INFO_OPTS= --no-split
 
 INSTALL = @INSTALL@

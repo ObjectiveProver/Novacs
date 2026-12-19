@@ -785,8 +785,7 @@ Returns an error if the server cannot be contacted."
 		   (lambda (capabilities)
 		     (and (string-match "[ -]STARTTLS" capabilities)
 			  "STARTTLS\r\n"))
-		   :client-certificate t
-		   :use-starttls-if-possible t)))
+		   :client-certificate t)))
 
 	  ;; If we couldn't access the server at all, we give up.
 	  (unless (setq process (car result))

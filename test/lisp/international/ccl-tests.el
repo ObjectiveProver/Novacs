@@ -45,7 +45,7 @@
                (ash (- -5628 (ash most-negative-fixnum 1)) -8)
                (ash (logand (ash -5628 -1) most-positive-fixnum) -7)))))
 
-;; CCl program from `pgg-parse-crc24' in lisp/obsolete/pgg-parse.el
+;; CCL program from `pgg-parse-crc24' in the former lisp/obsolete/pgg-parse.el
 (defconst prog-pgg-source
   '(1
     ((loop
@@ -96,25 +96,6 @@ At EOF:
 (ert-deftest ccl-dump-pgg ()
   (with-temp-buffer
     (ccl-dump prog-pgg-code)
-    (should (equal (buffer-string) prog-pgg-dump))))
-
-(defvar pgg-parse-crc24)
-(declare-function pgg-parse-crc24-string "pgg-parse" (string))
-
-(ert-deftest pgg-parse-crc24 ()
-  ;; Compiler
-  (require 'pgg)
-  (should (equal pgg-parse-crc24 prog-pgg-code))
-  ;; Interpreter
-  (should (equal (pgg-parse-crc24-string "foo") (concat [#x4f #xc2 #x55])))
-  (should (equal (pgg-parse-crc24-string "bar") (concat [#x51 #xd9 #x53])))
-  (should (equal (pgg-parse-crc24-string "baz") (concat [#xf0 #x58 #x6a]))))
-
-(ert-deftest pgg-parse-crc24-dump ()
-  ;; Disassembler
-  (require 'pgg)
-  (with-temp-buffer
-    (ccl-dump pgg-parse-crc24)
     (should (equal (buffer-string) prog-pgg-dump))))
 
 ;;----------------------------------------------------------------------------

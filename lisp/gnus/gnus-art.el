@@ -8429,16 +8429,13 @@ url is put as the `gnus-button-url' overlay property on the button."
 	  (Info-index-next 1)))
       nil)))
 
-(autoload 'pgg-snarf-keys-region "pgg")
-;; Called after pgg-snarf-keys-region, which autoloads pgg.el.
-(declare-function pgg-display-output-buffer "pgg" (start end status))
+(autoload 'epa-import-keys-region "epa")
 
 (defun gnus-button-openpgp (url)
   "Retrieve and add an OpenPGP key given URL from an OpenPGP header."
   (with-temp-buffer
     (mm-url-insert-file-contents-external url)
-    (pgg-snarf-keys-region (point-min) (point-max))
-    (pgg-display-output-buffer nil nil nil)))
+    (epa-import-keys-region (point-min) (point-max))))
 
 (defun gnus-button-message-id (message-id)
   "Fetch MESSAGE-ID."

@@ -58,16 +58,13 @@
 ;;
 ;; The user options `so-long-action' and `so-long-action-alist' determine what
 ;; `so-long' and `so-long-revert' will do, enabling you to configure alternative
-;; actions (including custom actions).  As well as the major and minor mode
-;; actions provided by this library, `longlines-mode' is also supported by
-;; default as an alternative action.
+;; actions (including custom actions).
 ;;
 ;; Note that while the measures taken can improve performance dramatically when
 ;; dealing with such files, this library does not have any effect on the
 ;; fundamental limitations of the Emacs redisplay code itself; and so if you do
 ;; need to edit the file, performance may still degrade as you get deeper into
-;; the long lines.  In such circumstances you may find that `longlines-mode' is
-;; the most helpful facility.
+;; the long lines.
 ;;
 ;; Note also that the mitigation is automatically triggered when visiting a
 ;; file.  The library does not automatically detect if long lines are inserted
@@ -95,8 +92,6 @@
 ;; - `so-long-mode' - A major mode, and the default action.
 ;; - `so-long-minor-mode' - A minor mode version of the major mode, and an
 ;;    alternative action.
-;; - `longlines-mode' - A minor mode provided by the longlines.el library,
-;;    and another alternative action.
 ;; - `so-long' - Manually invoke the user's preferred action, enabling its
 ;;    performance improvements for the current buffer.
 ;; - `so-long-revert' - Restore the original state of the buffer.
@@ -370,7 +365,7 @@
 ;;
 ;; In Emacs 26.1 or later (see "Caveats" below) you also have the option of
 ;; using file-local and directory-local variables to determine how `so-long'
-;; behaves.  e.g. -*- so-long-action: longlines-mode; -*-
+;; behaves.  e.g. -*- so-long-action: so-long-minor-mode; -*-
 ;;
 ;; The buffer-local `so-long-function' and `so-long-revert-function' values may
 ;; be set directly (in a major mode hook, for instance), as any existing value
@@ -518,8 +513,6 @@
 (defconst so-long--latest-version "1.1.2")
 
 (declare-function buffer-line-statistics "fns.c" t t) ;; Emacs 28+
-(declare-function longlines-mode "longlines")
-(defvar longlines-mode)
 
 (defvar so-long-enabled nil
   ;; This was initially a renaming of the old `so-long-mode-enabled' and
@@ -700,11 +693,7 @@ Note that `so-long-statistics-excessive-p' requires Emacs 28.1 or later."
     (so-long-minor-mode
      "Enable so-long-minor-mode"
      turn-on-so-long-minor-mode
-     turn-off-so-long-minor-mode)
-    (longlines-mode
-     "Enable longlines-mode"
-     so-long-function-longlines-mode
-     so-long-revert-function-longlines-mode))
+     turn-off-so-long-minor-mode))
   "Options for `so-long-action'.
 
 Each element is a list comprising (KEY LABEL ACTION REVERT)
@@ -736,9 +725,6 @@ Alternatively, the `so-long-minor-mode' action retains the original major mode
 while still disabling minor modes and overriding variables.  These are the only
 standard values for which `so-long-minor-modes' and `so-long-variable-overrides'
 will be automatically processed; but custom actions can also do these things.
-
-The value `longlines-mode' causes that minor mode to be enabled.  See
-longlines.el for more details.
 
 Each action likewise determines the behavior of `so-long-revert'.
 
@@ -1311,21 +1297,6 @@ This is the default `so-long-predicate' function in Emacs versions < 28.1.
                                       so-long-threshold)))
             (throw 'excessive t))
           (setq count (1+ count)))))))
-
-(defun so-long-function-longlines-mode ()
-  "Enable minor mode `longlines-mode'."
-  (require 'longlines)
-  (so-long-remember 'longlines-mode)
-  (longlines-mode 1))
-
-(defun so-long-revert-function-longlines-mode ()
-  "Restore original state of `longlines-mode'."
-  (require 'longlines)
-  (let ((state (so-long-original 'longlines-mode :exists)))
-    (if state
-        (unless (equal (cadr state) longlines-mode)
-          (longlines-mode (if (cadr state) 1 0)))
-      (longlines-mode -1))))
 
 (defun turn-on-so-long-minor-mode ()
   "Enable minor mode `so-long-minor-mode'."
