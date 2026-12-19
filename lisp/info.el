@@ -227,10 +227,10 @@ These directories are searched after those in `Info-directory-list'."
       "eintr" "elisp" "emacs" "emacs-gnutls" "emacs-mime" "epa"
       "ert" "eshell" "eudc" "eww" "flymake" "forms" "gnus"
       "htmlfontify" "ido" "info" "mairix-el" "message"
-      "modus-themes" "nxml-mode" "octave-mode"
+      "modus-themes" "nxml-mode"
       "org" "pcl-cvs" "reftex" "remember" "sasl" "sc"
       "semantic" "ses" "sieve" "smtpmail" "speedbar" "srecode"
-      "todo-mode" "tramp" "transient" "url" "use-package" "vhdl-mode"
+      "todo-mode" "tramp" "transient" "url" "use-package"
       "vtable" "widget" "wisent" "woman") .
      "https://www.gnu.org/software/emacs/manual/html_node/%m/%e"))
   "Alist telling `Info-mode' where manuals are accessible online.

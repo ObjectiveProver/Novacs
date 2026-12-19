@@ -1072,7 +1072,6 @@ Return nil if there is nothing appropriate in the buffer near point."
    ("info" "Index")
    ("mairix" "(mairix-el)Variable Index" "(mairix-el)Function Index")
    ("message" "Index")
-   ("octave" "(octave-mode)Variable Index" "(octave-mode)Lisp Function Index")
    ("org" "Variable Index" "Command and Function Index")
    ("reftex" "Index")
    ("sasl" "Variable Index" "Function Index")
@@ -1085,7 +1084,6 @@ Return nil if there is nothing appropriate in the buffer near point."
    ("tramp" "Variable Index" "Function Index")
    ("url" "Variable Index" "Function Index")
    ("use-package" "Index")
-   ("vhdl" "(vhdl-mode)Variable Index" "(vhdl-mode)Command Index")
    ("vtable" "Index")
    ("widget" "Index")
    ("wisent" "Index")
@@ -1121,23 +1119,6 @@ Return nil if there is nothing appropriate in the buffer near point."
  ;; Aubrey Jaffer's rendition from <https://people.csail.mit.edu/jaffer/SCM>
  :doc-spec '(("(r5rs)Index" nil
 	      "^[ \t]+-+ [^:]+:[ \t]*" "\\b")))
-
-(info-lookup-maybe-add-help
- :mode 'octave-mode
- :regexp "[_a-zA-Z0-9]+\\|\\s.+\\|[-!=^|*/.\\,><~&+]\\{1,3\\}\\|[][();,\"']"
- :doc-spec `(("(octave)Function Index" nil
-              "^ -+ [^:]+:[ ]+\\(\\[[^=]*=[ ]+\\)?" nil)
-             ("(octave)Variable Index" nil "^ -+ [^:]+:[ ]+" nil)
-             ("(octave)Operator Index" nil nil nil)
-             ;; Catch lines of the form "xyz statement"
-             ("(octave)Concept Index"
-              ,(lambda (item)
-                 (cond
-                  ((string-match "^\\([A-Z]+\\) statement\\b" item)
-                   (match-string 1 item))
-                  (t nil)))
-              nil; "^ -+ [^:]+:[ ]+" don't think this prefix is useful here.
-              nil)))
 
 (info-lookup-maybe-add-help
  :mode 'maxima-mode
@@ -1203,22 +1184,6 @@ Return nil if there is nothing appropriate in the buffer near point."
                         "awk")
                        ((string-equal item "gawk, versions of, information about, printing")
                         "gawk"))))))
-
-;; This misses some things which occur as node names but not in the
-;; index.  Unfortunately it also picks up the wrong one of multiple
-;; entries for the same term in some cases.  --fx
-(info-lookup-maybe-add-help
- :mode 'cfengine-mode
- :regexp "[[:alnum:]_]+\\(?:()\\)?"
- :doc-spec `(("(cfengine-Reference)Variable Index"
-              ,(lambda (item)
-                 ;; Index entries may be like `IsPlain()'
-                 (if (string-match "\\([[:alnum:]_]+\\)()" item)
-                     (match-string 1 item)
-                   item))
-              ;; This gets functions in evaluated classes.  Other
-              ;; possible patterns don't seem to work too well.
-              "['`‘]" "(")))
 
 (info-lookup-maybe-add-help
  :mode 'Custom-mode

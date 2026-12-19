@@ -199,6 +199,12 @@ along with their options and the "CUA Mode" items of the "Options"
 menu.  Use 'rectangle-mark-mode' ('C-x SPC') for rectangles, and
 'delete-selection-mode' to have typed text replace the region.
 
+** Several niche programming language modes have been removed.
+The major modes for ANTLR, Cfengine, DCL, Icon, MIXAL, Modula-2,
+Octave, Prolog, Simula, Vera, Verilog and VHDL are gone, together with
+the Octave and VHDL mode manuals.  Files with their extensions are now
+visited in Fundamental mode.  'etags' still tags Prolog files.
+
 
 * Startup Changes in Emacs 32.1
 

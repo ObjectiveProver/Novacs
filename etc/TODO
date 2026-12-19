@@ -95,12 +95,6 @@ See <https://lists.gnu.org/r/emacs-devel/2014-07/msg00008.html>
 See <https://lists.gnu.org/r/emacs-devel/2014-08/msg00300.html>
 <https://lists.gnu.org/r/emacs-devel/2014-11/msg00257.html>
 
-*** Move verilog-mode to elpa.gnu.org
-See <https://lists.gnu.org/r/emacs-devel/2015-02/msg01180.html>
-
-*** Move vhdl-mode to elpa.gnu.org
-See <https://lists.gnu.org/r/emacs-devel/2015-02/msg01180.html>
-
 * Simple tasks
 These don't require much Emacs knowledge and are suitable for anyone
 from beginners to experts.

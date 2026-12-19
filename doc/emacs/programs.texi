@@ -61,20 +61,13 @@ for each language is named after the language; for instance, the major
 mode for the C programming language is @code{c-mode}.
 
 @cindex Perl mode
-@cindex Icon mode
 @cindex Makefile mode
 @cindex Tcl mode
 @cindex CPerl mode
 @cindex DSSSL mode
-@cindex Octave mode
 @cindex Metafont mode
-@cindex Modula2 mode
-@cindex Prolog mode
 @cindex Python mode
 @cindex Ruby mode
-@cindex Simula mode
-@cindex Verilog mode
-@cindex VHDL mode
 @cindex M4 mode
 @cindex Shell-script mode
 @cindex OPascal mode
@@ -93,11 +86,10 @@ mode for the C programming language is @code{c-mode}.
 @cindex TOML mode
   Emacs has programming language modes for Lisp, Scheme, the
 Scheme-based DSSSL expression language, Ada, ASM, AWK, C, C++, C#,
-Elixir, Fortran, Icon, IDL (CORBA), HEEx, Java, Javascript,
-Lua, M4, Makefiles, Metafont (@TeX{}'s companion for font creation),
-Modula2, Object Pascal, Objective-C, Octave, Pascal, Perl, PHP, Pike,
-PostScript, Prolog, Python, Ruby, Simula, SQL, Tcl, TypeScript, Verilog,
-and VHDL@.  The recommended mode for Perl is called CPerl mode.  Modes
+Elixir, Fortran, IDL (CORBA), HEEx, Java, Javascript, Lua, M4,
+Makefiles, Metafont (@TeX{}'s companion for font creation), Object
+Pascal, Objective-C, Pascal, Perl, PHP, Pike, PostScript, Python, Ruby,
+SQL, Tcl and TypeScript.  The recommended mode for Perl is called CPerl mode.  Modes
 are also available for the scripting languages of the common GNU and
 Unix shells, and MS-DOS/MS-Windows @samp{BAT} files, JSON, DNS master
 files, CSS (Cascading Style Sheets), Dockerfiles, CMake files, and
@@ -150,15 +142,13 @@ For instance, entering C mode runs the hooks @code{prog-mode-hook} and
 @code{c-mode-hook}.  @xref{Hooks}, for information about hooks.
 
 @ifnottex
-  Separate manuals are available for the modes for Ada (@pxref{Top,, Ada
-Mode, ada-mode, Ada Mode}), C/C++/Objective C/Java/Corba IDL/Pike/AWK
-(@pxref{Top, , CC Mode, ccmode, CC Mode}), Octave, and VHDL.
+  A separate manual is available for the modes for C/C++/Objective
+C/Java/Corba IDL/Pike/AWK (@pxref{Top, , CC Mode, ccmode, CC Mode}).
 @end ifnottex
 @iftex
-  The Emacs distribution contains Info manuals for the major modes for
-Ada, C/C++/Objective C/Java/Corba IDL/Pike/AWK, Octave, VHDL, and
-IDLWAVE@.  For Fortran mode, @pxref{Fortran,,, emacs-xtra, Specialized
-Emacs Features}.
+  The Emacs distribution contains an Info manual for the major modes for
+C/C++/Objective C/Java/Corba IDL/Pike/AWK@.  For Fortran mode,
+@pxref{Fortran,,, emacs-xtra, Specialized Emacs Features}.
 @end iftex
 
 @node Defuns
@@ -1582,8 +1572,8 @@ below.  Use @w{@kbd{M-x global-eldoc-mode}} to turn it off globally.
 
 @cindex eglot, using with ElDoc
 Various major modes configure the Global ElDoc mode to use their
-documentation functions.  Examples include Emacs Lisp mode, Python
-mode, and Cfengine mode.  In addition, Emacs features that provide
+documentation functions.  Examples include Emacs Lisp mode and Python
+mode.  In addition, Emacs features that provide
 support for several major modes configure ElDoc to use their
 facilities for retrieving the documentation.  Examples include Eglot
 (@pxref{Eglot Features,,, eglot, Eglot: The Emacs LSP Client}), which

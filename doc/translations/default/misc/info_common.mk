@@ -3,7 +3,7 @@ INFO_COMMON = auth autotype bovine calc ccmode cl dbus dired-x		\
 	ebrowse ede ediff efaq eglot eieio emacs-gnutls		\
 	emacs-mime epa ert eshell eudc eww flymake forms gnus	\
 	htmlfontify ido info mairix-el message		\
-	modus-themes nxml-mode octave-mode org pcl-cvs	\
+	modus-themes nxml-mode org pcl-cvs	\
 	reftex remember sasl sc semantic ses sieve smtpmail	\
 	speedbar srecode todo-mode tramp transient url use-package	\
-	vhdl-mode vtable widget wisent woman
+	vtable widget wisent woman

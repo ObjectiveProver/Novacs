@@ -572,7 +572,7 @@ See bug#35036."
 
 (ert-deftest simple-tests--undo-apply () ;bug#74523
   (with-temp-buffer
-    (modula-2-mode) ;; A simple mode with non-LF terminated comments.
+    (pascal-mode) ;; A simple mode with non-LF terminated comments.
     (buffer-enable-undo)
     (insert "foo\n\n")
     (let ((midbeg (point-marker))

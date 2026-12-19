@@ -63,6 +63,10 @@ The simplifications made so far:
 - **No CUA mode.**  The C-x/C-c/C-v emulation has been removed; Emacs
   keeps its standard key bindings.
 
+- **Fewer language modes.**  The modes for ANTLR, Cfengine, DCL, Icon,
+  MIXAL, Modula-2, Octave, Prolog, Simula, Vera, Verilog and VHDL have
+  been removed.
+
 ## Code size
 
 The size of the source tree after each simplification, counted as the
@@ -87,6 +91,7 @@ the change from the forked GNU Emacs sources.
 | Rmail removed | 417,532 | 1,742,112 | 373,057 | 642,486 | 3,175,187 | -0.59% | -37.28% |
 | Viper removed | 417,532 | 1,729,000 | 368,487 | 641,729 | 3,156,748 | -0.58% | -37.65% |
 | CUA mode removed | 417,532 | 1,725,527 | 368,421 | 641,739 | 3,153,219 | -0.11% | -37.72% |
+| Niche language modes removed | 417,532 | 1,673,919 | 366,939 | 639,027 | 3,097,417 | -1.77% | -38.82% |
 
 ## Relationship to GNU Emacs
 

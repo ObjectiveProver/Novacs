@@ -197,7 +197,7 @@ If nil, then no messages will ever be printed to the minibuffer."
 
 (defcustom align-dq-string-modes
   (append align-lisp-modes align-c++-modes align-perl-modes
-          '(python-base-mode vhdl-mode))
+          '(python-base-mode))
   "A list of modes where double quoted strings should be excluded."
   :type '(repeat symbol))
 
@@ -208,7 +208,7 @@ If nil, then no messages will ever be printed to the minibuffer."
 
 (defcustom align-open-comment-modes
   (append align-lisp-modes align-c++-modes align-perl-modes
-          '(python-base-mode makefile-mode vhdl-mode))
+          '(python-base-mode makefile-mode))
   "A list of modes with a single-line comment syntax.
 These are comments as in Lisp, which have a beginning, but end with
 the line (i.e., `comment-end' is an empty string)."
@@ -783,47 +783,6 @@ See the variable `align-exclude-rules-list' for more details.")
 
 (defvar align-regexp-history nil
   "Input history for the full user-entered regex in `align-regexp'.")
-
-;; Sample extension rule set for vhdl-mode.  This is now obsolete.
-(defcustom align-vhdl-rules-list
-  `((vhdl-declaration
-     (regexp   . "\\(signal\\|variable\\|constant\\)\\(\\s-+\\)\\S-")
-     (group    . 2))
-
-    (vhdl-case
-     (regexp   . "\\(others\\|[^ \t\n=<]\\)\\(\\s-*\\)=>\\(\\s-*\\)\\S-")
-     (group    . (2 3))
-     (valid
-      . ,(lambda ()
-           (not (string= (downcase (match-string 1))
-                         "others")))))
-
-    (vhdl-colon
-     (regexp   . "[^ \t\n:]\\(\\s-*\\):\\(\\s-*\\)[^=\n]")
-     (group    . (1 2)))
-
-    (direction
-     (regexp   . ":\\s-*\\(in\\|out\\|inout\\|buffer\\)\\(\\s-*\\)")
-     (group    . 2))
-
-    (sig-assign
-     (regexp   . "[^ \t\n=<]\\(\\s-*\\)<=\\(\\s-*\\)\\S-")
-     (group    . (1 2)))
-
-    (var-assign
-     (regexp   . "[^ \t\n:]\\(\\s-*\\):="))
-
-    (use-entity
-     (regexp   . "\\(\\s-+\\)use\\s-+entity")))
-  "Alignment rules for `vhdl-mode'.  See `align-rules-list' for more info."
-  :type align-rules-list-type
-  :risky t)
-(make-obsolete-variable 'align-vhdl-rules-list "no longer used." "27.1")
-
-(defun align-set-vhdl-rules ()
-  "Setup the `align-mode-rules-list' variable for `vhdl-mode'."
-  (declare (obsolete nil "27.1"))
-  (setq align-mode-rules-list align-vhdl-rules-list))
 
 ;;; User Functions:
 

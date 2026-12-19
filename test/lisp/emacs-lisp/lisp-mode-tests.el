@@ -167,22 +167,6 @@ noindent\" 3
       ;; The "x" is in the next sexp, so it shouldn't get indented.
       (should (equal (buffer-string) str)))))
 
-(ert-deftest indent-sexp-stop-before-eol-non-lisp ()
-  "`indent-sexp' shouldn't be too aggressive in non-Lisp modes."
-  ;; See https://debbugs.gnu.org/35286#13.
-  (with-temp-buffer
-    (prolog-mode)
-    (let ((str "\
-x(H) -->
-    {y(H)}.
-a(A) -->
-    b(A)."))
-      (insert str)
-      (search-backward "{")
-      (indent-sexp)
-      ;; There's no line-spanning sexp, so nothing should be indented.
-      (should (equal (buffer-string) str)))))
-
 (ert-deftest lisp-indent-region ()
   "Test basics of `lisp-indent-region'."
   (with-temp-buffer
