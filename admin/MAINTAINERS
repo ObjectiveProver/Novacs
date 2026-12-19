@@ -107,18 +107,6 @@ Dmitry Gutov
 
 	Thread-related code in src/process.c
 
-Ulf Jasper
-	Newsticker
-	    doc/misc/newsticker.texi
-	    etc/images/newsticker/*
-	    lisp/net/newst-backend.el
-	    lisp/net/newst-plainview.el
-	    lisp/net/newst-reader.el
-	    lisp/net/newst-ticker.el
-	    lisp/net/newst-treeview.el
-	    lisp/net/newsticker.el
-	    test/lisp/net/newsticker-tests.el
-
 Amin Bandali
 	lisp/net/browse-url.el
 	lisp/net/eww.el

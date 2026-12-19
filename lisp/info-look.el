@@ -1072,7 +1072,6 @@ Return nil if there is nothing appropriate in the buffer near point."
    ("info" "Index")
    ("mairix" "(mairix-el)Variable Index" "(mairix-el)Function Index")
    ("message" "Index")
-   ("newsticker" "Index")
    ("octave" "(octave-mode)Variable Index" "(octave-mode)Lisp Function Index")
    ("org" "Variable Index" "Command and Function Index")
    ("reftex" "Index")
