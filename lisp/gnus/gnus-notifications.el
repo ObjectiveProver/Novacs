@@ -49,10 +49,6 @@
   "Use Google Contacts to retrieve photo."
   :type 'boolean)
 
-(defcustom gnus-notifications-use-gravatar t
-  "Use Gravatar to retrieve photo."
-  :type 'boolean)
-
 (defcustom gnus-notifications-minimum-level 1
   "Minimum group level the message should have to be notified.
 Any message in a group that has a greater value than this will
@@ -125,9 +121,6 @@ Return a notification id if any, or t on success."
       ;; Don't return an id
       t)))
 
-(declare-function gravatar-retrieve-synchronously "gravatar.el"
-		  (mail-address))
-
 (defun gnus-notifications-get-photo (mail-address)
   "Get photo for mail address."
   (let ((google-photo (when (and gnus-notifications-use-google-contacts
@@ -135,14 +128,7 @@ Return a notification id if any, or t on success."
                         (ignore-errors
                           (gnus-funcall-no-warning
 			   'google-contacts-get-photo mail-address)))))
-    (if google-photo
-        google-photo
-      (when gnus-notifications-use-gravatar
-        (let ((gravatar (ignore-errors
-                          (gravatar-retrieve-synchronously mail-address))))
-          (if (eq gravatar 'error)
-              nil
-            (plist-get (cdr gravatar) :data)))))))
+    google-photo))
 
 (defun gnus-notifications-get-photo-file (mail-address)
   "Get a temporary file with an image for MAIL-ADDRESS.

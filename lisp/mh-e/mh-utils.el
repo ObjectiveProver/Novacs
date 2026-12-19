@@ -108,36 +108,17 @@ Ignores case when searching for OLD."
 
 
 
-;;; Logo Display
+;;; Image Load Path
 
 ;;;###mh-autoload
 (defmacro mh--with-image-load-path (&rest body)
-  "Load `image' and eval BODY with `image-load-path' set appropriately."
+  "Eval BODY.
+Images are not supported, so no image load path needs to be set up;
+tool bar items look up their icons only when a tool bar is displayed."
   (declare (debug t) (indent 0))
-  `(progn
-     ;; Not preloaded in without-x builds.
-     (require 'image)
-     (defvar image-load-path)
-     (declare-function image-load-path-for-library "image")
-     (let* ((load-path (image-load-path-for-library "mh-e" "mh-logo.xpm"))
-            (image-load-path (cons (car load-path) image-load-path)))
-       ,@body)))
+  `(progn ,@body))
 
-(defvar mh-logo-cache nil)
 
-;;;###mh-autoload
-(defun mh-logo-display ()
-  "Modify mode line to display MH-E logo."
-  (mh--with-image-load-path
-    (add-text-properties
-     0 2
-     `(display ,(or mh-logo-cache
-                    (setq mh-logo-cache
-                          (find-image '(( :type xpm :ascent center
-                                          :file "mh-logo.xpm" ))))))
-     (car mode-line-buffer-identification))))
-
-
 
 ;;; Read MH Profile
 

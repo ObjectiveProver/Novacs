@@ -250,11 +250,6 @@ Leaving \"Default\" unchecked is equivalent with specifying a default of
                                   (const :tag "\\='Straight\\=' quotes" straight)
                                   (const :tag "\\=`Grave\\=' quotes (no translation)" grave)))
 
-             ;; dosfns.c
-	     (dos-display-scancodes display boolean)
-	     (dos-hyper-key keyboard integer)
-	     (dos-super-key keyboard integer)
-	     (dos-keypad-mode keyboard integer)
 
 	     ;; editfns.c
 	     (user-full-name mail string)
@@ -322,10 +317,6 @@ Leaving \"Default\" unchecked is equivalent with specifying a default of
                       (const :tag "Auto-raise" :value auto-raise))
               "26.1")
              (yes-or-no-prompt menu string "30.1")
-	     ;; fontset.c
-	     ;; FIXME nil is the initial value, fontset.el setqs it.
-	     (vertical-centering-font-regexp display
-					     (choice (const nil) regexp))
 	     ;; frame.c
              (default-frame-alist
               frames
@@ -383,14 +374,6 @@ Leaving \"Default\" unchecked is equivalent with specifying a default of
               (choice (const :tag "Most recently used" mru)
                       (const :tag "Oldest visible " nil))
               "31.1")
-	     ;; fringe.c
-	     (overflow-newline-into-fringe fringe boolean)
-	     ;; image.c
-             (image-scaling-factor image
-                                   (choice number
-                                           (const :tag "Automatically compute" auto))
-                                   "26.1")
-	     (imagemagick-render-type image integer "24.1")
 	     ;; indent.c
 	     (indent-tabs-mode indent boolean)
 	     ;; keyboard.c
@@ -473,147 +456,6 @@ Leaving \"Default\" unchecked is equivalent with specifying a default of
 	     (read-buffer-function minibuffer
 				   (choice (const nil)
 					   function))
-	     ;; msdos.c
-	     (dos-unsupported-char-glyph display integer)
-	     ;; nsterm.m
-	     (ns-control-modifier
-	      ns
-	      (choice (const :tag "No modifier" none)
-		      (const control) (const meta)
-		      (const alt) (const hyper)
-		      (const super)
-                      (plist :key-type (choice (const :ordinary)
-                                               (const :function)
-                                               (const :mouse))
-                             :value-type (choice (const control)
-                                                 (const meta)
-                                                 (const alt)
-                                                 (const hyper)
-                                                 (const super)
-                                                 (const :tag "No modifier"
-                                                        none))))
-              "23.1")
-	     (ns-right-control-modifier
-	      ns
-	      (choice (const :tag "No modifier (work as control)" none)
-		      (const :tag "Use the value of ns-control-modifier"
-			     left)
-		      (const control) (const meta)
-		      (const alt) (const hyper)
-		      (const super)
-                      (plist :key-type (choice (const :ordinary)
-                                               (const :function)
-                                               (const :mouse))
-                             :value-type (choice (const control)
-                                                 (const meta)
-                                                 (const alt)
-                                                 (const hyper)
-                                                 (const super)
-                                                 (const :tag "No modifier"
-                                                        none))))
-              "24.1")
-	     (ns-command-modifier
-	      ns
-	      (choice (const :tag "No modifier (work as layout switch)" none)
-		      (const control) (const meta)
-		      (const alt) (const hyper)
-		      (const super)
-                      (plist :key-type (choice (const :ordinary)
-                                               (const :function)
-                                               (const :mouse))
-                             :value-type (choice (const control)
-                                                 (const meta)
-                                                 (const alt)
-                                                 (const hyper)
-                                                 (const super)
-                                                 (const :tag "No modifier"
-                                                        none))))
-              "23.1")
-	     (ns-right-command-modifier
-	      ns
-	      (choice (const :tag "No modifier (work as layout switch)" none)
-		      (const :tag "Use the value of ns-command-modifier"
-			     left)
-		      (const control) (const meta)
-		      (const alt) (const hyper)
-		      (const super)
-                      (plist :key-type (choice (const :ordinary)
-                                               (const :function)
-                                               (const :mouse))
-                             :value-type (choice (const control)
-                                                 (const meta)
-                                                 (const alt)
-                                                 (const hyper)
-                                                 (const super)
-                                                 (const :tag "No modifier"
-                                                        none))))
-              "24.1")
-	     (ns-alternate-modifier
-	      ns
-	      (choice (const :tag "No modifier (work as alternate/option)" none)
-		      (const control) (const meta)
-		      (const alt) (const hyper)
-		      (const super)
-                      (plist :key-type (choice (const :ordinary)
-                                               (const :function)
-                                               (const :mouse))
-                             :value-type (choice (const control)
-                                                 (const meta)
-                                                 (const alt)
-                                                 (const hyper)
-                                                 (const super)
-                                                 (const :tag "No modifier"
-                                                        none))))
-              "23.1")
-	     (ns-right-alternate-modifier
-	      ns
-	      (choice (const :tag "No modifier (work as alternate/option)" none)
-		      (const :tag "Use the value of ns-alternate-modifier"
-			     left)
-		      (const control) (const meta)
-		      (const alt) (const hyper)
-		      (const super)
-                      (plist :key-type (choice (const :ordinary)
-                                               (const :function)
-                                               (const :mouse))
-                             :value-type (choice (const control)
-                                                 (const meta)
-                                                 (const alt)
-                                                 (const hyper)
-                                                 (const super)
-                                                 (const :tag "No modifier"
-                                                        none))))
-              "23.3")
-	     (ns-function-modifier
-	      ns
-	      (choice (const :tag "No modifier (work as function)" none)
-		      (const control) (const meta)
-		      (const alt) (const hyper)
-		      (const super)
-                      (plist :key-type (choice (const :ordinary)
-                                               (const :function)
-                                               (const :mouse))
-                             :value-type (choice (const control)
-                                                 (const meta)
-                                                 (const alt)
-                                                 (const hyper)
-                                                 (const super)
-                                                 (const :tag "No modifier"
-                                                        none))))
-              "23.1")
-	     (ns-antialias-text ns boolean "23.1")
-	     (ns-auto-hide-menu-bar ns boolean "24.1")
-             (ns-confirm-quit ns boolean "25.1")
-	     (ns-use-native-fullscreen ns boolean "24.4")
-             (ns-use-fullscreen-animation ns boolean "25.1")
-             (ns-use-srgb-colorspace ns boolean "24.4")
-             (ns-scroll-event-delta-factor ns float "29.1")
-
-             (ns-click-through
-	      ns (choice (const :tag "Never (nil)" :value nil)
-                  (const :tag "Always (t)" :value t))
-              "31.1")
-
 	     ;; process.c
 	     (delete-exited-processes processes-basics boolean)
              (process-error-pause-time processes-basics integer "29.1")
@@ -647,8 +489,6 @@ This should only be chosen under exceptional circumstances,
 since it could result in memory overflow and make Emacs crash."
 					      nil))
 			       "27.1")
-             ;; w32fns.c
-             (w32-follow-system-dark-mode display boolean "30.1")
 	     ;; window.c
 	     (temp-buffer-show-function windows (choice (const nil) function))
 	     (next-screen-context-lines windows integer)
@@ -865,35 +705,7 @@ since it could result in memory overflow and make Emacs crash."
                               (const :tag "Allow any scalable font" t)
                               (repeat regexp))
               "22.1")
-	     ;; xfns.c
-	     (x-bitmap-file-path installation
-				 (repeat (directory :format "%v")))
-	     (x-gtk-use-old-file-dialog menu boolean "22.1")
-	     (x-gtk-show-hidden-files menu boolean "22.1")
-	     (x-gtk-file-dialog-help-text menu boolean "22.1")
-	     (x-gtk-use-system-tooltips tooltip boolean "23.3")
-	     ;; xterm.c
-	     (x-use-underline-position-properties display boolean "22.1")
-	     (x-underline-at-descent-line display boolean "22.1")
-	     (x-stretch-cursor display boolean "21.1")
-	     (scroll-bar-adjust-thumb-portion windows boolean "24.4")
-             (x-scroll-event-delta-factor mouse float "29.1")
-             (x-gtk-use-native-input keyboard boolean "29.1")
-             (x-dnd-disable-motif-drag dnd boolean "29.1")
-             (x-auto-preserve-selections x
-                                         (choice (const :tag "Always preserve selections" t)
-                                                 (repeat symbol))
-                                         "29.1")
-	     ;; xselect.c
-	     (x-select-enable-clipboard-manager killing boolean "24.1")
-	     ;; xsettings.c
-	     (font-use-system-font font-selection boolean "23.2")
-             ;; xwidget.c
-             (xwidget-webkit-disable-javascript xwidget boolean "30.1")
-             ;; haikuterm.c
-             (haiku-debug-on-fatal-error debug boolean "29.1")
-             ;; haikufns.c
-             (haiku-use-system-tooltips tooltip boolean "29.1")))
+	     (scroll-bar-adjust-thumb-portion windows boolean "24.4")))
       )
   (pcase-dolist (`(,symbol ,group ,type ,version . ,rest) builtin-cus-vars)
     (if (not (boundp symbol))
@@ -903,52 +715,15 @@ since it could result in memory overflow and make Emacs crash."
 	       ;; irrelevant to this platform.
                (let ((sym-name (symbol-name symbol)))
 		 (cond
-		  ((string-prefix-p "dos-" sym-name)
-                   (eq system-type 'ms-dos))
-		  ((string-prefix-p "w32-" sym-name)
-                   (eq system-type 'windows-nt))
-		  ((string-prefix-p "ns-" sym-name)
-		   (featurep 'ns))
-                  ((string-prefix-p "haiku-" sym-name)
-                   (featurep 'haiku))
-                  ((eq symbol 'process-error-pause-time)
-                   (not (eq system-type 'ms-dos)))
-                  ((eq symbol 'x-gtk-use-native-input)
-                   (and (featurep 'x)
-                        (featurep 'gtk)))
-		  ((string-match-p "\\`x-.*gtk" sym-name)
-		   (featurep 'gtk))
-		  ((string-search "clipboard-manager" sym-name)
-		   (boundp 'x-select-enable-clipboard-manager))
-                  ((memq symbol
-                         '(scroll-bar-adjust-thumb-portion
-                           x-scroll-event-delta-factor
-                           x-dnd-disable-motif-drag
-                           x-auto-preserve-selections))
-		   (featurep 'x))
-		  ((string-prefix-p "x-" sym-name)
-		   (fboundp 'x-create-frame))
-		  ((string-search "selection" sym-name)
-		   (fboundp 'x-selection-exists-p))
-		  ((string-search "fringe" sym-name)
-		   (boundp 'fringe-bitmaps))
-		  ((string-prefix-p "imagemagick" sym-name)
-		   (fboundp 'imagemagick-types))
-		  ((eq symbol 'font-use-system-font)
-		   (featurep 'system-font-setting))
+		  ;; Only meaningful with toolkit scroll bars.
+		  ((eq symbol 'scroll-bar-adjust-thumb-portion)
+		   nil)
 		  ;; Conditioned on x-create-frame, because that's
 		  ;; the condition for loadup.el to preload tool-bar.el.
 		  ((string-prefix-p "tool-bar-" sym-name)
 		   (fboundp 'x-create-frame))
 		  ((string-prefix-p "tab-bar-" sym-name)
 		   (fboundp 'x-create-frame))
-                  ((string-prefix-p "image-" sym-name)
-                   (fboundp 'x-create-frame))
-		  ((eq symbol 'vertical-centering-font-regexp)
-		   ;; Any function from fontset.c will do.
-		   (fboundp 'new-fontset))
-                  ((string-prefix-p "xwidget-" sym-name)
-                   (boundp 'xwidget-internal))
                   ((string-prefix-p "treesit-" sym-name)
                    ;; Any function from treesit.c will do.
                    (fboundp 'treesit-language-available-p))

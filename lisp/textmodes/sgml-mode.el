@@ -2529,12 +2529,7 @@ To work around that, do:
     (let ((coding-system-for-write 'emacs-internal))
       (with-temp-file file
         (insert image)))
-    (insert (format "<img src=%S>\n" (file-relative-name file)))
-    (insert-image
-     (create-image file (mailcap-mime-type-to-extension type) nil
-		   :max-width 200
-		   :max-height 200)
-     " ")))
+    (insert (format "<img src=%S>\n" (file-relative-name file)))))
 
 (defvar html-imenu-regexp
   "\\s-*<h\\([1-9]\\)[^\n<>]*>\\(<[^\n<>]*>\\)*\\s-*\\([^\n<>]*\\)"

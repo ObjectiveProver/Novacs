@@ -614,7 +614,7 @@ locale environments or at all).  Then, this functions falls back to
 case-sensitive `string-lessp' and IGNORE-CASE argument is ignored.  */)
   (Lisp_Object s1, Lisp_Object s2, Lisp_Object locale, Lisp_Object ignore_case)
 {
-#if defined __STDC_ISO_10646__ || defined WINDOWSNT
+#if defined __STDC_ISO_10646__
   /* Check parameters.  */
   if (SYMBOLP (s1))
     s1 = SYMBOL_NAME (s1);
@@ -663,7 +663,7 @@ is ignored.
 Do NOT use this function to compare file names for equality.  */)
   (Lisp_Object s1, Lisp_Object s2, Lisp_Object locale, Lisp_Object ignore_case)
 {
-#if defined __STDC_ISO_10646__ || defined WINDOWSNT
+#if defined __STDC_ISO_10646__
   /* Check parameters.  */
   if (SYMBOLP (s1))
     s1 = SYMBOL_NAME (s1);

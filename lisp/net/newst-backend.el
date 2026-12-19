@@ -1830,9 +1830,10 @@ The image is saved in DIRECTORY as FILENAME."
         ;; save
         (newsticker--image-save buf directory filename)))))
 
-(defun newsticker--insert-image (img string)
-  "Insert IMG with STRING at point."
-  (insert-image img string))
+(defun newsticker--insert-image (_img string)
+  "Insert STRING at point.
+Images are not supported, so the image argument is ignored."
+  (insert string))
 
 ;; ======================================================================
 ;;; HTML rendering

@@ -3246,8 +3246,7 @@ Like `text-mode', but with these additional commands:
   ;;
   (setq-local syntax-propertize-function #'message--syntax-propertize)
   (setq-local parse-sexp-ignore-comments t)
-  (setq-local message-encoded-mail-cache nil)
-  (setq-local image-crop-buffer-text-function #'message--update-image-crop))
+  (setq-local message-encoded-mail-cache nil))
 
 (defun message-setup-fill-variables ()
   "Setup message fill variables."
@@ -8891,39 +8890,7 @@ Used in `message-simplify-recipients'."
   (insert "<#part type=text/html>\n\n")
   (dolist (file files)
     (insert (format "<img src=%S>\n\n" file)))
-  (message-toggle-image-thumbnails)
   (message-goto-to))
-
-(defun message-toggle-image-thumbnails ()
-  "For any included image files, insert a thumbnail of that image."
-  (interactive nil message-mode)
-  (let ((displayed nil))
-    (save-excursion
-      (goto-char (point-min))
-      (while (not (eobp))
-	(when-let* ((props (get-text-property (point) 'display)))
-	  (when (and (consp props)
-		     (eq (car props) 'image))
-	    (put-text-property (point) (1+ (point)) 'display nil)
-	    (setq displayed t)))
-	(forward-char 1)))
-    (unless displayed
-      (save-excursion
-	(goto-char (point-min))
-	(while (re-search-forward "<img.*src=\"\\([^\"]+\\).*>" nil t)
-	  (let ((string (match-string 0))
-		(file (match-string 1))
-		(edges (window-inside-pixel-edges
-			(get-buffer-window (current-buffer)))))
-	    (delete-region (match-beginning 0) (match-end 0))
-	    (insert-image
-	     (create-image
-	      file 'imagemagick nil
-	      :max-width (truncate
-			  (* 0.7 (- (nth 2 edges) (nth 0 edges))))
-	      :max-height (truncate
-			   (* 0.5 (- (nth 3 edges) (nth 1 edges)))))
-	     string)))))))
 
 (defun message-insert-screenshot (delay)
   "Take a screenshot and insert in the current buffer.
@@ -8958,13 +8925,7 @@ used to take the screenshot."
 
 (defun message--yank-media-image-handler (type image)
   (set-mark (point))
-  (insert-image
-   (create-image image (mailcap-mime-type-to-extension type) t
-		 :max-width (truncate (* (frame-pixel-width) 0.8))
-		 :max-height (truncate (* (frame-pixel-height) 0.8))
-		 :scale 1)
-   (message--image-part-string type image)
-   nil nil t)
+  (insert (message--image-part-string type image))
   (insert "\n\n"))
 
 (defun message--image-part-string (type image)
@@ -8978,10 +8939,6 @@ used to take the screenshot."
 	    (insert image)
 	    (base64-encode-region (point-min) (point-max) t)
 	    (buffer-string))))
-
-(declare-function image-crop--content-type "image-crop")
-(defun message--update-image-crop (_text image)
-  (message--image-part-string (image-crop--content-type image) image))
 
 (declare-function gnus-url-unhex-string "gnus-util")
 

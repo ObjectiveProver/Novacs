@@ -36,8 +36,6 @@
 (eval-when-compile (require 'subr-x))
 (require 'dom)
 (require 'seq)
-(require 'svg)
-(require 'image)
 (require 'puny)
 (require 'url-cookie)
 (require 'url-file)
@@ -1679,15 +1677,9 @@ Based on https://html.spec.whatwg.org/multipage/parsing.html#parsing-main-infore
       (shr-correct-dom-case child)))
   dom)
 
-(defun shr-tag-svg (dom)
-  (when (and (image-type-available-p 'svg)
-	     (not shr-inhibit-images)
-             (dom-attr dom 'width)
-             (dom-attr dom 'height))
-    (funcall shr-put-image-function
-	     (list (shr-dom-to-xml (shr-correct-dom-case dom) 'utf-8)
-                   'image/svg+xml)
-	     "SVG Image")))
+(defun shr-tag-svg (_dom)
+  "Ignore inline SVG: this build cannot display images."
+  nil)
 
 (defun shr-tag-sup (dom)
   (let ((start (point)))
@@ -1879,14 +1871,6 @@ url if no type is specified.  The value should be a float in the range 0.0 to
   :version "24.4"
   :type '(alist :key-type regexp :value-type float))
 
-(defcustom shr-use-xwidgets-for-media nil
-  "If non-nil, use xwidgets to display video and audio elements.
-This also depends on Emacs being built with xwidgets capability.
-Note that this is experimental, and may lead to instability on
-some platforms."
-  :type 'boolean
-  :version "29.1")
-
 (defun shr--get-media-pref (elem)
   "Determine the preference for ELEM.
 The preference is a float determined from `shr-prefer-media-type'."
@@ -1923,39 +1907,16 @@ The preference is a float determined from `shr-prefer-media-type'."
                       pref (cdr ret)))))))))
   (cons url pref))
 
-(declare-function xwidget-webkit-execute-script "xwidget.c"
-                  (xwidget script &optional callback))
-
 (defun shr-tag-video (dom)
   (let ((image (dom-attr dom 'poster))
         (url (dom-attr dom 'src))
         (start (point)))
     (unless url
       (setq url (car (shr--extract-best-source dom))))
-    (if (and shr-use-xwidgets-for-media
-             (fboundp 'make-xwidget))
-        ;; Play the video.
-        (progn
-          (require 'xwidget)
-          (let ((widget (make-xwidget
-                         'webkit
-			 "Video"
-                         (truncate (* (window-pixel-width) 0.8))
-                         (truncate (* (window-pixel-width) 0.8 0.75)))))
-            (insert
-             (propertize
-              " [video] "
-              'display (list 'xwidget :xwidget widget)))
-            (xwidget-webkit-execute-script
-             widget (format "document.body.innerHTML = %S;"
-                            (format
-                             "<style>body { margin: 0px; }</style><div style='background: black; height: 100%%; display: flex; align-items: center; justify-content: center;'><video autoplay loop muted controls style='max-width: 100%%; max-height: 100%%;'><source src=%S type='video/mp4'></source></video></div>"
-                             url)))))
-      ;; No xwidgets.
-      (if (> (length image) 0)
-	  (shr-indirect-call 'img nil image)
-        (shr-insert " [video] "))
-      (shr-urlify start (shr-expand-url url)))))
+    (if (> (length image) 0)
+	(shr-indirect-call 'img nil image)
+      (shr-insert " [video] "))
+    (shr-urlify start (shr-expand-url url))))
 
 (defun shr-tag-audio (dom)
   (let ((url (dom-attr dom 'src))
@@ -2019,12 +1980,8 @@ The preference is a float determined from `shr-prefer-media-type'."
 	    (let ((file (url-cache-create-filename url)))
 	      (when (file-exists-p file)
 		(delete-file file))))
-          (if (image-type-available-p 'svg)
-              (insert-image
-               (shr-make-placeholder-image dom)
-               (or (string-trim alt) ""))
-            ;; No SVG support.  Just use a space as our placeholder.
-            (insert " "))
+          ;; Images are not supported; use a space as our placeholder.
+          (insert " ")
           (shr--async-put-image url start (point)
 	                        :flags (list :width width :height height)
 	                        :queue t
@@ -2127,42 +2084,6 @@ BASE is the URL of the HTML being rendered."
     (if (zerop (length string))
         nil
       (string-to-number string))))
-
-(defun shr-make-placeholder-image (dom)
-  (let* ((edges (and
-                 (get-buffer-window (current-buffer))
-                 (window-inside-pixel-edges
-                  (get-buffer-window (current-buffer)))))
-         (scaling (image-compute-scaling-factor image-scaling-factor))
-         (width (truncate
-                 (* (or (shr-string-number (dom-attr dom 'width)) 100)
-                    scaling)))
-         (height (truncate
-                  (* (or (shr-string-number (dom-attr dom 'height)) 100)
-                     scaling)))
-         (max-width
-          (and edges
-               (truncate (* shr-max-image-proportion
-                            (- (nth 2 edges) (nth 0 edges))))))
-         (max-height (and edges
-                          (truncate (* shr-max-image-proportion
-                                       (- (nth 3 edges) (nth 1 edges))))))
-         svg)
-    (when (and max-width
-               (> width max-width))
-      (setq height (truncate (* (/ (float max-width) width) height))
-            width max-width))
-    (when (and max-height
-               (> height max-height))
-      (setq width (truncate (* (/ (float max-height) height) width))
-            height max-height))
-    (setq svg (svg-create width height))
-    (svg-gradient svg "background" 'linear '((0 . "#b0b0b0") (100 . "#808080")))
-    (svg-rectangle svg 0 0 width height :gradient "background"
-                   :stroke-width 2 :stroke-color "black")
-    (let ((image (svg-image svg :scale 1)))
-      (setf (image-property image :ascent) shr-image-ascent)
-      image)))
 
 (defun shr-tag-pre (dom)
   (let ((shr-folding-mode 'none)

@@ -2751,8 +2751,8 @@ the various files."
 			    nonexistent
 			    ;; It is confusing to ask whether to visit
 			    ;; non-literally if they have the file in
-			    ;; hexl-mode or image-mode.
-			    (memq major-mode '(hexl-mode image-mode)))
+			    ;; hexl-mode.
+			    (eq major-mode 'hexl-mode))
 		  (if (buffer-modified-p)
 		      (if (let ((help-form
 				 (format-message
@@ -2898,7 +2898,7 @@ node `(elisp)Character Codes' for details."
         (inhibit-file-name-handlers
          ;; FIXME: Yuck!!  We should turn insert-file-contents-literally
          ;; into a file operation instead!
-         (append '(jka-compr-handler image-file-handler epa-file-handler)
+         (append '(jka-compr-handler epa-file-handler)
 	         (and (eq inhibit-file-name-operation 'insert-file-contents)
 		      inhibit-file-name-handlers)))
         (inhibit-file-name-operation 'insert-file-contents))
@@ -3111,16 +3111,8 @@ since only a single case-insensitive search through the alist is made."
   ;; directives in that file.
   `(;; do this first, so that .html.pl is Polish html, not Perl
     ("\\.[sx]?html?\\(\\.[a-zA-Z_]+\\)?\\'" . mhtml-mode)
-    ("\\.svgz?\\'" . image-mode)
     ("\\.svgz?\\'" . xml-mode)
-    ("\\.x[bp]m\\'" . image-mode)
     ("\\.x[bp]m\\'" . c-mode)
-    ("\\.p[bpgn]m\\'" . image-mode)
-    ("\\.tiff?\\'" . image-mode)
-    ("\\.gif\\'" . image-mode)
-    ("\\.png\\'" . image-mode)
-    ("\\.jpe?g\\'" . image-mode)
-    ("\\.webp\\'" . image-mode)
     ("\\.te?xt\\'" . text-mode)
     ("\\.[tT]e[xX]\\'" . tex-mode)
     ("\\.ins\\'" . tex-mode)		;Installation files for TeX packages.
@@ -3284,7 +3276,6 @@ ARC\\|ZIP\\|LZH\\|LHA\\|ZOO\\|[JEW]AR\\|XPI\\|RAR\\|CBR\\|7Z\\|SQUASHFS\\)\\'" .
     ("\\.\\(diffs?\\|patch\\|rej\\)\\'" . diff-mode)
     ("\\.\\(dif\\|pat\\)\\'" . diff-mode) ; for MS-DOS
     ("\\.[eE]?[pP][sS]\\'" . ps-mode)
-    ("\\.\\(?:PDF\\|EPUB\\|CBZ\\|FB2\\|O?XPS\\|DVI\\|OD[FGPST]\\|DOCX\\|XLSX?\\|PPTX?\\|pdf\\|epub\\|cbz\\|fb2\\|o?xps\\|djvu\\|dvi\\|od[fgpst]\\|docx\\|xlsx?\\|pptx?\\)\\'" . doc-view-mode-maybe)
     ("configure\\.\\(ac\\|in\\)\\'" . autoconf-mode)
     ("\\.s\\(v\\|iv\\|ieve\\)\\'" . sieve-mode)
     ("BROWSE\\'" . ebrowse-tree-mode)
@@ -3340,54 +3331,7 @@ ARC\\|ZIP\\|LZH\\|LHA\\|ZOO\\|[JEW]AR\\|XPI\\|RAR\\|CBR\\|7Z\\|SQUASHFS\\)\\'" .
     ;; The following should come after the ChangeLog pattern
     ;; for the sake of ChangeLog.1, etc.
     ;; and after the .scm.[0-9] and CVS' <file>.<rev> patterns too.
-    ("\\.[1-9]\\'" . nroff-mode)
-    ;; Image file types probably supported by `image-convert'.
-    ("\\.avif\\'" . image-mode)
-    ("\\.art\\'" . image-mode)
-    ("\\.avs\\'" . image-mode)
-    ("\\.bmp\\'" . image-mode)
-    ("\\.cmyk\\'" . image-mode)
-    ("\\.cmyka\\'" . image-mode)
-    ("\\.crw\\'" . image-mode)
-    ("\\.dcm\\'" . image-mode)
-    ("\\.dcr\\'" . image-mode)
-    ("\\.dcx\\'" . image-mode)
-    ("\\.dng\\'" . image-mode)
-    ("\\.dpx\\'" . image-mode)
-    ("\\.fax\\'" . image-mode)
-    ("\\.heic\\'" . image-mode)
-    ("\\.hrz\\'" . image-mode)
-    ("\\.icb\\'" . image-mode)
-    ("\\.icc\\'" . image-mode)
-    ("\\.icm\\'" . image-mode)
-    ("\\.ico\\'" . image-mode)
-    ("\\.icon\\'" . image-mode)
-    ("\\.jbg\\'" . image-mode)
-    ("\\.jbig\\'" . image-mode)
-    ("\\.jng\\'" . image-mode)
-    ("\\.jnx\\'" . image-mode)
-    ("\\.miff\\'" . image-mode)
-    ("\\.mng\\'" . image-mode)
-    ("\\.mvg\\'" . image-mode)
-    ("\\.otb\\'" . image-mode)
-    ("\\.p7\\'" . image-mode)
-    ("\\.pcx\\'" . image-mode)
-    ("\\.pdb\\'" . image-mode)
-    ("\\.pfa\\'" . image-mode)
-    ("\\.pfb\\'" . image-mode)
-    ("\\.picon\\'" . image-mode)
-    ("\\.pict\\'" . image-mode)
-    ("\\.rgb\\'" . image-mode)
-    ("\\.rgba\\'" . image-mode)
-    ("\\.six\\'" . image-mode)
-    ("\\.tga\\'" . image-mode)
-    ("\\.wbmp\\'" . image-mode)
-    ("\\.wmf\\'" . image-mode)
-    ("\\.wpg\\'" . image-mode)
-    ("\\.xcf\\'" . image-mode)
-    ("\\.xmp\\'" . image-mode)
-    ("\\.xwd\\'" . image-mode)
-    ("\\.yuv\\'" . image-mode))
+    ("\\.[1-9]\\'" . nroff-mode))
   "Alist of file name patterns vs corresponding major mode functions.
 Each element looks like (REGEXP . FUNCTION) or (REGEXP FUNCTION NON-NIL).
 \(NON-NIL stands for anything that is not nil; the value does not matter.)
@@ -3543,8 +3487,7 @@ If FUNCTION is nil, then it is not called.  (That is a way of saying
 (put 'magic-mode-alist 'risky-local-variable t)
 
 (defvar magic-fallback-mode-alist
-  `((image-type-auto-detected-p . image-mode)
-    ("\\(PK00\\)?[P]K\003\004" . archive-mode) ; zip
+  `(("\\(PK00\\)?[P]K\003\004" . archive-mode) ; zip
     ;; The < comes before the groups (but the first) to reduce backtracking.
     ;; TODO: UTF-16 <?xml may be preceded by a BOM 0xff 0xfe or 0xfe 0xff.
     ;; We use [ \t\r\n] instead of `\\s ' to make regex overflow less likely.
@@ -3562,7 +3505,6 @@ If FUNCTION is nil, then it is not called.  (That is a way of saying
 	     (comment-re (concat "\\(?:!--" incomment-re "*-->[ \t\r\n]*<\\)")))
 	(concat "[ \t\r\n]*<" comment-re "*!DOCTYPE "))
      . sgml-mode)
-    ("\320\317\021\340\241\261\032\341" . doc-view-mode-maybe) ; Word documents 1997-2004
     ("%!PS" . ps-mode)
     ("# xmcd " . conf-unix-mode))
   "Like `magic-mode-alist' but has lower priority than `auto-mode-alist'.

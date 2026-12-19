@@ -1082,7 +1082,6 @@ letter."
   (setq mh-annotate-field annotate-field)
   (setq mh-previous-window-config config)
   (setq mode-line-buffer-identification (list "    {%b}"))
-  (mh-logo-display)
   (add-hook 'kill-buffer-hook #'mh-tidy-draft-buffer nil t)
   (run-hook-with-args 'mh-compose-letter-function to subject cc))
 

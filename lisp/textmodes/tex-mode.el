@@ -2211,7 +2211,6 @@ If NOT-ALL is non-nil, save the `.dvi' file."
              " %f")
      t "%r.dvi")
     ("xdvi %r &" "%r.dvi")
-    ("\\doc-view \"%r.pdf\"" "%r.pdf")
     ("evince %r.pdf &" "%r.pdf")
     ("mupdf %r.pdf &" "%r.pdf")
     ("xpdf %r.pdf &" "%r.pdf")
@@ -2495,9 +2494,6 @@ Only applies the FSPEC to the args part of FORMAT."
 	  ;; so just reuse it.
 	  hist-cmd
 	(if cmds (tex-format-cmd (caar cmds) fspec))))))
-
-(defun tex-cmd-doc-view (file)
-  (pop-to-buffer (find-file-noselect file)))
 
 (defun tex-compile (dir cmd)
   "Run a command CMD on current TeX buffer's file in DIR."

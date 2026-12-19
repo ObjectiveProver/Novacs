@@ -25,24 +25,12 @@ along with GNU Emacs.  If not, see <https://www.gnu.org/licenses/>.  */
 #include <sys/types.h>
 #include <unistd.h>
 
-#ifdef MSDOS
-extern char **environ;
-#endif
-
 #include <sys/file.h>
 #include <fcntl.h>
 
 /* In order to be able to use `posix_spawn', it needs to support some
    variant of `chdir' as well as `setsid'.  */
-#if defined HAVE_SPAWN_H && defined HAVE_POSIX_SPAWN        \
-  && defined HAVE_POSIX_SPAWNATTR_SETFLAGS                  \
-  && (defined HAVE_POSIX_SPAWN_FILE_ACTIONS_ADDCHDIR        \
-      || defined HAVE_POSIX_SPAWN_FILE_ACTIONS_ADDCHDIR_NP) \
-  && defined HAVE_DECL_POSIX_SPAWN_SETSID                   \
-  && HAVE_DECL_POSIX_SPAWN_SETSID == 1			    \
-  /* posix_spawnattr_setflags rejects POSIX_SPAWN_SETSID on \
-     Haiku */						    \
-  && !defined HAIKU
+#if defined HAVE_SPAWN_H && defined HAVE_POSIX_SPAWN && defined HAVE_POSIX_SPAWNATTR_SETFLAGS && (defined HAVE_POSIX_SPAWN_FILE_ACTIONS_ADDCHDIR || defined HAVE_POSIX_SPAWN_FILE_ACTIONS_ADDCHDIR_NP) && defined HAVE_DECL_POSIX_SPAWN_SETSID && HAVE_DECL_POSIX_SPAWN_SETSID == 1
 # include <spawn.h>
 # define USABLE_POSIX_SPAWN 1
 #else
@@ -56,18 +44,6 @@ extern char **environ;
 # include <sys/stropts.h>
 #endif
 
-#ifdef WINDOWSNT
-#include <sys/socket.h>	/* for fcntl */
-#include <windows.h>
-#include "w32.h"
-#define _P_NOWAIT 1	/* from process.h */
-#endif
-
-#ifdef MSDOS	/* Demacs 1.1.1 91/10/16 HIRANO Satoshi */
-#include <sys/stat.h>
-#include <sys/param.h>
-#endif /* MSDOS */
-
 #include "commands.h"
 #include "buffer.h"
 #include "coding.h"
@@ -79,22 +55,6 @@ extern char **environ;
 #include "frame.h"
 #include "systty.h"
 #include "keyboard.h"
-
-#ifdef MSDOS
-#include "msdos.h"
-#endif
-
-#ifdef HAVE_NS
-#include "nsterm.h"
-#endif
-
-#ifdef HAVE_PGTK
-#include "pgtkterm.h"
-#endif
-
-#ifdef HAVE_ANDROID
-#include "android.h"
-#endif /* HAVE_ANDROID */
 
 /* Pattern used by call-process-region to make temp files.  */
 static Lisp_Object Vtemp_file_name_pattern;
@@ -113,11 +73,7 @@ static Lisp_Object Vtemp_file_name_pattern;
 static pid_t synch_process_pid;
 
 /* If a string, the name of a temp file that has not been removed.  */
-#ifdef MSDOS
-static Lisp_Object synch_process_tempfile;
-#else
 # define synch_process_tempfile make_fixnum (0)
-#endif
 
 /* Indexes of file descriptors that need closing on call_process_kill.  */
 enum
@@ -135,11 +91,7 @@ enum
 
 static Lisp_Object call_process (ptrdiff_t, Lisp_Object *, int, specpdl_ref);
 
-#ifdef DOS_NT
-# define CHILD_SETUP_TYPE int
-#else
 # define CHILD_SETUP_TYPE _Noreturn void
-#endif
 
 static CHILD_SETUP_TYPE child_setup (int, int, int, char **, char **,
 				     const char *);
@@ -165,20 +117,6 @@ get_current_directory (bool encode)
   if (NILP (dir))
     dir = build_string ("~");
 
-#if defined HAVE_ANDROID && !defined ANDROID_STUBIFY
-
-  /* If DIR is an asset directory or a content directory, return
-     the home directory instead.  */
-
-  if (encode
-      && (android_is_special_directory (SSDATA (dir),
-					"/assets")
-	  || android_is_special_directory (SSDATA (dir),
-					   "/content")))
-    dir = build_string ("~");
-
-#endif /* HAVE_ANDROID && ANDROID_STUBIFY */
-
   dir = expand_and_dir_to_file (dir);
   Lisp_Object encoded_dir = ENCODE_FILE (remove_slash_colon (dir));
 
@@ -195,7 +133,6 @@ get_current_directory (bool encode)
 void
 record_kill_process (struct Lisp_Process *p, Lisp_Object tempfile)
 {
-#ifndef MSDOS
   sigset_t oldset;
   block_child_signal (&oldset);
 
@@ -207,7 +144,6 @@ record_kill_process (struct Lisp_Process *p, Lisp_Object tempfile)
     }
 
   unblock_child_signal (&oldset);
-#endif	/* !MSDOS */
 }
 
 /* Clean up files, file descriptors and processes created by Fcall_process.  */
@@ -247,7 +183,6 @@ call_process_cleanup (Lisp_Object buffer)
 {
   Fset_buffer (buffer);
 
-#ifndef MSDOS
   if (synch_process_pid)
     {
       kill (-synch_process_pid, SIGINT);
@@ -260,14 +195,9 @@ call_process_cleanup (Lisp_Object buffer)
 		? "Waiting for process to die...done"
 		: "Waiting for process to die...internal error");
     }
-#endif	/* !MSDOS */
 }
 
-#ifdef DOS_NT
-static mode_t const default_output_mode = S_IREAD | S_IWRITE;
-#else
 static mode_t const default_output_mode = 0666;
-#endif
 
 DEFUN ("call-process", Fcall_process, Scall_process, 1, MANY, 0,
        doc: /* Call PROGRAM synchronously in separate process.
@@ -369,12 +299,8 @@ call_process (ptrdiff_t nargs, Lisp_Object *args, int filefd,
      t means use same as standard output.  */
   Lisp_Object error_file;
   Lisp_Object output_file = Qnil;
-#ifdef MSDOS	/* Demacs 1.1.1 91/10/16 HIRANO Satoshi */
-  char *tempfile = NULL;
-#else
   sigset_t oldset;
   pid_t pid = -1;
-#endif
   int child_errno;
   int fd_output, fd_error;
   struct coding_system process_coding; /* coding-system of process output */
@@ -511,9 +437,6 @@ call_process (ptrdiff_t nargs, Lisp_Object *args, int filefd,
 
   for (i = 0; i < CALLPROC_FDS; i++)
     callproc_fd[i] = -1;
-#ifdef MSDOS
-  synch_process_tempfile = make_fixnum (0);
-#endif
   record_unwind_protect_ptr (call_process_kill, callproc_fd);
 
   /* Search for program; barf if not found.  */
@@ -553,25 +476,6 @@ call_process (ptrdiff_t nargs, Lisp_Object *args, int filefd,
   new_argv[0] = SSDATA (path);
 
   discard_output = FIXNUMP (buffer) || (NILP (buffer) && NILP (output_file));
-
-#ifdef MSDOS
-  if (! discard_output && ! STRINGP (output_file))
-    {
-      char const *tmpdir = egetenv ("TMPDIR");
-      char const *outf = tmpdir ? tmpdir : "";
-      tempfile = alloca (strlen (outf) + 20);
-      strcpy (tempfile, outf);
-      dostounix_filename (tempfile);
-      if (*tempfile == '\0' || tempfile[strlen (tempfile) - 1] != '/')
-	strcat (tempfile, "/");
-      strcat (tempfile, "emXXXXXX");
-      mktemp (tempfile);
-      if (!*tempfile)
-	report_file_error ("Opening process output file", Qnil);
-      output_file = build_string (tempfile);
-      synch_process_tempfile = output_file;
-    }
-#endif
 
   if (discard_output)
     {
@@ -625,50 +529,10 @@ call_process (ptrdiff_t nargs, Lisp_Object *args, int filefd,
 
   char **env = make_environment_block (current_dir);
 
-#ifdef MSDOS /* MW, July 1993 */
-  status = child_setup (filefd, fd_output, fd_error, new_argv, env,
-                        SSDATA (current_dir));
-
-  if (status < 0)
-    {
-      child_errno = errno;
-      unbind_to (count, Qnil);
-      synchronize_system_messages_locale ();
-      return
-	code_convert_string_norecord (build_string (strerror (child_errno)),
-				      Vlocale_coding_system, 0);
-    }
-
-  for (i = 0; i < CALLPROC_FDS; i++)
-    if (0 <= callproc_fd[i])
-      {
-	emacs_close (callproc_fd[i]);
-	callproc_fd[i] = -1;
-      }
-  emacs_close (filefd);
-  clear_unwind_protect (specpdl_ref_add (count, -1));
-
-  if (tempfile)
-    {
-      /* Since CRLF is converted to LF within `decode_coding', we
-	 can always open a file with binary mode.  */
-      callproc_fd[CALLPROC_PIPEREAD] = emacs_open (tempfile, O_RDONLY, 0);
-      if (callproc_fd[CALLPROC_PIPEREAD] < 0)
-	{
-	  int open_errno = errno;
-	  report_file_errno ("Cannot re-open temporary file",
-			     build_string (tempfile), open_errno);
-	}
-    }
-
-#endif /* MSDOS */
-
   /* Do the unwind-protect now, even though the pid is not known, so
      that no storage allocation is done in the critical section.
      The actual PID will be filled in during the critical section.  */
   record_unwind_protect (call_process_cleanup, Fcurrent_buffer ());
-
-#ifndef MSDOS
 
   child_signal_init ();
   block_input ();
@@ -713,8 +577,6 @@ call_process (ptrdiff_t nargs, Lisp_Object *args, int filefd,
       }
   emacs_close (filefd);
   clear_unwind_protect (specpdl_ref_add (count, -1));
-
-#endif /* not MSDOS */
 
   if (FIXNUMP (buffer))
     return unbind_to (count, Qnil);
@@ -919,10 +781,8 @@ call_process (ptrdiff_t nargs, Lisp_Object *args, int filefd,
     }
 
   bool wait_ok = true;
-#ifndef MSDOS
   /* Wait for it to terminate, unless it already has.  */
   wait_ok = wait_for_termination (pid, &status, fd0 < 0);
-#endif
 
   /* Don't kill any children that the subprocess may have left behind
      when exiting.  */
@@ -972,37 +832,13 @@ create_temp_file (ptrdiff_t nargs, Lisp_Object *args,
   else
     {
       char *outf;
-#ifndef DOS_NT
       outf = getenv ("TMPDIR");
       tmpdir = build_string (outf ? outf : "/tmp/");
-#else /* DOS_NT */
-      if ((outf = egetenv ("TMPDIR"))
-	  || (outf = egetenv ("TMP"))
-	  || (outf = egetenv ("TEMP")))
-	tmpdir = build_string (outf);
-      else
-	tmpdir = Ffile_name_as_directory (build_string ("c:/temp"));
-#endif
     }
 
   {
     Lisp_Object pattern = Fexpand_file_name (Vtemp_file_name_pattern, tmpdir);
     char *tempfile;
-
-#ifdef WINDOWSNT
-    /* Cannot use the result of Fexpand_file_name, because it
-       downcases the XXXXXX part of the pattern, and mktemp then
-       doesn't recognize it.  */
-    if (!NILP (Vw32_downcase_file_names))
-      {
-	Lisp_Object dirname = Ffile_name_directory (pattern);
-
-	if (NILP (dirname))
-	  pattern = Vtemp_file_name_pattern;
-	else
-	  pattern = concat2 (dirname, Vtemp_file_name_pattern);
-      }
-#endif
 
     filename_string = Fcopy_sequence (ENCODE_FILE (pattern));
     tempfile = SSDATA (filename_string);
@@ -1194,8 +1030,6 @@ add_env (char **env, char **new_env, char *string)
   return new_env;
 }
 
-#ifndef DOS_NT
-
 /* 'exec' failed inside a child running NAME, with error number ERR.
    Possibly a vforked child needed to allocate a large vector on the
    stack; such a child cannot fall back on malloc because that might
@@ -1214,8 +1048,6 @@ exec_failed (char const *name, int err)
   emacs_perror (name);
   _exit (err == ENOENT ? EXIT_ENOENT : EXIT_CANNOT_INVOKE);
 }
-
-#endif
 
 /* This is the last thing run in a newly forked inferior
    either synchronous or asynchronous.
@@ -1236,17 +1068,7 @@ static CHILD_SETUP_TYPE
 child_setup (int in, int out, int err, char **new_argv, char **env,
 	     const char *current_dir)
 {
-#ifdef MSDOS
-  char *pwd_var;
-  char *temp;
-  ptrdiff_t i;
-#endif
-#ifdef WINDOWSNT
-  int cpid;
-  HANDLE handles[3];
-#else
   pid_t pid = getpid ();
-#endif /* WINDOWSNT */
 
   /* Note that use of alloca is always safe here.  It's obvious for systems
      that do not have true vfork or that have true (stack) alloca.
@@ -1255,7 +1077,6 @@ child_setup (int in, int out, int err, char **new_argv, char **env,
      static variables as if the superior had done alloca and will be
      cleaned up in the usual way. */
 
-#ifndef DOS_NT
     /* We can't signal an Elisp error here; we're in a vfork.  Since
        the callers check the current directory before forking, this
        should only return an error if the directory's permissions
@@ -1263,19 +1084,6 @@ child_setup (int in, int out, int err, char **new_argv, char **env,
        at least check.  */
     if (chdir (current_dir) < 0)
       _exit (EXIT_CANCELED);
-#endif
-
-#ifdef WINDOWSNT
-  prepare_standard_handles (in, out, err, handles);
-  set_process_dir (current_dir);
-  /* Spawn the child.  (See w32proc.c:sys_spawnve).  */
-  cpid = spawnve (_P_NOWAIT, new_argv[0], new_argv, env);
-  reset_standard_handles (in, out, err, handles);
-  return cpid;
-
-#else  /* not WINDOWSNT */
-
-#ifndef MSDOS
 
   restore_nofile_limit ();
 
@@ -1292,31 +1100,6 @@ child_setup (int in, int out, int err, char **new_argv, char **env,
   int errnum = emacs_exec_file (new_argv[0], new_argv, env);
   exec_failed (new_argv[0], errnum);
 
-#else /* MSDOS */
-  i = strlen (current_dir);
-  pwd_var = xmalloc (i + 5);
-  temp = pwd_var + 4;
-  memcpy (pwd_var, "PWD=", 4);
-  stpcpy (temp, current_dir);
-
-  if (i > 2 && IS_DEVICE_SEP (temp[1]) && IS_DIRECTORY_SEP (temp[2]))
-    {
-      temp += 2;
-      i -= 2;
-    }
-
-  /* Strip trailing slashes for PWD, but leave "/" and "//" alone.  */
-  while (i > 2 && IS_DIRECTORY_SEP (temp[i - 1]))
-    temp[--i] = 0;
-
-  pid = run_msdos_command (new_argv, pwd_var + 4, in, out, err, env);
-  xfree (pwd_var);
-  if (pid == -1)
-    /* An error occurred while trying to run the subprocess.  */
-    report_file_error ("Spawning child process", Qnil);
-  return pid;
-#endif  /* MSDOS */
-#endif  /* not WINDOWSNT */
 }
 
 #if USABLE_POSIX_SPAWN
@@ -1352,7 +1135,7 @@ emacs_posix_spawn_init_actions (posix_spawn_file_actions_t *actions,
 
   /* Haiku appears to have linkable posix_spawn_file_actions_chdir,
      but it always fails.  So use the _np function instead.  */
-#if defined HAVE_POSIX_SPAWN_FILE_ACTIONS_ADDCHDIR && !defined HAIKU
+#if defined HAVE_POSIX_SPAWN_FILE_ACTIONS_ADDCHDIR
   error = posix_spawn_file_actions_addchdir (actions, cwd);
 #else
   error = posix_spawn_file_actions_addchdir_np (actions, cwd);
@@ -1443,16 +1226,6 @@ emacs_spawn (pid_t *newpid, int std_in, int std_out, int std_err,
              const char *pty_name, bool pty_in, bool pty_out,
              const sigset_t *oldset)
 {
-#if defined HAVE_ANDROID && !defined ANDROID_STUBIFY
-  /* Android 10 and later don't allow directly executing programs
-     installed in the application data directory.  Emacs provides a
-     loader binary which replaces the `execve' system call for it and
-     all its children.  On these systems, rewrite the command line to
-     call that loader binary instead.  */
-
-  if (android_rewrite_spawn_argv ((const char ***) &argv))
-    return 1;
-#endif /* defined HAVE_ANDROID && !defined ANDROID_STUBIFY */
 
 
 #if USABLE_POSIX_SPAWN
@@ -1510,7 +1283,6 @@ emacs_spawn (pid_t *newpid, int std_in, int std_out, int std_err,
     }
 #endif
 
-#ifndef WINDOWSNT
   /* vfork, and prevent local vars from being clobbered by the vfork.  */
   pid_t *volatile newpid_volatile = newpid;
   const char *volatile cwd_volatile = cwd;
@@ -1549,7 +1321,6 @@ emacs_spawn (pid_t *newpid, int std_in, int std_out, int std_err,
   oldset = oldset_volatile;
 
   if (pid == 0)
-#endif /* not WINDOWSNT */
     {
       /* Make the pty be the controlling terminal of the process.  */
 #ifdef HAVE_PTYS
@@ -1652,11 +1423,7 @@ emacs_spawn (pid_t *newpid, int std_in, int std_out, int std_err,
 
       if (std_err < 0)
 	std_err = std_out;
-#ifdef WINDOWSNT
-      pid = child_setup (std_in, std_out, std_err, argv, envp, cwd);
-#else  /* not WINDOWSNT */
       child_setup (std_in, std_out, std_err, argv, envp, cwd);
-#endif /* not WINDOWSNT */
     }
 
   /* Back in the parent process.  */
@@ -1686,12 +1453,7 @@ getenv_internal_1 (const char *var, ptrdiff_t varlen, char **value,
       Lisp_Object entry = XCAR (env);
       if (STRINGP (entry)
 	  && SBYTES (entry) >= varlen
-#ifdef WINDOWSNT
-	  /* NT environment variables are case insensitive.  */
-	  && ! strnicmp (SSDATA (entry), var, varlen)
-#else  /* not WINDOWSNT */
 	  && ! memcmp (SDATA (entry), var, varlen)
-#endif /* not WINDOWSNT */
 	  )
 	{
 	  if (SBYTES (entry) > varlen && SREF (entry, varlen) == '=')
@@ -1723,26 +1485,13 @@ getenv_internal (const char *var, ptrdiff_t varlen, char **value,
 
   /* On Windows we make some modifications to Emacs's environment
      without recording them in Vprocess_environment.  */
-#ifdef WINDOWSNT
-  {
-    char *tmpval = getenv (var);
-    if (tmpval)
-      {
-        *value = tmpval;
-        *valuelen = strlen (tmpval);
-        return 1;
-      }
-  }
-#endif
 
   /* Setting DISPLAY under Android hinders attempts to display other
      programs within X servers that are available for Android.  */
 
-#ifndef HAVE_ANDROID
   /* For DISPLAY try to get the values from the frame or the initial env.  */
   if (strcmp (var, "DISPLAY") == 0)
     {
-#ifndef HAVE_PGTK
       Lisp_Object display
 	= Fframe_parameter (NILP (frame) ? selected_frame : frame, Qdisplay);
       if (STRINGP (display))
@@ -1751,13 +1500,11 @@ getenv_internal (const char *var, ptrdiff_t varlen, char **value,
 	  *valuelen = SBYTES (display);
 	  return 1;
 	}
-#endif /* !HAVE_PGTK */
       /* If still not found, Look for DISPLAY in Vinitial_environment.  */
       if (getenv_internal_1 (var, varlen, value, valuelen,
 			     Vinitial_environment))
 	return *value ? 1 : 0;
     }
-#endif /* !HAVE_ANDROID */
 
   return 0;
 }
@@ -1829,15 +1576,6 @@ make_environment_block (Lisp_Object current_dir)
     memcpy (pwd_var, "PWD=", 4);
     lispstpcpy (temp, current_dir);
 
-#ifdef DOS_NT
-    /* Get past the drive letter, so that d:/ is left alone.  */
-    if (i > 2 && IS_DEVICE_SEP (temp[1]) && IS_DIRECTORY_SEP (temp[2]))
-      {
-	temp += 2;
-	i -= 2;
-      }
-#endif /* DOS_NT */
-
     /* Strip trailing slashes for PWD, but leave "/" and "//" alone.  */
     while (i > 2 && IS_DIRECTORY_SEP (temp[i - 1]))
       temp[--i] = 0;
@@ -1850,9 +1588,7 @@ make_environment_block (Lisp_Object current_dir)
     register char **new_env;
     char **p, **q;
     register int new_length;
-#ifndef HAVE_ANDROID
     Lisp_Object display = Qnil;
-#endif /* !HAVE_ANDROID */
 
     new_length = 0;
 
@@ -1860,35 +1596,21 @@ make_environment_block (Lisp_Object current_dir)
 	 CONSP (tem) && STRINGP (XCAR (tem));
 	 tem = XCDR (tem))
       {
-#ifndef HAVE_ANDROID
 	if (strncmp (SSDATA (XCAR (tem)), "DISPLAY", 7) == 0
 	    && (SDATA (XCAR (tem)) [7] == '\0'
 		|| SDATA (XCAR (tem)) [7] == '='))
 	  /* DISPLAY is specified in process-environment.  */
 	  display = Qt;
-#endif /* !HAVE_ANDROID */
 	new_length++;
       }
 
     /* Setting DISPLAY under Android hinders attempts to display other
        programs within X servers that are available for Android.  */
 
-#ifndef HAVE_ANDROID
     /* If not provided yet, use the frame's DISPLAY.  */
     if (NILP (display))
       {
 	Lisp_Object tmp = Fframe_parameter (selected_frame, Qdisplay);
-
-#ifdef HAVE_PGTK
-	/* The only time GDK actually returns correct information is
-	   when it's running under X Windows.  DISPLAY shouldn't be
-	   set to a Wayland display either, since that's an X specific
-	   variable.  */
-	if (FRAME_WINDOW_P (SELECTED_FRAME ())
-	    && strcmp (G_OBJECT_TYPE_NAME (FRAME_X_DISPLAY (SELECTED_FRAME ())),
-		       "GdkX11Display"))
-	  tmp = Qnil;
-#endif /* HAVE_PGTK */
 
 	if (!STRINGP (tmp) && CONSP (Vinitial_environment))
 	  /* If still not found, Look for DISPLAY in Vinitial_environment.  */
@@ -1900,7 +1622,6 @@ make_environment_block (Lisp_Object current_dir)
 	    new_length++;
 	  }
       }
-#endif /* !HAVE_ANDROID */
 
     /* new_length + 2 to include PWD and terminating 0.  */
     env = new_env = xnmalloc (new_length + 2, sizeof *env);
@@ -1910,7 +1631,6 @@ make_environment_block (Lisp_Object current_dir)
     if (egetenv ("PWD"))
       *new_env++ = pwd_var;
 
-#ifndef HAVE_ANDROID
     if (STRINGP (display))
       {
 	char *vdata = xmalloc (sizeof "DISPLAY=" + SBYTES (display));
@@ -1918,7 +1638,6 @@ make_environment_block (Lisp_Object current_dir)
 	lispstpcpy (stpcpy (vdata, "DISPLAY="), display);
 	new_env = add_env (env, new_env, vdata);
       }
-#endif /* !HAVE_ANDROID */
 
     /* Overrides.  */
     for (tem = Vprocess_environment;
@@ -1979,7 +1698,6 @@ init_callproc (void)
       Lisp_Object tem;
       tem = Fexpand_file_name (build_string ("lib-src"),
 			       Vinstallation_directory);
-#ifndef MSDOS
 	  /* MSDOS uses wrapped binaries, so don't do this.  */
       if (NILP (Fmember (tem, Vexec_path)))
 	{
@@ -1989,7 +1707,6 @@ init_callproc (void)
 	}
 
       Vexec_directory = Ffile_name_as_directory (tem);
-#endif /* not MSDOS */
 
       /* Maybe use ../etc as well as ../lib-src.  */
       if (data_dir == 0)
@@ -2036,30 +1753,16 @@ init_callproc (void)
     dir_warning ("arch-independent data dir", Vdata_directory);
 
   sh = getenv ("SHELL");
-#if defined HAVE_ANDROID && !defined ANDROID_STUBIFY
-  /* The Android shell is found under /system/bin, not /bin.  */
-  Vshell_file_name = build_string (sh ? sh : "/system/bin/sh");
-#else
   Vshell_file_name = build_string (sh ? sh : "/bin/sh");
-#endif
 
   Lisp_Object gamedir = Qnil;
   if (PATH_GAME)
     {
       const char *cpath_game = PATH_GAME;
-#ifdef WINDOWSNT
-      /* On MS-Windows, PATH_GAME normally starts with a literal
-	 "%emacs_dir%", so it will never work without some tweaking.  */
-      cpath_game = w32_relocate (cpath_game);
-#endif
       Lisp_Object path_game = build_unibyte_string (cpath_game);
       if (file_accessible_directory_p (path_game))
 	gamedir = path_game;
       else if (errno != ENOENT && errno != ENOTDIR
-#ifdef DOS_NT
-	       /* DOS/Windows sometimes return EACCES for bad file names  */
-	       && errno != EACCES
-#endif
 	       )
 	dir_warning ("game dir", path_game);
     }
@@ -2081,17 +1784,8 @@ set_initial_environment (void)
 void
 syms_of_callproc (void)
 {
-#ifndef DOS_NT
   Vtemp_file_name_pattern = build_string ("emacsXXXXXX");
-#else  /* DOS_NT */
-  Vtemp_file_name_pattern = build_string ("emXXXXXX");
-#endif
   staticpro (&Vtemp_file_name_pattern);
-
-#ifdef MSDOS
-  synch_process_tempfile = make_fixnum (0);
-  staticpro (&synch_process_tempfile);
-#endif
 
   DEFVAR_LISP ("shell-file-name", Vshell_file_name,
 	       doc: /* File name to load inferior shells from.
@@ -2174,32 +1868,20 @@ renamed to comply with executable naming restrictions on the system.  */);
     doc: /* Name of the `etags' program distributed with Emacs.
 Use this instead of calling `etags' directly, as `etags' may have been
 renamed to comply with executable naming restrictions on the system.  */);
-#if !defined HAVE_ANDROID || defined ANDROID_STUBIFY
   Vetags_program_name = build_string ("etags");
-#else
-  Vetags_program_name = build_string ("libetags.so");
-#endif
 
   DEFVAR_LISP ("hexl-program-name", Vhexl_program_name,
     doc: /* Name of the `hexl' program distributed with Emacs.
 Use this instead of calling `hexl' directly, as `hexl' may have been
 renamed to comply with executable naming restrictions on the system.  */);
-#if !defined HAVE_ANDROID || defined ANDROID_STUBIFY
   Vhexl_program_name = build_string ("hexl");
-#else
-  Vhexl_program_name = build_string ("libhexl.so");
-#endif
 
   DEFVAR_LISP ("emacsclient-program-name", Vemacsclient_program_name,
     doc: /* Name of the `emacsclient' program distributed with Emacs.
 Use this instead of calling `emacsclient' directly, as `emacsclient'
 may have been renamed to comply with executable naming restrictions on
 the system.  */);
-#if !defined HAVE_ANDROID || defined ANDROID_STUBIFY
   Vemacsclient_program_name = build_string ("emacsclient");
-#else
-  Vemacsclient_program_name = build_string ("libemacsclient.so");
-#endif
 
   DEFVAR_LISP ("movemail-program-name", Vmovemail_program_name,
     doc: /* Name of the `movemail' program distributed with Emacs.
@@ -2208,34 +1890,21 @@ may have been renamed to comply with executable naming restrictions on
 the system.  */);
   /* Don't change the name of `movemail' if Emacs is being built to
      use movemail from another source.  */
-#if !defined HAVE_ANDROID || defined ANDROID_STUBIFY	\
-  || defined HAVE_MAILUTILS
   Vmovemail_program_name = build_string ("movemail");
-#else
-  Vmovemail_program_name = build_string ("libmovemail.so");
-#endif
 
   DEFVAR_LISP ("ebrowse-program-name", Vebrowse_program_name,
     doc: /* Name of the `ebrowse' program distributed with Emacs.
 Use this instead of calling `ebrowse' directly, as `ebrowse'
 may have been renamed to comply with executable naming restrictions on
 the system.  */);
-#if !defined HAVE_ANDROID || defined ANDROID_STUBIFY
   Vebrowse_program_name = build_string ("ebrowse");
-#else
-  Vebrowse_program_name = build_string ("libebrowse.so");
-#endif
 
   DEFVAR_LISP ("rcs2log-program-name", Vrcs2log_program_name,
     doc: /* Name of the `rcs2log' program distributed with Emacs.
 Use this instead of calling `rcs2log' directly, as `rcs2log'
 may have been renamed to comply with executable naming restrictions on
 the system.  */);
-#if !defined HAVE_ANDROID || defined ANDROID_STUBIFY
   Vrcs2log_program_name = build_string ("rcs2log");
-#else /* HAVE_ANDROID && !ANDROID_STUBIFY */
-  Vrcs2log_program_name = build_string ("librcs2log.so");
-#endif /* !HAVE_ANDROID || ANDROID_STUBIFY */
 
   DEFVAR_INT ("command-line-max-length", command_line_max_length,
     doc: /* Maximum length of a command and its arguments on this system.

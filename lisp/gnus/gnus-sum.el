@@ -2280,9 +2280,7 @@ increase the score of each group you read."
               "F" #'gnus-article-toggle-fonts
               "f" #'gnus-treat-from-picon
               "m" #'gnus-treat-mail-picon
-              "n" #'gnus-treat-newsgroups-picon
-              "g" #'gnus-treat-from-gravatar
-              "h" #'gnus-treat-mail-gravatar)
+              "n" #'gnus-treat-newsgroups-picon)
 
         "M" (define-keymap :prefix 'gnus-summary-wash-mime-map
               "w" #'gnus-article-decode-mime-words
@@ -2511,8 +2509,6 @@ increase the score of each group you read."
 	      ["Show picons in From" gnus-treat-from-picon t]
 	      ["Show picons in mail headers" gnus-treat-mail-picon t]
 	      ["Show picons in news headers" gnus-treat-newsgroups-picon t]
-              ["Show Gravatars in From" gnus-treat-from-gravatar t]
-	      ["Show Gravatars in mail headers" gnus-treat-mail-gravatar t]
 	      ("View as different encoding"
 	       ,@(gnus-summary-menu-split
 		  (mapcar

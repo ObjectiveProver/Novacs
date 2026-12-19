@@ -1717,8 +1717,7 @@ used to pass in what is now stored in the buffer-local variable
                                            mh-last-msg-num))
                                   (mh-first-msg-num
                                    (format " (%d)" mh-first-msg-num))
-                                  (""))))))
-      (mh-logo-display))))
+                                  ("")))))))))
 
 ;;;###mh-autoload
 (defun mh-scan-folder (folder range &optional dont-exec-pending)

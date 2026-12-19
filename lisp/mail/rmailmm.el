@@ -116,19 +116,6 @@ The first directory that exists is used."
   :type '(alist :key-type regexp :value-type (repeat directory))
   :version "23.1")
 
-(defcustom rmail-mime-show-images 'button
-  "What to do with image attachments that Emacs is capable of displaying.
-If nil, do nothing special.  If `button', add an extra button
-that when pushed displays the image in the buffer.  If a number,
-automatically show images if they are smaller than that size (in
-bytes), otherwise add a display button.  Anything else means to
-automatically display the image in the buffer."
-  :type '(choice (const :tag "Add button to view image" button)
-		 (const :tag "No special treatment" nil)
-		 (number :tag "Show if smaller than certain size")
-		 (other :tag "Always show" show))
-  :version "23.2")
-
 (defcustom rmail-mime-render-html-function
   (cond ((fboundp 'libxml-parse-html-region) #'rmail-mime-render-html-shr)
 	((executable-find "lynx") #'rmail-mime-render-html-lynx)
@@ -673,30 +660,6 @@ HEADER is a header component of a MIME-entity object (see
 	  (rmail-mime-insert-decoded-text entity)))
     (put-text-property beg (point) 'rmail-mime-entity entity)))
 
-(defun rmail-mime-insert-image (entity)
-  "Decode and insert the image body of MIME-entity ENTITY."
-  (let* (;; (content-type (car (rmail-mime-entity-type entity)))
-	 (bulk-data (aref (rmail-mime-entity-tagline entity) 1))
-	 (body (rmail-mime-entity-body entity))
-	 data)
-    (if (stringp (aref body 0))
-	(setq data (aref body 0))
-      (let ((rmail-mime-mbox-buffer rmail-view-buffer)
-	    (transfer-encoding (rmail-mime-entity-transfer-encoding entity)))
-	(with-temp-buffer
-	  (set-buffer-multibyte nil)
-	  (setq buffer-undo-list t)
-	  (insert-buffer-substring rmail-mime-mbox-buffer
-				   (aref body 0) (aref body 1))
-	  (cond ((string= transfer-encoding "base64")
-		 (ignore-errors (base64-decode-region (point-min) (point-max))))
-		((string= transfer-encoding "quoted-printable")
-		 (quoted-printable-decode-region (point-min) (point-max))))
-	  (setq data
-		(buffer-substring-no-properties (point-min) (point-max))))))
-    (insert-image (create-image data (cdr bulk-data) t))
-    (insert "\n")))
-
 (defun rmail-mime-insert-html (entity)
   "Decode, render, and insert html from MIME-entity ENTITY."
   (let ((body (rmail-mime-entity-body entity))
@@ -803,9 +766,7 @@ HEADER is a header component of a MIME-entity object (see
 (defun rmail-mime-bulk-handler (content-type
 				content-disposition
 				content-transfer-encoding)
-  "Handle the current buffer as an attachment to download.
-For images that Emacs is capable of displaying, the behavior
-depends upon the value of `rmail-mime-show-images'."
+  "Handle the current buffer as an attachment to download."
   (rmail-mime-insert-bulk
    (rmail-mime-entity content-type content-disposition content-transfer-encoding
 		      (vector (rmail-mime--make-display nil nil nil)
@@ -815,13 +776,13 @@ depends upon the value of `rmail-mime-show-images'."
 
 (defun rmail-mime-set-bulk-data (entity)
   "Setup the information about the attachment object for MIME-entity ENTITY.
-The value is non-nil if and only if the attachment object should be shown
-directly."
+The value is always nil: attachment objects are never shown directly,
+since images are not supported."
   (let ((content-type (car (rmail-mime-entity-type entity)))
 	(size (cdr (assq 'size (cdr (rmail-mime-entity-disposition entity)))))
 	(bulk-data (aref (rmail-mime-entity-tagline entity) 1))
 	(body (rmail-mime-entity-body entity))
-	type to-show)
+	type)
     (cond (size
 	   (setq size (string-to-number size)))
 	  ((stringp (aref body 0))
@@ -841,22 +802,10 @@ directly."
      ((string-match "text/html" content-type)
       (setq type 'html))
      ((string-match "text/" content-type)
-      (setq type 'text))
-     ((string-match "image/\\(.*\\)" content-type)
-      (let ((fnext (match-string 1 content-type)))
-        ;; Ask about SVG support when Content-type is image/svg+xml.
-        (if (equal fnext "svg+xml")
-            (setq fnext "svg"))
-        (setq type (image-supported-file-p (concat "." fnext))))
-      (when (and type
-                 rmail-mime-show-images
-	         (not (eq rmail-mime-show-images 'button))
-	         (or (not (numberp rmail-mime-show-images))
-		     (< size rmail-mime-show-images)))
-	(setq to-show t))))
+      (setq type 'text)))
     (setcar bulk-data size)
     (setcdr bulk-data type)
-    to-show))
+    nil))
 
 (defun rmail-mime-insert-bulk (entity)
   "Presentation handler for an attachment MIME entity."
@@ -957,8 +906,6 @@ directly."
 		 (if rmail-mime-searching
 		     (rmail-mime-insert-decoded-text entity)
 		   (rmail-mime-insert-html entity)))
-		((cdr bulk-data)
-		 (rmail-mime-insert-image entity))
 		(t
 		 ;; As we don't know how to display the body, just
 		 ;; insert it as a text.

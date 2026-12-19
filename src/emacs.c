@@ -34,38 +34,6 @@ along with GNU Emacs.  If not, see <https://www.gnu.org/licenses/>.  */
 #include "lisp.h"
 #include "sysstdio.h"
 
-#ifdef HAVE_ANDROID
-#include "androidterm.h"
-#endif
-
-#if defined HAVE_ANDROID && !defined ANDROID_STUBIFY
-#include "sfntfont.h"
-#endif
-
-#ifdef WINDOWSNT
-#include <fcntl.h>
-#include <sys/socket.h>
-#include <mbstring.h>
-#include <filename.h>	/* for IS_ABSOLUTE_FILE_NAME */
-#include "w32.h"
-#include "w32heap.h"
-#endif
-
-#if defined WINDOWSNT || defined HAVE_NTGUI
-#include "w32select.h"
-#include "w32font.h"
-#include "w32common.h"
-#endif
-
-#if defined CYGWIN
-#include "cygw32.h"
-#endif
-
-#ifdef MSDOS
-#include <binary-io.h>
-#include "dosfns.h"
-#endif
-
 #ifdef HAVE_LIBSYSTEMD
 # include <systemd/sd-daemon.h>
 # include <sys/socket.h>
@@ -86,17 +54,12 @@ along with GNU Emacs.  If not, see <https://www.gnu.org/licenses/>.  */
 # include <sys/syscall.h>
 #endif
 
-#ifdef HAVE_WINDOW_SYSTEM
-#include TERM_HEADER
-#endif /* HAVE_WINDOW_SYSTEM */
-
 #include "bignum.h"
 #include "itree.h"
 #include "intervals.h"
 #include "character.h"
 #include "buffer.h"
 #include "window.h"
-#include "xwidget.h"
 #include "atimer.h"
 #include "blockinput.h"
 #include "syssignal.h"
@@ -117,18 +80,10 @@ along with GNU Emacs.  If not, see <https://www.gnu.org/licenses/>.  */
 #include "getpagesize.h"
 #include "gnutls.h"
 
-#ifdef HAVE_HAIKU
-#include <kernel/OS.h>
-#endif
-
 #ifdef PROFILING
 # include <sys/gmon.h>
 extern void moncontrol (int mode);
-# ifdef __MINGW32__
-extern unsigned char etext asm ("etext");
-# else
 extern char etext;
-# endif
 #endif
 
 #if HAVE_WCHAR_H
@@ -138,10 +93,6 @@ extern char etext;
 #ifdef HAVE_SETRLIMIT
 #include <sys/time.h>
 #include <sys/resource.h>
-#endif
-
-#if defined HAVE_ANDROID && !defined ANDROID_STUBIFY
-#include "android.h"
 #endif
 
 /* We don't guard this with HAVE_TREE_SITTER because treesit.o is
@@ -169,15 +120,6 @@ char const EXTERNALLY_VISIBLE RCS_Id[]
 /* Empty Lisp strings.  To avoid having to build any others.  */
 Lisp_Object empty_unibyte_string, empty_multibyte_string;
 
-#ifdef WINDOWSNT
-/* Cache for externally loaded libraries.  */
-Lisp_Object Vlibrary_cache;
-/* Original command line string as received from the OS.  */
-static char *initial_cmdline;
-/* Original working directory when invoked.  */
-static const char *initial_wd;
-#endif
-
 struct gflags gflags;
 bool initialized;
 
@@ -188,11 +130,6 @@ bool inhibit_window_system;
 /* If true, a filter or a sentinel is running.  Tested to save the match
    data on the first attempt to change it inside asynchronous code.  */
 bool running_asynch_code;
-
-#if defined (HAVE_X_WINDOWS) || defined (HAVE_PGTK) || defined (HAVE_NS)
-/* If true, -d was specified, meaning we're using some window system.  */
-bool display_arg;
-#endif
 
 /* To run as a background daemon under Cocoa or Windows,
    we must do a fork+exec, not a simple fork.
@@ -210,9 +147,6 @@ bool display_arg;
 
    On Haiku, the table of semaphores used for looper locks doesn't
    persist across forked processes.  */
-#if defined NS_IMPL_COCOA || defined CYGWIN || defined HAVE_HAIKU
-# define DAEMON_MUST_EXEC
-#endif
 
 /* True means running Emacs without interactive terminal.  */
 bool noninteractive;
@@ -230,13 +164,9 @@ static char *daemon_name;
    A negative value means the daemon initialization was already done.  */
 int daemon_type;
 
-#ifndef WINDOWSNT
 /* Pipe used to send exit notification to the background daemon parent at
    startup.  On Windows, we use a kernel event instead.  */
 static int daemon_pipe[2];
-#else
-HANDLE w32_daemon_event;
-#endif
 
 /* Save argv and argc.
 
@@ -251,19 +181,15 @@ HANDLE w32_daemon_event;
    initial_emacs_executable:
      Path to the current executable.  Based on argv[0] but verified to
      point to an existing executable if non-NULL.  */
-#ifndef WINDOWSNT
 char **initial_argv;
 int initial_argc;
-#endif
 char *initial_argv0;
 static char *initial_emacs_executable = NULL;
 
 /* The name of the working directory, or NULL if this info is unavailable.  */
 char const *emacs_wd;
 
-#ifndef WINDOWSNT
 static void copy_args (int argc, char **argv);
-#endif
 static void sort_args (int argc, char **argv);
 static void syms_of_emacs (void);
 
@@ -417,17 +343,9 @@ using_utf8 (void)
   /* We don't want to compile in mbrtowc on WINDOWSNT because that
      will prevent Emacs from starting on older Windows systems, while
      the result is known in advance anyway...  */
-#if defined HAVE_WCHAR_H && !defined WINDOWSNT
+#if defined HAVE_WCHAR_H
   wchar_t wc;
-#ifndef HAVE_ANDROID
   mbstate_t mbs = { 0 };
-#else
-  mbstate_t mbs;
-
-  /* Not sure how mbstate works on Android, but this seems to be
-     required.  */
-  memset (&mbs, 0, sizeof mbs);
-#endif
   return mbrtowc (&wc, "\xc4\x80", 2, &mbs) == 2 && wc == 0x100;
 #else
   return false;
@@ -468,14 +386,12 @@ terminate_due_to_signal (int sig, int backtrace_limit)
   /* Signal the same code; this time it will really be fatal.
      Since we're in a signal handler, the signal is blocked, so we
      have to unblock it if we want to really receive it.  */
-#ifndef MSDOS
   {
     sigset_t unblocked;
     sigemptyset (&unblocked);
     sigaddset (&unblocked, sig);
     pthread_sigmask (SIG_UNBLOCK, &unblocked, 0);
   }
-#endif
 
   emacs_raise (sig);
 
@@ -494,20 +410,7 @@ init_cmdargs (int argc, char **argv, int skip_args, char const *original_pwd)
   Lisp_Object raw_name;
   AUTO_STRING (slash_colon, "/:");
 
-#ifdef WINDOWSNT
-  /* Must use argv[0] converted to UTF-8, as it begets many standard
-     file and directory names.  */
-  {
-    char argv0[MAX_UTF8_PATH];
-
-    if (filename_from_ansi (argv[0], argv0) == 0)
-      raw_name = build_unibyte_string (argv0);
-    else
-      raw_name = build_unibyte_string (argv[0]);
-  }
-#else
   raw_name = build_unibyte_string (argv[0]);
-#endif
 
   /* Add /: to the front of the name
      if it would otherwise be treated as magic.  */
@@ -553,22 +456,6 @@ init_cmdargs (int argc, char **argv, int skip_args, char const *original_pwd)
   if (!NILP (Vinvocation_directory))
     {
       dir = Vinvocation_directory;
-#ifdef WINDOWSNT
-      /* If we are running from the build directory, set DIR to the
-	 src subdirectory of the Emacs tree, like on Posix
-	 platforms.  */
-      if (SBYTES (dir) > sizeof ("/i386/") - 1
-	  && 0 == strcmp (SSDATA (dir) + SBYTES (dir) - sizeof ("/i386/") + 1,
-			  "/i386/"))
-	{
-	  if (NILP (Vpurify_flag))
-	    {
-	      if (!NILP (Ffboundp (Qfile_truename)))
-		dir = calln (Qfile_truename, dir);
-	    }
-	  dir = Fexpand_file_name (build_string ("../.."), dir);
-	}
-#endif
       name = Fexpand_file_name (Vinvocation_name, dir);
       while (1)
 	{
@@ -581,15 +468,7 @@ init_cmdargs (int argc, char **argv, int skip_args, char const *original_pwd)
 	  tem = Fexpand_file_name (build_string ("lib-src"), dir);
 	  lib_src_exists = Ffile_exists_p (tem);
 
-#ifdef MSDOS
-	  /* MSDOS installations frequently remove lib-src, but we still
-	     must set installation-directory, or else info won't find
-	     its files (it uses the value of installation-directory).  */
-	  tem = Fexpand_file_name (build_string ("info"), dir);
-	  info_exists = Ffile_exists_p (tem);
-#else
 	  info_exists = Qnil;
-#endif
 
 	  if (!NILP (lib_src_exists) || !NILP (info_exists))
 	    {
@@ -607,13 +486,7 @@ init_cmdargs (int argc, char **argv, int skip_args, char const *original_pwd)
 	  lib_src_exists = Ffile_exists_p (tem);
 
 
-#ifdef MSDOS
-	  /* See the MSDOS commentary above.  */
-	  tem = Fexpand_file_name (build_string ("../info"), dir);
-	  info_exists = Ffile_exists_p (tem);
-#else
 	  info_exists = Qnil;
-#endif
 
 	  if (!NILP (lib_src_exists) || !NILP (info_exists))
 	    {
@@ -773,20 +646,12 @@ default_PATH (void)
 
       path = buf;
 
-#elif defined DOS_NT
-      /* This is not exactly what Windows does when there's no PATH (see
-         documentation of CreateProcessW), but it's a good-enough
-         approximation.  */
-      path = strcpy (staticbuf, ".");
 #endif
     }
 
   return path;
 }
 
-#if !defined HAVE_ANDROID || defined ANDROID_STUBIFY
-
-# ifndef WINDOWSNT
 /* If NAME is a symlink return a non-symlink name of the file it points to,
    allocated as if by malloc.  Otherwise, or if there is an error
    resolving the name, set errno and return a null pointer.  */
@@ -804,7 +669,6 @@ follow_if_symlink (char const *name)
 	  ? NULL
 	  : realpath (name, NULL));
 }
-# endif
 
 /* Find a name (absolute or relative) of the Emacs executable whose
    name (as passed into this program) is ARGV0.  Called early in
@@ -820,12 +684,6 @@ find_emacs_executable (char const *argv0, ptrdiff_t *candidate_size)
 
   /* Use xstrdup etc. to allocate storage, so as to call our private
      implementation of malloc, since the caller calls our free.  */
-#ifdef WINDOWSNT
-  char *prog_fname = w32_my_exename ();
-  if (prog_fname)
-    *candidate_size = strlen (prog_fname) + 1;
-  return prog_fname ? xstrdup (prog_fname) : NULL;
-#else  /* !WINDOWSNT */
   char *candidate = NULL;
 
   /* If the executable name contains a slash, we have some kind of
@@ -896,10 +754,7 @@ find_emacs_executable (char const *argv0, ptrdiff_t *candidate_size)
   while (*path++ != '\0');
 
   return candidate;
-#endif	/* !WINDOWSNT */
 }
-
-#endif
 
 #ifdef HAVE_PDUMPER
 
@@ -937,52 +792,17 @@ dump_error_to_string (int result)
 static char *
 load_pdump (int argc, char **argv, char *dump_file)
 {
-#if defined HAVE_ANDROID && !defined ANDROID_STUBIFY
-  int skip_args = 0, result;
 
-  while (skip_args < argc - 1)
-    {
-      if (argmatch (argv, argc, "-dump-file", "--dump-file",
-		    6, &dump_file, &skip_args)
-	  || argmatch (argv, argc, "--", NULL, 2, NULL,
-		       &skip_args))
-	break;
-      skip_args++;
-    }
-
-  if (!dump_file)
-    return argv[0];
-
-  result = pdumper_load (dump_file, argv[0]);
-
-  if (result != PDUMPER_LOAD_SUCCESS)
-    fatal ("could not load dump file \"%s\": %s",
-	   dump_file, dump_error_to_string (result));
-  return argv[0];
-#else
-
-#ifdef MSDOS
-  const char *const suffix = ".dmp";
-#else /* !MSDOS */
   const char *const suffix = ".pdmp";
-#endif /* !MSDOS */
   int result;
   char *emacs_executable = argv[0];
   ptrdiff_t hexbuf_size;
   char *hexbuf;
   const char *strip_suffix =
-#if defined DOS_NT || defined CYGWIN
-    ".exe"
-#else
     NULL
-#endif
     ;
   const char *argv0_base =
-#ifdef NS_SELF_CONTAINED
-    "Emacs"
-#else
     "emacs"
-#endif
     ;
 
   /* Look for an explicitly-specified dump file.  */
@@ -1051,14 +871,6 @@ load_pdump (int argc, char **argv, char *dump_file)
 
  hardcoded:
 
-#ifdef WINDOWSNT
-  /* On MS-Windows, PATH_EXEC normally starts with a literal
-     "%emacs_dir%", so it will never work without some tweaking.  */
-  path_exec = w32_relocate (path_exec);
-#elif defined (HAVE_NS)
-  path_exec = ns_relocate (path_exec);
-#endif
-
   /* Look for "emacs-FINGERPRINT.pdmp" in PATH_EXEC.  We hardcode
      "emacs" in "emacs-FINGERPRINT.pdmp" so that the Emacs binary
      still works if the user copies and renames it.  */
@@ -1080,7 +892,6 @@ load_pdump (int argc, char **argv, char *dump_file)
     }
   sprintf (dump_file, "%s%c%s-%s%s",
            path_exec, DIRECTORY_SEP, argv0_base, hexbuf, suffix);
-#if !defined (NS_SELF_CONTAINED)
   if (!(emacs_executable && *emacs_executable))
     {
       /* If we didn't find the Emacs binary, assume that it lives in a
@@ -1099,7 +910,6 @@ load_pdump (int argc, char **argv, char *dump_file)
 	       path_exec, DIRECTORY_SEP, go_up, argv0_base,
 	       strip_suffix ? strip_suffix : "");
     }
-#endif
   result = pdumper_load (dump_file, emacs_executable);
 
   if (result == PDUMPER_LOAD_FILE_NOT_FOUND)
@@ -1125,14 +935,6 @@ load_pdump (int argc, char **argv, char *dump_file)
 	  xfree (dump_file);
 	  dump_file = xmalloc (needed);
 	}
-#ifdef DOS_NT
-      ptrdiff_t argv0_len = strlen (argv0_base);
-      if (argv0_len >= 4
-	  && c_strcasecmp (argv0_base + argv0_len - 4, ".exe") == 0)
-	sprintf (dump_file, "%s%c%.*s%s", path_exec, DIRECTORY_SEP,
-		 (int)(argv0_len - 4), argv0_base, suffix);
-      else
-#endif
       sprintf (dump_file, "%s%c%s%s",
 	       path_exec, DIRECTORY_SEP, argv0_base, suffix);
       result = pdumper_load (dump_file, emacs_executable);
@@ -1149,7 +951,6 @@ load_pdump (int argc, char **argv, char *dump_file)
   xfree (dump_file);
 
   return emacs_executable;
-#endif
 }
 #endif /* HAVE_PDUMPER */
 
@@ -1312,19 +1113,14 @@ maybe_load_seccomp (int argc, char **argv)
 
 #endif  /* SECCOMP_USABLE */
 
-#if !defined HAVE_ANDROID || defined ANDROID_STUBIFY
 int
 main (int argc, char **argv)
-#else
-int
-android_emacs_init (int argc, char **argv, char *dump_file)
-#endif
 {
   /* Variable near the bottom of the stack, and aligned appropriately
      for pointers.  */
   void *stack_bottom_variable;
   int old_argc;
-#if defined HAVE_PDUMPER && !(defined HAVE_ANDROID && !defined ANDROID_STUBIFY)
+#if defined HAVE_PDUMPER
   char *dump_file;
 
   /* This is just a dummy argument used to avoid extra defines.  */
@@ -1392,53 +1188,10 @@ android_emacs_init (int argc, char **argv, char *dump_file)
 #endif
     }
 
-#ifdef WINDOWSNT
-  /* Grab our malloc arena space now, before anything important
-     happens.  */
-  init_heap ();
-  initial_cmdline = GetCommandLine ();
-#endif
-#if defined WINDOWSNT || defined HAVE_NTGUI
-  /* Set global variables used to detect Windows version.  Do this as
-     early as possible.  (w32proc.c calls this function as well, but
-     the additional call here is harmless.) */
-  cache_system_info ();
-#ifdef WINDOWSNT
-  /* This must be called to initialize w32_unicode_filenames and
-     is_windows_9x prior to w32_init_current_directory.  */
-  globals_of_w32 ();
-
-  /* On Windows 9X, we have to load UNICOWS.DLL as early as possible,
-     to have non-stub implementations of APIs we need to convert file
-     names between UTF-8 and the system's ANSI codepage.  */
-  maybe_load_unicows_dll ();
-  /* Initialize the codepage for file names, needed to decode
-     non-ASCII file names during startup.  */
-  w32_init_file_name_codepage ();
-  /* Initialize the startup directory, needed for emacs_wd below.  */
-  w32_init_current_directory ();
-#endif
-  w32_init_main_thread ();
-#endif
-
-#ifdef HAVE_NS
-  /* Initialize the Obj C autorelease pool.  */
-  ns_init_pool ();
-#endif
-
 #ifdef HAVE_PDUMPER
   if (attempt_load_pdump)
     {
       initial_emacs_executable = load_pdump (argc, argv, dump_file);
-#ifdef WINDOWSNT
-  /* Reinitialize the codepage for file names, needed to decode
-     non-ASCII file names during startup.  This is needed because
-     loading the pdumper file above assigns to those variables values
-     from the dump stage, which might be incorrect, if dumping was done
-     on a different system.  */
-      if (dumped_with_pdumper_p ())
-	w32_init_file_name_codepage ();
-#endif
     }
 #else
   ptrdiff_t bufsize;
@@ -1456,9 +1209,7 @@ android_emacs_init (int argc, char **argv, char *dump_file)
   init_standard_fds ();
   atexit (close_output_streams);
 
-#ifndef WINDOWSNT
   copy_args (argc, argv);
-#endif
   initial_argv0 = argv[0];
 
   /* Command-line argument processing.
@@ -1523,9 +1274,6 @@ android_emacs_init (int argc, char **argv, char *dump_file)
     }
 #endif
   emacs_wd = emacs_get_current_dir_name ();
-#ifdef WINDOWSNT
-  initial_wd = emacs_wd;
-#endif /* WINDOWSNT */
 #ifdef HAVE_PDUMPER
   if (dumped_with_pdumper_p ())
     pdumper_record_wd (emacs_wd);
@@ -1534,14 +1282,6 @@ android_emacs_init (int argc, char **argv, char *dump_file)
   if (argmatch (argv, argc, "-chdir", "--chdir", 4, &ch_to_dir, &skip_args)
       && !only_version)
     {
-#ifdef WINDOWSNT
-      /* argv[] array is kept in its original ANSI codepage encoding,
-	 we need to convert to UTF-8, for chdir to work.  */
-      char newdir[MAX_UTF8_PATH];
-
-      filename_from_ansi (ch_to_dir, newdir);
-      ch_to_dir = newdir;
-#endif
       if (chdir (ch_to_dir) != 0)
         {
           fprintf (stderr, "%s: Can't chdir to %s: %s\n",
@@ -1549,14 +1289,10 @@ android_emacs_init (int argc, char **argv, char *dump_file)
           exit (1);
         }
       original_pwd = emacs_wd;
-#ifdef WINDOWSNT
-      /* Reinitialize Emacs's notion of the startup directory.  */
-      w32_init_current_directory ();
-#endif
       emacs_wd = emacs_get_current_dir_name ();
     }
 
-#if defined (HAVE_SETRLIMIT) && defined (RLIMIT_STACK) && !defined (CYGWIN)
+#if defined HAVE_SETRLIMIT && defined RLIMIT_STACK
   /* Extend the stack space available.  Don't do that if dumping,
      since some systems (e.g. DJGPP) might define a smaller stack
      limit at that time.  And it's not needed on Cygwin, since emacs
@@ -1631,20 +1367,11 @@ android_emacs_init (int argc, char **argv, char *dump_file)
   free (realloc (malloc (4), 4));
 #endif
 
-#ifdef MSDOS
-  set_binary_mode (STDIN_FILENO, O_BINARY);
-  fflush (stdout);
-  set_binary_mode (STDOUT_FILENO, O_BINARY);
-#endif /* MSDOS */
-
   /* Set locale, so that initial error messages are localized properly.
      However, skip this if LC_ALL is "C", as it's not needed in that case.  */
   char *lc_all = getenv ("LC_ALL");
   if (! (lc_all && strcmp (lc_all, "C") == 0))
     {
-      #ifdef HAVE_NS
-        ns_init_locale ();
-      #endif
       setlocale (LC_ALL, "");
       fixup_locale ();
     }
@@ -1678,9 +1405,6 @@ android_emacs_init (int argc, char **argv, char *dump_file)
 	  fprintf (stderr, "Using %s\n", term);
 	  xfree (dev_tty);
 	  dev_tty = xstrdup (term);
-#ifdef HAVE_WINDOW_SYSTEM
-	  inhibit_window_system = true; /* -t => -nw */
-#endif
 	}
       else
 	break;
@@ -1725,12 +1449,8 @@ android_emacs_init (int argc, char **argv, char *dump_file)
 
   daemon_type = 0;
 
-#ifndef WINDOWSNT
   /* Make sure IS_DAEMON starts up as false.  */
   daemon_pipe[1] = 0;
-#else
-  w32_daemon_event = NULL;
-#endif
 
 
   int sockfd = -1;
@@ -1758,7 +1478,6 @@ android_emacs_init (int argc, char **argv, char *dump_file)
 
   if (daemon_type > 0)
     {
-#ifndef DOS_NT
       if (daemon_type == 2)
         {
           /* Start as a background daemon: fork a new child process which
@@ -1811,20 +1530,6 @@ android_emacs_init (int argc, char **argv, char *dump_file)
          X or Wayland.  Display different messages depending on the
          window system to avoid referring users to the wrong GTK bug
          report.  */
-#ifdef HAVE_PGTK
-      fputs ("Due to a limitation in GTK 3, Emacs built with PGTK will simply exit when a\n"
-	     "display connection is closed.  The problem is especially difficult to fix,\n"
-	     "such that Emacs on Wayland with multiple displays is unlikely ever to be able\n"
-	     "to survive disconnects.\n",
-	     stderr);
-#elif defined USE_GTK
-#ifndef X_DEFER_TEARDOWN
-      fputs ("\nWarning: Emacs will abort when the X11 connection is unexpectedly lost.\n"
-	     "An Emacs built with --with-x-toolkit=lucid, or with GTK and libX11 1.8.14\n"
-	     "or newer, does not have this problem.\n",
-	     stderr);
-#endif
-#endif
 
       if (daemon_type == 2)
         {
@@ -1920,19 +1625,6 @@ android_emacs_init (int argc, char **argv, char *dump_file)
 
           setsid ();
         } /* daemon_type == 2 */
-#elif defined(WINDOWSNT)
-      /* Indicate that we want daemon mode.  */
-      w32_daemon_event = CreateEvent (NULL, TRUE, FALSE, W32_DAEMON_EVENT);
-      if (w32_daemon_event == NULL)
-        {
-          fprintf (stderr, "Couldn't create MS-Windows event for daemon: %s\n",
-		   w32_strerror (0));
-          exit (1);
-        }
-#else /* MSDOS */
-      fputs ("This platform does not support daemon mode.\n", stderr);
-      exit (1);
-#endif /* MSDOS */
       if (dname_arg)
 	daemon_name = xstrdup (dname_arg);
     }
@@ -1993,12 +1685,6 @@ android_emacs_init (int argc, char **argv, char *dump_file)
 	 pointer allocated on the system heap.  */
       init_bignum ();
       init_window_once ();	/* Init the window system.  */
-#ifdef HAVE_WINDOW_SYSTEM
-      init_fringe_once ();	/* Swap bitmaps if necessary.  */
-#endif /* HAVE_WINDOW_SYSTEM */
-#ifdef HAVE_TEXT_CONVERSION
-      syms_of_textconv ();
-#endif
     }
 
   init_alloc ();
@@ -2038,77 +1724,12 @@ android_emacs_init (int argc, char **argv, char *dump_file)
   init_module_assertions (module_assertions);
 #endif
 
-#ifdef HAVE_NS
-  if (!noninteractive)
-    {
-#ifdef NS_IMPL_COCOA
-      /* Started from GUI? */
-      bool go_home = (!ch_to_dir && !inhibit_window_system
-		      && !isatty (STDIN_FILENO));
-      if (skip_args < argc)
-        {
-          if (!strncmp (argv[skip_args], "-psn", 4))
-            {
-              skip_args += 1;
-	      go_home |= !ch_to_dir;
-            }
-          else if (skip_args+1 < argc && !strncmp (argv[skip_args+1], "-psn", 4))
-            {
-              skip_args += 2;
-	      go_home |= !ch_to_dir;
-            }
-        }
-      if (go_home)
-	{
-	  char const *home = get_homedir ();
-	  if (*home && chdir (home) == 0)
-	    emacs_wd = emacs_get_current_dir_name ();
-	}
-#endif  /* COCOA */
-    }
-#endif /* HAVE_NS */
-
   /* Stupid kludge to catch command-line display spec.  We can't
      handle this argument entirely in window system dependent code
      because we don't even know which window system dependent code
      to run until we've recognized this argument.  */
   {
     int count_before = skip_args;
-
-#if defined (HAVE_X_WINDOWS) || defined (HAVE_PGTK)
-    char *displayname = 0;
-
-    /* Skip any number of -d options, but only use the last one.  */
-    while (!only_version)
-      {
-	int count_before_this = skip_args;
-
-	if (argmatch (argv, argc, "-d", "--display", 3, &displayname, &skip_args))
-	  display_arg = 1;
-	else if (argmatch (argv, argc, "-display", 0, 3, &displayname, &skip_args))
-	  display_arg = 1;
-	else
-	  break;
-
-	count_before = count_before_this;
-      }
-
-    /* If we have the form --display=NAME,
-       convert it into  -d name.
-       This requires inserting a new element into argv.  */
-    if (displayname && count_before < skip_args)
-      {
-	if (skip_args == count_before + 1)
-	  {
-	    memmove (argv + count_before + 3, argv + count_before + 2,
-		     (argc - (count_before + 2)) * sizeof *argv);
-	    argv[count_before + 2] = displayname;
-	    argc++;
-	  }
-	static char const d_option[] = "-d";
-	argv[count_before + 1] = (char *) d_option;
-      }
-#endif	/* HAVE_X_WINDOWS */
 
     if (! no_site_lisp)
       {
@@ -2138,16 +1759,6 @@ android_emacs_init (int argc, char **argv, char *dump_file)
      except when building temacs
      because the -d argument has not been skipped in skip_args.  */
 
-#ifdef MSDOS
-  /* Call early 'cause init_environment needs it.  */
-  init_dosfns ();
-  /* Set defaults for several environment variables.  */
-  if (initialized)
-    init_environment (argc, argv, skip_args);
-  else
-    tzset ();
-#endif /* MSDOS */
-
 #ifdef HAVE_KQUEUE
   globals_of_kqueue ();
 #endif
@@ -2169,23 +1780,6 @@ android_emacs_init (int argc, char **argv, char *dump_file)
 
   /* Has to run after the environment is set up. */
   init_atimer ();
-
-#ifdef WINDOWSNT
-  /* We need to forget about libraries that were loaded during the
-     dumping process (e.g. libgccjit).  This must be done _after_
-     load_pdump.  */
-  Vlibrary_cache = Qnil;
-#ifdef HAVE_W32NOTIFY
-  globals_of_w32notify ();
-#endif
-  /* Initialize environment from registry settings.  Make sure to do
-     this only after calling set_initial_environment so that
-     Vinitial_environment and Vprocess_environment will contain only
-     variables from the parent process without modifications from
-     Emacs.  */
-  init_environment (argv);
-  init_ntproc (will_dump_p ()); /* must precede init_editfns.  */
-#endif
 
   /* Init buffer storage and default directory of main buffer.  */
   init_buffer ();
@@ -2275,18 +1869,6 @@ android_emacs_init (int argc, char **argv, char *dump_file)
       exit (0);
     }
 
-#ifdef WINDOWSNT
-  /* Check to see if Emacs has been installed correctly.  */
-  check_windows_init_file ();
-#endif
-
-#ifdef HAVE_NS
-  /* For early calls to ns_lisp_to_color or Fns_list_colors.
-     Must follow init_callproc which sets data-directory.  */
-  if (!dump_mode)
-    ns_init_colors ();
-#endif
-
   /* Intern the names of all standard functions and variables;
      define standard keys.  */
 
@@ -2342,114 +1924,18 @@ android_emacs_init (int argc, char **argv, char *dump_file)
 #endif
       syms_of_textprop ();
       syms_of_composite ();
-#ifdef WINDOWSNT
-      syms_of_ntproc ();
-#endif /* WINDOWSNT */
-#if defined CYGWIN
-      syms_of_cygw32 ();
-#endif
       syms_of_window ();
       syms_of_xdisp ();
       syms_of_sqlite ();
       syms_of_font ();
-#ifdef HAVE_WINDOW_SYSTEM
-      syms_of_fringe ();
-      syms_of_image ();
-#ifdef HAVE_NTGUI
-# if WINDOWSNT
-      syms_of_w32image ();
-# endif
-#endif	/* HAVE_NTGUI */
-#endif /* HAVE_WINDOW_SYSTEM */
-#ifdef HAVE_X_WINDOWS
-      syms_of_xterm ();
-      syms_of_xfns ();
-      syms_of_xmenu ();
-      syms_of_fontset ();
-      syms_of_xsettings ();
-#ifdef HAVE_X_SM
-      syms_of_xsmfns ();
-#endif
-#ifdef HAVE_X11
-      syms_of_xselect ();
-#endif
-#endif /* HAVE_X_WINDOWS */
 
       syms_of_xml ();
-
-#ifdef HAVE_LCMS2
-      syms_of_lcms2 ();
-#endif
 
 #ifdef HAVE_ZLIB
       syms_of_decompress ();
 #endif
 
       syms_of_menu ();
-
-#ifdef HAVE_NTGUI
-      syms_of_w32term ();
-      syms_of_w32fns ();
-      syms_of_w32menu ();
-      syms_of_fontset ();
-#endif /* HAVE_NTGUI */
-
-#if defined HAVE_NTGUI || defined CYGWIN
-      syms_of_w32cygwinx ();
-#endif
-
-#if defined WINDOWSNT || defined HAVE_NTGUI
-      syms_of_w32select ();
-#endif
-
-#ifdef MSDOS
-      syms_of_xmenu ();
-      syms_of_dosfns ();
-      syms_of_msdos ();
-      syms_of_win16select ();
-#endif	/* MSDOS */
-
-#ifdef HAVE_NS
-      syms_of_nsterm ();
-      syms_of_nsfns ();
-      syms_of_nsmenu ();
-      syms_of_nsselect ();
-      syms_of_fontset ();
-#endif /* HAVE_NS */
-
-#ifdef HAVE_PGTK
-      syms_of_pgtkterm ();
-      syms_of_pgtkfns ();
-      syms_of_pgtkselect ();
-      syms_of_pgtkmenu ();
-      syms_of_pgtkim ();
-      syms_of_fontset ();
-      syms_of_xsettings ();
-#endif /* HAVE_PGTK */
-#ifdef HAVE_HAIKU
-      syms_of_haikuterm ();
-      syms_of_haikufns ();
-      syms_of_haikumenu ();
-      syms_of_haikufont ();
-      syms_of_haikuselect ();
-#ifdef HAVE_NATIVE_IMAGE_API
-      syms_of_haikuimage ();
-#endif
-      syms_of_fontset ();
-#endif /* HAVE_HAIKU */
-#ifdef HAVE_ANDROID
-      syms_of_androidterm ();
-      syms_of_androidfns ();
-      syms_of_androidmenu ();
-      syms_of_fontset ();
-#if !defined ANDROID_STUBIFY
-      syms_of_androidfont ();
-      syms_of_androidselect ();
-      syms_of_androidvfs ();
-      syms_of_sfntfont ();
-      syms_of_sfntfont_android ();
-#endif /* !ANDROID_STUBIFY */
-#endif /* HAVE_ANDROID */
 
       syms_of_gnutls ();
 
@@ -2469,15 +1955,6 @@ android_emacs_init (int argc, char **argv, char *dump_file)
       syms_of_dbusbind ();
 #endif /* HAVE_DBUS */
 
-#ifdef WINDOWSNT
-      syms_of_ntterm ();
-#ifdef HAVE_W32NOTIFY
-      syms_of_w32notify ();
-#endif /* HAVE_W32NOTIFY */
-      syms_of_w32dwrite ();
-#endif /* WINDOWSNT */
-
-      syms_of_xwidget ();
       syms_of_threads ();
       syms_of_profiler ();
       syms_of_pdumper ();
@@ -2494,23 +1971,8 @@ android_emacs_init (int argc, char **argv, char *dump_file)
     {
       /* Initialization that must be done even if the global variable
 	 initialized is non zero.  */
-#ifdef HAVE_NTGUI
-      globals_of_w32font ();
-      globals_of_w32fns ();
-      globals_of_w32menu ();
-# if WINDOWSNT
-      globals_of_w32image ();
-# endif
-#endif  /* HAVE_NTGUI */
 
-#if defined WINDOWSNT || defined HAVE_NTGUI
-      globals_of_w32select ();
-#endif
     }
-
-#ifdef HAVE_HAIKU
-  init_haiku_select ();
-#endif
 
   init_charset ();
 
@@ -2524,10 +1986,6 @@ android_emacs_init (int argc, char **argv, char *dump_file)
   init_dbusbind ();
 #endif
 
-#ifdef HAVE_X_WINDOWS
-  init_xterm ();
-#endif
-
   /* This can create a thread that may call getenv, so it must follow
      all calls to putenv and setenv.  Also, this sets up
      add_keyboard_wait_descriptor, which init_display uses.  */
@@ -2535,28 +1993,10 @@ android_emacs_init (int argc, char **argv, char *dump_file)
 
   init_keyboard ();	/* This too must precede init_sys_modes.  */
   init_display ();	/* Determine terminal type.  Calls init_sys_modes.  */
-#if HAVE_W32NOTIFY
-  if (noninteractive)
-    init_crit ();	/* w32notify.c needs this in batch mode.  */
-#endif	/* HAVE_W32NOTIFY */
   init_xdisp ();
-#ifdef HAVE_WINDOW_SYSTEM
-  init_fringe ();
-#endif /* HAVE_WINDOW_SYSTEM */
   init_macros ();
   init_window ();
   init_font ();
-
-#ifdef HAVE_ANDROID
-  init_androidmenu ();
-#endif
-
-#if defined HAVE_ANDROID && !defined ANDROID_STUBIFY
-  init_androidfont ();
-  init_androidselect ();
-  init_sfntfont ();
-  init_sfntfont_android ();
-#endif
 
   if (!initialized)
     {
@@ -2564,12 +2004,6 @@ android_emacs_init (int argc, char **argv, char *dump_file)
       /* Handle -l loadup, args passed by Makefile.  */
       if (argmatch (argv, argc, "-l", "--load", 3, &file, &skip_args))
 	{
-#ifdef WINDOWSNT
-	  char file_utf8[MAX_UTF8_PATH];
-
-	  if (filename_from_ansi (file, file_utf8) == 0)
-	    file = file_utf8;
-#endif
 	  Vtop_level = list2 (Qload, build_unibyte_string (file));
 	}
       /* Unless next switch is -nl, load "loadup.el" first thing.  */
@@ -2610,16 +2044,6 @@ android_emacs_init (int argc, char **argv, char *dump_file)
 #ifdef HAVE_PDUMPER
   /* Allow code to be run (mostly useful after redumping). */
   safe_run_hooks (Qafter_pdump_load_hook);
-#endif
-
-#if defined HAVE_ANDROID && !defined ANDROID_STUBIFY && 0
-  /* This comes very late in the startup process because it requires
-     most of lisp/international to be loaded.  This approach doesn't
-     work because normal-top-level runs and creates the initial frame
-     before fonts are initialized.  So this is done in
-     normal-top-level instead.  */
-  Vtop_level = list3 (Qprogn, Vtop_level,
-		      list1 (Qandroid_enumerate_fonts));
 #endif
 
   /* Enter editor command loop.  This never returns.  */
@@ -2725,14 +2149,6 @@ static const struct standard_args standard_args[] =
 #if SECCOMP_USABLE
   { "-seccomp", "--seccomp", 1, 1 },
 #endif
-#ifdef HAVE_NS
-  { "-NSAutoLaunch", 0, 5, 1 },
-  { "-NXAutoLaunch", 0, 5, 1 },
-  { "-_NSMachLaunch", 0, 85, 1 },
-  { "-MachLaunch", 0, 85, 1 },
-  { "-macosx", 0, 85, 0 },
-  { "-NSHost", 0, 85, 1 },
-#endif
   /* These have the same priority as ordinary file name args,
      so they are not reordered with respect to those.  */
   { "-L", "--directory", 0, 1 },
@@ -2752,18 +2168,9 @@ static const struct standard_args standard_args[] =
   { "-visit", "--visit", 0, 1 },
   { "-file", "--file", 0, 1 },
   { "-insert", "--insert", 0, 1 },
-#ifdef HAVE_NS
-  { "-NXOpen", 0, 0, 1 },
-  { "-NXOpenTemp", 0, 0, 1 },
-  { "-NSOpen", 0, 0, 1 },
-  { "-NSOpenTemp", 0, 0, 1 },
-  { "-GSFilePath", 0, 0, 1 },
-#endif
   /* This should be processed after ordinary file name args and the like.  */
   { "-kill", "--kill", -10, 0 },
 };
-
-#ifndef WINDOWSNT
 
 /* Copy the elements of ARGV (assumed to have ARGC elements) and store
    the copy in initial_argv.  Store ARGC in initial_argc.  */
@@ -2780,8 +2187,6 @@ copy_args (int argc, char **argv)
   initial_argv = new;
   initial_argc = argc;
 }
-
-#endif
 
 /* Reorder the elements of ARGV (assumed to have ARGC elements)
    so that the highest priority ones come first.
@@ -2967,16 +2372,12 @@ killed.  */
 {
   int exit_code;
 
-#ifndef WINDOWSNT
   /* Do some checking before shutting down Emacs, because errors
      can't be meaningfully reported afterwards.  */
   if (!NILP (restart)
       /* Don't perform the following checks when Emacs is running as
 	 an Android GUI application, because there the system is
 	 relied on to restart Emacs.  */
-#if defined HAVE_ANDROID && !defined ANDROID_STUBIFY
-      && !android_init_gui
-#endif
       )
     {
       /* This is very unlikely, but it's possible to execute a binary
@@ -2991,7 +2392,6 @@ killed.  */
       if (!file_access_p (initial_emacs_executable, F_OK))
 	error ("Emacs executable \"%s\" can't be found", initial_argv0);
     }
-#endif
 
   /* Fsignal calls emacs_abort () if it sees that waiting_for_input is
      set.  */
@@ -3011,11 +2411,6 @@ killed.  */
     sd_notify (0, "STOPPING=1");
 #endif /* HAVE_LIBSYSTEMD */
 
-#ifdef HAVE_X_WINDOWS
-  /* Transfer any clipboards we own to the clipboard manager.  */
-  x_clipboard_manager_save_all ();
-#endif
-
   shut_down_emacs (0, (STRINGP (arg) && !feof (stdin)) ? arg : Qnil);
 
   /* If we have an auto-save list file,
@@ -3031,42 +2426,12 @@ killed.  */
 #ifdef HAVE_NATIVE_COMP
   eln_load_path_final_clean_up ();
 #endif
-#if defined HAVE_ANDROID && !defined ANDROID_STUBIFY
-  if (android_init_gui)
-    {
-      struct sigaction sa;
-
-      /* Calls to exit may be followed by invalid accesses from
-	 toolkit-managed threads as the thread group is destroyed, which
-	 are inconsequential when the process is being terminated, but
-	 which must be suppressed to inhibit reporting of superfluous
-	 crashes by the system.
-
-         Execution won't return to Emacs whatever the value of RESTART,
-         as `android_restart_emacs' will only ever abort or succeed.  */
-      sigemptyset (&sa.sa_mask);
-      sa.sa_handler = _exit;
-      sigaction (SIGSEGV, &sa, NULL);
-      sigaction (SIGBUS, &sa, NULL);
-    }
-#endif /* HAVE_ANDROID && !ANDROID_STUBIFY */
 
   if (!NILP (restart))
     {
       turn_on_atimers (false);
-#if defined HAVE_ANDROID && !defined ANDROID_STUBIFY
-      /* Re-executing the Emacs process created by the system doesn't
-	 work.  Instead, schedule a restart for a few hundered
-	 milliseconds and exit Emacs.  */
-      if (android_init_gui)
-	android_restart_emacs ();
-#endif
-#ifdef WINDOWSNT
-      if (w32_reexec_emacs (initial_cmdline, initial_wd) < 0)
-#else
       initial_argv[0] = initial_emacs_executable;
       if (execvp (*initial_argv, initial_argv) < 1)
-#endif
 	emacs_perror ("Unable to re-execute Emacs");
     }
 
@@ -3101,17 +2466,12 @@ shut_down_emacs (int sig, Lisp_Object stuff)
   Vinhibit_redisplay = Qt;
 
   /* If we are controlling the terminal, reset terminal modes.  */
-#if !defined DOS_NT && !(defined HAVE_ANDROID && !defined ANDROID_STUBIFY)
   pid_t tpgrp = tcgetpgrp (STDIN_FILENO);
   if (tpgrp != -1 && tpgrp == getpgrp ())
     {
       reset_all_sys_modes ();
       if (sig && sig != SIGTERM)
 	{
-#ifdef HAVE_HAIKU
-	  if (haiku_debug_on_fatal_error)
-	    debugger ("Fatal error in Emacs");
-#endif
 	  /* Output a "Fatal error NUM: DESC\n" diagnostic with a single write,
 	     but use multiple writes if the diagnosic is absurdly long
 	     and likely couldn't be written atomically anyway.  */
@@ -3136,10 +2496,6 @@ shut_down_emacs (int sig, Lisp_Object stuff)
 	    }
 	}
     }
-#else
-  fflush (stdout);
-  reset_all_sys_modes ();
-#endif
 
   stuff_buffered_input (stuff);
 
@@ -3161,21 +2517,10 @@ shut_down_emacs (int sig, Lisp_Object stuff)
       check_message_stack ();
     }
 
-#ifdef MSDOS
-  dos_cleanup ();
-#endif
-
-#ifdef HAVE_NS
-  ns_term_shutdown (sig);
-#endif
-
 #ifdef HAVE_LIBXML2
   xml_cleanup_parser ();
 #endif
 
-#ifdef WINDOWSNT
-  term_ntproc (0);
-#endif
 }
 
 
@@ -3199,18 +2544,7 @@ synchronize_locale (int category, Lisp_Object *plocale, Lisp_Object desired_loca
       *plocale = desired_locale;
       char const *locale_string
 	= STRINGP (desired_locale) ? SSDATA (desired_locale) : "";
-#ifdef WINDOWSNT
-      /* Changing categories like LC_TIME usually requires specifying
-	 an encoding suitable for the new locale, but MS-Windows's
-	 'setlocale' will only switch the encoding when LC_ALL is
-	 specified.  So we ignore CATEGORY, use LC_ALL instead, and
-	 then restore LC_NUMERIC to "C", so reading and printing
-	 numbers is unaffected.  */
-      setlocale (LC_ALL, locale_string);
-      fixup_locale ();
-#else
       setlocale (category, locale_string);
-#endif
     }
 }
 
@@ -3257,19 +2591,6 @@ decode_env_path (const char *evarname, const char *defalt, bool empty)
   /* Default is to use "." for empty path elements.
      But if argument EMPTY is true, use nil instead.  */
   Lisp_Object empty_element = empty ? Qnil : build_string (".");
-#ifdef WINDOWSNT
-  bool defaulted = 0;
-  static const char *emacs_dir_env = "%emacs_dir%/";
-  const size_t emacs_dir_len = strlen (emacs_dir_env);
-  const char *edir = egetenv ("emacs_dir");
-  char emacs_dir[MAX_UTF8_PATH];
-
-  /* egetenv looks in process-environment, which holds the variables
-     in their original system-locale encoding.  We need emacs_dir to
-     be in UTF-8.  */
-  if (edir)
-    filename_from_ansi (edir, emacs_dir);
-#endif
 
   /* It's okay to use getenv here, because this function is only used
      to initialize variables when Emacs starts up, and isn't called
@@ -3285,59 +2606,7 @@ decode_env_path (const char *evarname, const char *defalt, bool empty)
   if (!path)
     {
       path = defalt;
-#ifdef NS_SELF_CONTAINED
-      if (path)
-	path = ns_relocate (path);
-#endif
-#ifdef WINDOWSNT
-      defaulted = 1;
-#endif
     }
-#ifdef DOS_NT
-  /* Ensure values from the environment use the proper directory separator.  */
-  if (path)
-    {
-      char *path_copy;
-
-#ifdef WINDOWSNT
-      char *path_utf8, *q, *d;
-      int cnv_result;
-
-      /* Convert each element of PATH to UTF-8.  */
-      p = path_copy = alloca (strlen (path) + 1);
-      strcpy (path_copy, path);
-      d = path_utf8 = alloca (4 * strlen (path) + 1);
-      *d = '\0';
-      do {
-	q = _mbschr (p, SEPCHAR);
-	if (q)
-	  *q = '\0';
-	cnv_result = filename_from_ansi (p, d);
-	if (q)
-	  {
-	    *q++ = SEPCHAR;
-	    p = q;
-	    /* If conversion of this PATH elements fails, make sure
-	       destination pointer will stay put, thus effectively
-	       ignoring the offending element.  */
-	    if (cnv_result == 0)
-	      {
-		d += strlen (d);
-		*d++ = SEPCHAR;
-	      }
-	  }
-	else if (cnv_result != 0 && d > path_utf8)
-	  d[-1] = '\0';	/* remove last semi-colon and null-terminate PATH */
-      } while (q);
-      path_copy = path_utf8;
-#else  /* MSDOS */
-      path_copy = alloca (strlen (path) + 1);
-      strcpy (path_copy, path);
-#endif
-      dostounix_filename (path_copy);
-      path = path_copy;
-    }
-#endif
   lpath = Qnil;
   for (; path; path = *p ? p + 1 : NULL)
     {
@@ -3348,17 +2617,6 @@ decode_env_path (const char *evarname, const char *defalt, bool empty)
 		 : empty_element);
       if (! NILP (element))
         {
-#ifdef WINDOWSNT
-          /* Relative file names in the default path are interpreted as
-             being relative to $emacs_dir.  */
-          if (edir && defaulted
-              && strncmp (path, emacs_dir_env, emacs_dir_len) == 0)
-            element = Fexpand_file_name (Fsubstring
-                                         (element,
-                                          make_fixnum (emacs_dir_len),
-                                          Qnil),
-                                         build_unibyte_string (emacs_dir));
-#endif
 
           /* Add /: to the front of the name
              if it would otherwise be treated as magic.  */
@@ -3417,7 +2675,6 @@ from the parent process and its tty file descriptors.  */)
 
   if (NILP (Vafter_init_time))
     error ("This function can only be called after loading the init files");
-#ifndef WINDOWSNT
 
   if (daemon_type == 1)
     {
@@ -3451,14 +2708,6 @@ from the parent process and its tty file descriptors.  */)
 
   /* Set it to an invalid value so we know we've already run this function.  */
   daemon_type = -daemon_type;
-
-#else  /* WINDOWSNT */
-  /* Signal the waiting emacsclient process.  */
-  err |= SetEvent (w32_daemon_event) == 0;
-  err |= CloseHandle (w32_daemon_event) == 0;
-  /* Set it to an invalid value so we know we've already run this function.  */
-  w32_daemon_event = INVALID_HANDLE_VALUE;
-#endif
 
   if (err)
     error ("I/O error during daemon initialization");
@@ -3624,22 +2873,7 @@ because they do not depend on external libraries and are always available.
 
 Also note that this is not a generic facility for accessing external
 libraries; only those already known by Emacs will be loaded.  */);
-#ifdef WINDOWSNT
-  /* FIXME: We may need to load libgccjit when dumping before
-     term/w32-win.el defines `dynamic-library-alist`.  This will fail
-     if that variable is empty, so add libgccjit-0.dll to it.  */
-  if (will_dump_p ())
-    Vdynamic_library_alist = list1 (list2 (Qgccjit,
-                                           build_string ("libgccjit-0.dll")));
-  else
-    Vdynamic_library_alist = Qnil;
-#else
   Vdynamic_library_alist = Qnil;
-#endif
   Fput (intern_c_string ("dynamic-library-alist"), Qrisky_local_variable, Qt);
 
-#ifdef WINDOWSNT
-  Vlibrary_cache = Qnil;
-  staticpro (&Vlibrary_cache);
-#endif
 }

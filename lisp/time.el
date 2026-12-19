@@ -124,16 +124,9 @@ This runs the normal hook `display-time-hook' after each update."
   (interactive)
   (display-time-mode 1))
 
-;; This business used to be simpler when all mode lines had the same
-;; face and the image could just be pbm.  Now we try to rely on an xpm
-;; image with a transparent background.  Otherwise, set the background
-;; for pbm.
-
 (defcustom display-time-mail-face nil
   "Face to use for `display-time-mail-string'.
-If `display-time-use-mail-icon' is non-nil, the image's
-background color is the background of this face.  Set this to
-make the mail indicator stand out on a color display."
+Set this to make the mail indicator stand out on a color display."
   :group 'mode-line-faces
   :group 'display-time
   :version "22.1"
@@ -144,19 +137,6 @@ make the mail indicator stand out on a color display."
   "Face for `display-time-format'."
   :group 'mode-line-faces
   :version "30.1")
-
-(defvar display-time-mail-icon
-  (find-image '((:type xpm :file "letter.xpm" :ascent center)
-		(:type pbm :file "letter.pbm" :ascent center)))
-  "Image specification to offer as the mail indicator on a graphic display.
-See `display-time-use-mail-icon' and `display-time-mail-face'.")
-
-;; Fixme: Default to icon on graphical display?
-(defcustom display-time-use-mail-icon nil
-  "Non-nil means use an icon as mail indicator on a graphic display.
-Otherwise use `display-time-mail-string'.  The icon may consume less
-of the mode line.  It is specified by `display-time-mail-icon'."
-  :type 'boolean)
 
 ;; Fixme: maybe default to the character if we can display Unicode.
 (defcustom display-time-mail-string "Mail"
@@ -210,17 +190,6 @@ see the function `format-time-string' for an explanation of the syntax."
 	 " "
 	 (propertize
 	  display-time-mail-string
-	  'display `(when (and display-time-use-mail-icon
-			       (display-graphic-p))
-		      ,@display-time-mail-icon
-		      ,@(if (and display-time-mail-face
-				 (memq (plist-get (cdr display-time-mail-icon)
-						  :type)
-				       '(pbm xbm)))
-			    (let ((bg (face-attribute display-time-mail-face
-						      :background)))
-			      (if (stringp bg)
-				  (list :background bg)))))
 	  'face display-time-mail-face
 	  'help-echo "You have new mail; mouse-2: Read mail"
 	  'mouse-face 'mode-line-highlight

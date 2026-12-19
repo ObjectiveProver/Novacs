@@ -1,19 +1,14 @@
-GNU Emacs Installation Guide
+Novacs Installation Guide
 Copyright (C) 1992, 1994, 1996-1997, 2000-2026 Free Software Foundation,
 Inc.
 See the end of the file for license conditions.
 
 
-This file contains general information on building GNU Emacs.  If you
-are building an Emacs release tarball on a Unix or a GNU system, the
-instructions in this file should be sufficient.  For other
-configurations, we have additional specialized files:
-
-  . INSTALL.REPO if you build from a Git checkout
-  . nt/INSTALL if you build a native (non-Cygwin) Emacs for MS-Windows
-  . nextstep/INSTALL if you build for GNUstep/macOS
-  . java/INSTALL if you build for Android
-  . msdos/INSTALL if you build for MS-DOS
+This file contains general information on building Novacs, a
+terminal-only fork of GNU Emacs.  Novacs runs only on Unix and GNU
+systems, and only in a text terminal: it has no support for the X
+Window System or any other window system, and it cannot display
+images.  If you build from a Git checkout, see also INSTALL.REPO.
 
 
 BASIC INSTALLATION
@@ -79,9 +74,6 @@ sections if you need to.
      name, where to find various headers and libraries, etc.
      Refer to the section DETAILED BUILDING AND INSTALLATION below.
 
-     If 'configure' didn't find some image support libraries, such as
-     Xpm and jpeg, refer to "Image support libraries" below.
-
      If the details printed by 'configure' don't make any sense to
      you, but there are no obvious errors, assume that 'configure' did
      its job and proceed.
@@ -130,105 +122,27 @@ sections if you need to.
 
 ADDITIONAL DISTRIBUTION FILES
 
-* Complex Text Layout support libraries
+* Complex Text Layout support
 
-On GNU and Unix systems, Emacs needs optional libraries to correctly
-display such complex scripts as Indic and Khmer, and also for scripts
-that require Arabic shaping support (Arabic and Farsi).  If the
-HarfBuzz library is installed, Emacs will build with it and use it for
-this purpose.  HarfBuzz is the preferred shaping engine, both on Posix
-hosts and on MS-Windows, so we recommend installing it before building
-Emacs.  The alternative for GNU/Linux and Posix systems is to use the
-"m17n-db", "libm17n-flt", and "libotf" libraries.  (On some systems,
-particularly GNU/Linux, these libraries may be already present or
-available as additional packages.)  Note that if there is a separate
-'dev' or 'devel' package, for use at compilation time rather than run
-time, you will need that as well as the corresponding run time
-package; typically the dev package will contain header files and a
-library archive.  On MS-Windows, if HarfBuzz is not available, Emacs
-will use the Uniscribe shaping engine that is part of the OS.
-
-Note that Emacs cannot support complex scripts on a TTY, unless the
-terminal includes such a support.  However, most modern terminal
-emulators, such as xterm, do support such scripts.
+Emacs displays complex scripts, such as Indic, Khmer and Arabic, only
+as well as the terminal does.  Most modern terminal emulators, such as
+xterm, support such scripts.
 
 * intlfonts-VERSION.tar.gz
 
-The intlfonts distribution contains X11 fonts in various encodings
-that Emacs can use to display international characters.  If you see a
-non-ASCII character appear as a hollow box, that means you don't have
-a font for it.  You might find one in the intlfonts distribution.  If
-you do have a font for a non-ASCII character, but some characters
-don't look right, or appear improperly aligned, a font from the
-intlfonts distribution might look better.
-
-The fonts in the intlfonts distribution are also used by the ps-print
-package for printing international characters.  The file
-lisp/ps-mule.el defines the *.bdf font files required for printing
-each character set.
-
-The intlfonts distribution contains its own installation instructions,
-in the intlfonts/README file.  See also the Emacs Frequently Asked
-Questions info pages "(efaq) How to add fonts" for installation
-instructions.
-
-* Image support libraries
-
-Emacs needs libraries to display images, with the exception of PBM and
-XBM images whose support is built-in.
-
-On some systems, particularly on GNU/Linux, these libraries may
-already be present or available as additional packages.  If
-there is a separate 'dev' or 'devel' package, for use at compilation
-time rather than run time, you will need that as well as the
-corresponding run time package; typically the dev package will
-contain header files and a library archive.  Otherwise, you can
-download and build libraries from sources.  Although none of them are
-essential for running Emacs, some are important enough that
-'configure' will report an error if they are absent from a system that
-has X11 support, unless 'configure' is specifically told to omit them.
-
-Here's a list of some of these libraries, and the URLs where they
-can be found (in the unlikely event that your distribution does not
-provide them).  By default, libraries marked with an X are required if
-X11 is being used.
-
-    libXaw3d          https://directory.fsf.org/project/Xaw3d
-  X libxpm for XPM:   https://www.x.org/releases/current/src/lib/
-  X libpng for PNG:   http://www.libpng.org/
-    libz (for PNG):   https://www.zlib.net/
-  X libjpeg for JPEG: https://www.ijg.org/
-  X libtiff for TIFF: http://www.simplesystems.org/libtiff/
-  X libgif for GIF:   https://giflib.sourceforge.net/
-    librsvg2 for SVG: https://wiki.gnome.org/Projects/LibRsvg
-    libwebp for WebP: https://developers.google.com/speed/webp/
-
-If you supply the appropriate --without-LIB option, 'configure' will
-omit the corresponding library from Emacs, even if that makes for a
-less-pleasant user interface.  Otherwise, Emacs will configure itself
-to build with these libraries if 'configure' finds them on your
-system, and 'configure' will complain and exit if a library marked 'X'
-is not found on a system that uses X11.  Use --without-LIB if your
-version of a library won't work because some routines are missing.
-
-* Extra fonts
-
-The Emacs distribution does not include fonts and does not install
-them.
-
-On the GNU system, Emacs supports both X fonts and local fonts
-(i.e. fonts managed by the fontconfig library).  If you need more
-fonts than your distribution normally provides, you must install them
-yourself.  See <https://www.gnu.org/software/freefont/> for a large
-number of free Unicode fonts.
+The intlfonts distribution contains fonts in various encodings.  The
+ps-print package uses its *.bdf font files for printing international
+characters; the file lisp/ps-mule.el defines the font files required
+for printing each character set.  The intlfonts distribution contains
+its own installation instructions, in the intlfonts/README file.
 
 * GNU/Linux development packages
 
 Many GNU/Linux systems do not come with development packages by default;
 they include the files that you need to run Emacs, but not those you
-need to compile it.  For example, to compile Emacs with support for X
-and graphics libraries, you may need to install the X development
-package(s), and development versions of the jpeg, png, etc. packages.
+need to compile it.  For example, to compile Emacs with support for
+GnuTLS, you may need to install the development version of the GnuTLS
+package, and likewise for other optional libraries.
 
 The names of the packages that you need vary according to the
 GNU/Linux distribution that you use, and the options that you want to
@@ -239,39 +153,6 @@ e.g. 'emacs25').  On Red Hat-based systems, the corresponding command is
 'dnf builddep emacs' (on older systems, use 'yum-builddep' instead).
 
 On FreeBSD, the command is 'pkg install -y `pkg rquery %dn emacs-devel`'.
-
-* Alternative window systems
-
-If you want to use Emacs on one of the alternative window systems
-available on GNU/Linux and some Unix systems, such as Wayland or
-Broadway, you can build the PGTK ("Pure GTK") port of Emacs, which
-utilizes the GTK+ toolkit to support those window systems.  To this
-end, invoke the configure script with the '--with-pgtk' option, like
-this:
-
-	./configure --with-pgtk
-
-This build is only supported with GTK+ version 3, and it is an error
-to specify any other X-specific configuration option when PGTK is
-enabled.
-
-If you use exclusively X, do not use the PGTK port.  There are a
-number of respects in which the regular --with-x-toolkit=gtk build
-works better.  The PGTK port should not be considered a simple upgrade
-from --with-x-toolkit=gtk.
-
-With the PGTK build, you will be able to switch between running Emacs
-on X, Wayland and Broadway using the 'GDK_BACKEND' environment
-variable.  GTK+ should automatically detect and use the correct value
-for your system, but you can also specify it manually.  For example,
-to force GTK+ to run under Broadway, start Emacs like this:
-
-	GDK_BACKEND=broadway emacs ...
-
-(where '...' denotes any further options you may want to pass to Emacs).
-
-The GNUstep build also supports the Wayland window system.  If that is
-what you want, see nextstep/INSTALL.
 
 * Native compilation of Lisp files
 
@@ -294,10 +175,7 @@ Lisp code even if your system satisfies the build requirements, use the
 
 DETAILED BUILDING AND INSTALLATION:
 
-(This is for a Unix or Unix-like system (including Cygwin on
-MS-Windows).  For GNUstep and macOS, see nextstep/INSTALL.  For building
-a native Windows Emacs for non-ancient versions of MS Windows, see the
-file nt/INSTALL.  For MS-DOS and MS Windows 3.X, see msdos/INSTALL.)
+(This is for a Unix or Unix-like system.)
 
 1) See BASIC INSTALLATION above for getting and configuring Emacs.
 
@@ -324,34 +202,11 @@ directory and run the program 'configure' as follows:
 If 'configure' cannot determine your system type, try again
 specifying the proper --build, --host options explicitly.
 
-If you don't want X support, specify '--with-x=no'.  If you omit this
-option, 'configure' will try to figure out for itself whether your
-system has X, and arrange to use it if present.
-
-The '--x-includes=DIR' and '--x-libraries=DIR' options tell the build
-process where the compiler should look for the include files and
-object libraries used with the X Window System.  Normally, 'configure'
-is able to find them; these options are necessary if you have your X
-Window System files installed in unusual places.  These options also
-accept a list of directories, separated with colons.
-
-To get more attractive menus, you can specify an X toolkit when you
-configure Emacs; use the option '--with-x-toolkit=TOOLKIT', where
-TOOLKIT is 'gtk' (the default), 'athena', or 'motif' ('yes' and
-'lucid' are synonyms for 'athena').  Compiling with Motif causes a
-standard File Selection Dialog to pop up when you invoke file commands
-with the mouse.  You can get fancy 3D-style scroll bars, even without
-Gtk or Motif, if you have the Xaw3d library installed (see
-"Image support libraries" above for Xaw3d availability).
-
-You can tell configure where to search for GTK by giving it the
-argument PKG_CONFIG='/full/name/of/pkg-config'.
-
 Emacs will autolaunch a D-Bus session bus, when the environment
 variable DISPLAY is set, but no session bus is running.  This might be
 inconvenient for Emacs when running as daemon or running via a remote
 ssh connection.  In order to completely prevent the use of D-Bus, configure
-Emacs with the options '--without-dbus --without-gconf --without-gsettings'.
+Emacs with the option '--without-dbus'.
 
 To read email via a network protocol like IMAP or POP, you can
 configure Emacs with the option '--with-mailutils', so that it always
@@ -369,37 +224,7 @@ whether Emacs actually uses POP3 is controlled by individual users;
 see the Rmail chapter of the Emacs manual.  Unless --with-mailutils is
 in effect, it is a good idea to configure without POP3 support so that
 users are less likely to inadvertently read email via insecure
-channels.  On native MS-Windows, --with-pop is the default; on other
-platforms, --without-pop is the default.
-
-For image support you may have to download, build, and install the
-appropriate image support libraries for image types other than XBM and
-PBM, see the list of URLs in "Image support libraries" above.
-(Note that PNG support requires libz in addition to libpng.)
-
-To disable individual types of image support in Emacs for some reason,
-even though configure finds the libraries, you can configure with one
-or more of these options:
-
-  --without-xpm          for XPM image support
-  --without-jpeg         for JPEG image support
-  --without-tiff         for TIFF image support
-  --without-gif          for GIF image support
-  --without-png          for PNG image support
-  --without-rsvg         for SVG image support
-  --without-webp         for WebP image support
-
-Although ImageMagick support is disabled by default due to security
-and stability concerns, you can enable it with --with-imagemagick.
-
-Use --without-toolkit-scroll-bars to disable Motif or Xaw3d scroll bars.
-
-Use --without-xim to inhibit the default use of X Input Methods.
-In this case, the X resource useXIM can be used to turn on use of XIM.
-
-Use --without-xinput2 to disable the use of version 2 of the X Input
-Extension.  This disables support for touchscreens, pinch gestures,
-and scroll wheels that report scroll deltas at pixel-level precision.
+channels.  --without-pop is the default.
 
 Use --disable-largefile to omit support for files larger than 2GB, and
 --disable-year2038 to omit support for timestamps past the year 2038,
@@ -410,34 +235,19 @@ width for off_t or for time_t.
 Use --without-sound to disable sound support.
 
 Use --without-all for a smaller executable with fewer dependencies on
-external libraries, at the cost of disabling many features.  Although
---without-all disables libraries not needed for ordinary Emacs
-operation, it does enable X support, and using the GTK2 or GTK3
-toolkit creates a lot of library dependencies.  So if you want to
-build a small executable with very basic X support, use --without-all
---with-x-toolkit=no.  For the smallest possible executable without X,
-use --without-all --without-x.  If you want to build with just a few
-features enabled, you can combine --without-all with --with-FEATURE.
-For example, you can use --without-all --without-x --with-dbus to
-build with D-Bus support and nothing more.
+external libraries, at the cost of disabling many features.  If you
+want to build with just a few features enabled, you can combine
+--without-all with --with-FEATURE.  For example, you can use
+--without-all --with-dbus to build with D-Bus support and nothing
+more.
 
 Use --with-gnutls=ifavailable to use GnuTLS if available but go ahead
 and build without it if not available.  This overrides Emacs's default
-behavior of refusing to build if GnuTLS is absent.  When X11 support
-is enabled, the libraries for gif, jpeg, png, tiff, and xpm are in the
-same strongly-recommended category as GnuTLS, and have similar options.
+behavior of refusing to build if GnuTLS is absent.
 
 Use --with-wide-int to implement Emacs values with the type 'long long',
 even on hosts where a narrower type would do.  With this option, on a
 typical 32-bit host, Emacs integers have 62 bits instead of 30.
-
-Use --with-cairo to compile Emacs with Cairo drawing.
-
-Use --with-cairo-xcb to also utilize the Cairo XCB backend on systems
-where it is available.  While such a configuration is moderately
-faster when running over X connections with high latency, it is likely
-to crash when a new frame is created on a display connection opened
-after a display connection is closed.
 
 Use --with-modules to build Emacs with support for dynamic modules.
 This needs a C compiler that supports '__attribute__ ((cleanup (...)))',
@@ -545,14 +355,14 @@ libraries in addition to the standard ones.
 For ordinary production builds, we recommend against using -O3 and -Os
 in CFLAGS, and also against using -fsanitize=undefined compiler option.
 
-For some libraries, like Gtk+, fontconfig and ALSA, 'configure' uses
+For some libraries, like GnuTLS, libxml2 and ALSA, 'configure' uses
 pkg-config to find where those libraries are installed.
 If you want pkg-config to look in special directories, you have to set
 PKG_CONFIG_PATH to point to the directories where the .pc-files for
 those libraries are.  For example:
 
   ./configure \
-    PKG_CONFIG_PATH='/usr/local/alsa/lib/pkgconfig:/opt/gtk+-2.8/lib/pkgconfig'
+    PKG_CONFIG_PATH='/usr/local/alsa/lib/pkgconfig:/opt/gnutls/lib/pkgconfig'
 
 3b) To build in a separate directory, go to that directory
 and run the program 'configure' as follows:

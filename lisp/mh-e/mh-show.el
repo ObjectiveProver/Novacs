@@ -263,7 +263,6 @@ Sets the current buffer to the show buffer."
              (setq mode-line-buffer-identification
                    (list (format mh-show-buffer-mode-line-buffer-id
                                  folder-name msg-num)))
-             (mh-logo-display)
              (set-buffer folder)
              (setq mh-showing-with-headers nil))))))
 

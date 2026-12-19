@@ -1492,8 +1492,6 @@ within text input fields."
   (setq-local bookmark-make-record-function #'eww-bookmark-make-record)
   (buffer-disable-undo)
   (setq-local shr-url-transformer #'eww--transform-url)
-  ;; Also rescale images when rescaling the text.
-  (add-hook 'text-scale-mode-hook #'eww--rescale-images nil t)
   (setq-local outline-search-function #'shr-outline-search
               outline-level 'shr-outline-level)
   (add-hook 'post-command-hook #'eww-check-text-conversion nil t)
@@ -1502,34 +1500,6 @@ within text input fields."
   ;; field's face, form and field, not the previous character's.
   (setq text-property-default-nonsticky '((face . t) (eww-form . t)
                                           (field . t))))
-
-(declare-function imagep "image.c")
-(defvar text-scale-mode)
-(defvar text-scale-mode-amount)
-(defvar image-scaling-factor)
-(defun eww--rescale-images ()
-  (let ((scaling (if text-scale-mode
-                     (+ 1 (* text-scale-mode-amount 0.1))
-                   1)))
-    (save-excursion
-      (goto-char (point-min))
-      (while-let ((match (text-property-search-forward
-                          'display nil
-                          (lambda (_ value)
-                            (and value (get-display-property
-                                        nil 'image nil value))))))
-        (let* ((image (cons 'image
-                            (get-display-property nil 'image nil
-                                                  (prop-match-value match))))
-               (original-scale (or (image-property image :original-scale)
-                                   (setf (image-property image :original-scale)
-                                         (or (image-property image :scale)
-                                             'default)))))
-          (when (eq original-scale 'default)
-            (setq original-scale (image-compute-scaling-factor
-                                  image-scaling-factor)))
-          (setf (image-property image :scale)
-                (* original-scale scaling)))))))
 
 (defun eww--url-at-point ()
   "`thing-at-point' provider function."

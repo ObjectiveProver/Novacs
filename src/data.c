@@ -282,10 +282,6 @@ a fixed set of types.  */)
           return Qmodule_function;
 	case PVEC_NATIVE_COMP_UNIT:
           return Qnative_comp_unit;
-        case PVEC_XWIDGET:
-          return Qxwidget;
-        case PVEC_XWIDGET_VIEW:
-          return Qxwidget_view;
 	case PVEC_TS_PARSER:
 	  return Qtreesit_parser;
 	case PVEC_TS_NODE:
@@ -4235,8 +4231,6 @@ syms_of_data (void)
   DEFSYM (Qfont_entity, "font-entity");
   DEFSYM (Qfont_object, "font-object");
   DEFSYM (Qterminal, "terminal");
-  DEFSYM (Qxwidget, "xwidget");
-  DEFSYM (Qxwidget_view, "xwidget-view");
   DEFSYM (Qtreesit_parser, "treesit-parser");
   DEFSYM (Qtreesit_node, "treesit-node");
   DEFSYM (Qtreesit_compiled_query, "treesit-compiled-query");

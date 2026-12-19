@@ -442,9 +442,6 @@ If nil, use `temporary-file-directory'."
 (easy-menu-define ps-mode-main ps-mode-map "PostScript Menu." ps-mode-menu-main)
 
 
-
-(declare-function doc-view-minor-mode "doc-view")
-
 ;; PostScript mode.
 
 (defun ps-mode-smie-rules (kind token)
@@ -505,10 +502,7 @@ Typing \\<ps-run-mode-map>\\[ps-run-goto-error] when the cursor is at the number
               (append '(?> ?\] ?\}) electric-indent-chars))
   (setq-local comment-start "%")
   ;; NOTE: `\' has a special meaning in strings only
-  (setq-local comment-start-skip "%+[ \t]*")
-  ;; enable doc-view-minor-mode => C-c C-c starts viewing the current ps file
-  ;; with doc-view-mode.
-  (doc-view-minor-mode 1))
+  (setq-local comment-start-skip "%+[ \t]*"))
 
 (defun ps-mode-show-version ()
   "Show current version of PostScript mode."

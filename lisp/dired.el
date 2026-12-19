@@ -136,9 +136,8 @@ support this option.  Alternatively, you might want to use Emacs's
 own emulation of \"ls\", by using:
   (setq ls-lisp-use-insert-directory-program nil)
   (require \\='ls-lisp)
-This is used by default on MS Windows, which does not have an \"ls\" program.
 Note that `ls-lisp' does not support as many options as GNU ls, though.
-For more details, see Info node `(emacs)ls in Lisp'."
+For more details, see the commentary in the `ls-lisp' library."
   :group 'dired
   :type '(choice (const :tag
                         "Use --dired only if `ls' supports it" unspecified)
@@ -2552,19 +2551,6 @@ Do so according to the former subdir alist OLD-SUBDIR-ALIST."
   "DEL"     #'dired-unmark-backward
   "<remap> <undo>"             #'dired-undo
   "<remap> <vc-next-action>"   #'dired-vc-next-action
-  ;; thumbnail manipulation (image-dired)
-  "C-t d"   #'image-dired-display-thumbs
-  "C-t t"   #'image-dired-tag-files
-  "C-t r"   #'image-dired-delete-tag
-  "C-t j"   #'image-dired-jump-thumbnail-buffer
-  "C-t i"   #'image-dired-dired-display-image
-  "C-t x"   #'image-dired-dired-display-external
-  "C-t a"   #'image-dired-display-thumbs-append
-  "C-t ."   #'image-dired-display-thumb
-  "C-t c"   #'image-dired-dired-comment-files
-  "C-t f"   #'image-dired-mark-tagged-files
-  "C-t C-t" #'image-dired-dired-toggle-marked-thumbs
-  "C-t e"   #'image-dired-dired-edit-comment-and-tags
   ;; encryption and decryption (epa-dired)
   ": d"     #'epa-dired-do-decrypt
   ": v"     #'epa-dired-do-verify
@@ -2639,12 +2625,6 @@ Do so according to the former subdir alist OLD-SUBDIR-ALIST."
      :help "Hide details in buffer"
      :style toggle
      :selected dired-hide-details-mode]
-    ["Toggle Image Thumbnails in This Buffer" image-dired-dired-toggle-marked-thumbs
-     :help "Add or remove image thumbnails in front of marked file names"]
-    ["Display Image" image-dired-dired-display-image
-     :help "Display sized image in a separate window"]
-    ["Display Image Externally" image-dired-dired-display-external
-     :help "Display image in external viewer"]
     ["Display Externally" dired-do-open
      :help "Display file in external viewer"]))
 
@@ -2678,10 +2658,7 @@ Do so according to the former subdir alist OLD-SUBDIR-ALIST."
      ;; letter-case for file names.
      :enable (or (not (fboundp 'msdos-long-file-names))
                  (msdos-long-file-names))
-     :help "Rename marked files to lower-case name"]
-    "---"
-    ["Mark From Image Tag..." image-dired-mark-tagged-files
-     :help "Mark files whose image tags matches regexp"]))
+     :help "Rename marked files to lower-case name"]))
 
 (easy-menu-define dired-mode-mark-menu dired-mode-map
   "Mark menu for Dired mode."
@@ -2775,16 +2752,7 @@ Do so according to the former subdir alist OLD-SUBDIR-ALIST."
     ["Verify" epa-dired-do-verify
      :help "Verify digital signature of current or marked files"]
     ["Decrypt..." epa-dired-do-decrypt
-     :help "Decrypt current or marked files"]
-    "---"
-    ["Display Image Thumbnails" image-dired-display-thumbs
-     :help "Display image thumbnails for current or marked image files"]
-    ["Add Image Comment..." image-dired-dired-comment-files
-     :help "Add image comment to current or marked files"]
-    ["Add Image Tags..." image-dired-tag-files
-     :help "Add image tags to current or marked files"]
-    ["Delete Image Tag..." image-dired-delete-tag
-     :help "Delete image tag from current or marked files"]))
+     :help "Decrypt current or marked files"]))
 
 (declare-function shell-command-guess "dired-aux" (files))
 (defvar shell-command-guess-open)

@@ -195,10 +195,8 @@ graphical terminal.  @xref{Window Systems}.  If neither is specified,
 the new frame is created in the same terminal as the selected frame.
 
 Any parameters not mentioned in @var{parameters} default to the values
-in the alist @code{default-frame-alist} (@pxref{Initial Parameters});
-parameters not specified there default from the X resources or its
-equivalent on your operating system (@pxref{X Resources,, X Resources,
-emacs, The GNU Emacs Manual}).  After the frame is created, this
+in the alist @code{default-frame-alist} (@pxref{Initial Parameters}).
+After the frame is created, this
 function applies any parameters specified in
 @code{frame-inherited-parameters} (see below) it has no assigned yet,
 taking the values from the frame that was selected when
@@ -420,8 +418,7 @@ whether communication can be established with a given X display.
 
 The optional argument @var{xrm-string}, if not @code{nil}, is a string
 of resource names and values, in the same format used in the
-@file{.Xresources} file.  @xref{X Resources,, X Resources, emacs, The
-GNU Emacs Manual}.  These values apply to all Emacs frames created on
+@file{.Xresources} file.  These values apply to all Emacs frames created on
 this display, overriding the resource values recorded in the X server.
 Here's an example of what this string might look like:
 
@@ -1553,7 +1550,7 @@ If these settings affect the frame geometry and appearance, you'll see
 the frame appear with the wrong ones and then change to the specified
 ones.  If that bothers you, you can specify the same geometry and
 appearance with X resources; those do take effect before the frame is
-created.  @xref{X Resources,, X Resources, emacs, The GNU Emacs Manual}.
+created.
 
 X resource settings typically apply to all frames.  If you want to
 specify some X resources solely for the sake of the initial frame, and
@@ -2618,11 +2615,8 @@ MS-Windows, there are currently three available font backends:
 @code{gdi} (the core MS-Windows font driver), @code{uniscribe} (font
 driver for OTF and TTF fonts with text shaping by the Uniscribe
 engine), and @code{harfbuzz} (font driver for OTF and TTF fonts with
-HarfBuzz text shaping) (@pxref{Windows Fonts,,, emacs, The GNU Emacs
-Manual}).  The @code{harfbuzz} driver is similarly recommended.  On
-Haiku, there can be several font drivers (@pxref{Haiku Fonts,,, emacs,
-The GNU Emacs Manual}), as on Android (@pxref{Android Fonts,,, emacs,
-The GNU Emacs Manual}).
+HarfBuzz text shaping).  The @code{harfbuzz} driver is similarly
+recommended.  On Haiku and Android, there can be several font drivers.
 
 On other systems, there is only one available font backend, so it does
 not make sense to modify this frame parameter.
@@ -5926,8 +5920,7 @@ If the name @var{color} is not defined, the value is @code{nil}.
 
 This section describes some of the functions and variables for
 querying and using X resources, or their equivalent on your operating
-system.  @xref{X Resources,, X Resources, emacs, The GNU Emacs
-Manual}, for more information about X resources.
+system.
 
 @defun x-get-resource attribute class &optional component subclass
 The function @code{x-get-resource} retrieves a resource value from the X

@@ -115,14 +115,7 @@ enum { EMACS_INT_WIDTH = LLONG_WIDTH, EMACS_UINT_WIDTH = ULLONG_WIDTH };
    later and the runtime version is 5.0.0 or later.  Otherwise,
    printf-like functions are declared with __ms_printf__ attribute,
    which will cause a warning for %lld etc.  */
-#  if defined __MINGW32__						\
-  && (!defined __USE_MINGW_ANSI_STDIO					\
-      || (!defined MINGW_W64						\
-	  && !(GNUC_PREREQ (6, 0, 0) && __MINGW32_MAJOR_VERSION >= 5)))
-#   define pI "I64"
-#  else	 /* ! MinGW */
 #   define pI "ll"
-#  endif
 # else
 #  error "INTPTR_MAX too large"
 # endif
@@ -1008,8 +1001,6 @@ enum pvec_type
   PVEC_WINDOW_CONFIGURATION,
   PVEC_SUBR,
   PVEC_OTHER,            /* Should never be visible to Elisp code.  */
-  PVEC_XWIDGET,
-  PVEC_XWIDGET_VIEW,
   PVEC_THREAD,
   PVEC_MUTEX,
   PVEC_CONDVAR,
@@ -3880,9 +3871,6 @@ struct handler
   int poll_suppress_count;
   int interrupt_input_blocked;
 
-#ifdef HAVE_X_WINDOWS
-  int x_error_handler_depth;
-#endif
 };
 
 extern Lisp_Object memory_signal_data;
@@ -3943,15 +3931,8 @@ struct window;
 struct frame;
 
 /* Define if the windowing system provides a menu bar.  */
-#if defined (USE_X_TOOLKIT) || defined (HAVE_NTGUI) \
-  || defined (HAVE_NS) || defined (USE_GTK) || defined (HAVE_HAIKU)
-#define HAVE_EXT_MENU_BAR true
-#endif
 
 /* Define if the windowing system provides a tool-bar.  */
-#if defined (USE_GTK) || defined (HAVE_NS)
-#define HAVE_EXT_TOOL_BAR true
-#endif
 
 /* Return the address of vector A's element at index I.  */
 
@@ -4310,10 +4291,6 @@ extern void syms_of_floatfns (void);
 /* Defined in fringe.c.  */
 extern void syms_of_fringe (void);
 extern void init_fringe (void);
-#ifdef HAVE_WINDOW_SYSTEM
-extern void mark_fringe_data (void);
-extern void init_fringe_once (void);
-#endif /* HAVE_WINDOW_SYSTEM */
 
 /* Defined in image.c.  */
 extern int x_bitmap_mask (struct frame *, ptrdiff_t);
@@ -4476,7 +4453,7 @@ flush_stack_call_func (void (*func) (void *arg), void *arg)
   /* Work around GCC sibling call optimization making
      '__builtin_unwind_init' ineffective (bug#65727).
      See <https://gcc.gnu.org/bugzilla/show_bug.cgi?id=115132>.  */
-#if defined __GNUC__ && !defined __clang__ && !defined __OBJC__
+#if defined __GNUC__ && !defined __clang__
   __asm__ ("");
 #endif
 }
@@ -5131,21 +5108,13 @@ extern void init_frame_once (void);
 extern void syms_of_frame (void);
 
 /* Defined in emacs.c.  */
-#ifndef WINDOWSNT
 extern char **initial_argv;
 extern int initial_argc;
-#endif
 extern char *initial_argv0;
 extern char const *emacs_wd;
-#if defined (HAVE_X_WINDOWS) || defined (HAVE_PGTK) || defined (HAVE_NS)
-extern bool display_arg;
-#endif
 extern Lisp_Object decode_env_path (const char *, const char *, bool);
 extern Lisp_Object empty_unibyte_string, empty_multibyte_string;
 extern AVOID terminate_due_to_signal (int, int);
-#ifdef WINDOWSNT
-extern Lisp_Object Vlibrary_cache;
-#endif
 void fixup_locale (void);
 void synchronize_system_messages_locale (void);
 void synchronize_system_time_locale (void);
@@ -5164,15 +5133,9 @@ extern bool build_details;
 /* 0 not a daemon, 1 new-style (foreground), 2 old-style (background).
    A negative value means the daemon initialization was already done.  */
 extern int daemon_type;
-#ifndef WINDOWSNT
 #define IS_DAEMON (daemon_type != 0)
 /* Non-zero means daemon-initialized has not yet been called.  */
 #define DAEMON_RUNNING (daemon_type >= 0)
-#else  /* WINDOWSNT */
-extern void *w32_daemon_event;
-#define IS_DAEMON (w32_daemon_event != NULL)
-#define DAEMON_RUNNING (w32_daemon_event != INVALID_HANDLE_VALUE)
-#endif
 
 /* True if handling a fatal error already.  */
 extern bool fatal_error_in_progress;
@@ -5210,11 +5173,7 @@ extern void syms_of_process (void);
 extern void setup_process_coding_systems (Lisp_Object);
 
 /* Defined in callproc.c.  */
-#ifdef DOS_NT
-# define CHILD_SETUP_ERROR_DESC "Spawning child process"
-#else
 # define CHILD_SETUP_ERROR_DESC "Doing vfork"
-#endif
 
 extern int emacs_spawn (pid_t *, int, int, int, char **, char **,
                         const char *, const char *, bool, bool,
@@ -5314,18 +5273,12 @@ extern int emacs_fstatat (int, char const *, void *, int);
 extern int sys_fstat (int, struct stat *);
 #endif
 extern int sys_faccessat (int, const char *, int, int);
-#if !(defined HAVE_ANDROID && !defined ANDROID_STUBIFY)
 extern int emacs_openat (int, char const *, int, int);
-#endif
 extern int emacs_open (const char *, int, int);
 extern int emacs_open_noquit (const char *, int, int);
 extern int emacs_pipe (int[2]);
 extern int emacs_close (int);
-#if !(defined HAVE_ANDROID && !defined ANDROID_STUBIFY)
 # define emacs_fclose fclose
-#else
-extern int emacs_fclose (FILE *);
-#endif
 extern FILE *emacs_fdopen (int, const char *)
   ATTRIBUTE_MALLOC ATTRIBUTE_DEALLOC (emacs_fclose, 1);
 extern FILE *emacs_fopen (char const *, char const *)
@@ -5344,9 +5297,6 @@ extern ptrdiff_t emacs_write (int, void const *, ptrdiff_t);
 extern ptrdiff_t emacs_write_sig (int, void const *, ptrdiff_t);
 extern ptrdiff_t emacs_write_quit (int, void const *, ptrdiff_t);
 extern void emacs_perror (char const *);
-#ifdef HAVE_ANDROID
-extern int renameat_noreplace (int, char const *, int, char const *);
-#endif
 extern int str_collate (Lisp_Object, Lisp_Object, Lisp_Object, Lisp_Object);
 extern void syms_of_sysdep (void);
 
@@ -5373,9 +5323,7 @@ extern Lisp_Object directory_files_internal (Lisp_Object, Lisp_Object,
                                              bool, Lisp_Object, Lisp_Object);
 
 /* Defined in term.c.  */
-#ifndef HAVE_ANDROID
 extern int *char_ins_del_vector;
-#endif
 extern void syms_of_term (void);
 extern AVOID fatal (const char *msgid, ...) ATTRIBUTE_FORMAT_PRINTF (1, 2);
 
@@ -5386,11 +5334,6 @@ extern char * tty_type_name (Lisp_Object);
 /* Defined in font.c.  */
 extern void syms_of_font (void);
 extern void init_font (void);
-
-#ifdef HAVE_WINDOW_SYSTEM
-/* Defined in fontset.c.  */
-extern void syms_of_fontset (void);
-#endif
 
 /* Defined in inotify.c */
 #ifdef HAVE_INOTIFY
@@ -5409,51 +5352,16 @@ extern void globals_of_gfilenotify (void);
 extern void syms_of_gfilenotify (void);
 #endif
 
-#ifdef HAVE_W32NOTIFY
-/* Defined on w32notify.c.  */
-extern void syms_of_w32notify (void);
-#endif
-
-#if defined HAVE_NTGUI || defined CYGWIN
-/* Defined in w32cygwinx.c.  */
-extern void syms_of_w32cygwinx (void);
-#endif
-
 /* Defined in xfaces.c.  */
 extern Lisp_Object Vface_alternative_font_family_alist;
 extern Lisp_Object Vface_alternative_font_registry_alist;
 extern void syms_of_xfaces (void);
 extern void init_xfaces (void);
 
-#ifdef HAVE_X_WINDOWS
-/* Defined in xfns.c.  */
-extern void syms_of_xfns (void);
-
-/* Defined in xsmfns.c.  */
-extern void syms_of_xsmfns (void);
-
-/* Defined in xselect.c.  */
-extern void syms_of_xselect (void);
-
-/* Defined in xterm.c.  */
-extern void init_xterm (void);
-extern void syms_of_xterm (void);
-#endif /* HAVE_X_WINDOWS */
-
-#ifdef HAVE_WINDOW_SYSTEM
-/* Defined in xterm.c, nsterm.m, w32term.c.  */
-extern char *get_keysym_name (int);
-#endif /* HAVE_WINDOW_SYSTEM */
-
 /* Defined in xml.c.  */
 extern void syms_of_xml (void);
 #ifdef HAVE_LIBXML2
 extern void xml_cleanup_parser (void);
-#endif
-
-#ifdef HAVE_LCMS2
-/* Defined in lcms.c.  */
-extern void syms_of_lcms2 (void);
 #endif
 
 #ifdef HAVE_ZLIB
@@ -5478,23 +5386,6 @@ extern void malloc_probe (size_t);
 extern void syms_of_profiler (void);
 extern void mark_profiler (void);
 
-
-#ifdef DOS_NT
-/* Defined in msdos.c, w32.c.  */
-extern char *emacs_root_dir (void);
-#endif /* DOS_NT */
-
-#ifdef HAVE_TEXT_CONVERSION
-/* Defined in textconv.c.  */
-extern void reset_frame_state (struct frame *);
-extern void reset_frame_conversion (struct frame *);
-extern void report_selected_window_change (struct frame *);
-extern void report_point_change (struct frame *, struct window *,
-				 struct buffer *);
-extern void disable_text_conversion (void);
-extern void resume_text_conversion (void);
-extern void syms_of_textconv (void);
-#endif
 
 #ifdef HAVE_NATIVE_COMP
 INLINE bool

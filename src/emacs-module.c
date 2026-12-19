@@ -109,11 +109,6 @@ To add a new module function, proceed as follows:
 
 /* Feature tests.  */
 
-#ifdef WINDOWSNT
-#include <windows.h>
-#include "w32term.h"
-#endif
-
 /* Function prototype for the module init function.  */
 typedef int (*emacs_init_function) (struct emacs_runtime *);
 
@@ -967,11 +962,7 @@ module_canvas_data (emacs_env *env, emacs_value canvas)
 {
   uint32_t *data = 0;
   MODULE_FUNCTION_BEGIN (NULL);
-#ifdef HAVE_WINDOW_SYSTEM
-  data = canvas_data (value_to_lisp (canvas));
-#else
   error ("Canvas: No window system");
-#endif
   MODULE_INTERNAL_CLEANUP ();
   return data;
 }

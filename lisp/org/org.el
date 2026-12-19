@@ -793,7 +793,7 @@ defined in org-duration.el.")
     (require 'org-element)
     (org-element-cache-reset 'all)))
 
-(defcustom org-modules '(ol-doi ol-w3m ol-bbdb ol-bibtex ol-docview ol-gnus ol-info ol-irc ol-mhe ol-rmail ol-eww)
+(defcustom org-modules '(ol-doi ol-w3m ol-bbdb ol-bibtex ol-gnus ol-info ol-irc ol-mhe ol-rmail ol-eww)
   "Modules that should always be loaded together with org.el.
 
 If a description starts with <C>, the file is not part of Emacs and Org mode,
@@ -818,7 +818,6 @@ For export specific modules, see also `org-export-backends'."
 	(const :tag "   bibtex:            Links to BibTeX entries" ol-bibtex)
 	(const :tag "   crypt:             Encryption of subtrees" org-crypt)
 	(const :tag "   ctags:             Access to Emacs tags with links" org-ctags)
-	(const :tag "   docview:           Links to Docview buffers" ol-docview)
         (const :tag "   doi:               Links to DOI references" ol-doi)
 	(const :tag "   eww:               Store link to URL of Eww" ol-eww)
 	(const :tag "   gnus:              Links to GNUS folders/messages" ol-gnus)
@@ -19453,9 +19452,14 @@ Returns the number of empty lines passed."
 ;;; TODO: Only called once, from ox-odt which should probably use
 ;;; org-export-inline-image-p or something.
 (defun org-file-image-p (file)
-  "Return non-nil if FILE is an image."
-  (save-match-data
-    (string-match (image-file-name-regexp) file)))
+  "Return non-nil if FILE is an image, judging by its extension."
+  (let ((exts '("png" "jpeg" "jpg" "gif" "tiff" "tif" "xbm" "xpm"
+                "pbm" "pgm" "ppm" "pnm" "svg" "webp")))
+    (save-match-data
+      (string-match (concat "\\."
+                            (regexp-opt (append exts (mapcar #'upcase exts)) t)
+                            "\\'")
+                    file))))
 
 (defun org-get-cursor-date (&optional with-time)
   "Return the date at cursor in as a time.

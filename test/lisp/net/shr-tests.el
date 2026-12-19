@@ -144,56 +144,6 @@ PREFIX is a symbol to be prepended to the test names."
   (should (equal (shr--parse-srcset "https://example.org/1,2\n\n 10w , https://example.org/2 20w      ")
 	         '(("https://example.org/2" 20) ("https://example.org/1,2" 10)))))
 
-(ert-deftest shr-test/zoom-image ()
-  "Test that `shr-zoom-image' properly replaces the original image."
-  (skip-unless (and (bound-and-true-p image-types)
-                    (image-type-available-p 'png)
-                    (fboundp 'libxml-parse-html-region)))
-  (let* ((image (expand-file-name "data/image/blank-100x200.png"
-                                  (getenv "EMACS_TEST_DIRECTORY")))
-         (image-url (concat "file://" (if (string-prefix-p "/" image)
-                                          image (concat "/" image)))))
-    (dolist (alt '(nil "" "nothing to see here"))
-      (with-temp-buffer
-        (ert-info ((format "image with alt=%S" alt))
-          (let ((attrs (if alt (format " alt=\"%s\">" alt) ">")))
-            (insert (format "<img src=\"%s\"%s" image-url attrs)))
-          (cl-letf* (;; Pretend we're a graphical display.
-                     ((symbol-function 'display-graphic-p) #'always)
-                     ((symbol-function 'url-queue-retrieve)
-                      (lambda (&rest args)
-                        (apply #'run-at-time 0 nil #'url-retrieve args)))
-                     (put-image-calls 0)
-                     (shr-put-image-function
-                      (lambda (&rest args)
-                        (incf put-image-calls)
-                        (apply #'shr-put-image args)))
-                     (shr-width 80)
-                     (shr-use-fonts nil)
-                     (shr-image-animate nil)
-                     (shr-sliced-image-height nil)
-                     (inhibit-message t)
-                     (dom (libxml-parse-html-region (point-min) (point-max))))
-            ;; Render the document.
-            (erase-buffer)
-            (shr-insert-document dom)
-            (shr-test-wait-for (lambda () (= put-image-calls 1))
-                               "Timed out waiting for initial load")
-            ;; Now zoom the image.
-            (goto-char (point-min))
-            (shr-zoom-image)
-            (shr-test-wait-for (lambda () (= put-image-calls 2))
-                               "Timed out waiting to zoom image")
-            ;; Check that we have a single image at original size.
-            (let (image-zooms)
-              (goto-char (point-min))
-              (while (< (point) (point-max))
-                (when (get-text-property (point) 'display)
-                  (push (get-text-property (point) 'image-zoom) image-zooms))
-                (goto-char (or (next-single-property-change (point) 'display)
-                               (point-max))))
-              (should (equal image-zooms '(original))))))))))
-
 (ert-deftest dom-print-escape ()
   ;; This is a DOM as parsed by `libxml-parse-xml-region'.
   (let ((svg-string (concat "<svg width=\"100\" height=\"100\""

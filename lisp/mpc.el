@@ -1057,36 +1057,11 @@ string POST."
                                                (substring time (match-end 0))
                                              time)))))
                     ('Cover
-                     (let* ((file (alist-get 'file info))
-                            (dir (file-name-directory file)))
-                       ;; (debug)
-                       (setq pred
-                             ;; We want the closure to capture the current
-                             ;; value of `pred' and not a reference to the
-                             ;; variable itself.
-                             (let ((oldpred pred))
-                               (lambda (info)
-                                 (and (funcall oldpred info)
-                                      (equal dir (file-name-directory
-                                                  (cdr (assq 'file info))))))))
-                       (if-let* ((cover (mpc-cover-image-find file))
-                                 (file (with-demoted-errors "MPC: %s"
-                                         (mpc-file-local-copy cover))))
-                           (let (image)
-                             (if (null size) (setq image (create-image file))
-                               (let ((tempfile (make-temp-file "mpc" nil ".jpg")))
-                                 ;; FIXME: Use native image scaling instead.
-                                 (call-process "convert" nil nil nil
-                                               "-scale" size file tempfile)
-                                 (setq image (create-image tempfile))
-                                 (mpc-tempfiles-add image tempfile)))
-                             (setq size nil)
-                             (propertize dir 'display image))
-                         ;; Make sure we return something on which we can
-                         ;; place the `mpc--uptodate-p' property, as
-                         ;; a negative-cache.  We could also use
-                         ;; a default cover.
-                         (progn (setq size nil) " "))))
+                     ;; Covers are images, which are not supported.
+                     ;; Return something on which we can place the
+                     ;; `mpc--uptodate-p' property.
+                     (setq size nil)
+                     " ")
                     (_ (let ((val (cdr (assq tag info))))
                          ;; For Streaming URLs, there's no other info
                          ;; than the URL in `file'.  Pretend it's in `Title'.

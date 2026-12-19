@@ -129,17 +129,9 @@ all the different selection types."
 (defun yank-media--find-matching-media (handled-type)
   (seq-filter
    (lambda (type)
-     (pcase-let ((`(,major ,minor) (split-string (symbol-name type) "/")))
-       (if (and (equal major "image")
-                (not (image-type-available-p
-                      ;; Usually, MIME subtype is the same as Emacs'
-                      ;; identifier for an image type.  But for SVG, the
-                      ;; identifier is 'svg, while the MIME type is
-                      ;; image/svg+xml. So we make the exception here.
-                      (intern (if (string= minor "svg+xml") "svg" minor)))))
-           ;; Just filter out all the image types that Emacs doesn't
-           ;; support, because the clipboard is full of things like
-           ;; `image/x-win-bitmap'.
+     (pcase-let ((`(,major . ,_) (split-string (symbol-name type) "/")))
+       (if (equal major "image")
+           ;; Images are not supported, so filter out all image types.
            nil
          ;; Check that the handler wants this type.
          (and (if (symbolp handled-type)

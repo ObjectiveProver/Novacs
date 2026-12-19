@@ -256,54 +256,15 @@ for formatting."
         (insert "</li>")
       (insert "\n"))))
 
-(defun newsticker--image-read (feed-name-symbol disabled &optional max-height)
-  "Read the cached image for FEED-NAME-SYMBOL from disk.
-If DISABLED is non-nil the image will be converted to a disabled look
-\(unless `newsticker-enable-logo-manipulations' is not t).
-Optional argument MAX-HEIGHT specifies the maximal image height.
-Return the image."
-  (let ((image-name (concat (newsticker--images-dir)
-                            (symbol-name feed-name-symbol))))
-    (when (file-exists-p image-name)
-      (condition-case error-data
-          (create-image
-           image-name
-           (and (fboundp 'imagemagick-types)
-                (imagemagick-types)
-                'imagemagick)
-           nil
-           :conversion (and newsticker-enable-logo-manipulations
-                            disabled
-                            'disabled)
-           :mask (and newsticker-enable-logo-manipulations
-                      'heuristic)
-           :ascent 100
-           :max-height max-height)
-        (error
-         (message "Error: cannot create image for %s: %s"
-                  feed-name-symbol error-data))))))
+(defun newsticker--image-read (_feed-name-symbol _disabled &optional _max-height)
+  "Return nil: images are not supported in this build.
+Formerly read the cached logo image for a feed from disk."
+  nil)
 
-(defun newsticker--icon-read (feed-name-symbol)
-  "Read the cached icon for FEED-NAME-SYMBOL from disk.
-Return the image."
-  (catch 'icon
-    (when (file-exists-p (newsticker--icons-dir))
-      (dolist (file (directory-files (newsticker--icons-dir) t
-                             (concat (symbol-name feed-name-symbol) "\\..*")))
-        (condition-case error-data
-            (throw 'icon (create-image
-                          file (and (fboundp 'imagemagick-types)
-                                    (imagemagick-types)
-                                    'imagemagick)
-                          nil
-                          :ascent 'center
-                          :max-width 16
-                          :max-height 16))
-          (error
-           (message "Error: cannot create icon for %s: %s"
-                    feed-name-symbol error-data)))))
-    ;; Fallback: default icon.
-    (find-image '((:type png :file "newsticker/rss-feed.png" :ascent center)))))
+(defun newsticker--icon-read (_feed-name-symbol)
+  "Return nil: images are not supported in this build.
+Formerly read the cached icon for a feed from disk."
+  nil)
 
 ;; the functions we need for retrieval and display
 ;;;###autoload

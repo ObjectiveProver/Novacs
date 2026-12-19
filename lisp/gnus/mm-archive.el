@@ -103,7 +103,6 @@
        (let ((end (point-marker)))
 	 (lambda ()
 	   (let ((inhibit-read-only t))
-	     (remove-images start end)
 	     (delete-region start end))))))))
 
 (provide 'mm-archive)
