@@ -657,19 +657,13 @@ The user's login name.  See also @env{USER}.
 @item MAIL
 @vindex MAIL@r{, environment variable}
 The name of your system mail inbox.
-@ifnottex
-@item MH
-@vindex MH@r{, environment variable}
-Name of setup file for the mh system.  @xref{Top,,MH-E,mh-e, The Emacs
-Interface to MH}.
-@end ifnottex
 @item NAME
 @vindex NAME@r{, environment variable}
 Your real-world name.  This is used to initialize the variable
 @code{user-full-name} (@pxref{Mail Headers}).
 @item NNTPSERVER
 @vindex NNTPSERVER@r{, environment variable}
-The name of the news server.  Used by the mh and Gnus packages.
+The name of the news server.  Used by Gnus.
 @item ORGANIZATION
 @vindex ORGANIZATION@r{, environment variable}
 The name of the organization to which you belong.  Used for setting the

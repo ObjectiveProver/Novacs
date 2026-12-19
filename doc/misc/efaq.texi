@@ -4757,7 +4757,7 @@ your init file:
 
 If you read mail with Rmail, set the variable @code{mail-yank-prefix}.
 For Gnus, set @code{message-yank-prefix}.  For VM, set
-@code{vm-included-text-prefix}.  For mh-e, set @code{mh-ins-buf-prefix}.
+@code{vm-included-text-prefix}.
 
 For fancier control of citations, use Supercite (@pxref{Top,, the Supercite
 Manual, sc, The Supercite Manual}).
@@ -4795,9 +4795,6 @@ the following in your init file:
 @end lisp
 
 The output file will be in Unix mail format.
-
-If you use @code{mh-e}, add an @samp{FCC} or @samp{BCC} field to your
-components file.
 
 It does not work to put @samp{set record filename} in the @file{.mailrc}
 file.

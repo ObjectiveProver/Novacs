@@ -227,7 +227,7 @@ These directories are searched after those in `Info-directory-list'."
       "eintr" "elisp" "emacs" "emacs-gnutls" "emacs-mime" "epa" "erc"
       "ert" "eshell" "eudc" "eww" "flymake" "forms" "gnus"
       "htmlfontify" "ido" "info" "mairix-el" "message"
-      "mh-e" "modus-themes" "newsticker" "nxml-mode" "octave-mode"
+      "modus-themes" "newsticker" "nxml-mode" "octave-mode"
       "org" "pcl-cvs" "rcirc" "reftex" "remember" "sasl" "sc"
       "semantic" "ses" "sieve" "smtpmail" "speedbar" "srecode"
       "todo-mode" "tramp" "transient" "url" "use-package" "vhdl-mode"
@@ -4854,7 +4854,7 @@ Advanced commands:
 
 
 (defvar Info-file-list-for-emacs
-  '("ediff" "eudc" "forms" "gnus" "info" ("Info" . "info") ("mh" . "mh-e")
+  '("ediff" "eudc" "forms" "gnus" "info" ("Info" . "info")
     "sc" "message" ("dired" . "dired-x") "viper"
     ("c" . "ccmode") ("c++" . "ccmode") ("objc" . "ccmode")
     ("java" . "ccmode") ("idl" . "ccmode") ("pike" . "ccmode")

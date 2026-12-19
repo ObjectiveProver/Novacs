@@ -47,6 +47,9 @@ The simplifications made so far:
   notes that were only for the MS-Windows and Android ports have been
   removed.
 
+- **No MH-E.**  The Emacs interface to the MH mail system has been
+  removed; Gnus can still read MH mail directories.
+
 ## Code size
 
 The size of the source tree after each simplification, counted as the
@@ -65,6 +68,7 @@ the change from the forked GNU Emacs sources.
 | EDT emulation removed | 417,532 | 1,851,330 | 391,427 | 657,360 | 3,317,649 | -0.13% | -34.47% |
 | Old terminals removed | 417,532 | 1,850,434 | 391,427 | 657,301 | 3,316,694 | -0.03% | -34.49% |
 | Windows and Android leftovers removed | 417,532 | 1,849,895 | 389,012 | 654,881 | 3,311,320 | -0.16% | -34.59% |
+| MH-E removed | 417,532 | 1,828,583 | 379,986 | 651,340 | 3,277,441 | -1.02% | -35.26% |
 
 ## Relationship to GNU Emacs
 

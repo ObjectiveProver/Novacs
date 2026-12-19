@@ -755,8 +755,8 @@ The function accepts 1 parameter which is the matched prefix."
 The headers should be delimited by a line whose contents match the
 variable `mail-header-separator'.
 
-Valid values include `message-send-mail-with-sendmail'
-`message-send-mail-with-mh', `message-send-mail-with-qmail',
+Valid values include `message-send-mail-with-sendmail',
+`message-send-mail-with-qmail',
 `message-smtpmail-send-it', `smtpmail-send-it',
 `feedmail-send-it' and `message-send-mail-with-mailclient'.  The
 default is system dependent and determined by the function
@@ -765,7 +765,6 @@ default is system dependent and determined by the function
 See also `send-mail-function'."
   :type '(radio (function-item message--default-send-mail-function)
 		(function-item message-send-mail-with-sendmail)
-		(function-item message-send-mail-with-mh)
 		(function-item message-send-mail-with-qmail)
 		(function-item message-smtpmail-send-it)
                 (function-item :doc "Use SMTPmail package." smtpmail-send-it)
@@ -1398,9 +1397,6 @@ actually occur."
   'message-mail 'message-send-and-exit
   'message-kill-buffer 'message-send-hook)
 
-(defvar message-mh-deletable-headers '(Message-ID Date Lines Sender)
-  "If non-nil, delete the deletable headers before feeding to mh.")
-
 (defvar message-send-method-alist
   '((news message-news-p message-send-via-news)
     (mail message-mail-p message-send-via-mail))
@@ -1909,9 +1905,6 @@ For more about mail user agents, see Info node `(emacs)Mail Methods'"
 		(function-item :tag "Default Emacs mail"
 			       :format "%t\n"
 			       sendmail-user-agent)
-		(function-item :tag "Emacs interface to MH"
-			       :format "%t\n"
-			       mh-e-user-agent)
 		(function :tag "Other"))
   :version "21.1"
   :group 'message)
@@ -2096,8 +2089,6 @@ You must have the \"hashcash\" binary installed, see `hashcash-program'."
 (autoload 'gnus-request-post "gnus-int")
 (autoload 'gnus-server-string "gnus")
 (autoload 'message-setup-toolbar "messagexmas")
-(autoload 'mh-new-draft-name "mh-comp")
-(autoload 'mh-send-letter "mh-comp")
 (autoload 'nndraft-request-associate-buffer "nndraft")
 (autoload 'nndraft-request-expire-articles "nndraft")
 (autoload 'nnvirtual-find-group-art "nnvirtual")
@@ -5192,26 +5183,6 @@ to find out how to use this."
     (111 (error "qmail-inject reported transient failure"))
     ;; should never happen
     (_   (error "qmail-inject reported unknown failure"))))
-
-(defvar mh-previous-window-config)
-
-(defun message-send-mail-with-mh ()
-  "Send the prepared message buffer with mh."
-  (let ((mh-previous-window-config nil)
-	(name (mh-new-draft-name)))
-    (setq buffer-file-name name)
-    ;; MH wants to generate these headers itself.
-    (when message-mh-deletable-headers
-      (let ((headers message-mh-deletable-headers))
-	(while headers
-	  (goto-char (point-min))
-	  (when (re-search-forward
-		 (concat "^" (symbol-name (car headers)) ": *") nil t)
-	    (delete-line))
-	  (pop headers))))
-    (run-hooks 'message-send-mail-hook)
-    ;; Pass it on to mh.
-    (mh-send-letter)))
 
 (defun message-use-send-mail-function ()
   (run-hooks 'message-send-mail-hook)

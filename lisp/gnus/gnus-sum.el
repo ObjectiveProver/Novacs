@@ -2339,7 +2339,6 @@ increase the score of each group you read."
         "f" #'gnus-summary-save-article-file
         "b" #'gnus-summary-save-article-body-file
         "B" #'gnus-summary-write-article-body-file
-        "h" #'gnus-summary-save-article-folder
         "v" #'gnus-summary-save-article-vm
         "p" #'gnus-summary-pipe-output
         "P" #'gnus-summary-muttprint)
@@ -2578,7 +2577,6 @@ gnus-summary-show-article-from-menu-as-charset-%s" cs))))
 	      ["Save in file..." gnus-summary-save-article-file
 	       :help "Save article in file"]
 	      ["Save in Unix mail format..." gnus-summary-save-article-mail t]
-	      ["Save in MH folder..." gnus-summary-save-article-folder t]
 	      ["Save in VM folder..." gnus-summary-save-article-vm t]
 	      ["Save in RMAIL mbox..." gnus-summary-save-article-rmail t]
 	      ["Save body in file..." gnus-summary-save-article-body-file t]

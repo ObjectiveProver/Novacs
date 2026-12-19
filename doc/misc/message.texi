@@ -1928,7 +1928,6 @@ buffers that are initialized as mail.
 @vindex message-send-mail-function
 @findex message-send-mail-function
 @findex message-send-mail-with-sendmail
-@findex message-send-mail-with-mh
 @findex message-send-mail-with-qmail
 @findex message-smtpmail-send-it
 @findex smtpmail-send-it
@@ -1938,7 +1937,7 @@ Function used to send the current buffer as mail.  The default is
 @code{message-send-mail-with-sendmail}, or @code{smtpmail-send-it}
 according to the system.  Other valid values include
 @code{message-send-mail-with-mailclient},
-@code{message-send-mail-with-mh}, @code{message-send-mail-with-qmail},
+@code{message-send-mail-with-qmail},
 @code{message-smtpmail-send-it} and @code{feedmail-send-it}.
 
 The function
@@ -1999,17 +1998,9 @@ X-Message-SMTP-Method: sendmail
 @end example
 
 will send the message via the locally installed sendmail program.  The
-recognized values of @samp{mailer} are sendmail, qmail, mh, and
+recognized values of @samp{mailer} are sendmail, qmail and
 mailclient.
 
-
-@item message-mh-deletable-headers
-@vindex message-mh-deletable-headers
-Most versions of MH doesn't like being fed messages that contain the
-headers in this variable.  If this variable is non-@code{nil} (which is
-the default), these headers will be removed before mailing when sending
-messages via MH@.  Set it to @code{nil} if your MH can handle these
-headers.
 
 @item message-qmail-inject-program
 @vindex message-qmail-inject-program

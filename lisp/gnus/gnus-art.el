@@ -558,7 +558,6 @@ Gnus provides the following functions:
 
 * `gnus-summary-save-in-rmail' (Rmail format)
 * `gnus-summary-save-in-mail' (Unix mail format)
-* `gnus-summary-save-in-folder' (MH folder)
 * `gnus-summary-save-in-file' (article format)
 * `gnus-summary-save-body-in-file' (article body)
 * `gnus-summary-save-in-vm' (use VM's folder format)
@@ -589,7 +588,6 @@ headers should be saved."
   :group 'gnus-article-saving
   :type '(radio (function-item gnus-summary-save-in-rmail)
 		(function-item gnus-summary-save-in-mail)
-		(function-item gnus-summary-save-in-folder)
 		(function-item gnus-summary-save-in-file)
 		(function-item gnus-summary-save-body-in-file)
 		(function-item gnus-summary-save-in-vm)
@@ -647,12 +645,6 @@ The function is called with NEWSGROUP, HEADERS, and optional LAST-FILE."
 (defcustom gnus-mail-save-name 'gnus-plain-save-name
   "A function generating a file name to save articles in Unix mail format.
 The function is called with NEWSGROUP, HEADERS, and optional LAST-FILE."
-  :group 'gnus-article-saving
-  :type 'function)
-
-(defcustom gnus-folder-save-name 'gnus-folder-save-name
-  "A function generating a file name to save articles in MH folder.
-The function is called with NEWSGROUP, HEADERS, and optional LAST-FOLDER."
   :group 'gnus-article-saving
   :type 'function)
 

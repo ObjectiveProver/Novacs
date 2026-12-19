@@ -3742,8 +3742,7 @@ Ediff Control Panel to restore highlighting."
 		   ((memq (ediff-with-current-buffer x major-mode)
 			  '(rmail-mode
 			    vm-mode
-			    gnus-article-mode
-			    mh-show-mode))
+			    gnus-article-mode))
 		    x)
 		   ((string-match "^[ *]" (buffer-name x)) nil)
 		   ((string= "*scratch*" (buffer-name x)) nil)

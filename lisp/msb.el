@@ -108,7 +108,6 @@
      "WWW (%d)")
     ((or (memq major-mode
 	       '(rmail-mode rmail-edit-mode vm-summary-mode vm-mode mail-mode))
-	 (memq major-mode '(mh-letter-mode mh-show-mode mh-folder-mode))
 	 (memq major-mode
 	       '(gnus-summary-mode message-mode gnus-group-mode
 	         gnus-article-mode score-mode gnus-browse-killed-mode)))
@@ -159,7 +158,6 @@
      "WWW (%d)")
     ((or (memq major-mode
 	       '(rmail-mode rmail-edit-mode vm-summary-mode vm-mode mail-mode))
-	 (memq major-mode '(mh-letter-mode mh-show-mode mh-folder-mode))
 	 (memq major-mode '(gnus-summary-mode message-mode gnus-group-mode
 			    gnus-article-mode score-mode
 			    gnus-browse-killed-mode)))

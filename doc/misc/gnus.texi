@@ -8075,12 +8075,6 @@ file contents (@code{gnus-summary-write-article-file}).
 Save the current article body in plain file format
 (@code{gnus-summary-save-article-body-file}).
 
-@item O h
-@kindex O h @r{(Summary)}
-@findex gnus-summary-save-article-folder
-Save the current article in mh folder format
-(@code{gnus-summary-save-article-folder}).
-
 @item O v
 @kindex O v @r{(Summary)}
 @findex gnus-summary-save-article-vm
@@ -8182,19 +8176,6 @@ Write the article body straight to an ordinary file.  The file is
 overwritten if it exists.  Uses the function in the
 @code{gnus-file-save-name} variable to get a file name to save the
 article in.  The default is @code{gnus-numeric-save-name}.
-
-@item gnus-summary-save-in-folder
-@findex gnus-summary-save-in-folder
-@findex gnus-folder-save-name
-@findex gnus-Folder-save-name
-@vindex gnus-folder-save-name
-@cindex rcvstore
-@cindex MH folders
-Save the article to an MH folder using @code{rcvstore} from the MH
-library.  Uses the function in the @code{gnus-folder-save-name} variable
-to get a file name to save the article in.  The default is
-@code{gnus-folder-save-name}, but you can also use
-@code{gnus-Folder-save-name}, which creates capitalized names.
 
 @item gnus-summary-save-in-vm
 @findex gnus-summary-save-in-vm

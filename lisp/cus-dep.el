@@ -39,18 +39,6 @@ ldefs-boot\\|cus-load\\|finder-inf\\|esh-groups\\|subdirs\\)\\.el$\\)"
 
 (require 'loaddefs-gen)
 
-;; Hack workaround for bug#14384.
-;; Define defcustom-mh as an alias for defcustom, etc.
-;; Only do this in batch mode to avoid messing up a normal Emacs session.
-;; Alternative would be to load mh-e when making cus-load.
-;; (Would be better to split just the necessary parts of mh-e into a
-;; separate file and only load that.)
-(when (and noninteractive)
-  (mapc (lambda (e) (let ((sym (intern (format "%s-mh" e))))
-		      (or (fboundp sym)
-			  (defalias sym e))))
-	'(defcustom defface defgroup)))
-
 (defun custom--get-def (expr)
   (if (not (memq (car-safe expr)
                  '( define-minor-mode define-globalized-minor-mode)))

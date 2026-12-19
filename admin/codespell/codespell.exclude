@@ -890,8 +890,6 @@ page-height == bm + print-height + tm - fo - fh
     (("foo" 2 nil nil "...") . "fo") ;; XEmacs failure?
         (non-directories '("/abso-folder/fo" "rela-folder/fo"
                            "/testdir/Mail/rela-folder/fo"
-                    (format "+%s/fo" mh-test-rel-folder) nil 'lambda)))))
-                    (format "+%s/fo" mh-test-abs-folder) nil 'lambda)))))
 	  (should (equal (file-name-completion "fo" tmp-name) "foo."))
 	    (sort (file-name-all-completions "fo" tmp-name) #'string-lessp)
 	      (should (equal (file-name-completion "fo" tmp-name) "foo"))
@@ -1766,7 +1764,6 @@ integers from 1 to @var{n}.  @kbd{INV INDX} takes three numbers
 (string-lessp "abd" "abc")
 @item @code{\ine}
             (idlwave-define-abbrev "ine" "IF N_Elements() EQ 0 THEN"
-@kbd{P l} (@code{mh-print-msg}) (the @i{l} is for @i{l}ine printer or
 	* cookie.el (cookie): Enhance it to handle both LINS files and
                           "^(def\\(custom\\|face\\|group\\|ine\\(?:-globalized\\)?-minor-mode\\)" nil t)
 ine\\(?:-global\\)?-minor-mode\\|ine-compilation-mode\\|un-cvs-mode\\|\

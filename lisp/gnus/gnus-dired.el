@@ -69,9 +69,6 @@ See `mail-user-agent' for more information."
   :type '(radio (function-item :tag "Default Emacs mail"
 			       :format "%t\n"
 			       sendmail-user-agent)
-		(function-item :tag "Emacs interface to MH"
-			       :format "%t\n"
-			       mh-e-user-agent)
 		(function-item :tag "Gnus Message package"
 			       :format "%t\n"
 			       message-user-agent)

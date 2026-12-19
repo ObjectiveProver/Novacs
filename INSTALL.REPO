@@ -56,7 +56,7 @@ Emacs.
 
 Occasionally the file 'lisp/loaddefs.el' (and similar automatically
 generated files, such as 'esh-groups.el', and '*-loaddefs.el' in some
-subdirectories of 'lisp/', e.g., 'mh-e/' and 'calendar/') will need to be
+subdirectories of 'lisp/', e.g., 'calendar/' and 'cedet/') will need to be
 updated to reflect new autoloaded functions.  If you see errors (rather
 than warnings) about undefined lisp functions during compilation, that
 may be the reason.  Finally, sometimes there can be build failures

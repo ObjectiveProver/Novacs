@@ -142,6 +142,17 @@ only worked when Emacs ran on Android, and the sections of
 'adb' Tramp method, used to reach Android devices from the local
 machine, is still available.
 
+** MH-E, the Emacs interface to the MH mail system, has been removed.
+The "lisp/mh-e" directory, its manual and "etc/MH-E-NEWS" are gone.
+With it go "gnus-mh.el" and the Gnus commands that saved articles to MH
+folders ('O h', 'gnus-summary-save-article-folder' and
+'gnus-summary-save-in-folder', and the option 'gnus-folder-save-name'),
+the Message function 'message-send-mail-with-mh' and the variable
+'message-mh-deletable-headers', and the 'mh-e-user-agent' and 'mh-rmail'
+choices of 'mail-user-agent' and 'read-mail-command'.  Gnus's 'nnmh'
+back end, which reads MH-style mail directories by itself, is still
+available.
+
 
 * Startup Changes in Emacs 32.1
 

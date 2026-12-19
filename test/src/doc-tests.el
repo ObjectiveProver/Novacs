@@ -34,8 +34,8 @@
 
 (ert-deftest doc-tests-documentation/autoloaded-defun ()
   (skip-unless noninteractive)
-  (should (autoloadp (symbol-function 'tetris)))
-  (should (stringp (documentation 'tetris)))) ; See Bug#52969.
+  (should (autoloadp (symbol-function 'calendar)))
+  (should (stringp (documentation 'calendar)))) ; See Bug#52969.
 
 (ert-deftest doc-tests-quoting-style ()
   (should (memq (text-quoting-style) '(grave straight curve))))

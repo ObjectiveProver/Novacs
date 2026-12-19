@@ -738,8 +738,8 @@ the user's needs.  For example, imagine that you want to define a
 command named @samp{open} that can ``open'' and display several
 different types of objects.  Or you could have a command named
 @samp{mua} (which stands for Mail User Agent) that can read and send
-email using one of several email backends, such as Rmail, Gnus, or
-MH-E.  The macro @code{define-alternatives} can be used to define such
+email using one of several email backends, such as Rmail or Gnus.
+The macro @code{define-alternatives} can be used to define such
 @dfn{generic commands}.  A generic command is an interactive function
 whose implementation can be selected from several alternatives, as a
 matter of user preference.

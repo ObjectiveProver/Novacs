@@ -292,12 +292,6 @@ can remember.
 https://lists.gnu.org/r/emacs-devel/2007-04/msg00583.html
 https://lists.gnu.org/r/emacs-devel/2007-04/msg00618.html
 
-doc/misc/mh-e.texi is dual-licensed (GPL and GFDL) per agreement with
-FSF (reconfirmed by rms Aug 25 2008).  Discussion with
-licensing@fsf.org starting on Thu, 07 Aug 2003 with subject:
-"[gnu.org #58812] Changing license of MH-E manual"
-
-
 msdos/sed*.inp - These files are copyright FSF and distributed under
 an MIT-like license.
 
