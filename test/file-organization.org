@@ -13,8 +13,8 @@ All paths are relative to the Emacs root directory.
 ** Source
 
 Lisp files are stored in the ~lisp~ directory or its sub-directories.
-Sub-directories are in many cases themed after packages (~gnus~, ~org~,
-~calc~), related functionality (~net~, ~emacs-lisp~, ~progmodes~) or status
+Sub-directories are in many cases themed after packages (~gnus~,
+~eshell~), related functionality (~net~, ~emacs-lisp~, ~progmodes~) or status
 (~obsolete~).
 
 C source is stored in the ~src~ directory, which is flat.  Source for

@@ -4032,11 +4032,33 @@ stand-alone command."
                  (if include-zero "including" "excluding"))
         (sit-for 1)))))
 
-(defun transient-read-date (prompt default-time _history)
-  "Read a date using `org-read-date' (which see)."
-  (require 'org)
-  (when (fboundp 'org-read-date)
-    (org-read-date 'with-time nil nil prompt default-time)))
+(declare-function parse-time-string "parse-time" (string &optional form))
+
+(defun transient-read-date (prompt default-time history)
+  "Read a date and time in the form \"YYYY-MM-DD HH:MM\" and return it.
+DEFAULT-TIME is a Lisp time value used as the default, or nil to use
+the current time."
+  (require 'parse-time)
+  (let ((default (format-time-string "%Y-%m-%d %H:%M" default-time)))
+    (catch 'done
+      (while t
+        (let* ((str (read-string (format-prompt (string-trim-right
+                                                 prompt "[: ]+")
+                                                default)
+                                 nil history default))
+               (time (parse-time-string str)))
+          (if (and (decoded-time-year time)
+                   (decoded-time-month time)
+                   (decoded-time-day time))
+              (throw 'done
+                     (format "%04d-%02d-%02d %02d:%02d"
+                             (decoded-time-year time)
+                             (decoded-time-month time)
+                             (decoded-time-day time)
+                             (or (decoded-time-hour time) 0)
+                             (or (decoded-time-minute time) 0)))
+            (message "Please enter a date as YYYY-MM-DD HH:MM")
+            (sit-for 1)))))))
 
 (defun transient-read-string-from-buffer (prompt value _)
   "Switch to a new buffer to edit STRING in a recursive edit.

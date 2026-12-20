@@ -2063,31 +2063,6 @@ try this wash."
 (define-obsolete-function-alias 'article-treat-dumbquotes
   #'article-treat-smartquotes "27.1")
 
-(defvar org-entities)
-
-(defun article-treat-non-ascii ()
-  "Translate many Unicode characters into their ASCII equivalents."
-  (interactive nil gnus-article-mode)
-  (require 'org-entities)
-  (let ((table (make-char-table nil)))
-    (dolist (elem org-entities)
-      (when (and (listp elem)
-		 (= (length (nth 6 elem)) 1))
-	(set-char-table-range table (aref (nth 6 elem) 0) (nth 4 elem))))
-    (save-excursion
-      (when (article-goto-body)
-	(let ((inhibit-read-only t)
-	      replace props)
-	  (while (not (eobp))
-	    (if (not (setq replace (aref table (following-char))))
-		(forward-char 1)
-	      (if (prog1
-		      (setq props (text-properties-at (point)))
-		    (delete-char 1))
-		  (add-text-properties (point) (progn (insert replace) (point))
-				       props)
-		(insert replace)))))))))
-
 (defun article-translate-strings (map)
   "Translate all string in the body of the article according to MAP.
 MAP is an alist where the elements are on the form (\"from\" \"to\")."
@@ -4387,7 +4362,6 @@ If variable `gnus-use-long-file-name' is non-nil, it is
            article-emphasize
            article-treat-smartquotes
            ;;article-treat-dumbquotes  ;; Obsolete alias.
-           article-treat-non-ascii
            article-normalize-headers)))
 (define-obsolete-function-alias 'gnus-article-treat-dumbquotes
   #'gnus-article-treat-smartquotes "27.1")

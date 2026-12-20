@@ -19,8 +19,8 @@ GNU Emacs is much @strong{more than a text editor;} over the years, it
 has expanded to become @strong{an entire workflow environment,}
 impressing programmers with its integrated debugging and
 project-management features.  It is also a multi-lingual word
-processor, can handle all your email and Usenet news needs, display
-web pages, and even has a diary and a calendar for your appointments!
+processor, can handle all your email and Usenet news needs, and display
+web pages!
 
 Features include:
 

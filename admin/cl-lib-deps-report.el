@@ -26,9 +26,40 @@
 ;;; Code:
 
 (require 'cl-lib)
-(require 'org)
 
 (setq debug-on-error nil)
+
+(defun cl-lib-deps-report--align-table ()
+  "Align the Org-style table that ends at point."
+  (let* ((end (point))
+         (start (save-excursion
+                  (while (and (not (bobp))
+                              (save-excursion
+                                (forward-line -1)
+                                (looking-at-p "|")))
+                    (forward-line -1))
+                  (point)))
+         (rows (mapcar (lambda (line)
+                         (unless (string-prefix-p "|-" line)
+                           (mapcar #'string-trim
+                                   (butlast (cdr (split-string line "|"))))))
+                       (split-string (buffer-substring start end) "\n" t)))
+         (widths (apply #'cl-mapcar
+                        (lambda (&rest cells)
+                          (apply #'max (mapcar #'length cells)))
+                        (remq nil rows))))
+    (delete-region start end)
+    (dolist (row rows)
+      (insert (if row
+                  (concat "| "
+                          (mapconcat #'identity
+                                     (cl-mapcar #'string-pad row widths)
+                                     " | ")
+                          " |\n")
+                (concat "|"
+                        (mapconcat (lambda (w) (make-string (+ w 2) ?-))
+                                   widths "+")
+                        "|\n"))))))
 
 (defun cl-lib-deps-report--scan-file (file symbol-re macros funcs)
   "Return cl-lib usage data for FILE using SYMBOL-RE, MACROS, and FUNCS.
@@ -107,7 +138,6 @@ invoked via the file's exec stub."
       (setq funcs (sort funcs #'string<))
       (setq files (sort files #'string<))
       (with-temp-buffer
-        (org-mode)
         (insert (format "* cl-lib dependency report (%s)\n" root))
         (insert "** files\n")
         (insert "| file | cl- macros used | cl- functions used | require |\n")
@@ -136,7 +166,7 @@ invoked via the file's exec stub."
                                     (if macro-dep "yes" "no")
                                     (if func-dep "yes" "no")
                                     require-kind)))))))
-          (org-table-align)
+          (cl-lib-deps-report--align-table)
           (insert "** runtime dependency missing require\n")
           (dolist (entry (sort runtime-missing (lambda (a b) (string< (car a) (car b)))))
             (insert (format "- %s (%s)\n"

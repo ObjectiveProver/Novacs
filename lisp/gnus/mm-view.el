@@ -566,8 +566,8 @@ If MODE is not set, try to find mode automatically."
   (mm-display-inline-fontify handle 'dns-mode))
 
 (defun mm-display-org-inline (handle)
-  "Show an Org mode text from HANDLE inline."
-  (mm-display-inline-fontify handle 'org-mode))
+  "Show an Org text from HANDLE inline, in Outline mode."
+  (mm-display-inline-fontify handle 'outline-mode))
 
 (defun mm-display-shell-script-inline (handle)
   "Show a shell script from HANDLE inline."

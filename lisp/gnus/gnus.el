@@ -2667,7 +2667,7 @@ are always t.")
       gnus-article-highlight-headers gnus-article-highlight
       gnus-article-strip-banner gnus-article-hide-list-identifiers
       gnus-article-hide gnus-article-outlook-rearrange-citation
-      gnus-article-treat-non-ascii gnus-article-treat-smartquotes
+      gnus-article-treat-smartquotes
       gnus-article-verify-x-pgp-sig gnus-article-strip-headers-in-body
       gnus-treat-smiley gnus-article-treat-ansi-sequences
       gnus-article-capitalize-sentences gnus-article-toggle-truncate-lines

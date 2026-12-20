@@ -110,7 +110,7 @@ Because of this:
 
 ** The ChangeLog history files and the old NEWS files have been removed.
 The git history is now the only record of past changes.  The
-"ChangeLog.N" files in every directory (except Org's), "etc/HISTORY",
+"ChangeLog.N" files in every directory, "etc/HISTORY",
 "etc/NEWS.1-17" to "etc/NEWS.31", "etc/CALC-NEWS", "etc/EGLOT-NEWS" and
 "etc/NXML-NEWS" are gone, and so are the 'ChangeLog' and
 'change-history' targets of the top-level Makefile and the
@@ -219,12 +219,6 @@ for editing PostScript files.
 'lpr-buffer', or save it in a file when given a prefix argument.
 'gnus-ps-print-hook' has been renamed to 'gnus-print-hook'.
 
-** Todo mode prints as plain text.
-The new default value of 'todo-print-buffer-function' is
-'todo-print-plain', which uses 'lpr-buffer'.  Also, 'P B' now sends the
-printable buffer to the printer and 'P F' prompts for a file, as
-documented; they used to do the opposite.
-
 ** Obsolete and redundant packages have been removed.
 These packages are gone:
 - 'texinfmt' ('texinfo-format-buffer'); use 'makeinfo' instead.
@@ -284,16 +278,13 @@ translation and 'tcover-ses'), the simple calculator 'calculator',
 Picture mode, Artist mode, the text-based table editor 'table'
 ('table-insert', 'table-recognize', 'table-capture' and related
 commands) and Htmlfontify ('htmlfontify-buffer', 'hfy-cmap', with its
-manual) are gone.  Calc is still available.  '.ses' files are now
+manual) are gone.  '.ses' files are now
 visited in Fundamental mode.
 
 ** Calc has been removed.
 The Emacs Calculator, its manual and its reference card are gone,
 together with the 'C-x *' prefix and the Eshell 'expr' command, which
-used Calc.  Org's Babel support for Calc ('ob-calc') was removed too,
-and Org features built on Calc, such as table formulas in Calc syntax
-and 'org-increase-number-at-point', no longer work.  Org table formulas
-written in Emacs Lisp are unaffected.
+used Calc.
 
 ** The package manager has been removed.
 'package.el', 'package-vc' and the package activation code are gone,
@@ -329,6 +320,26 @@ tested with.
 The ':source' keyword of 'define-treesit-generic-mode' is now ignored;
 put the grammar's "highlights.scm" query file in the
 "tree-sitter/queries/LANG/" subdirectory of 'user-emacs-directory'.
+
+** Org mode and the Calendar have been removed.
+Org mode, with Babel, the agenda, capture and all its exporters, is
+gone, together with its manual and reference card.  Files with the
+".org" extension are now visited in Outline mode, which understands
+Org's heading syntax.  The Modus themes manual, which was written in
+Org, is gone too; the themes themselves remain.
+
+The Calendar and the Diary are gone as well, together with holidays,
+the lunar and solar functions ('phases-of-moon', 'sunrise-sunset'),
+appointment reminders ('appt'), the iCalendar libraries (including Gnus'
+iCalendar support), Todo mode and Timeclock.  The time libraries
+'time-date', 'iso8601' and 'parse-time' remain.
+
+Remember mode no longer has a Diary backend
+('remember-diary-extract-entries' and 'remember-diary-file').
+'transient-read-date' now reads a "YYYY-MM-DD HH:MM" date in the
+minibuffer instead of using Org's date prompt.  Gnus' Non-ASCII wash
+('W U', 'gnus-article-treat-non-ascii') is gone, since it used Org's
+table of entities.
 
 
 * Startup Changes in Emacs 32.1
@@ -770,13 +781,6 @@ non-nil, 'sgml-close-tag' won't insert optional end tags such as "</p>".
 The 'sgml-unclosed-tags' and 'sgml-empty-tags' lists now include all
 the HTML5 elements.
 
-** Timeclock
-
----
-*** New user option 'timeclock-use-24hr-format'.
-If this option is set to non-nil, displayed times (clocked in/out
-since, time to leave) will use 24-hour clock instead of 12-hour clock.
-
 ** Eshell
 
 +++
@@ -868,33 +872,6 @@ was a bug.)
 This avoids losing the buffer history for each frame, and in particular,
 'M-n' and 'M-p' at the 'C-x b' prompt will now suggest recent buffers of
 the frame after restoring a session.
-
-** Calc
-
----
-*** New mass unit 'stone'.
-Stone, which is equivalent to 14 lb or 6.35 kg, is used to measure body
-weight in the United Kingdom and Ireland.
-
-** Speedbar
-
----
-*** A nil value for 'speedbar-directory-unshown-regexp' means "show all".
-
----
-*** A nil value for 'speedbar-file-unshown-regexp' means "show all".
-
-*** 'speedbar-easymenu-definition-trailer' is a variable again.
-
-*** New named commands for a few keybindings.
-
-- 'speedbar-switch-back-to-previous-display-mode' bound to 'r'.
-- 'speedbar-switch-to-quick-buffer-display-mode' bound to 'b'.
-- 'speedbar-switch-to-files-display-mode' bound to 'f'.
-- 'speedbar-close' bound to 'q'.
-- 'speedbar-delete' bound to 'Q'.
-
-*** Add 'h' keybinding to 'describe-mode' in 'speedbar-mode-map'.
 
 ** Gnus
 
@@ -1121,7 +1098,7 @@ button labeled "diff".  Pushing it displays a Diff mode buffer comparing
 the actual and expected output.
 
 +++
-** 'math-tzone-names' and 'timezone-world-timezones' are now marked obsolete.
+** 'timezone-world-timezones' is now marked obsolete.
 Strings should use numeric abbreviations like "-0600" instead of
 alphabetic abbreviations like "CST", which are too often ambiguous.
 

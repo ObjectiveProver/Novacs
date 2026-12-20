@@ -34,9 +34,9 @@
   ;; `mule-cmds--test-universal-coding-system-argument')?
   ;; (skip-when noninteractive)
   ;; Check that `partial-completion' works when completing library names.
-  (should (equal "org/org"
+  (should (equal "progmodes/python"
                  (ert-simulate-keys
-                     (kbd "o / o r g TAB RET")
+                     (kbd "p / p y t h TAB RET")
                    (read-library-name))))
   ;; Check that absolute file names also work.
   (should (equal (expand-file-name "nxml/" data-directory)

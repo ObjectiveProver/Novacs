@@ -992,10 +992,6 @@ New theme, the Newcomers Presets theme, designed to make Emacs more
 approachable for new users.  It is basically a set of alternative
 defaults.
 
-@item
-New library to handle iCalendar (RFC 5545) data, with integrations for
-the Calendar and Diary packages.
-
 @end itemize
 
 

@@ -68,10 +68,9 @@ AUTOGENEL = ${loaddefs} ${srcdir}/cus-load.el ${srcdir}/finder-inf.el \
   ${srcdir}/subdirs.el ${srcdir}/eshell/esh-groups.el
 
 # Set load-prefer-newer for the benefit of the non-bootstrappers.
-# Set org--inhibit-version-check to avoid unnecessarily aborting the build.
 BYTE_COMPILE_FLAGS = \
   --eval "(setq load-prefer-newer t byte-compile-warnings 'all)" \
-  --eval "(setq org--inhibit-version-check t)" $(BYTE_COMPILE_EXTRA_FLAGS)
+  $(BYTE_COMPILE_EXTRA_FLAGS)
 # ... but we must prefer .elc files for those in the early bootstrap.
 compile-first: BYTE_COMPILE_FLAGS = $(BYTE_COMPILE_EXTRA_FLAGS)
 
@@ -99,13 +98,10 @@ COMPILE_FIRST += $(lisp)/emacs-lisp/radix-tree.elc
 
 # Files to compile early in compile-main.  Works around bug#25556.
 # Also compile the ja-dic file used to convert the Japanese dictionary
-# to speed things up.  The org files are used to convert org files to
-# texi files.
+# to speed things up.
 MAIN_FIRST = ./emacs-lisp/eieio.el ./emacs-lisp/eieio-base.el \
   ./emacs-lisp/cconv.el \
-  ./international/ja-dic-cnv.el \
-  ./org/ox.el ./org/ox-texinfo.el ./org/org-macro.el ./org/org-element.el \
-  ./org/oc.el ./org/ol.el ./emacs-lisp/cl-lib.el
+  ./international/ja-dic-cnv.el ./emacs-lisp/cl-lib.el
 
 # Prevent any settings in the user environment causing problems.
 unexport EMACSDATA EMACSDOC EMACSLOADPATH EMACSPATH
@@ -129,11 +125,11 @@ SUBDIRS_SUBDIRS = $(filter-out ${srcdir}/leim%,${SUBDIRS})
 # cus-load, finder-inf and autoloads are not explicitly requested by
 # anything, so we add them here to make sure they get built.
 all: compile-main $(lisp)/cus-load.el $(lisp)/finder-inf.el generate-ja-dic \
-	org-manuals autoloads
+	autoloads
 
 PHONY_EXTRAS =
 .PHONY: all custom-deps finder-data autoloads update-subdirs $(PHONY_EXTRAS) \
-	generate-ja-dic org-manuals
+	generate-ja-dic
 
 # custom-deps and finder-data both used to scan _all_ the *.el files.
 # This could lead to problems in parallel builds if automatically
@@ -168,9 +164,6 @@ $(lisp)/finder-inf.el:
 generate-ja-dic: main-first
 	$(AM_V_at)$(MAKE) -C ../leim generate-ja-dic EMACS="$(EMACS)"
 	$(AM_V_at)$(MAKE) compile-targets TARGETS="./leim/ja-dic/ja-dic.elc"
-
-org-manuals: main-first
-	$(AM_V_at)$(MAKE) -C ../doc/misc org.texi modus-themes.texi
 
 ## Comments on loaddefs generation:
 

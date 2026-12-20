@@ -426,23 +426,6 @@ copy text to your preferred mail program.\n"
 	    system-configuration-options "'\n\n")
     (fill-region (line-beginning-position -1) (point))))
 
-(defun report-emacs-bug-check-org ()
-  "Warn the user if the bug report mentions org-mode."
-  (unless report-emacs-bug-no-confirmation
-    (let* ((org-regex "\\(^\\|\\s-\\)[Oo]rg\\(-mode\\)?\\(\\s-\\|$\\)")
-           (count (lambda (r s)
-                    (let ((c 0) (start 0))
-                      (while (string-match r s start)
-                        (setq c (1+ c))
-                        (setq start (match-end 0)))
-                      c)))
-           (m (funcall count org-regex (buffer-string)))
-           (m-orig (funcall count org-regex report-emacs-bug-orig-text)))
-      (when (> m m-orig)
-        (when (yes-or-no-p "Is this bug about org-mode?")
-          (error (substitute-command-keys "\
-Not sending, use \\[org-submit-bug-report] to report an Org-mode bug.")))))))
-
 (defun report-emacs-bug-hook ()
   "Do some checking before sending a bug report."
   (goto-char (point-max))
@@ -513,7 +496,6 @@ and send the mail again%s."
           (goto-char (point-min))
           (re-search-forward "^From: " nil t)
 	  (error "Please edit the From address and try again"))))
-  (report-emacs-bug-check-org)
   ;; Bury the help buffer (if it's shown).
   (when-let* ((help (get-buffer "*Bug Help*")))
     (when (get-buffer-window help)

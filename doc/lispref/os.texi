@@ -1783,7 +1783,7 @@ exist because clocks sprang forward from 02:00 to 03:00 that day.
 To avoid some (though not all) of the problem, you
 can base calculations on the middle of the affected unit, e.g., start
 at the 15th of the month when adding months.  Alternatively, you can use the
-@file{calendar} and @file{time-date} libraries.
+@file{time-date} library.
 @end defun
 
 @node Time Parsing

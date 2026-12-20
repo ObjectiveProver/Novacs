@@ -88,7 +88,6 @@ PS_TARGETS = emacs.ps emacs-xtra.ps
 EMACS_XTRA= \
 	${srcdir}/emacs-xtra.texi \
 	$(srcdir)/arevert-xtra.texi \
-	$(srcdir)/cal-xtra.texi \
 	$(srcdir)/dired-xtra.texi \
 	${srcdir}/docstyle.texi \
 	$(srcdir)/vc-xtra.texi \
@@ -126,7 +125,6 @@ EMACSSOURCES= \
 	${srcdir}/abbrevs.texi \
 	${srcdir}/sending.texi \
 	${srcdir}/dired.texi \
-	${srcdir}/calendar.texi \
 	${srcdir}/misc.texi \
 	${srcdir}/custom.texi \
 	${srcdir}/trouble.texi \

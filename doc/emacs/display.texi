@@ -2353,7 +2353,7 @@ numbers are not absolute.
 @vindex display-line-numbers-grow-only
 @vindex display-line-numbers-width
 In selective display mode (@pxref{Selective Display}), and other modes
-that hide many lines from display (such as Outline and Org modes), you
+that hide many lines from display (such as Outline mode), you
 may wish to customize the variables
 @code{display-line-numbers-width-start} and
 @code{display-line-numbers-grow-only}, or set

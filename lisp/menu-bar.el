@@ -1740,13 +1740,6 @@ mail status in mode line"))
     (define-key menu [separator-encryption-decryption]
       menu-bar-separator)
 
-    (define-key menu [calendar]
-      '(menu-item "Calendar" calendar
-                  :help "Invoke the Emacs built-in calendar"))
-
-    (define-key menu [separator-net]
-      menu-bar-separator)
-
     (define-key menu [browse-web]
       '(menu-item "Browse the Web..." browse-web))
     (define-key menu [directory-search]

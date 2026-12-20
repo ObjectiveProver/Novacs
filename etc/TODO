@@ -91,10 +91,6 @@ Need to sync up the Emacs and external versions.
 See <https://lists.gnu.org/r/emacs-devel/2014-07/msg00008.html>
 <https://debbugs.gnu.org/39992>
 
-*** Move Org mode to elpa.gnu.org
-See <https://lists.gnu.org/r/emacs-devel/2014-08/msg00300.html>
-<https://lists.gnu.org/r/emacs-devel/2014-11/msg00257.html>
-
 * Simple tasks
 These don't require much Emacs knowledge and are suitable for anyone
 from beginners to experts.
@@ -227,7 +223,6 @@ https://lists.gnu.org/r/emacs-devel/2007-04/msg00782.html
 Change them to use report-emacs-bug.
 
 *** Related functions (do all of them need changing?):
-**** org-submit-bug-report
 **** lm-report-bug
 **** tramp-bug
 **** c-submit-bug-report
@@ -933,12 +928,11 @@ preferring the utf-8 coding system.
 ** Enhance locale handling
 Handle language, territory and charset orthogonally, and de-emphasize
 language environments.  Use the locale to set up more things, such as
-fontsets, the default Ispell dictionary, diary format, calendar
-holidays and display, quoting characters and phrase boundaries,
-sentence endings, collation for sorting (at least for unicodes), HTTP
-Accept-language, patterns for directory listings and compilation
-messages, yes-or-no replies, common menu items when the toolkit
-supports it ...  'locale-info' needs extending for LC_COLLATE &c.  [fx
+fontsets, the default Ispell dictionary, quoting characters and phrase
+boundaries, sentence endings, collation for sorting (at least for
+unicodes), HTTP Accept-language, patterns for directory listings and
+compilation messages, yes-or-no replies, common menu items when the
+toolkit supports it ...  'locale-info' needs extending for LC_COLLATE &c.  [fx
 started on this.]
 
 ** Enhance word boundary detection
@@ -958,13 +952,6 @@ I.e. a toggle like C-\ but which can also be used as a modifier.
 Change the face of previously visited links (like Info, but also with
 regard to namespace), and give the value of lisp expressions, e.g
 auto-mode-alist, the right face.
-
-** Possibly make 'list-holidays' eval items in the calendar-holidays variable
-See thread <https://lists.gnu.org/r/emacs-devel/2006-02/msg01034.html>.
-[rgm@gnu.org will look at this after 22.1]
-
-** Possibly make cal-dst use the system timezone database directly
-See thread <https://lists.gnu.org/r/emacs-pretest-bug/2006-11/msg00060.html>.
 
 ** Possibly add a "close" button to the modeline
 The idea is to add an "X" of some kind, that when clicked deletes the
@@ -1775,7 +1762,7 @@ coding systems for HTML/XML files automatically."
 *** Provide a wdired-like mode for editing RefTeX TOC buffers
 As a first step, renaming of sections could be supported.  Ultimately,
 it would be great if it also supported moving sections, e.g., by
-killing and yanking or providing org-mode like "move section
+killing and yanking or providing Outline-mode like "move section
 upwards/downwards" commands.  However, that's not so easy in the
 presence of multi-file documents.
 

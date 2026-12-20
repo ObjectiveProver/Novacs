@@ -149,30 +149,6 @@
 ;; Farīd ud-Dīn ʿAṭṭār wrote: "Be occupied as little as possible with
 ;; things of the outer world but much with things of the inner world;
 ;; then right action will overcome inaction."
-;;
-;; * Diary integration
-;;
-;; To use, add the following to your .emacs:
-;;
-;;   ;; This should be before other entries that may return t
-;;   (add-to-list 'remember-handler-functions 'remember-diary-extract-entries)
-;;
-;; This module recognizes entries of the form (defined by
-;; `remember-diary-regexp')
-;;
-;;   DIARY: ....
-;;
-;; and puts them in your ~/.diary (or remember-diary-file) together
-;; with an annotation.  Dates in the form YYYY.MM.DD are converted to
-;; YYYY-MM-DD so that diary can understand them.
-;;
-;; For example:
-;;
-;;   DIARY: 2003.08.12 Sacha's birthday
-;;
-;; is stored as
-;;
-;;   2003.08.12 Sacha's birthday
 
 ;;; Code:
 
@@ -216,7 +192,6 @@ recorded somewhere by that function."
   :options '(remember-store-in-mailbox
              remember-append-to-file
              remember-store-in-files
-             remember-diary-extract-entries
              remember-append-in-data-directory))
 
 (defcustom remember-all-handler-functions nil
@@ -522,67 +497,6 @@ Most useful for remembering things from other applications."
   (when (equal remember-buffer (buffer-name))
     (kill-buffer (current-buffer))
     (jump-to-register remember-register)))
-
-;;; Diary integration
-
-(defcustom remember-diary-file nil
-  "File for extracted diary entries.
-If this is nil, then `diary-file' will be used instead."
-  :type '(choice (const :tag "diary-file" nil) file))
-
-(defvar calendar-date-style)            ; calendar.el
-
-(defun remember-diary-convert-entry (entry)
-  "Translate MSG to an entry readable by diary."
-  (save-match-data
-    (when remember-annotation
-        (setq entry (concat entry " " remember-annotation)))
-    (if (string-match "\\([0-9]+\\)\\.\\([0-9]+\\)\\.\\([0-9]+\\)" entry)
-        (progn
-          ;; For calendar-date-style.  This costs us nothing because
-          ;; the call to diary-make-entry below loads diary-lib
-          ;; which requires calendar.
-          (require 'calendar)
-          (replace-match
-           (cond ((eq calendar-date-style 'european)
-                  (concat (match-string 3 entry) "/"
-                          (match-string 2 entry) "/"
-                          (match-string 1 entry)))
-                 ((eq calendar-date-style 'iso)
-                  (concat (match-string 1 entry) "-"
-                            (match-string 2 entry) "-"
-                            (match-string 3 entry)))
-                 (t (concat (match-string 2 entry) "/"
-                            (match-string 3 entry) "/"
-                            (match-string 1 entry))))
-           t t entry))
-      entry)))
-
-(autoload 'diary-make-entry "diary-lib")
-
-(defcustom remember-diary-regexp "^DIARY:\\s-*\\(.+\\)"
-  "Regexp to extract diary entries."
-  :type 'regexp
-  :version "28.1")
-
-(defvar diary-file)
-
-;;;###autoload
-(defun remember-diary-extract-entries ()
-  "Extract diary entries from the region based on `remember-diary-regexp'."
-  (save-excursion
-    (goto-char (point-min))
-    (let (list)
-      (while (re-search-forward remember-diary-regexp nil t)
-        (push (remember-diary-convert-entry (match-string 1)) list))
-      (when list
-        (diary-make-entry (mapconcat #'identity list "\n")
-                          nil remember-diary-file)
-        (when remember-save-after-remembering
-          (with-current-buffer (find-buffer-visiting (or remember-diary-file
-                                                         diary-file))
-            (save-buffer))))
-      nil))) ;; Continue processing
 
 ;;; Internal Functions:
 

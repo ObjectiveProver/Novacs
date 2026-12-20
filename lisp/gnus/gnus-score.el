@@ -780,7 +780,18 @@ current score file."
       (with-current-buffer gnus-summary-buffer
 	(gnus-score-load-file current-score-file)))))
 
-(autoload 'appt-select-lowest-window "appt")
+(defun gnus-score--select-lowest-window ()
+  "Select the lowest window on the frame."
+  (let ((lowest-window (selected-window))
+        (bottom-edge (nth 3 (window-edges)))
+        next-bottom-edge)
+    (walk-windows (lambda (w)
+                    (when (< bottom-edge (setq next-bottom-edge
+                                               (nth 3 (window-edges w))))
+                      (setq bottom-edge next-bottom-edge
+                            lowest-window w)))
+                  'nomini)
+    (select-window lowest-window)))
 
 (defun gnus-score-insert-help (string alist idx)
   (setq gnus-score-help-winconf (current-window-configuration))
@@ -813,7 +824,7 @@ current score file."
         (incf i)))
     (goto-char (point-min))
     ;; display ourselves in a small window at the bottom
-    (appt-select-lowest-window)
+    (gnus-score--select-lowest-window)
     (if (< (/ (window-height) 2) window-min-height)
 	(switch-to-buffer "*Score Help*")
       (split-window)

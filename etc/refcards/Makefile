@@ -25,7 +25,6 @@ PDF_ENGLISH = \
 	dired-ref.pdf \
 	gnus-booklet.pdf \
 	gnus-refcard.pdf \
-	orgcard.pdf \
 	refcard.pdf \
 	survival.pdf
 
@@ -127,9 +126,7 @@ make_cs=if pdfcsplain --version > /dev/null 2> /dev/null; then \
 ## de-refcard, fr-refcard, pt-br-refcard) have settings for letter or
 ## a4 paper.  The Following are the default paper sizes (letter for English,
 ## A4 for translations).
-## FIXME orgcard.ps does not fit on letter (see orgcard.tex).
-
-## A4, landscape: de-refcard, fr-refcard, pt-br-refcard orgcard
+## A4, landscape: de-refcard, fr-refcard, pt-br-refcard
 ## A4, portrait: cs-*, fr-dired-ref, sk-*, pl-refcard, ru-refcard
 ## Letter, landscape: refcard
 ## Letter, portrait (suffix rule): dired-ref, gnus-*, survival, vip*
@@ -213,14 +210,6 @@ gnus-refcard.pdf: $(gnus_refcard_deps)
 	pdflatex gnus-refcard.tex
 gnus-refcard.dvi: $(gnus_refcard_deps)
 	latex gnus-refcard.tex
-
-orgcard_deps = orgcard.tex emacsver.tex pdflayout.sty
-orgcard.pdf: $(orgcard_deps)
-	$(ENVADD) pdftex orgcard.tex
-orgcard.dvi: $(orgcard_deps)
-	$(ENVADD) tex orgcard.tex
-orgcard.ps: orgcard.dvi
-	dvips -t a4 -t landscape -o $@ orgcard.dvi
 
 pl_refcard_deps = pl-refcard.tex emacsver.tex pdflayout.sty
 ## Some versions of pdfmex seem to create dvi by default, hence output-format.

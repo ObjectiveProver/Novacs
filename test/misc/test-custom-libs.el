@@ -34,7 +34,6 @@
 
 ;; FIXME: Currently fails for:
 ;;        - lisp/term/ns-win.el
-;;        - lisp/org/org-num.el
 (ert-deftest test-custom-libs ()
   :tags '(:expensive-test)
   :expected-result :failed ; FIXME: See above.

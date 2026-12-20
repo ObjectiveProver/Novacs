@@ -260,7 +260,6 @@ before the external MIME handler is invoked."
      ,(lambda (_handle)
        (or (featurep 'vcard)
 	   (locate-library "vcard"))))
-    ("text/calendar" gnus-icalendar-mm-inline identity)
     ("message/delivery-status" mm-inline-text identity)
     ("message/rfc822" mm-inline-message identity)
     ("message/partial" mm-inline-partial identity)

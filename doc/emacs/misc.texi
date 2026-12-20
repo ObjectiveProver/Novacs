@@ -2374,10 +2374,7 @@ buffer or part of one.  You can invoke the printing commands directly,
 as detailed below, or using the @samp{File} menu on the menu bar.
 
   Aside from the commands described in this section, you can also
-print hardcopies from Dired (@pxref{Operating on Files}) and the diary
-(@pxref{Displaying the Diary}).  Furthermore, Org mode allows you to
-print Org files to a variety of formats, such as PDF (@pxref{Org
-Mode}).
+print hardcopies from Dired (@pxref{Operating on Files}).
 
 @table @kbd
 @item M-x print-buffer

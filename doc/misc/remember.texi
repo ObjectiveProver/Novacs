@@ -71,9 +71,7 @@ Backends
 
 * Text File::                   Saving to a text file.
 * Separate Text Files::         Saving to separate text files.
-* Diary::                       Saving to a Diary file.
 * Mailbox::                     Saving to a mailbox.
-* Org::                         Saving to an Org Mode file.
 
 @end detailmenu
 @end menu
@@ -335,9 +333,7 @@ You can save remembered notes to a variety of backends.
 @menu
 * Text File::                   Saving to a text file.
 * Separate Text Files::         Saving to separate text files.
-* Diary::                       Saving to a Diary file.
 * Mailbox::                     Saving to a mailbox.
-* Org::                         Saving to an Org Mode file.
 @end menu
 
 @node Text File
@@ -384,23 +380,6 @@ of saving, using this format string.
 @end defopt
 
 
-@node Diary
-@section Saving to a Diary file
-@cindex diary, integration
-
-@subheading Insinuation
-
-@lisp
-(add-to-list 'remember-handler-functions 'remember-diary-extract-entries)
-@end lisp
-
-@subheading Options
-
-@defopt remember-diary-file
-File for extracted diary entries.
-If this is @code{nil}, then @code{diary-file} will be used instead.
-@end defopt
-
 @node Mailbox
 @section Saving to a Mailbox
 @cindex mailbox, saving to
@@ -420,13 +399,6 @@ The file in which to store remember data as mail.
 @defopt remember-default-priority
 The default priority for remembered mail messages.
 @end defopt
-
-@node Org
-@section Saving to an Org Mode file
-@cindex org mode, integration
-
-For instructions on how to integrate Remember with Org Mode,
-consult @ref{Capture, , , org}.
 
 @node GNU Free Documentation License
 @appendix GNU Free Documentation License

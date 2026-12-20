@@ -185,7 +185,6 @@ Advanced Features
 * Maintaining::         Features for maintaining large programs.
 * Abbrevs::             Defining text abbreviations to reduce typing.
 * Dired::               Directory and file manager.
-* Calendar/Diary::      Calendar and diary facilities.
 * Sending Mail::        Sending mail in Emacs.
 * Gnus::                A flexible mail and news reader.
 * Host Security::       Security issues on a single computer.
@@ -606,7 +605,6 @@ Commands for Human Languages
 * Case::                Changing the case of text.
 * Text Mode::           The major modes for editing text files.
 * Outline Mode::        Editing outlines.
-* Org Mode::            The Emacs organizer.
 * TeX Mode::            Editing TeX and LaTeX files.
 * HTML Mode::           Editing HTML and SGML files.
 * Enriched Text::       Editing text enriched with fonts, colors, etc.
@@ -626,11 +624,6 @@ Outline Mode
 * Outline Visibility::  Commands to control what is visible.
 * Outline Views::       Outlines and multiple views.
 * Foldout::             Folding means zooming in on outlines.
-
-Org Mode
-
-* Org Organizer::       Managing TODO lists and agendas.
-* Org Authoring::       Exporting Org buffers to various formats.
 
 @TeX{} Mode
 
@@ -895,70 +888,6 @@ Dired, the Directory Editor
 * Wdired::                   Operating on files by editing the Dired buffer.
 * Image-Dired::              Viewing image thumbnails in Dired.
 * Misc Dired Features::      Various other features.
-
-The Calendar and the Diary
-
-* Calendar Motion::     Moving through the calendar; selecting a date.
-* Scroll Calendar::     Bringing earlier or later months onto the screen.
-* Counting Days::       How many days are there between two dates?
-* General Calendar::    Exiting or recomputing the calendar.
-* Writing Calendar Files:: Writing calendars to files of various formats.
-* Holidays::            Displaying dates of holidays.
-* Sunrise/Sunset::      Displaying local times of sunrise and sunset.
-* Lunar Phases::        Displaying phases of the moon.
-* Other Calendars::     Converting dates to other calendar systems.
-* Diary::               Displaying events from your diary.
-* Daylight Saving::     How to specify when daylight saving time is active.
-* Time Intervals::      Keeping track of time intervals.
-@ifnottex
-* Advanced Calendar/Diary Usage:: Advanced Calendar/Diary customization.
-@end ifnottex
-
-Movement in the Calendar
-
-* Calendar Unit Motion::      Moving by days, weeks, months, and years.
-* Move to Beginning or End::  Moving to start/end of weeks, months, and years.
-* Specified Dates::           Moving to the current date or another
-                                specific date.
-
-Conversion To and From Other Calendars
-
-* Calendar Systems::       The calendars Emacs understands
-                             (aside from Gregorian).
-* To Other Calendar::      Converting the selected date to various calendars.
-* From Other Calendar::    Moving to a date specified in another calendar.
-
-The Diary
-
-* Format of Diary File::   Entering events in your diary.
-* Displaying the Diary::   Viewing diary entries and associated calendar dates.
-* Date Formats::           Various ways you can specify dates.
-* Adding to Diary::        Commands to create diary entries.
-* Special Diary Entries::  Anniversaries, blocks of dates, cyclic entries, etc.
-* Appointments::           Reminders when it's time to do something.
-* Diary Conversion::       Converting diary events to/from other formats.
-
-Diary Conversion
-
-* Diary iCalendar Import::      Importing iCalendar data to the Diary.
-* Diary iCalendar Display::     Displaying iCalendar data without importing.
-* Diary iCalendar Export::      Exporting Diary entries to iCalendar.
-* Diary Outlook Import::        Importing Outlook appointments to the Diary.
-
-@ifnottex
-More advanced features of the Calendar and Diary
-
-* Calendar Customizing::   Calendar layout and hooks.
-* Holiday Customizing::    Defining your own holidays.
-* Mayan Calendar::         Moving to a date specified in a Mayan calendar.
-* Date Display Format::    Changing the format.
-* Time Display Format::    Changing the format.
-* Diary Customizing::      Defaults you can set.
-* Non-Gregorian Diary::    Diary entries based on other calendars.
-* Diary Display::          A choice of ways to display the diary.
-* Fancy Diary Display::    Sorting diary entries, using included diary files.
-* Sexp Diary Entries::     More flexible diary entries.
-@end ifnottex
 
 Sending Mail
 
@@ -1452,8 +1381,6 @@ Lisp programming.
 @include abbrevs.texi
 @c Includes dired-xtra.
 @include dired.texi
-@c Includes cal-xtra.
-@include calendar.texi
 @include sending.texi
 @include misc.texi
 @include custom.texi

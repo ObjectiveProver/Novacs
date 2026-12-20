@@ -84,13 +84,6 @@ INFO_INSTALL = $(INFO_COMMON)
 ## because the info files are pre-built in release tarfiles.
 INFO_TARGETS = $(INFO_COMMON)
 
-## Some manuals have their source in .org format.
-## This is discouraged because the .texi files it generates
-## are not as well formatted as handwritten ones.
-ORG_SETUP = $(wildcard ${srcdir}/$(lang_subdir)*-setup.org)
-ORG_SRC = $(filter-out ${ORG_SETUP},$(wildcard ${srcdir}/$(lang_subdir)*.org))
-TEXI_FROM_ORG = ${ORG_SRC:.org=.texi}
-
 # There are some naming differences between the info targets and the other
 # targets, so let's resolve them here.
 TARGETS = $(INFO_INSTALL:ccmode=cc-mode)
@@ -99,9 +92,7 @@ TARGETS = $(INFO_INSTALL:ccmode=cc-mode)
 # directories, but some people argued that there should not be
 # different files with same name in the repo.
 texi_sources = $(addsuffix $(lang_suffix).texi,${TARGETS})
-texi_notgen = $(filter-out $(notdir ${TEXI_FROM_ORG}),${texi_sources})
-texi_and_org = $(notdir ${ORG_SRC}) ${texi_notgen}
-SOURCES = $(sort ${texi_and_org})
+SOURCES = $(sort ${texi_sources})
 
 DVI_TARGETS  = $(TARGETS:=$(lang_suffix).dvi)
 HTML_TARGETS = $(TARGETS:=$(lang_suffix).html)
@@ -232,39 +223,6 @@ gnus.pdf: $(gnus_deps)
 ${buildinfodir}/tramp.info tramp.html: ${srcdir}/trampver.texi
 
 
-abs_top_builddir = @abs_top_builddir@
-
-# Prevent any settings in the user environment causing problems.
-unexport EMACSDATA EMACSDOC EMACSLOADPATH EMACSPATH
-
-EMACS = ${abs_top_builddir}/src/emacs
-emacs = "${EMACS}" -batch --no-site-file --no-site-lisp --eval '(setq load-prefer-newer t)'
-
-# Generated .texi files go in srcdir so they can be included in the
-# release tarfile along with the others.
-# Work in srcdir (and use abs_top_builddir) so that +setupfile and
-# things like org-setup's "version" macro work.  Sigh.
-define org_template
- $(1:.org=.texi): $(1) ${top_srcdir}/lisp/org/ox-texinfo.el
-	$${AM_V_GEN}cd "$${srcdir}" && $${emacs} \
-	  --eval '(add-to-list (quote load-path) "$(abspath ${top_srcdir}/lisp/org)")' \
-	  --eval '(setq org--inhibit-version-check t)' \
-	  -l ox-texinfo \
-	  --eval '(setq gc-cons-threshold 50000000)' \
-	  --eval '(setq org-confirm-babel-evaluate nil)' \
-	  --eval '(setq org-id-track-globally nil)' \
-	  -f org-texinfo-export-to-texinfo-batch $$(notdir $$<) $$(notdir $$@)
-endef
-
-$(foreach orgfile,${ORG_SRC},$(eval $(call org_template,$(orgfile))))
-
-## foo.org depends on foo-setup.org, if the latter exists.
-define org_setup_template
-  $(1:-setup.org=.texi): $(1)
-endef
-
-$(foreach orgfile,${ORG_SETUP},$(eval $(call org_setup_template,$(orgfile))))
-
 
 .PHONY: mostlyclean clean distclean bootstrap-clean maintainer-clean
 
@@ -290,12 +248,7 @@ infoclean:
 	    $(buildinfodir)/$${file}-[1-9][0-9]; \
 	done
 
-.PHONY: orgclean
-
-orgclean:
-	rm -f ${TEXI_FROM_ORG}
-
-bootstrap-clean maintainer-clean: distclean infoclean orgclean
+bootstrap-clean maintainer-clean: distclean infoclean
 	rm -f TAGS
 
 .PHONY: install-dvi install-html install-pdf install-ps install-doc

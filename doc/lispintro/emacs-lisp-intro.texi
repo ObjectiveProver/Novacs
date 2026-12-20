@@ -17493,14 +17493,6 @@ file that set values:
 (set-face-foreground 'secondary-selection "skyblue")
 (set-face-background 'secondary-selection "darkblue")
 @end group
-
-@group
-;; Set calendar highlighting colors
-(with-eval-after-load 'calendar
-  (set-face-foreground 'diary   "skyblue")
-  (set-face-background 'holiday "slate blue")
-  (set-face-foreground 'holiday "white"))
-@end group
 @end smallexample
 
 The various shades of blue soothe my eye and prevent me from seeing

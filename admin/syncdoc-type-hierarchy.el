@@ -35,7 +35,6 @@
 ;;; Code:
 
 (require 'cl-lib)
-(require 'org)
 
 (defconst syncdoc-file (or (macroexp-file-name) buffer-file-name))
 
@@ -84,6 +83,28 @@
   (goto-char (point-max))
   (insert "}\n"))
 
+(defun syncdoc--align-table ()
+  "Align the two-column table in the current buffer.
+Each line is either a separator starting with \"|-\" or a row of
+cells delimited by \"|\"."
+  (let* ((rows (mapcar (lambda (line)
+                         (unless (string-prefix-p "|-" line)
+                           (let ((cells (split-string line "|")))
+                             (list (string-trim (or (nth 1 cells) ""))
+                                   (string-trim (or (nth 2 cells) ""))))))
+                       (split-string (buffer-string) "\n" t)))
+         (w1 (apply #'max (mapcar (lambda (r) (length (car r))) rows)))
+         (w2 (apply #'max (mapcar (lambda (r) (length (cadr r))) rows))))
+    (erase-buffer)
+    (dolist (row rows)
+      (insert (if row
+                  (format "| %s | %s |\n"
+                          (string-pad (car row) w1)
+                          (string-pad (cadr row) w2))
+                (format "|%s+%s|\n"
+                        (make-string (+ w1 2) ?-)
+                        (make-string (+ w2 2) ?-)))))))
+
 (defun syncdoc-make-type-table (file)
   (with-temp-file file
     (insert "|Type| Derived Types|\n|-\n")
@@ -109,9 +130,7 @@
                            do (insert (symbol-name child) " ")
                            do (incf x (1+ child-len)) )
                do (insert "\n")))
-    (require 'org-table)
-    (declare-function org-table-align "org")
-    (org-table-align)))
+    (syncdoc--align-table)))
 
 (defun syncdoc-update-type-hierarchy0 ()
   "Update the type hierarchy representation used by the elisp manual."

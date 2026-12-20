@@ -1138,7 +1138,6 @@ See Bug#21722."
 
 ;;; Tests for `kill-whole-line'
 
-(declare-function org-fold-hide-sublevels "org-fold" (levels))
 (ert-deftest kill-whole-line-invisible ()
   (cl-flet ((test (kill-whole-line-arg &rest expected-lines)
               (ert-info ((format "%s" kill-whole-line-arg) :prefix "Subtest: ")
@@ -1152,8 +1151,8 @@ See Bug#21722."
                       "* 2" "hidden"
                       "")
                     "\n"))
-                  (org-mode)
-                  (org-fold-hide-sublevels 1)
+                  (outline-mode)
+                  (outline-hide-sublevels 1)
                   (kill-whole-line kill-whole-line-arg)
                   (should
                    (equal (string-join expected-lines "\n")

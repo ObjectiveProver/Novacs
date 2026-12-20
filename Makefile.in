@@ -956,11 +956,6 @@ info: $(INFOS) info-dir
 pdf: $(PDFS)
 ps: $(PSS)
 
-# This dependency is due to those doc/misc/ manuals that use .org sources.
-# Depending on src is sufficient, but ends up being slow, since the
-# uncompiled lisp/org/*.el files are used to build the .texi files
-# (which can be slow even with the elc files).
-misc-info-common: lisp
 # Using src rather than lisp because one is less likely to get unnecessary
 # rebuilds of stuff that is not strictly necessary for generating manuals.
 misc-dvi-common misc-html-common misc-pdf-common misc-ps-common: src
@@ -974,14 +969,9 @@ endef
 
 $(foreach lang,$(DOCLANGS),$(eval $(call set_texi_misc,$(lang))))
 
-## For the default language, depend on the actual sources reported by
-## doc/misc (echo-sources): .org files for the org-based manuals and
-## .texi files for the rest.  Deriving foo.texi names from INFO_COMMON
-## would break in a fresh checkout, because the .texi files of the
-## org-based manuals (e.g. modus-themes.texi) are generated and there
-## is no rule to build them at this level.  make-info-dir extracts dir
-## entries from both formats.  The first three are not gated by
-## DOCLANGS, because MANDATORY_DOC_DIRS always builds them.
+## For the default language, depend on the actual .texi sources
+## reported by doc/misc (echo-sources).  The first three are not gated
+## by DOCLANGS, because MANDATORY_DOC_DIRS always builds them.
 srcdir_doc_info_dir_inputs := \
   ${srcdir}/doc/emacs/emacs.texi \
   ${srcdir}/doc/lispintro/emacs-lisp-intro.texi \

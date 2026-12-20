@@ -97,6 +97,10 @@ The simplifications made so far:
 - **No grammar downloads.**  Emacs no longer downloads and compiles
   tree-sitter grammars; install them from your system's packages.
 
+- **No Org mode or Calendar.**  Org mode, the Calendar and Diary,
+  appointments, iCalendar, Todo mode and Timeclock are gone.  `.org`
+  files open in Outline mode.
+
 ## Code size
 
 The size of the source tree after each simplification, counted as the
@@ -130,6 +134,7 @@ the change from the forked GNU Emacs sources.
 | Calc removed | 412,816 | 1,412,505 | 305,741 | 620,471 | 2,751,533 | -3.32% | -45.65% |
 | Package manager removed | 412,816 | 1,402,241 | 304,268 | 619,935 | 2,739,260 | -0.45% | -45.89% |
 | Grammar installer removed | 412,816 | 1,401,161 | 304,268 | 619,877 | 2,738,122 | -0.04% | -45.92% |
+| Org and Calendar removed | 412,816 | 1,197,500 | 299,049 | 541,797 | 2,451,162 | -10.48% | -51.58% |
 
 ## Relationship to GNU Emacs
 

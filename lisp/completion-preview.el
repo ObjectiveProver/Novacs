@@ -919,7 +919,6 @@ backward."
                     image-mode
                     minibuffer-mode
                     minibuffer-inactive-mode
-                    org-agenda-mode
                     special-mode
                     wdired-mode)
                t))

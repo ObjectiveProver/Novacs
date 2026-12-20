@@ -1063,7 +1063,6 @@ Return nil if there is nothing appropriate in the buffer near point."
    ("info" "Index")
    ("mairix" "(mairix-el)Variable Index" "(mairix-el)Function Index")
    ("message" "Index")
-   ("org" "Variable Index" "Command and Function Index")
    ("reftex" "Index")
    ("sasl" "Variable Index" "Function Index")
    ("sc" "Variable Index")

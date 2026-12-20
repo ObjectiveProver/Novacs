@@ -352,7 +352,29 @@ This function is called, by name, directly by the C code."
   (and (listp event) (eq (car event) 'timer-event)))
 
 
-(declare-function diary-entry-time "diary-lib" (s))
+(defun timer--time-of-day (s)
+  "Return the time at the beginning of string S as HHMM, or nil.
+For example, return 1325 for \"1:25pm\".  The recognized forms are
+XXXX, X:XX, or XX:XX (military time), and XXam, XXAM, XXpm, XXPM,
+XX:XXam, XX:XXAM, XX:XXpm, or XX:XXPM.  A period (.) can be used
+instead of a colon (:) to separate the hour and minute parts."
+  (let (case-fold-search)
+    (cond ((string-match                ; military time
+            "\\`[ \t\n]*\\([0-9]?[0-9]\\)[:.]?\\([0-9][0-9]\\)\\(\\>\\|[^ap]\\)"
+            s)
+           (+ (* 100 (string-to-number (match-string 1 s)))
+              (string-to-number (match-string 2 s))))
+          ((string-match                ; hour only (XXam or XXpm)
+            "\\`[ \t\n]*\\([0-9]?[0-9]\\)\\([ap]\\)m\\>" s)
+           (+ (* 100 (% (string-to-number (match-string 1 s)) 12))
+              (if (equal ?a (downcase (aref s (match-beginning 2))))
+                  0 1200)))
+          ((string-match        ; hour and minute (XX:XXam or XX:XXpm)
+            "\\`[ \t\n]*\\([0-9]?[0-9]\\)[:.]\\([0-9][0-9]\\)\\([ap]\\)m\\>" s)
+           (+ (* 100 (% (string-to-number (match-string 1 s)) 12))
+              (string-to-number (match-string 2 s))
+              (if (equal ?a (downcase (aref s (match-beginning 3))))
+                  0 1200))))))
 
 (defun run-at-time (time repeat function &rest args)
   "Perform an action at time TIME.
@@ -415,10 +437,9 @@ This function returns a timer object which you can use in
     ;; which admittedly is rather stupid if we have passed that time
     ;; already.  (Though only Emacs hackers hack Emacs at that time.)
     (when (stringp time)
-      (require 'diary-lib)
-      (let ((hhmm (diary-entry-time time))
+      (let ((hhmm (timer--time-of-day time))
 	    (now (decode-time)))
-	(when (>= hhmm 0)
+	(when hhmm
 	  (setq time (encode-time 0 (% hhmm 100) (/ hhmm 100)
                                   (decoded-time-day now)
 			          (decoded-time-month now)

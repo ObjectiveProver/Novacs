@@ -154,10 +154,6 @@ eius. Foo")))
   "Test the `fill-paragraph-semlf' function in `c-mode'."
   (ert-test-erts-file (ert-resource-file "fill-paragraph-semlf-c-mode.erts")))
 
-(ert-deftest fill-test-fill-paragraph-semlf-org-mode ()
-  "Test the `fill-paragraph-semlf' function in `org-mode'."
-  (ert-test-erts-file (ert-resource-file "fill-paragraph-semlf-org-mode.erts")))
-
 (ert-deftest fill-test-fill-paragraph-semlf-markdown-mode ()
   "Test the `fill-paragraph-semlf' function in `markdown-mode'."
   (skip-unless (functionp 'markdown-mode))

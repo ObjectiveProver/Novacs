@@ -470,11 +470,11 @@ comes to auto-save.  A buffer will be saved only if the predicate
 function returns a non-nil value.
 
 For example, you could add this to your Init file to only save
-files that are both in Org mode and in a particular directory:
+files that are both in Text mode and in a particular directory:
 
     (setq auto-save-visited-predicate
-          (lambda () (and (eq major-mode \\='org-mode)
-                          (string-match \"^/home/skangas/org/\"
+          (lambda () (and (eq major-mode \\='text-mode)
+                          (string-match \"^/home/skangas/notes/\"
                                         buffer-file-name))))
 
 If the value of this variable is not a function, it is ignored.
@@ -3118,7 +3118,7 @@ since only a single case-insensitive search through the alist is made."
     ("\\.ins\\'" . tex-mode)		;Installation files for TeX packages.
     ("\\.ltx\\'" . latex-mode)
     ("\\.dtx\\'" . doctex-mode)
-    ("\\.org\\'" . org-mode)
+    ("\\.org\\'" . outline-mode)
     ;; .dir-locals.el is not really Elisp.  Could use the
     ;; `dir-locals-file' constant if it weren't defined below.
     ("\\.dir-locals\\(?:-2\\)?\\.el\\'" . lisp-data-mode)
