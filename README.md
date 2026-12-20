@@ -62,7 +62,7 @@ The simplifications made so far:
   and Lisp code and tests no longer carry branches for them.
 
 - **No MH-E.**  The Emacs interface to the MH mail system has been
-  removed; Gnus can still read MH mail directories.
+  removed.
 
 - **No IRC clients.**  ERC and rcirc have been removed.
 
