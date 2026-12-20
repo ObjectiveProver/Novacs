@@ -644,7 +644,6 @@ Return test-total elapsed time."
 
 (perf-define-constant-test perf-realworld-flycheck
   (interactive)
-  (package-initialize)
   (when (and (require 'flycheck nil t)
              (file-exists-p perf-many-errors-file)
              (or (executable-find "pylint")

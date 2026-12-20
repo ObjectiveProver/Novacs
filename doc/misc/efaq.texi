@@ -3725,9 +3725,9 @@ You can tell Emacs the shell's current directory with the command
 Third party packages.
 
 Any package you install into Emacs can run arbitrary code with the same
-privileges as the Emacs process itself.  Be aware of this when you use
-the package system (for example, @code{M-x list-packages}) with third
-party archives.  Use only third parties that you can trust!
+privileges as the Emacs process itself.  Be aware of this when you
+install packages downloaded from third parties.  Use only third parties
+that you can trust!
 
 @item
 Using an out-of-date Emacs version.
@@ -3981,15 +3981,12 @@ description of what they do and how they should be used.
 @cindex Packages, those that do not come with Emacs
 @cindex Emacs Lisp Archive
 
-The easiest way to add more features to your Emacs is to use the
-command @kbd{M-x list-packages}.  This contacts the
-@uref{https://elpa.gnu.org, GNU ELPA} and
+Emacs does not include a package manager.  The main sources of
+additional packages are the @uref{https://elpa.gnu.org, GNU ELPA} and
 @uref{https://elpa.nongnu.org, NonGNU ELPA} (``Emacs Lisp Package
-Archive'') servers and fetches the list of additional packages that
-they offer.  You can browse the resulting @file{*Packages*} buffer to
-see what is available, and then Emacs can automatically download and
-install the packages that you select.  @xref{Packages,,, emacs, The
-GNU Emacs Manual}.
+Archive'') sites.  Download the packages you want and put their files
+in your User Lisp directory, which Emacs prepares for use at startup.
+@xref{User Lisp Directory,,, emacs, The GNU Emacs Manual}.
 
 GNU ELPA contains GNU packages that are available for use with Emacs,
 but are distributed separately from Emacs itself, for reasons of
@@ -4006,9 +4003,8 @@ released.@footnote{It used to be an official place where people could
 post or announce their extensions to Emacs.  That is still allowed,
 but exceedingly rare these days.}
 
-There are other Emacs Lisp package archives.  To use additional
-archives, you can customize the @code{package-archives} variable.
-Those archives have no affiliation with GNU Emacs, and we do not
+There are other Emacs Lisp package archives.  Those archives have no
+affiliation with GNU Emacs, and we do not
 monitor how they are maintained.  They may pay close attention to
 correctness and safety of the code, or they may give only cursory
 attention.

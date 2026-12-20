@@ -90,6 +90,10 @@ The simplifications made so far:
 
 - **No Calc.**  The Emacs Calculator and its manual have been removed.
 
+- **No package manager.**  `package.el`, `package-vc` and package
+  activation at startup are gone.  Third-party packages go in the User
+  Lisp directory; `C-h p` still browses the built-in packages.
+
 ## Code size
 
 The size of the source tree after each simplification, counted as the
@@ -121,6 +125,7 @@ the change from the forked GNU Emacs sources.
 | CEDET, Speedbar and niche language modes removed | 412,816 | 1,494,424 | 348,273 | 621,372 | 2,876,885 | -5.04% | -43.18% |
 | Niche applications removed | 412,816 | 1,469,195 | 342,815 | 621,155 | 2,845,981 | -1.07% | -43.79% |
 | Calc removed | 412,816 | 1,412,505 | 305,741 | 620,471 | 2,751,533 | -3.32% | -45.65% |
+| Package manager removed | 412,816 | 1,402,241 | 304,268 | 619,935 | 2,739,260 | -0.45% | -45.89% |
 
 ## Relationship to GNU Emacs
 

@@ -872,12 +872,9 @@ $Date: %s $
 </div>")
 
 (defun admin--require-external-package (pkg)
-  (package-initialize)
   (require pkg nil t)
   (unless (featurep pkg)
-    (when (yes-or-no-p (format "Package \"%s\" is missing.  Install now?" pkg))
-      (package-install pkg)
-      (require pkg nil t))))
+    (user-error "Package \"%s\" is missing; put it in `load-path'" pkg)))
 
 (declare-function org-html-export-as-html "ox-html.el")
 (defvar org-html-postamble)

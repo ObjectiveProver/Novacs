@@ -3265,7 +3265,7 @@ The following properties have special meanings for this widget:
      ((facep symbol)
       (describe-face symbol))
      ((featurep symbol)
-      (describe-package symbol))
+      (finder-commentary (symbol-name symbol)))
      ((or (boundp symbol) (get symbol 'variable-documentation))
       (describe-variable symbol))
      (t

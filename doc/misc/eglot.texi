@@ -2039,7 +2039,6 @@ indicate the problems or at least provide a hint.
 
 @menu
 * Performance::
-* Getting the latest version::
 * Reporting bugs::
 @end menu
 
@@ -2070,29 +2069,6 @@ using the @code{eglot-ignored-server-capabilities} and
 Another aspect that may cause performance degradation is the amount of
 JSONRPC information exchanged with Emacs.  Using an LSP program like
 @ref{Using Rassumfrassum,Rassumfrassum} may alleviate such problems.
-
-@node Getting the latest version
-@section Getting the latest version
-@cindex upgrading Eglot
-
-To install the latest Eglot in an Emacs version that does not bundle
-Eglot, use @kbd{M-x package-install}.
-
-Often, a newer Eglot version exists that has fixed a longstanding bug,
-has more LSP features, or just better supports a particular language
-server.  Recent Eglot versions can self-update via the command @kbd{M-x
-eglot-upgrade-eglot}.  This will replace any currently installed version
-with the newest one available from the ELPA archives configured in
-@code{package-archives}.
-
-You can also update Eglot through other methods, such as
-@code{use-package} (@pxref{Installing packages,,, use-package,
-use-package User Manual}), @code{package-install}, @code{list-packages}
-or the newer @code{package-upgrade} (@pxref{Packages,,, emacs, GNU Emacs
-Manual}).  However, do read the docstrings of the command you intend to
-use before you use it, as some of them may not work in exactly the same
-way across Emacs versions, meaning your configuration may be not
-portable.
 
 @node Reporting bugs
 @section Reporting bugs
@@ -2147,27 +2123,18 @@ a public Git repository.
 Include versions of the software used.  The Emacs version can be
 obtained with @kbd{M-x emacs-version}.
 
-We welcome bug reports about all Eglot versions, but it is helpful to
-first check if the problem isn't already fixed in the latest version
-(@pxref{Getting the latest version}).
-
-It's also essential to include the version of ELPA packages that are
-explicitly or implicitly loaded.  The optional but popular Company or
-Markdown packages are distributed as GNU ELPA packages, not to mention
-Eglot itself in some situations.  Prefer reproducing the problem with
-built-in Treesit major modes like @code{go-ts-mode} or
+It's also essential to include the version of third-party packages
+that are explicitly or implicitly loaded, such as the optional but
+popular Company or Markdown packages.  Prefer reproducing the problem
+with built-in Treesit major modes like @code{go-ts-mode} or
 @code{rust-ts-mode} since the non-ts modes for such languages are
-usually provided by ELPA packages, and it's often easy to miss them.
-
-If you can't reproduce your bug without ELPA packages, you may find the
-ones you're using in @code{~/.emacs.d/elpa} (or what is in
-@code{package-user-dir}).  Including a listing of files in that
-directory is a way to tell the maintainers about ELPA package versions.
+usually provided by third-party packages, and it's often easy to miss
+them.
 
 @item
 Include a recipe to replicate the problem with @emph{a clean Emacs run}.
-The invocation @code{emacs -Q -f package-activate-all} starts Emacs with
-no configuration and initializes the ELPA packages.  A very minimal
+The invocation @code{emacs -Q} starts Emacs with no configuration.  A
+very minimal
 @file{.emacs} initialization file (10 lines or less) is also acceptable
 and good means to describe changes to variables.
 

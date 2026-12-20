@@ -243,8 +243,8 @@ need more than one @code{use-package} declaration to make sure the
 package is properly loaded.  For complex configurations, you might
 also need more than one declaration for a package with the same name.
 
-use-package can interface with @samp{package.el} to install packages
-on Emacs start.  @xref{Installing packages}, for details.
+use-package can also ask a third-party package manager to install
+packages on Emacs start.  @xref{Installing packages}, for details.
 
 @menu
 * Loading basics::              How and when packages are loaded.
@@ -371,9 +371,8 @@ You should use @code{:defer} to force deferred loading, in cases when
 use-package isn't creating any autoloads for you.  For example, you
 might know that some other package will already do something to cause
 your package to load at the appropriate time.  This is usually the
-case when you install a package using @code{package-install}, as
-packages installed in this way normally always have their own
-autoloads already set up.
+case for packages in your User Lisp directory, as Emacs sets up their
+autoloads at startup.
 
 @subheading Making @w{@code{:defer t}} the default
 
@@ -460,16 +459,6 @@ docstring of @code{window-system} for valid values.
 @end lisp
 
 @item
-Installed package
-
-The following example loads a package only when the @samp{foo} package
-is installed.
-
-@lisp
-:if (package-installed-p 'foo)
-@end lisp
-
-@item
 Libraries in @code{load-path}
 
 The example below loads a package only when @file{foo.el} is available
@@ -485,7 +474,7 @@ manually):
 
 @cindex conditional loading before @code{:preface} or @code{:ensure}
 If you need to make a use-package form conditional so that the condition
-occurs before even @code{:ensure} (@pxref{Install package}) or
+occurs before even @code{:ensure} (@pxref{Installing packages}) or
 @code{:preface} (@pxref{Preface keyword}), use @code{when}
 around the @code{use-package} form itself.  For example:
 
@@ -640,10 +629,10 @@ simply use @code{:if} and the appropriate Lisp expression.
 @node Manual installation
 @section Manually installed package
 
-When installing packages manually, without Emacs's built-in package
-manager (@file{package.el}), it will obviously not help you set up
-autoloads or add it to your @code{load-path}.  You must do it
-yourself.  However, use-package makes this more convenient.
+When installing packages manually outside your User Lisp directory,
+nothing sets up their autoloads or adds them to your
+@code{load-path}.  You must do it yourself.  However, use-package
+makes this more convenient.
 
 @menu
 * Load path::                   Using a custom @code{load-path}.
@@ -1559,8 +1548,9 @@ file.
 @end lisp
 
 @noindent
-The optional @w{@code{:ensure t}} makes sure the package is installed
-if it isn't already (@pxref{Installing packages}).
+The optional @w{@code{:ensure t}} asks your package manager, if you
+use one, to install the package if it isn't already (@pxref{Installing
+packages}).
 
 The @code{:diminish} keyword takes as its argument either a minor mode
 symbol, a cons of the symbol and its replacement string, or just a
@@ -1594,8 +1584,9 @@ file.
 @end lisp
 
 @noindent
-The optional @w{@code{:ensure t}} makes sure the package is installed
-if it isn't already (@pxref{Installing packages}).
+The optional @w{@code{:ensure t}} asks your package manager, if you
+use one, to install the package if it isn't already (@pxref{Installing
+packages}).
 
 The @code{:delight} keyword takes as its argument a minor mode symbol,
 a replacement string, or quoted mode line data (in which case the
@@ -1653,31 +1644,23 @@ Here is an example of hiding several built-in minor modes:
 @c ----------------------------------------------------------------------------
 @node Installing packages
 @chapter Installing packages automatically
+@cindex installing packages
 
-The standard Emacs package manager is documented in the Emacs manual
-(@pxref{Package Installation,,, emacs, GNU Emacs Manual}).  The
-@code{use-package} macro provides the @code{:ensure} and @code{:pin}
-keywords that interface with that package manager to automatically
-install packages.  The @code{:vc} keyword may be used to control how
-package sources are downloaded; e.g., from remote hosts
-(@pxref{Fetching Package Sources,,, emacs, GNU Emacs Manual}).  This
-is particularly useful if you use your init file on more than one
-system.
-
-@menu
-* Install package::
-* Pinning packages::
-* Other package managers::
-@end menu
-
-@node Install package
-@section Installing package
-@cindex installing packages from archives
+Emacs does not include a package manager.  The packages you configure
+with @code{use-package} must already be available on your
+@code{load-path}, for example because you put them in your User Lisp
+directory (@pxref{User Lisp Directory,,, emacs, GNU Emacs Manual}).
 
 @findex :ensure
-The @code{:ensure} keyword makes use-package ask the Emacs package
-manager to install a package if it is not already present on your
-system.
+@vindex use-package-ensure-function
+If you use a third-party package manager, the @code{:ensure} keyword
+lets use-package ask it to install a package that is not already
+present on your system.  @code{:ensure} calls the function named by
+the user option @code{use-package-ensure-function} with the name of
+the package, the arguments of all the @code{:ensure} keywords, and the
+current state of the declaration.  By default, this function is
+@code{ignore}, so @code{:ensure} does nothing; set it as described in
+the documentation of your package manager.
 
 For example:
 
@@ -1714,126 +1697,8 @@ packages:
 You can override the above setting for a single package by adding
 @w{@code{:ensure nil}} to its declaration.
 
-@findex :vc
-The @code{:vc} keyword can be used to control how packages are
-downloaded and/or installed.  More specifically, it allows one to fetch
-and update packages directly from a version control system.  This is
-especially convenient when wanting to install a package that is not on
-any package archive.
-
-The keyword accepts the same arguments as specified in
-@pxref{Fetching Package Sources,,, emacs, GNU Emacs Manual}, except
-that a name need not explicitly be given: it is inferred from the
-declaration.  The accepted property list is augmented by a @code{:rev}
-keyword, which has the same shape as the @code{REV} argument to
-@code{package-vc-install}.  Notably -- even when not specified --
-@code{:rev} defaults to checking out the last release of the package.
-You can use @code{:rev :newest} to check out the latest commit.  Note
-that currently, you cannot upgrade built-in packages using @code{:vc}.
-
-For example,
-
-@example
-@group
-(use-package bbdb
-  :vc "https://git.savannah.nongnu.org/git/bbdb.git")
-@end group
-@end example
-
-will check out the latest release commit using
-@code{package-vc-install}, while
-
-@example
-@group
-(use-package bbdb
-  :vc (:url "https://git.savannah.nongnu.org/git/bbdb.git"
-       :rev :newest))
-@end group
-@end example
-
-would try to install the latest commit of the package @code{foo} from
-the specified remote.
-
-@vindex use-package-vc-prefer-newest
-Alternatively, the @code{use-package-vc-prefer-newest} user option
-exists to always prefer the latest commit.
-
-@node Pinning packages
-@section Pinning packages using @code{:pin}
-@cindex installing package from specific archive
-@cindex pinning a package to archive
-
-@findex :pin
-use-package can @dfn{pin} a package to a specific archive using the
-@code{:pin} keyword.@footnote{The @code{:pin} keyword has no effect on
-Emacs versions older than 24.4.}  This allows you to mix and match
-packages from different archives.  The primary use-case for this is
-preferring to install packages from @acronym{GNU} @acronym{ELPA} or
-@acronym{NonGNU} @acronym{ELPA} (indicated by @code{gnu} and @code{nongnu},
-respectively), while installing specific packages from third-party
-archives.
-
-For example:
-
-@lisp
-@group
-(use-package company
-  :ensure t
-  :pin gnu)   ; GNU ELPA
-@end group
-@end lisp
-
-@vindex use-package-always-pin
-Unfortunately, the third-party archive @acronym{MELPA} uses a
-versioning scheme based on dates, which means that packages from that
-archive are always preferred.  If you are using that archive, we
-strongly encourage you to customize @code{use-package-always-pin} to
-@code{nongnu}.  This guarantees that you are using a version of that
-package that has been specifically marked for release by its
-developer, and not a development snapshot.
-
-@cindex manual update of packages
-@c FIXME: This needs clarifying.  AFAIK, :ensure does not update packages.
-If you want to manually keep a package updated and ignore upstream
-updates, you can pin it to @samp{manual}.  This will work as long as
-you have not customized a repository to use that name in the
-@code{package-archives} variable.
-
-Example:
-
-@lisp
-@group
-(use-package org
-  :ensure t
-  ;; ignore org-mode from upstream and use a manually installed version
-  :pin manual)
-@end group
-@end lisp
-
-@code{use-package} signals an error if you try to pin a package to an
-archive that is not configured using @code{package-archives} (except
-from the special @samp{manual} archive).
-
-@node Other package managers
-@section Non-standard package managers
-@cindex non-standard package managers
-@cindex package managers, other than @file{package.el}
-@cindex installing using non-standard package managers
-
-By default, use-package assumes that you are using the Emacs built-in
-@file{package.el} package manager.  We expect that most users will
-find that it is capable enough, even for advanced use cases.
-
-@vindex use-package-ensure-function
-However, some users might prefer to use a third-party package manager
-for a specific circumstance or use case.  By setting the user option
-@code{use-package-ensure-function} to the name of a function, you can
-direct @code{:ensure} to use a different package manager for
-installing packages.
-
-For more details, please see the documentation of the package manager
-you are using.  If you run into any bugs, it is often best to report
-them directly to the developers of that package manager.
+If you run into any bugs with installing packages, it is often best
+to report them directly to the developers of your package manager.
 
 @c ----------------------------------------------------------------------------
 @node Byte-compiling

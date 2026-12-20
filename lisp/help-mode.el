@@ -361,11 +361,6 @@ The format is (FUNCTION ARGS...).")
                        (message "Unable to find location in file"))))
   'help-echo "mouse-2, RET: find face's definition")
 
-(define-button-type 'help-package
-  :supertype 'help-xref
-  'help-function 'describe-package
-  'help-echo "mouse-2, RET: Describe package")
-
 (define-button-type 'help-package-def
   :supertype 'help-xref
   'help-function #'dired

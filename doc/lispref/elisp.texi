@@ -233,7 +233,6 @@ To view this manual in other formats, click
 * System Interface::        Getting the user id, system type, environment
                               variables, and other such things.
 
-* Packaging::               Preparing Lisp code for distribution.
 
 Appendices
 
@@ -1646,16 +1645,6 @@ Terminal Input
 * Input Modes::             Options for how input is processed.
 * Recording Input::         Saving histories of recent or all input events.
 
-Preparing Lisp code for distribution
-
-* Packaging Basics::        The basic concepts of Emacs Lisp packages.
-* Simple Packages::         How to package a single .el file.
-* Multi-file Packages::     How to package multiple files.
-* Package Archives::        Maintaining package archives.
-* Archive Web Server::      Interfacing to an archive web server.
-* Forwards-Compatibility::  Supporting older versions of Emacs.
-* Package Information::     Information about built-in packages.
-
 Tips and Conventions
 
 * Coding Conventions::      Conventions for clean and robust programs.
@@ -1755,8 +1744,6 @@ Object Internals
 
 @include display.texi
 @include os.texi
-
-@include package.texi
 
 @c appendices
 

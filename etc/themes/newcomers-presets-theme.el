@@ -165,10 +165,6 @@ You can use \\[copy-theme-options] to do this."
  '(tab-always-indent 'complete)
  '(which-key-mode t)
 
-;;;; Package-related options
- '(package-autosuggest-mode t)
- '(package-menu-use-current-if-no-marks nil)
-
 ;;;; Frame- and window-related options
  '(frame-inhibit-implied-resize t)
  '(help-window-select t)

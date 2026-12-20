@@ -295,6 +295,26 @@ and Org features built on Calc, such as table formulas in Calc syntax
 and 'org-increase-number-at-point', no longer work.  Org table formulas
 written in Emacs Lisp are unaffected.
 
+** The package manager has been removed.
+'package.el', 'package-vc' and the package activation code are gone,
+together with the package menu ('list-packages'), 'describe-package'
+('C-h P'), the GNU ELPA keyring, package autosuggestions and the
+Packages chapters of the Emacs and Emacs Lisp manuals.  Emacs no longer
+activates packages from 'package-user-dir' at startup.  To install
+third-party packages, put them in your User Lisp directory (see
+'user-lisp-directory') or add them to 'load-path' yourself.
+
+'C-h p' ('finder-by-keyword') still lists the built-in packages for
+each keyword, now in its own buffer; selecting a package shows its
+commentary.
+
+In use-package, the ':pin' and ':vc' keywords are gone.  ':ensure' now
+calls 'use-package-ensure-function', which does nothing by default; a
+third-party package manager can set it to install missing packages.
+
+Eglot's 'eglot-upgrade-eglot' command and EasyPG's key server search
+('epa-search-keys', 'epa-ks') have been removed too.
+
 
 * Startup Changes in Emacs 32.1
 

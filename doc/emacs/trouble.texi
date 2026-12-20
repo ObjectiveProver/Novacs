@@ -608,8 +608,8 @@ complex search criteria, use
 
 @cindex debbugs package
 Instead of browsing the bug tracker as a web page, you can browse it
-from Emacs using the @code{debbugs} package, which can be downloaded
-via the Package Menu (@pxref{Packages}).  This package provides the
+from Emacs using the @code{debbugs} package, which is available from
+GNU ELPA (@pxref{User Lisp Directory}).  This package provides the
 command @kbd{M-x debbugs-gnu} to list bugs, and @kbd{M-x
 debbugs-gnu-search} to search for a specific bug.  User tags, applied
 by the Emacs maintainers, are shown by @kbd{M-x debbugs-gnu-usertags}.

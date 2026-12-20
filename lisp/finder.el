@@ -28,7 +28,8 @@
 
 ;;; Code:
 
-(require 'package)
+(eval-when-compile (require 'cl-lib))
+(require 'generate-lisp-file)
 (require 'lisp-mnt)
 (require 'find-func) ;for find-library(-suffixes)
 (require 'finder-inf nil t)
@@ -116,6 +117,12 @@ Each element has the form (KEYWORD . DESCRIPTION).")
   "Hash table mapping keywords to lists of package names.
 Keywords and package names both should be symbols.")
 
+(defvar finder--builtins nil
+  "Alist of built-in Emacs packages and their one-line summaries.
+Each element has the form (PACKAGE . SUMMARY), where PACKAGE is a
+symbol and SUMMARY a string.  This is generated, together with
+`finder-keywords-hash', by `finder-compile-keywords'.")
+
 (defvar generated-finder-keywords-file "finder-inf.el"
   "The function `finder-compile-keywords' writes keywords into this file.")
 
@@ -136,7 +143,7 @@ cus-load\\|finder-inf\\|esh-groups\\|subdirs\\|leim-list\\)\\.el$\\)"
     (nxml . "a new XML mode"))
   "Alist of built-in package descriptions.
 Entries have the form (PACKAGE-SYMBOL . DESCRIPTION).
-When generating `package--builtins', this overrides what the description
+When generating `finder--builtins', this overrides what the description
 would otherwise be.")
 
 (defvar finder--builtins-alist
@@ -160,7 +167,7 @@ would otherwise be.")
   "Alist of built-in package directories.
 Each element should have the form (DIR . PACKAGE), where DIR is a
 directory name and PACKAGE is the name of a package (a symbol).
-When generating `package--builtins', Emacs assumes any file in
+When generating `finder--builtins', Emacs assumes any file in
 DIR is part of the package PACKAGE.")
 
 (defconst finder-buffer "*Finder*"
@@ -168,13 +175,13 @@ DIR is part of the package PACKAGE.")
 
 (defun finder-compile-keywords (&rest dirs)
   "Regenerate list of built-in Emacs packages.
-This recomputes `package--builtins' and `finder-keywords-hash',
+This recomputes `finder--builtins' and `finder-keywords-hash',
 and prints them into the file `generated-finder-keywords-file'.
 
 Optional DIRS is a list of Emacs Lisp directories to compile
 from; the default is `load-path'."
   ;; Allow compressed files also.
-  (setq package--builtins nil)
+  (setq finder--builtins nil)
   (setq finder-keywords-hash (make-hash-table :test 'eq))
   (let* ((el-file-regexp "\\`\\([^=].*\\)\\.el\\(\\.\\(gz\\|Z\\)\\)?\\'")
          (file-count 0)
@@ -187,7 +194,7 @@ from; the default is `load-path'."
          (progress (make-progress-reporter
                     (byte-compile-info "Scanning files for finder")
                     0 (length files)))
-	 base-name summary keywords package version entry desc)
+	 base-name summary keywords package entry)
     (dolist (elem files)
       (let* ((d (car elem))
              (f (cdr elem))
@@ -224,23 +231,16 @@ from; the default is `load-path'."
 			       base-name)
 		  summary  (or (cdr
 			        (assq package finder--builtins-descriptions))
-			       (lm-synopsis))
-		  version  (lm-header "version")))
+			       (lm-synopsis))))
 	  (when summary
-	    (setq version (or (ignore-errors (version-to-list version))
-                              (alist-get package package--builtin-versions)))
-	    (setq entry (assq package package--builtins))
+	    (setq entry (assq package finder--builtins))
 	    (cond ((null entry)
-		   (push (cons package
-                               (package-make-builtin version summary))
-		         package--builtins))
+		   (push (cons package summary) finder--builtins))
 		  ;; The idea here is that eg eshell.el gets to define
 		  ;; the description of the eshell package.
 		  ;; This does not work for eg nxml-mode.el.
 		  ((eq base-name package)
-		   (setq desc (cdr entry))
-		   (aset desc 0 version)
-		   (aset desc 2 summary)))
+		   (setcdr entry summary)))
 	    (dolist (kw keywords)
 	      (puthash kw
 		       (cons package
@@ -248,8 +248,8 @@ from; the default is `load-path'."
 				   (gethash kw finder-keywords-hash)))
 		       finder-keywords-hash))))))
     (progress-reporter-done progress))
-  (setq package--builtins
-	(sort package--builtins
+  (setq finder--builtins
+	(sort finder--builtins
 	      (lambda (a b) (string< (symbol-name (car a))
 				     (symbol-name (car b))))))
 
@@ -260,11 +260,8 @@ from; the default is `load-path'."
     (generate-lisp-file-heading
      generated-finder-keywords-file 'finder-compile-keywords
      :title "keyword-to-package mapping")
-    ;; FIXME: Now that we have package--builtin-versions, package--builtins is
-    ;; only needed to get the list of unversioned packages and to get the
-    ;; summary description of each package.
-    (insert "(setq package--builtins '(\n")
-    (dolist (package package--builtins)
+    (insert "(setq finder--builtins '(\n")
+    (dolist (package finder--builtins)
       (insert "  ")
       (prin1 package (current-buffer))
       (insert "\n"))
@@ -345,21 +342,39 @@ not `finder-known-keywords'."
       (balance-windows)
       (finder-summary))))
 
+(defvar-local finder--package-list nil
+  "Non-nil in a Finder buffer that lists the packages for a keyword.")
+
 (defun finder-list-matches (key)
+  "Display the built-in packages that have the keyword KEY."
   (let* ((id (intern key))
 	 (packages (gethash id finder-keywords-hash)))
     (unless packages
       (error "No packages matching key `%s'" key))
-    (let ((package-list-unversioned t))
-      (package-show-package-list packages))))
+    (pop-to-buffer (get-buffer-create "*Finder Category*"))
+    (finder-mode)
+    (let ((inhibit-read-only t))
+      (erase-buffer)
+      (insert (format-message
+               "The following packages match the keyword `%s':\n\n" key))
+      (setq finder-headmark (point)
+            finder--package-list t)
+      (dolist (package (sort (copy-sequence packages)
+                             (lambda (a b) (string< a b))))
+	(insert (propertize (symbol-name package)
+			    'font-lock-face 'font-lock-constant-face))
+	(finder-insert-at-column
+         16 (or (cdr (assq package finder--builtins)) "") "\n")
+	(finder-mouse-face-on-line)))
+    (goto-char finder-headmark)
+    (set-buffer-modified-p nil)
+    (shrink-window-if-larger-than-buffer)
+    (finder-summary)))
 
 ;;;###autoload
 (defun finder-commentary (file)
   "Display FILE's commentary section.
 FILE should be in a form suitable for passing to `locate-library'."
-  ;; FIXME: Merge this function into `describe-package', which is
-  ;; strictly better as it has links to URLs and is in a proper help
-  ;; buffer with navigation forward and backward, etc.
   (interactive
    (list
     (completing-read "Library name: "
@@ -375,8 +390,6 @@ FILE should be in a form suitable for passing to `locate-library'."
           buffer-undo-list t)
     (erase-buffer)
     (insert str)
-    (goto-char (point-min))
-    (package--describe-add-library-links)
     (goto-char (point-min))
     (setq buffer-read-only t)
     (set-buffer-modified-p nil)
@@ -397,7 +410,7 @@ FILE should be in a form suitable for passing to `locate-library'."
   "Select item on current line in a Finder buffer."
   (interactive nil finder-mode)
   (let ((key (finder-current-item)))
-      (if (string-match "\\.el$" key)
+      (if (or finder--package-list (string-match "\\.el$" key))
 	  (finder-commentary key)
 	(finder-list-matches key))))
 
@@ -439,7 +452,7 @@ finder directory, \\[finder-exit] quit, \\[finder-summary] help")))
 Quit the window and kill all Finder-related buffers."
   (interactive nil finder-mode)
   (quit-window t)
-  (dolist (buf (list finder-buffer "*Finder-package*"))
+  (dolist (buf (list finder-buffer "*Finder Category*" "*Finder-package*"))
     (and (get-buffer buf) (kill-buffer buf))))
 
 (defun finder-unload-function ()
@@ -448,9 +461,6 @@ Quit the window and kill all Finder-related buffers."
     (unload-feature 'finder-inf t))
   ;; continue standard unloading
   nil)
-
-(define-obsolete-function-alias 'finder-goto-xref
-  #'package--finder-goto-xref "29.1")
 
 
 (provide 'finder)

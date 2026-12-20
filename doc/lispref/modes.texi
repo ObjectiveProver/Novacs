@@ -1186,8 +1186,7 @@ for more information.
 
   Tabulated List mode is intended to be used as a parent mode by a more
 specialized major mode.  Examples include Process Menu mode
-(@pxref{Process Information}) and Package Menu mode (@pxref{Package
-Menu,,, emacs, The GNU Emacs Manual}).
+(@pxref{Process Information}).
 
 @findex tabulated-list-mode
   Such a derived mode should use @code{define-derived-mode} in the usual

@@ -174,8 +174,6 @@
   'eglot-move-to-column-function 'eglot-move-to-linepos-function "1.12")
 (define-obsolete-variable-alias 'eglot-ignored-server-capabilites
   'eglot-ignored-server-capabilities "1.8")
-;;;###autoload
-(define-obsolete-function-alias 'eglot-update #'eglot-upgrade-eglot "29.1")
 
 
 ;;; User tweakable stuff
@@ -2564,16 +2562,6 @@ If it is activated, also signal textDocument/didOpen."
 
 ;;;###autoload
 (defun eglot-manual () "Read Eglot's manual." (interactive) (info "(eglot)"))
-
-;;;###autoload
-(defun eglot-upgrade-eglot (&rest _) "Update Eglot to latest version."
-  (interactive)
-  (with-no-warnings
-    (require 'package)
-    (unless package-archive-contents (package-refresh-contents))
-    (when-let* ((existing (cadr (assoc 'eglot package-alist))))
-      (package-delete existing t))
-    (package-install (cadr (assoc 'eglot package-archive-contents)))))
 
 (easy-menu-define eglot-menu nil "Eglot"
   `("Eglot"

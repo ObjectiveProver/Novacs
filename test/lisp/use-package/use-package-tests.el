@@ -206,20 +206,6 @@
              (config)
              t))))))
 
-(ert-deftest use-package-test/:pin-1 ()
-  (match-expansion
-   (use-package foo :pin foo)
-   `(progn
-      (use-package-pin-package 'foo "foo")
-      (require 'foo nil nil))))
-
-(ert-deftest use-package-test/:pin-2 ()
-  (match-expansion
-   (use-package foo :pin "foo")
-   `(progn
-      (use-package-pin-package 'foo "foo")
-      (require 'foo nil nil))))
-
 (ert-deftest use-package-test-normalize/:ensure ()
   (cl-flet ((norm (&rest args)
                   (apply #'use-package-normalize/:ensure
@@ -235,7 +221,7 @@
     (match-expansion
      (use-package foo :ensure t)
      `(progn
-        (use-package-ensure-elpa 'foo '(t) 'nil)
+        (ignore 'foo '(t) 'nil)
         (require 'foo nil nil)))))
 
 (ert-deftest use-package-test/:ensure-2 ()
@@ -243,7 +229,7 @@
     (match-expansion
      (use-package foo :ensure t)
      `(progn
-        (use-package-ensure-elpa 'foo '(t) 'nil)
+        (ignore 'foo '(t) 'nil)
         (require 'foo nil nil)))))
 
 (ert-deftest use-package-test/:ensure-3 ()
@@ -251,7 +237,7 @@
     (match-expansion
      (use-package foo :ensure nil)
      `(progn
-        (use-package-ensure-elpa 'foo '(nil) 'nil)
+        (ignore 'foo '(nil) 'nil)
         (require 'foo nil nil)))))
 
 (ert-deftest use-package-test/:ensure-4 ()
@@ -259,7 +245,7 @@
     (match-expansion
      (use-package foo :ensure nil)
      `(progn
-        (use-package-ensure-elpa 'foo '(nil) 'nil)
+        (ignore 'foo '(nil) 'nil)
         (require 'foo nil nil)))))
 
 (ert-deftest use-package-test/:ensure-5 ()
@@ -285,7 +271,7 @@
     (match-expansion
      (use-package foo :ensure nil :load-path "foo")
      `(progn
-        (use-package-ensure-elpa 'foo '(nil) 'nil)
+        (ignore 'foo '(nil) 'nil)
         (eval-and-compile
           (add-to-list 'load-path ,(pred stringp)))
         (require 'foo nil nil)))))
@@ -295,7 +281,7 @@
     (match-expansion
      (use-package foo :ensure nil :load-path "foo")
      `(progn
-        (use-package-ensure-elpa 'foo '(nil) 'nil)
+        (ignore 'foo '(nil) 'nil)
         (eval-and-compile
           (add-to-list 'load-path ,(pred stringp)))
         (require 'foo nil nil)))))
@@ -305,7 +291,7 @@
     (match-expansion
      (use-package foo :ensure t :load-path "foo")
      `(progn
-        (use-package-ensure-elpa 'foo '(t) 'nil)
+        (ignore 'foo '(t) 'nil)
         (eval-and-compile
           (add-to-list 'load-path ,(pred stringp)))
         (require 'foo nil nil)))))
@@ -315,7 +301,7 @@
     (match-expansion
      (use-package foo :ensure t :load-path "foo")
      `(progn
-        (use-package-ensure-elpa 'foo '(t) 'nil)
+        (ignore 'foo '(t) 'nil)
         (eval-and-compile
           (add-to-list 'load-path ,(pred stringp)))
         (require 'foo nil nil)))))
@@ -323,10 +309,10 @@
 (ert-deftest use-package-test/:ensure-11 ()
   (let ((tried-to-install
          (catch 'tried-to-install
-          (cl-letf (((symbol-function 'use-package-ensure-installed)
-                     (lambda (name &rest _)
-                      (throw 'tried-to-install name))))
-            (use-package foo11 :ensure t)))))
+           (let ((use-package-ensure-function
+                  (lambda (name &rest _)
+                    (throw 'tried-to-install name))))
+             (eval '(use-package foo11 :ensure t) t)))))
     (should (eq tried-to-install 'foo11))))
 
 (ert-deftest use-package-test/:ensure-12 ()
@@ -334,7 +320,7 @@
     (match-expansion
      (use-package foo :ensure bar)
      `(progn
-        (use-package-ensure-elpa 'foo '(bar) 'nil)
+        (ignore 'foo '(bar) 'nil)
         (require 'foo nil nil)))))
 
 (ert-deftest use-package-test/:ensure-13 ()
@@ -342,37 +328,7 @@
     (match-expansion
      (use-package foo :ensure bar :ensure quux)
      `(progn
-        (use-package-ensure-elpa 'foo '(bar quux) 'nil)
-        (require 'foo nil nil)))))
-
-(ert-deftest use-package-test/:ensure-14 ()
-  (match-expansion
-   (use-package ess-site
-     :ensure ess1
-     :ensure ess2
-     :ensure (ess3 :pin "melpa-unstable")
-     :pin melpa-stable)
-   `(progn
-      (use-package-pin-package 'ess-site "melpa-stable")
-      (use-package-ensure-elpa 'ess-site
-                               '(ess1 ess2
-                                      (ess3 . "melpa-unstable"))
-                               'nil)
-      (require 'ess-site nil nil))))
-
-(ert-deftest use-package-test/:ensure-15 ()
-  (let ((use-package-always-ensure t))
-    (match-expansion
-     (use-package foo
-       :pin "elpa"
-       :ensure bar
-       :ensure (quux :pin "melpa"))
-     `(progn
-        (use-package-pin-package 'foo "elpa")
-        (use-package-ensure-elpa 'foo
-                                 '(bar
-                                   (quux . "melpa"))
-                                 'nil)
+        (ignore 'foo '(bar quux) 'nil)
         (require 'foo nil nil)))))
 
 (ert-deftest use-package-test/:if-1 ()
@@ -662,7 +618,7 @@
      :ensure
      :bind ("C-c r" . browse-at-remote))
    `(progn
-      (use-package-ensure-elpa 'foo '(t) 'nil)
+      (ignore 'foo '(t) 'nil)
       (unless (fboundp 'browse-at-remote)
         (autoload #'browse-at-remote "foo" nil t))
       (bind-keys :package foo ("C-c r" . browse-at-remote)))))
@@ -675,7 +631,7 @@
                  (("C-c r" . foo)
                   ("C-c r" . bar))))
    `(progn
-      (use-package-ensure-elpa 'foo '(t) 'nil)
+      (ignore 'foo '(t) 'nil)
       (unless (fboundp 'foo)
         (autoload #'foo "foo" nil t))
       (unless (fboundp 'bar)
@@ -1788,7 +1744,7 @@
    (use-package hydra
      :ensure)
    `(progn
-      (use-package-ensure-elpa 'hydra '(t) 'nil)
+      (ignore 'hydra '(t) 'nil)
       (require 'hydra nil nil))))
 
 (ert-deftest use-package-test/545 ()
@@ -1799,7 +1755,7 @@
      (load-theme 'spacemacs-dark t)
      )
    `(progn
-      (use-package-ensure-elpa 'spacemacs-theme '(t) 'nil)
+      (ignore 'spacemacs-theme '(t) 'nil)
       (load-theme 'spacemacs-dark t)
       (require 'spacemacs-theme nil nil))
    ))
@@ -1813,7 +1769,7 @@
      (:map company-active-map
            ("C-c M-/" . company-try-hard)))
    `(progn
-      (use-package-ensure-elpa 'company-try-hard
+      (ignore 'company-try-hard
                                '(t)
                                'nil)
       (unless
@@ -1984,79 +1940,6 @@
     (should (eq (cdar binding) 'test-map))
     (should (eq (nth 1 binding) 'ignore))
     (should (eq (nth 2 binding) nil))))
-
-(ert-deftest use-package-test/:vc-1 ()
-  (match-expansion
-   (use-package foo :vc (:url "bar"))
-   '(progn (use-package-vc-install '(foo (:url "bar") :last-release) nil)
-           (require 'foo nil nil))))
-
-(ert-deftest use-package-test/:vc-2 ()
-  (match-expansion
-   (use-package foo
-     :vc (baz . (:url "baz" :vc-backend "Git"
-                 :main-file qux.el :rev "rev-string")))
-   '(progn (use-package-vc-install '(baz
-                                     (:url "baz" :vc-backend Git :main-file "qux.el")
-                                     "rev-string")
-                                   nil)
-           (require 'foo nil nil))))
-
-(ert-deftest use-package-test/:vc-3 ()
-  (match-expansion
-   (use-package foo :vc (bar . "baz"))
-   '(progn (use-package-vc-install '(bar "baz") nil)
-           (require 'foo nil nil))))
-
-(ert-deftest use-package-test/:vc-4 ()
-  (match-expansion
-   (use-package foo :vc (bar . (:url "baz" :rev :newest)))
-   '(progn (use-package-vc-install '(bar (:url "baz") nil) nil)
-           (require 'foo nil nil))))
-
-(ert-deftest use-package-test/:vc-5 ()
-  (let ((load-path? '(pred (apply-partially
-                            #'string=
-                            (expand-file-name "bar" user-emacs-directory)))))
-    (match-expansion
-     (use-package foo :vc other-name :load-path "bar")
-     `(progn (eval-and-compile
-               (add-to-list 'load-path ,load-path?))
-             (use-package-vc-install '(other-name) ,load-path?)
-             (require 'foo nil nil)))))
-
-(ert-deftest use-package-test-handler/:vc-6 ()
-  (use-package-test--with-compiling-p
-   (defvar use-package-ensure-install-during-compile)
-    (let (tried-to-install
-          (use-package-ensure-install-during-compile t))
-      (cl-letf (((symbol-function 'use-package-vc-install)
-                 (lambda (arg &optional local-path)
-                   (setq tried-to-install arg))))
-        (should (equal
-                 (use-package-handler/:vc 'foo nil 'some-pkg '(:init (foo)) nil)
-                 '(foo)))
-        (should (eq tried-to-install 'some-pkg))))))
-
-(ert-deftest use-package-test-normalize/:vc ()
-  (should (equal '(foo (:url "url"))
-                 (use-package-normalize/:vc 'foo :vc '("url"))))
-  (should (equal '(foo (:url "bar") "baz")
-                 (use-package-normalize/:vc 'foo :vc '((:url "bar" :rev "baz")))))
-  (should (equal '(foo)
-                 (use-package-normalize/:vc 'foo :vc '(t))))
-  (should (equal '(foo)
-                 (use-package-normalize/:vc 'foo :vc nil)))
-  (should (equal '(bar)
-                 (use-package-normalize/:vc 'foo :vc '(bar))))
-  (should (equal
-           '(foo (:ignored-files ("a" "b" "c")) :last-release)
-           (use-package-normalize/:vc 'foo :vc '((:ignored-files "a" "b" "c")))))
-  (should (equal
-           (use-package-normalize/:vc 'foo :vc '((:ignored-files "a")))
-           (use-package-normalize/:vc 'foo :vc '((:ignored-files ("a"))))))
-  (should (equal (use-package-normalize/:vc 'foo :vc '((:ignored-files "a" "b" "c")))
-                 (use-package-normalize/:vc 'foo :vc '((:ignored-files ("a" "b" "c")))))))
 
 ;; Local Variables:
 ;; no-byte-compile: t

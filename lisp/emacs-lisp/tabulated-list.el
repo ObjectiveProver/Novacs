@@ -855,7 +855,7 @@ An inheriting mode should usually do the following in their body:
    according to `tabulated-list-format'.
 
 An inheriting mode is usually accompanied by a \"list-FOO\"
-command (e.g. `list-packages', `list-processes').  This command
+command (e.g. `list-processes', `list-timers').  This command
 creates or switches to a buffer and enables the major mode in
 that buffer.  If `tabulated-list-entries' is not a function, the
 command should initialize it to a list of entries for displaying.

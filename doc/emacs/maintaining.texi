@@ -3796,8 +3796,8 @@ they are applicable, e.g., by checking the value of @code{major-mode}.
 @findex debbugs-browse-mode
 If your project's issues are tracked on the server
 @url{https://debbugs.gnu.org}, you can browse and reply to reports
-directly in Emacs using the @code{debbugs} package, which can be
-downloaded via the Package Menu (@pxref{Packages}).  This package adds
+directly in Emacs using the @code{debbugs} package, which is available
+from GNU ELPA (@pxref{User Lisp Directory}).  This package adds
 the minor mode @code{debbugs-browse-mode}, which can be activated on
 top of @code{bug-reference-mode} and @code{bug-reference-prog-mode} as
 follows:

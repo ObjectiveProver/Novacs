@@ -110,7 +110,6 @@ buffer.")
   "o"    #'describe-symbol
   "n"    #'view-emacs-news
   "p"    #'finder-by-keyword
-  "P"    #'describe-package
   "r"    #'info-emacs-manual
   "R"    #'info-display-manual
   "s"    #'describe-syntax
@@ -438,9 +437,7 @@ Do not call this in the scope of `with-help-window'."
       ("Other Help Commands"
        ("view-external-packages"
         "Extending Emacs with external packages")
-       ("finder-by-keyword"
-        "Search for Emacs packages (see also \\[list-packages])")
-       ("describe-package" "Describe a specific Emacs package")
+       ("finder-by-keyword" "Search for built-in Emacs packages")
        ""
        ("help-with-tutorial" "Start the Emacs tutorial")
        ("help-quick-toggle" "Display the quick help buffer.")

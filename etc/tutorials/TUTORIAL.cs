@@ -1112,19 +1112,6 @@ stejnojmenné sekci.
 Emacs obsahuje mnoho dalších užitečných aplikací a funkcí.
 
 
-* INSTALACE BALÍKŮ
-------------------
-
-Komunita okolo Emacsu vytvořila bohatou sadu balíků, které mohohou Emacs
-rozšířit o nové funkce a dovednosti.  Tyto balíky mohou obsahovat
-podporu nových jazyků, vzhledů, nástroje pro práci s externími
-aplikacemi a mnoho, opravdu mnoho, dalšího.
-
-Pakliže se chcete podívat na seznam všech dostupných balíků, použijte
-M-x list-packages.  V tomto seznamu se můžete pohybovat, číst popisy
-jednotlivých balíků a případně je i nainstalovat a odinstalovat.
-
-
 * ZÁVĚR
 -------
 

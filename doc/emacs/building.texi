@@ -1652,11 +1652,10 @@ command or function is invoked.  For example:
 @end group
 @end smalllisp
 
-  Note that installing a package using @code{package-install}
-(@pxref{Package Installation}) takes care of placing the package's
-Lisp files in a directory where Emacs will find it, and also extends
-@code{load-path} as needed, making the above manual customizations
-unnecessary for such packages.
+  Note that putting a package's Lisp files in your User Lisp directory
+(@pxref{User Lisp Directory}) extends @code{load-path} and activates
+the package's autoloads automatically, making the above manual
+customizations unnecessary for such packages.
 
 @node Lisp Eval
 @section Evaluating Emacs Lisp Expressions

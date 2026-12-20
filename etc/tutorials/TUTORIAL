@@ -1107,10 +1107,11 @@ which extend Emacs's capabilities.  These packages include support for
 new languages, additional themes, plugins for integrating with
 external applications, and much, much more.
 
-To see a list of all available packages, type M-x list-packages.  In
-the display this shows, you can install or uninstall packages, as well
-as read packages' descriptions.  For more information about package
-management, consult the manual.
+Emacs does not download packages for you.  To install one, put its
+files in your User Lisp directory, ~/.config/emacs/user-lisp/ or
+~/.emacs.d/user-lisp/, and Emacs will make it available the next time
+it starts.  The manual describes this in the node called "User Lisp
+Directory".
 
 
 * CONCLUSION

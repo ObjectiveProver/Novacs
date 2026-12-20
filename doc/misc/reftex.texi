@@ -3255,9 +3255,8 @@ with the @kbd{g} key.  To get this behavior, use instead
 
 @AUCTeX{} is without doubt the best major mode for editing @TeX{} and @LaTeX{}
 files with Emacs (@pxref{Top,AUCTeX,,auctex, The AUCTeX User Manual}).
-You can get it from its website at @value{AUCTEXSITE}, but since
-it is available from GNU ELPA, you can simply install it from @kbd{M-x
-list-packages}.
+You can get it from its website at @value{AUCTEXSITE}; it is also
+available from GNU ELPA.
 
 @menu
 * AUCTeX-RefTeX Interface::          How both packages work together

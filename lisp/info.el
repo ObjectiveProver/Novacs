@@ -4033,7 +4033,7 @@ Display a menu of the possible matches."
 (declare-function finder-unknown-keywords "finder" ())
 (declare-function lm-commentary "lisp-mnt" (&optional file))
 (defvar finder-keywords-hash)
-(defvar package--builtins)		; finder requires package
+(defvar finder--builtins)
 
 (defun info--prettify-description (desc)
   (if (stringp desc)
@@ -4090,13 +4090,10 @@ Display a menu of the possible matches."
     (insert "Finder Package Info\n")
     (insert "*******************\n\n")
     (insert "* Menu:\n\n")
-    (let (desc)
-      (dolist (package package--builtins)
-	(setq desc (cdr-safe package))
-	(when (vectorp desc)
-	  (insert (format "* %-16s %s.\n"
-			  (concat (symbol-name (car package)) "::")
-			  (info--prettify-description (aref desc 2))))))))
+    (dolist (package finder--builtins)
+      (insert (format "* %-16s %s.\n"
+		      (concat (symbol-name (car package)) "::")
+		      (info--prettify-description (cdr package))))))
    ((string-match "\\`Keyword " nodename)
     (setq nodename (substring nodename (match-end 0)))
     ;; Display packages that match the keyword
@@ -4121,11 +4118,11 @@ Display a menu of the possible matches."
 	    hits (sort hits (lambda (a b) (string< (symbol-name a)
 						   (symbol-name b)))))
       (dolist (package hits)
-	(setq desc (cdr-safe (assq package package--builtins)))
-	(when (vectorp desc)
+	(setq desc (cdr (assq package finder--builtins)))
+	(when desc
 	  (insert (format "* %-16s %s.\n"
 			  (concat (symbol-name package) "::")
-			  (info--prettify-description (aref desc 2))))))))
+			  (info--prettify-description desc)))))))
    (t
     ;; Display commentary section
     (insert (format "\n\^_\nFile: %s,  Node: %s,  Up: Top\n\n"

@@ -1485,10 +1485,6 @@ mail status in mode line"))
     (define-key menu [customize]
       `(menu-item "Customize Emacs" ,menu-bar-custom-menu))
 
-    (define-key menu [package]
-      '(menu-item "Manage Emacs Packages" package-list-packages
-        :help "Install or uninstall additional Emacs packages"))
-
     (define-key menu [save]
       '(menu-item "Save Options" menu-bar-options-save
                   :help "Save options set from the menu above"))
@@ -1856,9 +1852,6 @@ they ran"))
     (define-key menu [describe-current-display-table]
       '(menu-item "Describe Display Table" describe-current-display-table
                   :help "Describe the current display table"))
-    (define-key menu [describe-package]
-      '(menu-item "Describe Package..." describe-package
-                  :help "Display documentation of a Lisp package"))
     (define-key menu [describe-face]
       '(menu-item "Describe Face..." describe-face
                   :help "Display the properties of a face"))

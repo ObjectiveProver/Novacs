@@ -114,15 +114,6 @@ GNU Emacs Manual}).  This is not done if the options @samp{-q},
 was specified, Emacs looks for the init file in that user's home
 directory instead.
 
-@item
-It calls the function @code{package-activate-all} to activate any
-optional Emacs Lisp package that has been installed.  @xref{Packaging
-Basics}.  However, Emacs doesn't activate the packages when
-@code{package-enable-at-startup} is @code{nil} or when it's started
-with one of the options @samp{-q}, @samp{-Q}, or @samp{--batch}.  To
-activate the packages in the latter case, @code{package-activate-all}
-should be called explicitly (e.g., via the @samp{--funcall} option).
-
 @vindex initial-window-system@r{, and startup}
 @findex window-system-initialization
 @item
@@ -410,9 +401,7 @@ difference between the early init file and the regular init file is
 that the early init file is loaded much earlier during the startup
 process, so you can use it to customize some things that are
 initialized before loading the regular init file.  For example, you
-can customize the process of initializing the package system, by
-setting variables such as @code{package-load-list} or
-@code{package-enable-at-startup}.  @xref{Package Installation,,,
+can change @code{user-lisp-directory}.  @xref{User Lisp Directory,,,
 emacs,The GNU Emacs Manual}.
 
 @cindex default init file

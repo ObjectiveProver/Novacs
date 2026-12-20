@@ -1678,7 +1678,7 @@ The AUC@TeX{} package provides more advanced features for editing
 @TeX{} and its related formats, including the ability to preview
 @TeX{} equations within Emacs buffers.  Unlike Bib@TeX{} mode and the
 Ref@TeX{} package, AUC@TeX{} is not distributed with Emacs by default.
-It can be downloaded via the Package Menu (@pxref{Packages}); once
+It is available from GNU ELPA (@pxref{User Lisp Directory}); once
 installed, see
 @ifinfo
 @ref{Top,The AUC@TeX{} Manual,,auctex}.

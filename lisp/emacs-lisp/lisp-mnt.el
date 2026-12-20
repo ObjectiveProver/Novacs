@@ -455,8 +455,6 @@ is wrapped around any parts requiring it."
                  (t dep)))
               deps))))
 
-(declare-function package-read-from-string "package" (str))
-
 (defun lm-package-requires (&optional file)
   "Return dependencies listed in file FILE, or current buffer if FILE is nil.
 The return value is a list of elements of the form (PACKAGE VERSION)

@@ -220,8 +220,6 @@ Juri Linkov
 	lisp/tab-line.el
 
 Philip Kaludercic
-       lisp/emacs-lisp/package.el
-       lisp/emacs-lisp/package-vc.el
        lisp/emacs-lisp/compat.el
        lisp/textmodes/sgml-mode.el
 
@@ -373,9 +371,6 @@ Juri Linkov
 	    lisp/outline.el
 	Repeat mode
 	    lisp/repeat.el
-
-Philip Kaludercic
-	lisp/epa-ks.el
 
 Harald Jörg
 	lisp/progmodes/cperl-mode.el

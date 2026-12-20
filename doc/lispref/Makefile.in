@@ -110,7 +110,6 @@ srcs = \
   $(srcdir)/numbers.texi \
   $(srcdir)/objects.texi \
   $(srcdir)/os.texi \
-  $(srcdir)/package.texi \
   $(srcdir)/parsing.texi \
   $(srcdir)/peg.texi \
   $(srcdir)/positions.texi \

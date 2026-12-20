@@ -986,7 +986,7 @@ It can be quoted, or be inside a quoted form."
           (cond
            ((fboundp symbol) (describe-function symbol))
            ((boundp symbol) (describe-variable symbol))
-           ((featurep symbol) (describe-package symbol))
+           ((featurep symbol) (finder-commentary (symbol-name symbol)))
            ((facep symbol) (describe-face symbol))
            (t (signal 'user-error nil)))
           (help-buffer))))))
@@ -1747,9 +1747,7 @@ namespace but with lower confidence."
       file)))
 
 (defun elisp-load-path-roots ()
-  (if (boundp 'package-user-dir)
-      (cons package-user-dir load-path)
-    load-path))
+  load-path)
 
 ;;; Elisp Interaction mode
 

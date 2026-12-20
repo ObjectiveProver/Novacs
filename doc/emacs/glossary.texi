@@ -1051,9 +1051,10 @@ characters replace the existing text after point rather than pushing
 it to one side.  @xref{Minor Modes}.
 
 @item Package
-A package is a collection of Lisp code that you download and
-automatically install from within Emacs.  Packages provide a
-convenient way to add new features.  @xref{Packages}.
+A package is a collection of Lisp code that provides a feature.  Emacs
+comes with many built-in packages, and you can add packages that you
+download yourself.  @xref{Package Keywords}, and @ref{User Lisp
+Directory}.
 
 @anchor{Glossary---Page}
 @item Page

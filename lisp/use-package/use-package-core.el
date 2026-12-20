@@ -69,8 +69,7 @@
   "This version of `use-package'.")
 
 (defcustom use-package-keywords
-  '(:pin
-    :ensure
+  '(:ensure
     :disabled
     :load-path
     :requires
@@ -78,7 +77,6 @@
     :functions
     :preface
     :if :when :unless
-    :vc
     :no-require
     :catch
     :after
@@ -227,8 +225,7 @@ See also `use-package-defaults', which uses this value."
     (:ensure (list use-package-always-ensure)
              ,(lambda (_name args)
                 (and use-package-always-ensure
-                     (not (plist-member args :load-path)))))
-    (:pin use-package-always-pin use-package-always-pin))
+                     (not (plist-member args :load-path))))))
   "Default values for specified `use-package' keywords.
 Each entry in the alist is a list of three elements:
 The first element is the `use-package' keyword.
@@ -378,30 +375,7 @@ undefined variables."
   :group 'use-package
   :version "29.1")
 
-(defcustom use-package-vc-prefer-newest nil
-  "Prefer the newest commit over the latest release.
-By default, much like GNU ELPA and NonGNU ELPA, the `:vc' keyword
-tracks the latest stable release of a package.  If this option is
-non-nil, the latest commit is preferred instead.  This has the
-same effect as specifying `:rev :newest' in every invocation of
-`:vc'.
-
-Note that always tracking a package's latest commit might lead to
-stability issues."
-  :type 'boolean
-  :version "30.1"
-  :group 'use-package)
-
-(defcustom use-package-always-pin nil
-  "Treat every package as though it had specified using `:pin SYM'.
-See also `use-package-defaults', which uses this value."
-  :type 'symbol
-  :version "29.1")
-
-(defcustom use-package-ensure-function
-  ;; FIXME: This var belongs in `use-package-ensure.el'.
-  ;; Its default value can't be called before that file is loaded anyway.
-  'use-package-ensure-elpa
+(defcustom use-package-ensure-function #'ignore
   "Function that ensures a package is installed.
 This function is called with three arguments: the name of the
 package declared in the `use-package' form; the arguments passed
@@ -414,10 +388,13 @@ semantics of the various values for `:ensure'.
 
 This function should return non-nil if the package is installed.
 
-The default value uses package.el to install the package."
-  :type '(choice (const :tag "package.el" use-package-ensure-elpa)
+Emacs has no package manager, so the default value does nothing:
+packages must already be in `load-path'.  A package manager
+installed separately can set this to a function that installs
+missing packages."
+  :type '(choice (const :tag "Do nothing" ignore)
                  (function :tag "Custom"))
-  :version "29.1")
+  :version "32.1")
 
 (defvar use-package-statistics (make-hash-table))
 
@@ -1693,134 +1670,6 @@ no keyword implies `:all'."
      (when use-package-compute-statistics
        `((use-package-statistics-gather :config ',name t))))))
 
-;;;; :vc
-
-(define-inline use-package-vc-install (arg &optional local-path)
-  "Install a package with `package-vc.el'.
-ARG is a list of the form (NAME OPTIONS REVISION), as returned by
-`use-package-normalize--vc-arg'.  If LOCAL-PATH is non-nil, call
-`package-vc-install-from-checkout'; otherwise, indicating a
-remote host, call `package-vc-install' instead."
-  (pcase-let* ((`(,name ,opts ,rev) (inline-const-val arg))
-               (local-path (inline-const-val local-path))
-               (spec (if opts (cons name opts) name)))
-    (inline-quote
-     (unless (package-installed-p ',name)
-       ,(if local-path
-            (progn
-              (warn "Support for :vc with :load-path is obsolete.  \
-Use the User Lisp directory instead.")
-              (inline-quote
-               (with-suppressed-warnings
-                   ((obsolete package-vc-install-from-checkout))
-                 (package-vc-install-from-checkout ',local-path
-                                                   ',(symbol-name name)))))
-          (inline-quote
-           (package-vc-install ',spec ',rev)))))))
-
-(defun use-package-handler/:vc (name _keyword arg rest state)
-  "Generate code to install package NAME, or do so directly.
-When the use-package declaration is part of a byte-compiled file,
-install the package during compilation; otherwise, add it to the
-macro expansion and wait until runtime.  The remaining arguments
-are as follows:
-
-_KEYWORD is ignored.
-
-ARG is the normalized input to the `:vc' keyword, as returned by
-the `use-package-normalize/:vc' function.
-
-REST is a plist of other (following) keywords and their
-arguments, each having already been normalized by the respective
-function.
-
-STATE is a plist of any state that keywords processed before
-`:vc' (see `use-package-keywords') may have accumulated.
-
-Also see the Info node `(use-package) Creating an extension'."
-  (let ((body (use-package-process-keywords name rest state))
-        (local-path (car (plist-get state :load-path))))
-    ;; See `use-package-handler/:ensure' for an explanation.
-    (if (and (bound-and-true-p use-package-ensure-install-during-compile)
-             (use-package--macroexp-compiling-p))
-        (funcall #'use-package-vc-install arg local-path)        ; compile time
-      (push `(use-package-vc-install ',arg ,local-path)
-            body))   ; runtime
-    body))
-
-(defconst use-package-vc-valid-keywords
-  '( :url :branch :lisp-dir :main-file :vc-backend :rev
-     :shell-command :make :ignored-files)
-  "Valid keywords for the `:vc' keyword.
-See Info node `(emacs)Fetching Package Sources'.")
-
-(defun use-package-normalize--vc-arg (arg)
-  "Normalize possible arguments to the `:vc' keyword.
-ARG is a cons-cell of approximately the form that
-`package-vc-selected-packages' accepts, plus an additional `:rev'
-keyword.  If `:rev' is not given, it defaults to `:last-release'.
-
-Returns a list (NAME SPEC REV), where (NAME . SPEC) is compliant
-with `package-vc-selected-packages' and REV is a (possibly nil,
-indicating the latest commit) revision."
-  (cl-flet* ((ensure-string (s)
-               (if (and s (stringp s)) s (symbol-name s)))
-             (ensure-symbol (s)
-               (if (and s (stringp s)) (intern s) s))
-             (normalize (k v)
-               (pcase k
-                 (:rev (pcase v
-                         ('nil (if use-package-vc-prefer-newest nil :last-release))
-                         (:last-release :last-release)
-                         (:newest nil)
-                         (_ (ensure-string v))))
-                 (:vc-backend (ensure-symbol v))
-                 (:ignored-files (if (listp v) v (list v)))
-                 (_ (ensure-string v)))))
-    (pcase-let* ((`(,name . ,opts) arg))
-      (if (stringp opts)                ; (NAME . VERSION-STRING) ?
-          (list name opts)
-        (let ((opts (use-package-split-when
-                     (lambda (el)
-                       (seq-contains-p use-package-vc-valid-keywords el))
-                     opts)))
-          ;; Error handling
-          (cl-loop for (k . _) in opts
-                   if (not (member k use-package-vc-valid-keywords))
-                   do (use-package-error
-                       (format "Keyword :vc received unknown argument: %s. Supported keywords are: %s"
-                               k use-package-vc-valid-keywords)))
-          ;; Actual normalization
-          (list name
-                (cl-loop for (k . v) in opts
-                         if (not (eq k :rev))
-                         nconc (list k (normalize k (if (length= v 1) (car v) v))))
-                (normalize :rev (car (alist-get :rev opts)))))))))
-
-(defun use-package-normalize/:vc (name _keyword args)
-  "Normalize possible arguments to the `:vc' keyword.
-NAME is the name of the `use-package' declaration, _KEYWORD is
-ignored, and ARGS it a list of arguments given to the `:vc'
-keyword, the cdr of which is ignored.
-
-See `use-package-normalize--vc-arg' for most of the actual
-normalization work.  Also see the Info
-node `(use-package) Creating an extension'."
-  (let ((arg (car args)))
-    (pcase arg
-      ((or 'nil 't) (list name))                 ; guess name
-      ((pred symbolp) (list arg))                ; use this name
-      ((pred stringp) (list name (list :url arg))) ; URL + guess name
-      (`(,(pred keywordp) . ,(pred listp))       ; list + guess name
-       (use-package-normalize--vc-arg (cons name arg)))
-      (`(,(pred symbolp) . ,(or (pred listp)     ; list/version string + name
-                                (pred stringp)))
-       (use-package-normalize--vc-arg arg))
-      (_ (use-package-error "Unrecognized argument to :vc.\
- The keyword wants an argument of nil, t, a name of a package,\
- or a cons-cell as accepted by `package-vc-selected-packages', where \
- the accepted plist is augmented by a `:rev' keyword.")))))
-
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;;
 ;;; The main macro
@@ -1913,10 +1762,8 @@ Usage:
                  definition without modifying the Emacs `custom-file'.
                  (compare with `custom-set-variables').
 :custom-face     Call `face-spec-set' with each face definition.
-:ensure          Loads the package using package.el if necessary.
-:pin             Pin the package to an archive.
-:vc              Install the package directly from a version control system
-                 (using `package-vc.el')."
+:ensure          Call `use-package-ensure-function' to make sure the
+                 package is installed (by default, do nothing)."
   (declare (indent defun))
   (when (stringp name)
     (user-error "String where there should be a symbol.  \

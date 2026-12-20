@@ -311,23 +311,11 @@ display a message."
                                              load-path
                                              backtrace-line-length
                                              byte-compile-warnings
-                                             comp-sanitizer-emit
-                                             ;; package-load-list
-                                             ;; package-user-dir
-                                             ;; package-directory-list
-                                             ))
+                                             comp-sanitizer-emit))
                                 (when (boundp var)
                                   (push var set)
                                   (push `',(symbol-value var) set)))
                               (nreverse set))
-                           ;; FIXME: Activating all packages would align the
-                           ;; functionality offered with what is usually done
-                           ;; for ELPA packages (and thus fix some compilation
-                           ;; issues with some ELPA packages), but it's too
-                           ;; blunt an instrument (e.g. we don't even know if
-                           ;; we're compiling such an ELPA package at
-                           ;; this point).
-                           ;;(package-activate-all)
                            ,native-comp-async-env-modifier-form
                            (message "Compiling %s..." ,source-file)
                            (comp--native-compile ,source-file ,(and load t))))

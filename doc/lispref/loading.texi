@@ -410,8 +410,9 @@ containing a file named @file{.nosearch}.
 
   Next, Emacs adds any extra load directories that you specify using the
 @option{-L} command-line option (@pxref{Action Arguments,,,emacs, The
-GNU Emacs Manual}).  It also adds the directories where optional
-packages are installed, if any (@pxref{Packaging Basics}).
+GNU Emacs Manual}).  It also adds the directories in your User Lisp
+directory, if any (@pxref{User Lisp Directory,,, emacs, The GNU Emacs
+Manual}).
 
   It is common to add code to one's init file (@pxref{Init File}) to
 add one or more directories to @code{load-path}.  For example:

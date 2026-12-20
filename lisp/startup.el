@@ -1526,7 +1526,7 @@ please check its value")
   ;; Run the site-start library if it exists.
   ;; This used to come after the early init file, but was moved here to
   ;; make it possible for sites to do early init things on behalf of
-  ;; their users, such as adding to `package-directory-list'.
+  ;; their users, such as adding to `load-path'.
   ;; This certainly has to come before loading the regular init file.
   ;; Note that `user-init-file' is nil at this point.  Code that might
   ;; be loaded from `site-run-file' and wants to test if -q was given
@@ -1555,24 +1555,6 @@ please check its value")
   ;; directory.
   (when (featurep 'native-compile)
     (startup--update-eln-cache))
-
-  ;; If any package directory exists, initialize the package system.
-  (and user-init-file
-       package-enable-at-startup
-       (not (bound-and-true-p package--activated))
-       (catch 'package-dir-found
-	 (let ((dirs (cons package-user-dir package-directory-list)))
-	   (dolist (dir dirs)
-	     (when (file-directory-p dir)
-	       (dolist (subdir (directory-files dir))
-		 (when (let ((subdir (expand-file-name subdir dir)))
-                         (and (file-directory-p subdir)
-                              (file-exists-p
-                               (expand-file-name
-                                (package--description-file subdir)
-                                subdir))))
-		   (throw 'package-dir-found t)))))))
-       (package-activate-all))
 
   ;; If it enabled and the directory exists, process the contents of the
   ;; user-lisp/ directory.
@@ -2155,10 +2137,6 @@ a face or button specification."
      :link `("Customize Startup"
 	     ,(lambda (_button) (customize-group 'initialization))
 	     "Change initialization settings including this screen")
-     "\t"
-     :link `("Explore Packages"
-	     ,(lambda (_button) (call-interactively 'package-list-packages))
-	     "Explore, install and remove Emacs packages (requires Internet connection)")
      "\n"))
   (fancy-splash-insert
    :face 'variable-pitch "To quit a partially entered command, type "

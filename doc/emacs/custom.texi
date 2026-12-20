@@ -3174,13 +3174,9 @@ Type @kbd{C-q}, followed by the key you want to bind, to insert @var{char}.
 to have customizations take effect during Emacs startup earlier than the
 normal init file is processed.  Such customizations can be put in the early
 init file, @file{~/.config/emacs/early-init.el} or @file{~/.emacs.d/early-init.el}.  This file is loaded before the
-package system and GUI is initialized, so in it you can customize variables
-that affect the package initialization process,
-such as @code{package-enable-at-startup}, @code{package-load-list}, and
-@code{package-user-dir}.  Note that variables like @code{package-archives}
-which only affect the installation of new packages, and not the process of
-making already-installed packages available, may be customized in the regular
-init file.  @xref{Package Installation}.
+User Lisp directory is processed (@pxref{User Lisp Directory}) and
+before the GUI is initialized, so in it you can customize variables
+that affect those steps, such as @code{user-lisp-directory}.
 
   We do not recommend that you move into @file{early-init.el}
 customizations that can be left in the normal init files.  That is
@@ -3252,13 +3248,13 @@ such issues is to force recompilation each time you upgrade to a new
 release of Emacs.  Start the new version of Emacs, type @w{@kbd{C-u M-x
 prepare-user-lisp}}, then quit and restart Emacs again.
 
-  The User Lisp directory is a simpler mechanism than package
-installation (@pxref{Packages}).  In particular, there is no automatic
-dependency resolution or upgrading for files in the User Lisp directory,
-or any facility for building and registering package documentation.
-This means that usually the User Lisp directory is best for code you
-have written only for yourself.  However, it is possible to use the User
-Lisp directory for third party packages or public packages you maintain.
+  Emacs does not include a package manager: the User Lisp directory is
+the usual place for third-party packages that you download yourself,
+as well as for code you have written for yourself.  There is no
+automatic dependency resolution or upgrading for files in the User Lisp
+directory, nor any facility for building and registering package
+documentation.  If a package needs other packages, put them in the
+directory too.
 
 @node Authentication
 @section Keeping Persistent Authentication Information

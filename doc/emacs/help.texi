@@ -75,9 +75,6 @@ This displays the Emacs FAQ, using Info.
 @item C-h p
 This displays the available Emacs packages based on keywords.
 @xref{Package Keywords}.
-
-@item M-x list-packages
-This displays a list of external packages.  @xref{Packages}.
 @end table
 
   @kbd{C-h} or @key{F1} mean ``help'' in various other contexts as
@@ -161,12 +158,8 @@ Display documentation of the Lisp symbol named @var{symbol}
 (@code{describe-symbol}).  This will show the documentation of all
 kinds of symbols: functions, variables, and faces.  @xref{Name Help}.
 @item C-h p
-Find packages by topic keyword (@code{finder-by-keyword}).
-@xref{Package Keywords}.  This lists packages using a package menu
-buffer.  @xref{Packages}.
-@item C-h P @var{package} @key{RET}
-Display documentation about the specified package
-(@code{describe-package}).  @xref{Package Keywords}.
+Find built-in packages by topic keyword (@code{finder-by-keyword}).
+@xref{Package Keywords}.
 @item C-h r
 Display the Emacs manual in Info (@code{info-emacs-manual}).
 @item C-h s
@@ -629,8 +622,8 @@ variable, as a function, and/or as a face.
 @cindex finder
 
 Most optional features in Emacs are grouped into @dfn{packages}.
-Emacs contains several hundred built-in packages, and more can be
-installed over the network (@pxref{Packages}).
+Emacs contains several hundred built-in packages, and you can add
+packages that you download yourself (@pxref{User Lisp Directory}).
 
 @kindex C-h p
 @findex finder-by-keyword
@@ -639,17 +632,13 @@ are associated with one or more @dfn{keywords} based on what they do.
 Type @kbd{C-h p} (@code{finder-by-keyword}) to bring up a list of
 package keywords, together with a description of what the keywords
 mean.  To view a list of packages for a given keyword, type @key{RET}
-on that line; this displays the list of packages in a Package Menu
-buffer (@pxref{Package Menu}).
+on that line; this displays the packages with their descriptions.
+Type @key{RET} on a package to see its commentary, which usually
+explains what it does and how to use it.
 
-@findex describe-package
-@kindex C-h P
-  @kbd{C-h P} (@code{describe-package}) prompts for the name of a
-package (@pxref{Packages}), and displays a help buffer describing the
-attributes of the package and the features that it implements.  The
-buffer lists the keywords that relate to the package in the form of
-buttons.  Click on a button with @kbd{mouse-1} or @kbd{mouse-2} to see
-the list of other packages related to that keyword.
+@findex finder-commentary
+  @kbd{M-x finder-commentary} prompts for the name of a Lisp library
+and displays its commentary directly.
 
 @node Language Help
 @section Help for International Language Support
