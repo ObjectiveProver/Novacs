@@ -1891,8 +1891,7 @@ filling.  The default value of this variable is
 @defvar use-hard-newlines
 If this variable is non-@code{nil}, the filling functions do not delete
 newlines that have the @code{hard} text property.  These hard
-newlines act as paragraph separators.  @xref{Hard and Soft
-Newlines,, Hard and Soft Newlines, emacs, The GNU Emacs Manual}.
+newlines act as paragraph separators.
 @end defvar
 
 @node Margins
@@ -4162,8 +4161,7 @@ are used for representing formatted text.  @xref{Filling}, and
 If a newline character has this property, it is a ``hard'' newline.
 The fill commands do not alter hard newlines and do not move words
 across them.  However, this property takes effect only if the
-@code{use-hard-newlines} minor mode is enabled.  @xref{Hard and Soft
-Newlines,, Hard and Soft Newlines, emacs, The GNU Emacs Manual}.
+@code{use-hard-newlines} minor mode is enabled.
 
 @item right-margin
 This property specifies an extra right margin for filling this part of the

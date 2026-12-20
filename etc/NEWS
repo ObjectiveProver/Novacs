@@ -412,6 +412,44 @@ still provide remote files.
 - Term mode's directory tracking now follows only directories on the
   local host.
 
+** Language modes other than Lisp and shell scripts have been removed.
+Novacs now edits only Emacs Lisp, Common Lisp ('lisp-mode', without
+the inferior Lisp of "inf-lisp.el") and shell scripts ('sh-mode' and
+'bash-ts-mode').  Modes for other languages are meant to come back
+later as separate packages, mostly based on tree-sitter.  These are
+gone:
+
+- CC Mode, 'c-ts-mode' and the other '*-ts-mode' libraries (CMake,
+  Dockerfile, Go, HTML, Java, JSON, Rust, TOML, TypeScript, YAML),
+  "c-ts-common.el" and "treesit-x.el" ('define-treesit-generic-mode').
+
+- Python, Ruby, JavaScript, Perl, CPerl, Tcl, Scheme, SQL, CSS, Less,
+  Autoconf, Makefile, PostScript, DNS, Conf and "cpp.el" modes.
+
+- The text and markup modes for TeX and LaTeX, Texinfo (with
+  "texnfo-upd.el" and "makeinfo.el"), BibTeX, reStructuredText, SGML,
+  HTML, nXML, Enriched text and the "latexenc.el" coding detection;
+  RefTeX, Tildify and Remember.
+
+- Eglot, GUD and GDB-MI, EditorConfig, and the Flymake backends
+  "flymake-proc.el" and "flymake-cc.el".
+
+The manuals for CC Mode, Eglot, nXML mode, RefTeX and Remember are
+gone too, and so are the Emacs manual's sections on C modes, TeX, HTML
+and Enriched text, debuggers and external Lisps, and EditorConfig.
+
+'auto-mode-alist', 'interpreter-mode-alist', 'magic-fallback-mode-alist',
+'info-lookup', 'align-rules-list', 'ffap-alist' and
+'xref-file-pattern-alist' no longer mention the removed modes.
+'so-long-target-modes' is now '(prog-mode fundamental-mode)', and
+'lisp-mode' no longer binds 'C-M-x' and 'C-c C-z' to the inferior Lisp
+commands.
+
+FFAP no longer finds C, C++, TeX or BibTeX include files, so
+'ffap-c-path', 'ffap-c++-path', 'ffap-tex-path', 'ffap-bib-path' and
+'ffap-kpathsea-depth' are gone.  When 'Man-header-file-path' is t, Man
+now asks the "cc" command for its header search path itself.
+
 
 * Startup Changes in Emacs 32.1
 

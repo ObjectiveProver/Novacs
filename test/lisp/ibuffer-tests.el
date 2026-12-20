@@ -402,22 +402,19 @@
                (funcall create-non-file-buffer "*ibuf-test-6*" :size 65
                         :mode #'text-mode))
               (buf2
-               (funcall create-file-buffer "ibuf-test-6a" :suffix ".html"
-                        :mode #'html-mode
+               (funcall create-file-buffer "ibuf-test-6a" :suffix ".el"
+                        :mode #'emacs-lisp-mode
                         :include-content
-                        "<HTML><BODY><H1>Hello, World!</H1></BODY></HTML>")))
+                        "(message \"Hello, World!\")")))
           (should (ibuffer-included-in-filters-p buf '((starred-name))))
           (should-not (ibuffer-included-in-filters-p
                        buf '((saved . "text document"))))
-          (should (ibuffer-included-in-filters-p buf2 '((saved . "web"))))
           (should (ibuffer-included-in-filters-p
-                   buf2 '((not (and (not (derived-mode . sgml-mode))
-                                    (not (derived-mode . css-mode))
-                                    (not (mode         . javascript-mode))
-                                    (not (mode         . js2-mode))
-                                    (not (mode         . scss-mode))
-                                    (not (derived-mode . haml-mode))
-                                    (not (mode         . sass-mode)))))))
+                   buf2 '((saved . "programming"))))
+          (should (ibuffer-included-in-filters-p
+                   buf2 '((not (and (not (derived-mode . prog-mode))
+                                    (not (mode         . ess-mode))
+                                    (not (mode         . compilation-mode)))))))
           (should (ibuffer-included-in-filters-p
                    buf '((and (starred-name)
                               (or (size-gt . 50) (filename . "foo"))))))

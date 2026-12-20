@@ -1261,15 +1261,9 @@ like an INI file.  You can add this hook to `find-file-hook'."
     "WIN32SMINOR")
   "Function argument constants used in InstallShield 3 and 5."))
 
-;; c++-mode-syntax-table used to be autoloaded, with an initial nil value.
-;; This file did not load cc-mode, and therefore rul-generic-mode-syntax-table
-;; would have different values according to whether or not cc-mode
-;; happened to be loaded before this file was.
-(require 'cc-mode)
-(defvar c++-mode-syntax-table)
-
 (defvar rul-generic-mode-syntax-table
-  (let ((table (make-syntax-table c++-mode-syntax-table)))
+  (let ((table (make-syntax-table)))
+    (modify-syntax-entry ?_ "_" table)
     (modify-syntax-entry ?\r "> b" table)
     (modify-syntax-entry ?\n "> b" table)
     (modify-syntax-entry ?/  ". 124b" table)

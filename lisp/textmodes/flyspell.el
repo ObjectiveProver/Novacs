@@ -301,12 +301,12 @@ you move point without editing them."
 ;;*    Mode specific options                                            */
 ;;*    -------------------------------------------------------------    */
 ;;*    Mode specific options enable users to disable flyspell on        */
-;;*    certain word depending of the emacs mode. For instance, when     */
-;;*    using flyspell with texinfo-mode add the following expression    */
-;;*    in your init file:                                               */
-;;*       (add-hook 'texinfo-mode-hook                                  */
+;;*    certain word depending of the emacs mode. For instance, to use   */
+;;*    a predicate my-mode-flyspell-verify in my-mode, add the          */
+;;*    following expression in your init file:                          */
+;;*       (add-hook 'my-mode-hook                                       */
 ;;*    	     (lambda () (setq flyspell-generic-check-word-predicate     */
-;;*    			       'texinfo-mode-flyspell-verify)))         */
+;;*    			       'my-mode-flyspell-verify)))              */
 ;;*---------------------------------------------------------------------*/
 
 (define-obsolete-variable-alias 'flyspell-generic-check-word-p
@@ -317,46 +317,6 @@ you move point without editing them."
 Returns t to continue checking, nil otherwise.
 Flyspell mode sets this variable to whatever is the `flyspell-mode-predicate'
 property of the major mode name.")
-
-;;*--- texinfo mode ----------------------------------------------------*/
-(put 'texinfo-mode 'flyspell-mode-predicate 'texinfo-mode-flyspell-verify)
-(defun texinfo-mode-flyspell-verify ()
-  "Function used for `flyspell-generic-check-word-predicate' in Texinfo mode."
-  (save-excursion
-    (forward-word-strictly -1)
-    (not (looking-at "@"))))
-
-;;*--- tex mode --------------------------------------------------------*/
-(put 'tex-mode 'flyspell-mode-predicate 'tex-mode-flyspell-verify)
-(defun tex-mode-flyspell-verify ()
-  "Function used for `flyspell-generic-check-word-predicate' in LaTeX mode."
-  (and
-   (not (save-excursion
-	  (re-search-backward "^[ \t]*%%%[ \t]+Local" nil t)))
-   (not (save-excursion
-	  (let ((this (point)))
-	    (beginning-of-line)
-	    (and (re-search-forward "\\\\\\(cite\\|label\\|ref\\){[^}]*}"
-				    (line-end-position) t)
-		 (>= this (match-beginning 0))
-		 (<= this (match-end 0))))))))
-
-;;*--- sgml mode -------------------------------------------------------*/
-(put 'sgml-mode 'flyspell-mode-predicate 'sgml-mode-flyspell-verify)
-(put 'html-mode 'flyspell-mode-predicate 'sgml-mode-flyspell-verify)
-(put 'nxml-mode 'flyspell-mode-predicate 'sgml-mode-flyspell-verify)
-
-(autoload 'sgml-lexical-context "sgml-mode")
-
-(defun sgml-mode-flyspell-verify ()
-  "Function used for `flyspell-generic-check-word-predicate' in SGML mode.
-Tag and attribute names are not spell checked, everything else is.
-
-String values of attributes are checked because they can be text
-like <img alt=\"Some thing.\">."
-
-  (not (memq (car (sgml-lexical-context))
-	     '(tag pi))))
 
 ;;*---------------------------------------------------------------------*/
 ;;*    Programming mode                                                 */

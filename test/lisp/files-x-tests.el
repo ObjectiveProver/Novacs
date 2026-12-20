@@ -372,9 +372,9 @@ or `executable-find', their default value must be used nonetheless."
     (add-file-local-variable 'bar 2)
     (should (equal (buffer-string)
                    "\n;; Local Variables:\n;; foo: 1\n;; bar: 2\n;; End:\n")))
-  ;; Adding in c-mode
+  ;; Adding with C-style comments
   (with-temp-buffer
-    (c-mode)
+    (prog-mode)
     (setq-local comment-start "/* " comment-end " */")
     (add-file-local-variable 'foo 1)
     (add-file-local-variable 'bar 2)
@@ -425,9 +425,9 @@ or `executable-find', their default value must be used nonetheless."
                            "AFTER")))
     (delete-file-local-variable 'bar)
     (should (equal (buffer-string) "BEFORE\nAFTER")))
-  ;; Deleting in c-mode
+  ;; Deleting with C-style comments
   (with-temp-buffer
-    (c-mode)
+    (prog-mode)
     (setq-local comment-start "/* " comment-end " */")
     (insert "BEFORE\n"
             "/* Local Variables: */\n"
@@ -483,9 +483,9 @@ or `executable-find', their default value must be used nonetheless."
     (add-file-local-variable-prop-line 'foo 1)
     (add-file-local-variable-prop-line 'bar 2)
     (should (equal (buffer-string) ";; -*- foo: 1; bar: 2; -*-\n")))
-  ;; Adding in c-mode
+  ;; Adding with C-style comments
   (with-temp-buffer
-    (c-mode)
+    (prog-mode)
     (setq-local comment-start "/* " comment-end " */")
     (add-file-local-variable-prop-line 'foo 1)
     (add-file-local-variable-prop-line 'bar 2)
@@ -529,9 +529,9 @@ or `executable-find', their default value must be used nonetheless."
     (insert ";; -*- org-mode -*-\n")
     (delete-file-local-variable-prop-line 'mode)
     (should (equal (buffer-string) "")))
-  ;; Deleting in c-mode
+  ;; Deleting with C-style comments
   (with-temp-buffer
-    (c-mode)
+    (prog-mode)
     (setq-local comment-start "/* " comment-end " */")
     (insert "/* -*- foo: t; bar: nil -*- */\n")
     (delete-file-local-variable-prop-line 'foo)

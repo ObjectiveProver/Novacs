@@ -298,7 +298,7 @@
            ;; target : DEFVAR_PER_BUFFER ("abbrev-mode"
 	   (concat
 	    (upcase (substring summary 1 7))
-            (if (bufferp (variable-binding-locus (xref-elisp-location-symbol loc)))
+            (if (local-variable-if-set-p (xref-elisp-location-symbol loc))
                 "_PER_BUFFER (\""
               "_LISP (\"")
 	    (substring summary 8 -1)

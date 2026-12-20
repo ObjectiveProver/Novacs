@@ -238,7 +238,7 @@ the associated section number."
   "C Header file search path used in Man."
   :version "31.1"
   :type '(choice (repeat string)
-                 (const :tag "Use 'ffap-c-path'" t)))
+                 (const :tag "Ask the C compiler" t)))
 
 (defcustom Man-name-local-regexp (concat "^" (regexp-opt '("NOM" "NAME")) "$")
   "Regexp that matches the text that precedes the command's name.
@@ -568,6 +568,42 @@ Otherwise, the value is whatever the function
       (connection-local-value shell-file-name)
     "/bin/sh"))
 
+(defvar Man--compiler-header-path 'unset
+  "Cached value of the function `Man--compiler-header-path'.")
+
+(defun Man--compiler-header-path ()
+  "Return the C compiler's header search path, a list of directories.
+Ask \"cc\" for its search list, and add the usual Unix directories."
+  (when (eq Man--compiler-header-path 'unset)
+    (setq Man--compiler-header-path
+          (delete-dups
+           (mapcar
+            #'expand-file-name
+            (append
+             '("/usr/include" "/usr/local/include")
+             (with-temp-buffer
+               (ignore-errors
+                 (call-process "cc" nil t nil "-v" "-E" "-o" null-device "-"))
+               (goto-char (point-min))
+               (when (re-search-forward
+                      "^#include <\\.\\.\\.> search starts here:\n" nil t)
+                 (let ((start (point)))
+                   (when (re-search-forward "^End of search list\\.$" nil t)
+                     (seq-filter
+                      #'file-directory-p
+                      (mapcar (lambda (line)
+                                (and (string-match
+                                      (concat "\\`[ \t]*\\(.*?\\)"
+                                              "\\(?: (framework directory)\\)?"
+                                              "[ \t]*\\'")
+                                      line)
+                                     (match-string 1 line)))
+                              (split-string
+                               (buffer-substring-no-properties
+                                start (match-beginning 0))
+                               "\n" t))))))))))))
+  Man--compiler-header-path)
+
 (defun Man-header-file-path ()
   "Return the C header file search path that Man should use.
 Normally, this is the value of the user option `Man-header-file-path',
@@ -579,9 +615,7 @@ list of directories where the remote system has the C header files."
         ;; The local case.
         (if (not (eq t Man-header-file-path))
             Man-header-file-path
-          (require 'ffap)
-          (defvar ffap-c-path)
-          ffap-c-path)
+          (Man--compiler-header-path))
       ;; The remote case.  Use connection-local variables.
       (mapcar
        (lambda (elt) (concat remote-id elt))

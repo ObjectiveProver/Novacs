@@ -597,23 +597,6 @@ Optional DEPTH limits search depth."
 		     (directory-files dir t "\\`[^.]")
 		     )))))
 
-(defvar ffap-kpathsea-depth 1
-  "Bound on depth of subdirectory search in `ffap-kpathsea-expand-path'.
-Set to 0 to avoid all searching, or nil for no limit.")
-
-(defun ffap-kpathsea-expand-path (path)
-  "Replace each \"//\"-suffixed dir in PATH by a list of its subdirs.
-The subdirs begin with the original directory, and the depth of the
-search is bounded by `ffap-kpathsea-depth'.  This is intended to mimic
-kpathsea, a library used by some versions of TeX."
-  (apply #'nconc
-	 (mapcar
-          (lambda (dir)
-            (if (string-match "[^/]//\\'" dir)
-                (ffap-all-subdirs (substring dir 0 -2) ffap-kpathsea-depth)
-              (list dir)))
-	  path)))
-
 (defun ffap-locate-file (file nosuffix path)
   ;; The current version of locate-library could almost replace this,
   ;; except it does not let us override the suffix list.  The
@@ -668,15 +651,6 @@ This uses `ffap-file-exists-string', which may try adding suffixes from
     ;; (lisp-interaction-mode . ffap-el-mode) ; maybe
     (finder-mode . ffap-el-mode)	; type `C-h p' and try it
     (help-mode . ffap-el-mode)		; maybe useful
-    (c++-mode . ffap-c++-mode)         ; search ffap-c++-path
-    (cc-mode . ffap-c-mode)		; same
-    ("\\.\\([chCH]\\|cc\\|hh\\)\\'" . ffap-c-mode) ; stdio.h
-    (plain-tex-mode . ffap-tex-mode)    ; search ffap-tex-path
-    (latex-mode . ffap-latex-mode)	; similar
-    (plain-TeX-mode . ffap-tex-mode)    ; AUCTeX v14 counterpart
-    (LaTeX-mode . ffap-latex-mode)      ; ditto
-    ("\\.\\(tex\\|sty\\|doc\\|cls\\)\\'" . ffap-tex)
-    ("\\.bib\\'" . ffap-bib)		; search ffap-bib-path
     ("\\`\\." . ffap-home)		; .emacs, .bashrc, .profile
     ;; This used to have a blank, but ffap-string-at-point doesn't
     ;; handle blanks.
@@ -753,236 +727,6 @@ to extract substrings.")
   (and (not (string-match "\\.el\\'" name))
        (ffap-locate-file name '(".el") load-path)))
 
-(defun ffap--gcc-is-clang-p ()
-  "Return non-nil if the `gcc' command actually runs the Clang compiler."
-  ;; Recent macOS machines run llvm when you type gcc by default.  (!)
-  ;; We can't even check if it's a symlink; it's a binary placed in
-  ;; "/usr/bin/gcc".  So we need to check the output.
-  (when-let* ((out (ignore-errors
-                     (with-temp-buffer
-                       (call-process "gcc" nil t nil "--version")
-                       (buffer-string)))))
-   (string-match "Apple \\(LLVM\\|[Cc]lang\\)\\|Xcode\\.app" out)))
-
-(defun ffap--darwin-bypass-xcode-p ()
-  "Return non-nil on `darwin' and Xcode Command Line Tools is not installed.
-Otherwise return nil if not on `darwin', or if the tools are installed."
-  (and (eq system-type 'darwin)
-       (not (eq 0 (ignore-errors
-                    (call-process "xcode-select"
-                                  nil nil nil
-                                  "-p"))))))
-
-(defun ffap--c-path ()
-  "Return search path for C header files (a list of strings)."
-  ;; FIXME: It's not clear that this is a good place to put this, or
-  ;; even that this should necessarily be internal.
-  ;; See also (Bug#10702):
-  ;; cc-search-directories, semantic-c-dependency-system-include-path,
-  ;; semantic-gcc-setup
-  ;;
-  ;; To avoid the user being prompted unexpectedly to install Xcode,
-  ;; bypass running gcc, clang, g++ if Xcode Command Line Tools is not
-  ;; installed.
-  (unless (ffap--darwin-bypass-xcode-p)
-    (delete-dups
-     ;; We treat MS-Windows/MS-DOS specially, since there's no
-     ;; widely-accepted canonical directory for C include files.
-     (let ((base '("/usr/include" "/usr/local/include"))
-           (call-clang-p (or (ffap--gcc-is-clang-p)
-                             (and (executable-find "clang")
-                                  (not (executable-find "gcc"))))))
-       (cond (call-clang-p
-              ;; This is either macOS, or MS-Windows/MS-DOS, or a system
-              ;; with clang only.
-              (with-temp-buffer
-                (ignore-errors
-                  (call-process (if call-clang-p "clang" "gcc")
-                                nil t nil
-                                "-v" "-E" "-"))
-                (goto-char (point-min))
-                (narrow-to-region
-                 (save-excursion
-                   (re-search-forward
-                    "^#include <\\.\\.\\.> search starts here:\n" nil t)
-                   (point))
-                 (save-excursion
-                   (re-search-forward "^End of search list.$" nil t)
-                   (pos-bol)))
-                (while (search-forward "(framework directory)" nil t)
-                  (delete-line))
-                ;; "gcc -v" reports file names with many "..", so we
-                ;; normalize it.
-                (or (mapcar #'expand-file-name
-                            (append base
-                                    (split-string (buffer-substring-no-properties
-                                                   (point-min) (point-max)))))
-                    ;; Fallback for when the compiler is not available.
-                    (list (expand-file-name "/usr/include")
-                          (expand-file-name "/usr/local/include")))))
-             ;; Prefer GCC.
-             ((let ((arch (with-temp-buffer
-                            (when (eq 0 (ignore-errors
-                                          (call-process "gcc" nil '(t nil) nil
-                                                        "-print-multiarch")))
-                              (goto-char (point-min))
-                              (buffer-substring (point) (line-end-position))))))
-                (if (zerop (length arch))
-                    base
-                  (append base (list (expand-file-name arch
-                                                       "/usr/include")))))))))))
-
-(defvar ffap-c-path (ffap--c-path)      ;FIXME: Delay initialization?
-  "List of directories to search for include files.")
-
-(defun ffap-c-mode (name)
-  (ffap-locate-file name t ffap-c-path))
-
-(defvar ffap-c++-path      ;FIXME: Delay initialization?
-  ;; To avoid the user being prompted unexpectedly to install Xcode,
-  ;; bypass running gcc, clang, g++ if Xcode Command Line Tools is not
-  ;; installed.
-  (unless (ffap--darwin-bypass-xcode-p)
-    (let ((c++-include-dir (with-temp-buffer
-                             (when (eq 0 (ignore-errors
-                                           (call-process "g++" nil t nil "-v")))
-                               (goto-char (point-min))
-                               (if (re-search-forward "--with-gxx-include-dir=\
-\\([^[:space:]]+\\)"
-                                                      nil 'noerror)
-                                   (match-string 1)
-                                 (when (re-search-forward "gcc version \
-\\([[:digit:]]+.[[:digit:]]+.[[:digit:]]+\\)"
-                                                          nil 'noerror)
-                                   (expand-file-name (match-string 1)
-                                                     "/usr/include/c++/")))))))
-      (if c++-include-dir
-          (cons c++-include-dir ffap-c-path)
-        ffap-c-path)))
-  "List of directories to search for include files.")
-
-(defun ffap-c++-mode (name)
-  (ffap-locate-file name t ffap-c++-path))
-
-(defvar ffap-tex-path
-  t				; delayed initialization
-  "Path where `ffap-tex-mode' looks for TeX files.
-If t, `ffap-tex-init' will initialize this when needed.")
-
-(defvar ffap-latex-guess-rules '(("" . ".sty")
-                               ("" . ".cls")
-                               ("" . ".ltx")
-                               ("" . ".tex")
-                               ("" . "") ;; in some rare cases the
-                                         ;; extension is already in
-                                         ;; the buffer.
-                               ("beamertheme" . ".sty")
-                               ("beamercolortheme". ".sty")
-                               ("beamerfonttheme". ".sty")
-                               ("beamerinnertheme". ".sty")
-                               ("beameroutertheme". ".sty")
-                               ("" . ".ldf"))
-  "List of rules for guessing a filename.
-Each rule is a cons (PREFIX . SUFFIX) used for guessing a
-filename from the word at point by prepending PREFIX and
-appending SUFFIX.")
-
-(defun ffap-tex-init ()
-  ;; Compute ffap-tex-path if it is now t.
-  (and (eq t ffap-tex-path)
-       ;; this may be slow, so say something
-       (message "Initializing ffap-tex-path ...")
-       (setq ffap-tex-path
-	     (ffap-reduce-path
-	      (cons
-	       "."
-	       (ffap-kpathsea-expand-path
-		(append
-		 (ffap-list-env "TEXINPUTS")
-		 ;; (ffap-list-env "BIBINPUTS")
-		 (ffap-symbol-value
-		  'TeX-macro-global	; AUCTeX
-		  '("/usr/local/lib/tex/macros"
-		    "/usr/local/lib/tex/inputs")))))))))
-
-(defun ffap-tex-mode (name)
-  (ffap-tex-init)
-  (ffap-locate-file name '(".tex" "") ffap-tex-path))
-
-(defun ffap-latex-mode (name)
-  "`ffap' function suitable for latex buffers.
-This uses the program kpsewhich if available.  In this case, the
-variable `ffap-latex-guess-rules' is used for building a filename
-out of NAME."
-  (cond ((file-exists-p name)
-         name)
-        ((not (executable-find "kpsewhich"))
-         (ffap-tex-init)
-         (ffap-locate-file name '(".cls" ".sty" ".tex" "") ffap-tex-path))
-        (t
-         (let ((curbuf (current-buffer))
-               (guess-rules ffap-latex-guess-rules)
-               (preferred-suffix-rules '(("input" . ".tex")
-                                         ("include" . ".tex")
-                                         ("usepackage" . ".sty")
-                                         ("RequirePackageWithOptions" . ".sty")
-                                         ("RequirePackage" . ".sty")
-                                         ("documentclass" . ".cls")
-                                         ("documentstyle" . ".cls")
-                                         ("LoadClass" . ".cls")
-                                         ("LoadClassWithOptions" . ".cls")
-                                         ("bibliography" . ".bib")
-                                         ("addbibresource" . ""))))
-           ;; We now add preferred suffix in front of suffixes.
-           (when
-               ;; The condition is essentially:
-               ;; (assoc (TeX-current-macro)
-               ;;        (mapcar 'car preferred-suffix-rules))
-               ;; but (TeX-current-macro) can take time, so we just
-               ;; check if one of the `car' in preferred-suffix-rules
-               ;; is found before point on the current line.  It
-               ;; should cover most cases.
-               (save-excursion
-                 (re-search-backward (regexp-opt
-                                      (mapcar 'car preferred-suffix-rules))
-                                     (line-beginning-position)
-                                     t))
-             (push (cons "" (cdr (assoc (match-string 0) ; i.e. "(TeX-current-macro)"
-                                        preferred-suffix-rules)))
-                   guess-rules))
-           (with-temp-buffer
-             (let ((process-environment (buffer-local-value
-                                         'process-environment curbuf))
-                   (exec-path (buffer-local-value 'exec-path curbuf)))
-               (apply #'call-process "kpsewhich" nil t nil
-                      (mapcar (lambda (rule)
-                                (concat (car rule) name (cdr rule)))
-                              guess-rules)))
-             ;; Starting with TeXlive 2025, kpsewhich returns blank
-             ;; lines when multiple filenames are given and a given file
-             ;; is not found, so we have to go to the first non-blank
-             ;; line in order to find a file-path (bug#79397):
-             (goto-char (point-min))
-             (skip-chars-forward "\r\n")
-             (when (< (point) (line-end-position))
-               (buffer-substring (point) (line-end-position))))))))
-
-(defun ffap-tex (name)
-  (ffap-tex-init)
-  (ffap-locate-file name t ffap-tex-path))
-
-(defvar ffap-bib-path
-  (ffap-list-env "BIBINPUTS"
-		 (ffap-reduce-path
-		  '(
-		    ;; a few wild guesses, need better
-		    "/usr/local/lib/tex/macros/bib" ; Solaris?
-		    "/usr/lib/texmf/bibtex/bib"	; Linux?
-		    ))))
-
-(defun ffap-bib (name)
-  (ffap-locate-file name t ffap-bib-path))
-
 (defun ffap-dired (name)
   (let ((pt (point)) try)
     (save-excursion
@@ -1025,7 +769,7 @@ If a given RFC isn't in these then `ffap-rfc-path' is offered."
     ;; The default, used when the `major-mode' is not found.
     ;; Slightly controversial decisions:
     ;; * strip trailing "@", ":" and enclosing "{"/"}".
-    ;; * no commas (good for latex)
+    ;; * no commas
     (file "--:\\\\${}+<>@-Z_[:alpha:]~*?#" "{<@" "@>;.,!:}")
     ;; An url, or maybe an email/news message-id:
     (url "--:=&?$+@-Z_[:alpha:]~#,%;*()!'" "^[0-9a-zA-Z]" ":;.,!?")
@@ -1034,17 +778,7 @@ If a given RFC isn't in these then `ffap-rfc-path' is offered."
     ;; A machine:
     (machine "-[:alnum:]." "" ".")
     ;; Mathematica paths: allow backquotes
-    (math-mode ",-:$+<>@-Z_[:lower:]~`" "<" "@>;.,!?`:")
-    ;; (La)TeX: don't allow braces
-    (latex-mode "--:\\\\$+<>@-Z_[:alpha:]~*?" "<@" "@>;.,!:")
-    (plain-tex-mode "--:\\\\$+<>@-Z_[:alpha:]~*?" "<@" "@>;.,!:")
-    ;; AUCTeX v14 counterparts:
-    (LaTeX-mode "--:\\\\$+<>@-Z_[:alpha:]~*?" "<@" "@>;.,!:")
-    (plain-TeX-mode "--:\\\\$+<>@-Z_[:alpha:]~*?" "<@" "@>;.,!:")
-    ;; XML: don't allow angle brackets
-    (xml-mode "--:\\\\${}+@-Z_[:alpha:]~*?#" "{<@" "@>;.,!:}")
-    (nxml-mode "--:\\\\${}+@-Z_[:alpha:]~*?#" "{<@" "@>;.,!:}")
-    )
+    (math-mode ",-:$+<>@-Z_[:lower:]~`" "<" "@>;.,!?`:"))
   "Alist of (MODE CHARS BEG END), where MODE is a symbol.
 This is possibly a major-mode name, or one of the symbols
 `file', `url', `machine', and `nocolon'.

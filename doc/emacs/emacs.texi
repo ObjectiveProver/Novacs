@@ -600,9 +600,6 @@ Commands for Human Languages
 * Case::                Changing the case of text.
 * Text Mode::           The major modes for editing text files.
 * Outline Mode::        Editing outlines.
-* TeX Mode::            Editing TeX and LaTeX files.
-* HTML Mode::           Editing HTML and SGML files.
-* Enriched Text::       Editing text enriched with fonts, colors, etc.
 
 Filling Text
 
@@ -622,21 +619,9 @@ Outline Mode
 
 @TeX{} Mode
 
-* TeX Editing::         Special commands for editing in TeX mode.
-* LaTeX Editing::       Additional commands for LaTeX input files.
-* TeX Print::           Commands for printing part of a file with TeX.
-* TeX Misc::            Customization of TeX mode, and related features.
 
 Enriched Text
 
-* Enriched Mode::           Entering and exiting Enriched mode.
-* Hard and Soft Newlines::  There are two different kinds of newlines.
-* Editing Format Info::     How to edit text properties.
-* Enriched Faces::          Bold, italic, underline, etc.
-* Enriched Indentation::    Changing the left and right margins.
-* Enriched Justification::  Centering, setting text flush with the
-                              left or right margin, etc.
-* Enriched Properties::     The ``Special text properties'' submenu.
 
 @c The automatic texinfo menu update inserts some duplicate items here
 @c (faces, colors, indentation, justification, properties), because
@@ -656,8 +641,6 @@ Editing Programs
 * Symbol Completion::   Completion on symbol names of your program or language.
 * MixedCase Words::     Dealing with identifiersLikeThis.
 * Misc for Programs::   Other Emacs features useful for editing programs.
-* C Modes::             Special commands of C, C++, Objective-C,
-                          Java, IDL, Pike and AWK modes.
 
 Top-Level Definitions, or Defuns
 
@@ -672,8 +655,6 @@ Indentation for Programs
 * Basic Indent::        Indenting a single line.
 * Multi-line Indent::   Commands to reindent many lines at once.
 * Lisp Indent::         Specifying how each Lisp function should be indented.
-* C Indent::            Extra features for indenting C and related modes.
-* Custom C Indent::     Controlling indentation style for C and related modes.
 
 Commands for Editing with Parentheses
 
@@ -696,10 +677,6 @@ Documentation Lookup
 
 C and Related Modes
 
-* Motion in C::         Commands to move by C statements, etc.
-* Electric C::          Colon and other chars can automatically reindent.
-* Hungry Delete::       A more powerful DEL command.
-* Other C Commands::    Filling comments and other neat features.
 
 Compiling and Testing Programs
 
@@ -710,34 +687,18 @@ Compiling and Testing Programs
                           for use in the compilation buffer.
 * Grep Searching::      Searching with grep.
 * Flymake::             Finding syntax errors on the fly.
-* Debuggers::           Running symbolic debuggers for non-Lisp programs.
 * Executing Lisp::      Various modes for editing Lisp programs,
                           with different facilities for running
                           the Lisp programs.
 * Lisp Libraries::      How Lisp programs are loaded into Emacs.
 * Lisp Eval::           Executing a single Lisp expression in Emacs.
 * Lisp Interaction::    Executing Lisp in an Emacs buffer.
-* External Lisp::       Communicating through Emacs with a separate Lisp.
 
 Running Debuggers Under Emacs
 
-* Starting GUD::        How to start a debugger subprocess.
-* Debugger Operation::  Connection between the debugger and source buffers.
-* Commands of GUD::     Key bindings for common commands.
-* GUD Customization::   Defining your own commands for GUD.
-* GDB Graphical Interface::  An enhanced mode that uses GDB features to
-                          implement a graphical debugging environment.
 
 GDB Graphical Interface
 
-* GDB User Interface Layout::   Control the number of displayed buffers.
-* Source Buffers::              Use the mouse in the fringe/margin to
-                                control your program.
-* Breakpoints Buffer::          A breakpoint control panel.
-* Threads Buffer::              Displays your threads.
-* Stack Buffer::                Select a frame from the call stack.
-* Other GDB Buffers::           Other buffers for controlling the GDB state.
-* Multithreaded Debugging::     Debugging programs with several threads.
 
 Maintaining Large Programs
 
@@ -955,7 +916,6 @@ Local Variables in Files
 
 Local Variables in Directories
 
-* EditorConfig support::  Per-Directory Variables via EditorConfig
 
 Customizing Key Bindings
 

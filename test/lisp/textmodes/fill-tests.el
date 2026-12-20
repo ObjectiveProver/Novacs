@@ -150,10 +150,6 @@ eius. Foo")))
   "Test the `fill-paragraph-semlf' function in `emacs-lisp-mode'."
   (ert-test-erts-file (ert-resource-file "fill-paragraph-semlf-emacs-lisp-mode.erts")))
 
-(ert-deftest fill-test-fill-paragraph-semlf-c-mode ()
-  "Test the `fill-paragraph-semlf' function in `c-mode'."
-  (ert-test-erts-file (ert-resource-file "fill-paragraph-semlf-c-mode.erts")))
-
 (ert-deftest fill-test-fill-paragraph-semlf-markdown-mode ()
   "Test the `fill-paragraph-semlf' function in `markdown-mode'."
   (skip-unless (functionp 'markdown-mode))

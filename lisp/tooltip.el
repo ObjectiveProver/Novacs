@@ -32,7 +32,6 @@
 (defgroup tooltip nil
   "Customization group for the `tooltip' package."
   :group 'help
-  :group 'gud
   :group 'mouse
   :group 'tools
   :version "21.1"
@@ -60,9 +59,8 @@ echo area, instead of making a pop-up window."
 	(add-hook 'pre-command-hook #'tooltip-hide)
 	(add-hook 'tooltip-functions #'tooltip-help-tips)
         (add-hook 'x-pre-popup-menu-hook #'tooltip-hide))
-    (unless (and (boundp 'gud-tooltip-mode) gud-tooltip-mode)
-      (remove-hook 'pre-command-hook #'tooltip-hide)
-      (remove-hook 'x-pre-popup-menu-hook #'tooltip-hide))
+    (remove-hook 'pre-command-hook #'tooltip-hide)
+    (remove-hook 'x-pre-popup-menu-hook #'tooltip-hide)
     (remove-hook 'tooltip-functions #'tooltip-help-tips))
   (setq show-help-function
 	(if tooltip-mode #'tooltip-show-help #'tooltip-show-help-non-mode)))
@@ -170,7 +168,6 @@ rest are not called.")
 (defvar tooltip-hide-time nil
   "Time when the last tooltip was hidden.")
 
-(defvar gud-tooltip-mode) ;; Prevent warning.
 
 ;;; Event accessors
 

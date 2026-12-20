@@ -748,8 +748,8 @@ Shell mode actually come from Comint mode, as you can see from the
 command names listed above.  The special features of Shell mode include
 the directory tracking feature, and a few user commands.
 
-  Other Emacs features that use variants of Comint mode include GUD
-(@pxref{Debuggers}) and @kbd{M-x run-lisp} (@pxref{External Lisp}).
+  Another Emacs feature that uses a variant of Comint mode is
+@kbd{M-x ielm} (@pxref{Lisp Interaction}).
 
 @findex comint-run
   You can use @kbd{M-x comint-run} to execute any program of your choice

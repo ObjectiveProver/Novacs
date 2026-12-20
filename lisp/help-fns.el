@@ -2530,8 +2530,7 @@ one of them returns non-nil."
           (insert "\n@end table\n@table @asis\n")))
     (insert "@end table\n"
             "@bye\n")
-    (setq buffer-undo-list nil)
-    (texinfo-mode)))
+    (setq buffer-undo-list nil)))
 
 (defconst help-fns--function-numbers
   (make-hash-table :test 'equal :weakness 'value))

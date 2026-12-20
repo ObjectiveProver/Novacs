@@ -383,10 +383,7 @@ when to fall back to `parse-partial-sexp'."
     (if s-or-c-start
         (electric-pair--with-syntax s-or-c-start
           (parse-partial-sexp s-or-c-start pos))
-      ;; HACK! cc-mode apparently has some `syntax-ppss' bugs
-      (if (memq major-mode '(c-mode c++ mode))
-          (parse-partial-sexp (point-min) pos)
-        quick-ppss))))
+      quick-ppss)))
 
 ;; Balancing means controlling pairing and skipping of delimiters
 ;; so that, if possible, the buffer ends up at least as balanced as

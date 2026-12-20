@@ -1443,28 +1443,6 @@ the prev-beg, now point should be at marker 103\", etc.")
     )
   "Master of top-level navigation test.")
 
-(ert-deftest treesit-defun-navigation-nested-1 ()
-  "Test defun navigation."
-  (skip-unless (treesit-language-available-p 'python))
-  ;; Nested defun navigation
-  (require 'python)
-  (treesit--ert-test-defun-navigation
-   'python-ts-mode
-   treesit--ert-defun-navigation-python-program
-   treesit--ert-defun-navigation-nested-master
-   'nested))
-
-(ert-deftest treesit-defun-navigation-nested-2 ()
-  "Test defun navigation using `js-ts-mode'."
-  (skip-unless (treesit-language-available-p 'javascript))
-  ;; Nested defun navigation
-  (require 'js)
-  (treesit--ert-test-defun-navigation
-   'js-ts-mode
-   treesit--ert-defun-navigation-js-program
-   treesit--ert-defun-navigation-nested-master
-   'nested))
-
 (ert-deftest treesit-defun-navigation-nested-3 ()
   "Test defun navigation using `bash-ts-mode'."
   (skip-unless (treesit-language-available-p 'bash))
@@ -1493,54 +1471,6 @@ This tests bug#60355."
      treesit--ert-defun-navigation-elixir-program
      treesit--ert-defun-navigation-nested-master
      'nested)))
-
-(ert-deftest treesit-defun-navigation-top-level ()
-  "Test top-level only defun navigation."
-  (skip-unless (treesit-language-available-p 'python))
-  ;; Nested defun navigation
-  (require 'python)
-  (treesit--ert-test-defun-navigation
-   'python-ts-mode
-   treesit--ert-defun-navigation-python-program
-   treesit--ert-defun-navigation-top-level-master
-   'top-level))
-
-(ert-deftest treesit-search-subtree-forward-1 ()
-  "Test search subtree forward."
-  (skip-unless (treesit-language-available-p 'python))
-  (require 'python)
-  (with-temp-buffer
-    (python-ts-mode)
-    (insert "Temp(1, 2)")
-    (goto-char (point-min))
-    (pcase-let* ((`((,_ . ,call-node))
-                  (treesit-query-capture (treesit-buffer-root-node)
-                                         '((call) @c)))
-                 (node (treesit-search-subtree
-                        call-node
-                        (lambda (n) (equal (treesit-node-type n) "integer")))))
-
-      (should node)
-      (should (equal (treesit-node-text node) "1")))))
-
-(ert-deftest treesit-search-subtree-backward-1 ()
-  "Test search subtree with backward=t."
-  (skip-unless (treesit-language-available-p 'python))
-  (require 'python)
-  (with-temp-buffer
-    (python-ts-mode)
-    (insert "Temp(1, 2)")
-    (goto-char (point-min))
-    (pcase-let* ((`((,_ . ,call-node))
-                  (treesit-query-capture (treesit-buffer-root-node)
-                                         '((call) @c)))
-                 (node (treesit-search-subtree
-                        call-node
-                        (lambda (n) (equal (treesit-node-type n) "integer"))
-                        t)))
-
-      (should node)
-      (should (equal (treesit-node-text node) "2")))))
 
 ;;; Imenu
 

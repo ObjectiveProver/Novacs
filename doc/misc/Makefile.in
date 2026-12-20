@@ -86,7 +86,7 @@ INFO_TARGETS = $(INFO_COMMON)
 
 # There are some naming differences between the info targets and the other
 # targets, so let's resolve them here.
-TARGETS = $(INFO_INSTALL:ccmode=cc-mode)
+TARGETS = $(INFO_INSTALL)
 
 # Sources are also suffixed, this is useless as they are in different
 # directories, but some people argued that there should not be
@@ -178,16 +178,11 @@ $(foreach ifile,$(INFO_TARGETS),$(eval $(call info_template,$(ifile))))
 
 ## FIXME Updating this list manually is unreliable.
 need_emacsver = cl dired-x efaq forms ido	\
-	reftex remember use-package
+	use-package
 need_emacsver_prefix = $(addprefix ${buildinfodir}/,${need_emacsver})
 
 $(need_emacsver_prefix:=.info) $(need_emacsver:=.dvi) $(need_emacsver:=.pdf) $(need_emacsver:=.html) : ${emacsdir}/emacsver.texi
 
-
-## Please can we just rename cc-mode.texi to ccmode.texi...
-${buildinfodir}/ccmode.info: \
-  ${srcdir}/cc-mode.texi ${gfdl} ${style} | ${buildinfodir}
-	$(AM_V_GEN)$(MAKEINFO) $(MAKEINFO_OPTS) $(INFO_OPTS) -o $@ $<
 
 ## efaq, efaq_w32 do not depend on gfdl.
 ## Maybe we can use .SECONDEXPANSION for this.

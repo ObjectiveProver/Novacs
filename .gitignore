@@ -296,7 +296,6 @@ doc/*/*.ps
 doc/*/*/*.ps
 doc/emacs/emacsver.texi
 doc/man/emacs.1
-doc/misc/cc-mode.ss
 etc/DOC
 etc/refcards/emacsver.tex
 gnustmp*

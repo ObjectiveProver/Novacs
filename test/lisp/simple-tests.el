@@ -458,30 +458,6 @@ See bug#35036."
                    '("> first" . " second > third > fourth ")))))
 
 
-;;; `delete-trailing-whitespace'
-(ert-deftest simple-delete-trailing-whitespace--bug-21766 ()
-  "Test bug#21766: delete-whitespace sometimes deletes non-whitespace."
-  (defvar python-indent-guess-indent-offset)  ; to avoid a warning
-  (let ((python (featurep 'python))
-        (python-indent-guess-indent-offset nil)
-        (delete-trailing-lines t))
-    (unwind-protect
-        (with-temp-buffer
-          (python-mode)
-          (insert (concat "query = \"\"\"WITH filtered AS \n"
-                          "WHERE      \n"
-                          "\"\"\".format(fv_)\n"
-                          "\n"
-                          "\n"))
-          (delete-trailing-whitespace)
-          (should (string-equal (buffer-string)
-                                (concat "query = \"\"\"WITH filtered AS\n"
-                                        "WHERE\n"
-                                        "\"\"\".format(fv_)\n"))))
-      ;; Let's clean up if running interactive
-      (unless (or noninteractive python)
-        (unload-feature 'python)))))
-
 (ert-deftest simple-delete-trailing-whitespace--formfeeds ()
   "Test formfeeds are not deleted but whitespace past them is."
   (with-temp-buffer
@@ -572,7 +548,8 @@ See bug#35036."
 
 (ert-deftest simple-tests--undo-apply () ;bug#74523
   (with-temp-buffer
-    (c-mode) ;; A mode with non-LF terminated comments.
+    ;; Use comments that are not terminated by a newline.
+    (setq-local comment-start "/* " comment-end " */")
     (buffer-enable-undo)
     (insert "foo\n\n")
     (let ((midbeg (point-marker))
@@ -768,37 +745,6 @@ See bug#35036."
   (should
    (= 6
       (undo-test-point-after-forward-kill))))
-
-(defmacro simple-test-undo-with-switched-buffer (buffer &rest body)
-  (declare (indent 1) (debug t))
-  (let ((before-buffer (make-symbol "before-buffer")))
-    `(let ((,before-buffer (current-buffer)))
-       (unwind-protect
-           (progn
-             (switch-to-buffer ,buffer)
-             ,@body)
-         (switch-to-buffer ,before-buffer)))))
-
-;; This tests for a regression in emacs 25.0 see bug #23632
-(ert-deftest simple-test-undo-extra-boundary-in-tex ()
-  (should
-   (string=
-    ""
-    (simple-test-undo-with-switched-buffer
-        "temp.tex"
-      (latex-mode)
-      ;; This macro calls `latex-insert-block'
-      (execute-kbd-macro
-       (read-kbd-macro
-        "
-C-c C-o			;; latex-insert-block
-RET			;; newline
-C-/                     ;; undo
-"
-        ))
-      (buffer-substring-no-properties
-       (point-min)
-       (point-max))))))
 
 (ert-deftest missing-record-point-in-undo ()
   "Check point is being restored correctly.

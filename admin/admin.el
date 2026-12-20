@@ -395,11 +395,7 @@ Optional argument TYPE is type of output (nil means all)."
 @import url('/software/emacs/manual.css');\n</style>\n")
 
 (defun manual-misc-html (name root html-node-dir html-mono-dir)
-  ;; Hack to deal with the cases where .texi creates a different .info.
-  ;; Blech.  TODO Why not just rename the .texi (or .info) files?
-  (let* ((texiname (cond ((equal name "ccmode") "cc-mode")
-			 (t name)))
-	 (texi (expand-file-name (format "doc/misc/%s.texi" texiname) root)))
+  (let ((texi (expand-file-name (format "doc/misc/%s.texi" name) root)))
     (manual-html-node texi (expand-file-name name html-node-dir))
     (manual-html-mono texi (expand-file-name (concat name ".html")
 					     html-mono-dir))))

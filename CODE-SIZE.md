@@ -38,3 +38,4 @@ else, such as build files, data files under `etc/` and the ChangeLogs.
 | Image leftovers removed | 410,404 | 972,277 | 244,665 | 537,921 | 2,165,267 | -0.19% | -57.23% |
 | Android test harness removed | 410,404 | 969,270 | 244,665 | 537,510 | 2,161,849 | -0.16% | -57.30% |
 | Windows, MS-DOS and Android remnants removed | 410,377 | 967,380 | 244,665 | 537,435 | 2,159,857 | -0.09% | -57.34% |
+| Language modes removed | 410,332 | 785,078 | 224,074 | 510,693 | 1,930,177 | -10.63% | -61.87% |

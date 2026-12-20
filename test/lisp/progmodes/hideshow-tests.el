@@ -25,8 +25,27 @@
 (require 'hideshow)
 
 ;; Dependencies for testing:
-(require 'cc-mode)
 (require 'sh-script)
+
+(defvar hideshow-tests-c-mode-syntax-table
+  (let ((st (make-syntax-table)))
+    (modify-syntax-entry ?_ "_" st)
+    (modify-syntax-entry ?/ ". 124b" st)
+    (modify-syntax-entry ?* ". 23" st)
+    (modify-syntax-entry ?\n "> b" st)
+    st)
+  "Syntax table for `hideshow-tests-c-mode'.")
+
+(define-derived-mode hideshow-tests-c-mode prog-mode "HS-Test-C"
+  "C-like major mode for the hideshow tests.
+Blocks are delimited by braces or parens, and comments are either
+block comments between /* and */ or line comments starting with //."
+  (setq-local comment-start "/* ")
+  (setq-local comment-end " */")
+  (setq-local comment-start-skip "\\(?://+\\|/\\*+\\)\\s *")
+  (setq-local hs-block-start-regexp "\\s(\\|{\\|\"")
+  (setq-local hs-block-end-regexp "\\s)\\|}\\|\"")
+  (setq-local hs-c-start-regexp "/[*/]"))
 
 
 (defmacro hideshow-tests-with-temp-buffer (mode contents &rest body)
@@ -126,7 +145,7 @@ main()
 }
 "))
     (hideshow-tests-with-temp-buffer
-     c-mode
+     hideshow-tests-c-mode
      contents
      (hideshow-tests-look-at "printf")
      (should (not (hs-already-hidden-p)))
@@ -151,7 +170,7 @@ main()
 }
 "))
     (hideshow-tests-with-temp-buffer
-     c-mode
+     hideshow-tests-c-mode
      contents
      (hideshow-tests-look-at "printf")
      (hs-hide-block)
@@ -185,7 +204,7 @@ sub()
 }
 "))
     (hideshow-tests-with-temp-buffer
-     c-mode
+     hideshow-tests-c-mode
      contents
      (hs-hide-all)
      (should (string=
@@ -224,7 +243,7 @@ sub()
 }
 "))
     (hideshow-tests-with-temp-buffer
-     c-mode
+     hideshow-tests-c-mode
      contents
      (let ((hs-hide-comments-when-hiding-all nil))
        (hs-hide-all))
@@ -249,7 +268,7 @@ sub()
 (ert-deftest hideshow-hide-level-1 ()
   "Should hide 2st level blocks."
   (hideshow-tests-with-temp-buffer
-   c-mode
+   hideshow-tests-c-mode
    "
 /*
    Comments
@@ -341,7 +360,7 @@ main()
 }
 "))
     (hideshow-tests-with-temp-buffer
-     c-mode
+     hideshow-tests-c-mode
      contents
      (hideshow-tests-look-at "printf")
      (hs-toggle-hiding)
@@ -374,7 +393,7 @@ main()
                           (last-nonmenu-event (aref events 0)))
                      (call-interactively #'hs-toggle-hiding nil events)))))
     (hideshow-tests-with-temp-buffer-selected
-     c-mode
+     hideshow-tests-c-mode
      contents
      ;; Should not hide the block when clicked outside of the block.
      (funcall call-at "int")
@@ -405,7 +424,7 @@ main ()
 }
 "))
     (hideshow-tests-with-temp-buffer
-     c-mode
+     hideshow-tests-c-mode
      contents
      (hideshow-tests-look-at "{")
      (hs-cycle 1)
@@ -431,35 +450,6 @@ main ()
               (hideshow-tests-visible-string)
               contents)))))
 
-(ert-deftest hideshow-cycle-without-delimiters ()
-  "Should cycle the visibility of a block without delimiters."
-  (let ((contents "
-def test1 ():
-    def test2 ():
-        def test3():
-"))
-    (hideshow-tests-with-temp-buffer
-      python-mode
-      contents
-      (hideshow-tests-look-at "test1")
-      (hs-cycle 1)
-      (should (string=
-               (hideshow-tests-visible-string)
-               "
-def test1 ():
-"))
-      (hs-cycle 1)
-      (should (string=
-               (hideshow-tests-visible-string)
-               "
-def test1 ():
-    def test2 ():
-"))
-      (hs-cycle 1)
-      (should (string=
-               (hideshow-tests-visible-string)
-               contents)))))
-
 (ert-deftest hideshow-check-unbalanced-parens ()
   (let ((contents "
 (defun test1 ())
@@ -467,7 +457,7 @@ def test1 ():
 (defun test2
 "))
     (hideshow-tests-with-temp-buffer
-     c-mode
+     hideshow-tests-c-mode
      contents
      (hideshow-tests-look-at "test1")
      (beginning-of-line)

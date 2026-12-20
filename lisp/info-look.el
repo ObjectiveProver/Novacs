@@ -64,8 +64,7 @@ Setting this variable to nil disables highlighting."
 (defvar info-lookup-highlight-overlay nil
   "Overlay object used for highlighting.")
 
-(defcustom info-lookup-file-name-alist
-  '(("\\`ac\\(local\\|site\\|include\\)\\.m4\\'" . autoconf-mode))
+(defcustom info-lookup-file-name-alist nil
   "Alist of file names handled specially.
 List elements are cons cells of the form
 
@@ -645,33 +644,6 @@ Return nil if there is nothing appropriate in the buffer near point."
 		   (setq result (match-string subexp)))))))
     result))
 
-(defun info-lookup-guess-c-symbol ()
-  "Get the C symbol at point."
-  (condition-case nil
-      (progn
-	(skip-syntax-backward "w_")
-	(let ((start (point)) prefix name)
-	  ;; Test for a leading `struct', `union', or `enum' keyword
-	  ;; but ignore names like `foo_struct'.
-	  (setq prefix (and (< (skip-chars-backward " \t\n") 0)
-			    (< (skip-chars-backward "_a-zA-Z0-9") 0)
-			    (looking-at "\\(struct\\|union\\|enum\\)\\s ")
-			    (concat (match-string 1) " ")))
-	  (goto-char start)
-	  (and (looking-at "[_a-zA-Z][_a-zA-Z0-9]*")
-	       (setq name (match-string 0)))
-	  ;; Caveat!  Look forward if point is at `struct' etc.
-	  (and (not prefix)
-	       (or (string-equal name "struct")
-		   (string-equal name "union")
-		   (string-equal name "enum"))
-	       (looking-at "[a-z]+\\s +\\([_a-zA-Z][_a-zA-Z0-9]*\\)")
-	       (setq prefix (concat name " ")
-		     name (match-string 1)))
-	  (and (or prefix name)
-	       (concat prefix name))))
-    (error nil)))
-
 (defun info-lookup-guess-custom-symbol ()
   "Get symbol at point in custom buffers."
   (declare (obsolete nil "28.1"))
@@ -712,30 +684,6 @@ Return nil if there is nothing appropriate in the buffer near point."
 		     (setq end (point))
 		     (> end beg)))
 	    (buffer-substring-no-properties beg end)))))
-    (error nil)))
-
-(defun info-lookup-guess-gdb-script-symbol ()
-  "Get symbol at point in GDB script buffers."
-  (condition-case nil
-      (save-excursion
-        (back-to-indentation)
-        ;; Try to find the current line's full command in the index;
-        ;; and default to the longest subset that is found.
-        (when (looking-at "[-a-z]+\\(\\s-[-a-z]+\\)*")
-          (let ((str-list (split-string (match-string-no-properties 0)
-                                        "\\s-+" t))
-                (completions (info-lookup->completions 'symbol
-                                                       'gdb-script-mode)))
-            (catch 'result
-              (while str-list
-                (let ((str (string-join str-list " ")))
-                  (when (assoc str completions)
-                    (throw 'result str))
-                  ;; 'nbutlast' will not destructively set its argument
-                  ;; to nil when the argument is a list of 1 element.
-                  (if (= (length str-list) 1)
-                      (setq str-list nil)
-                    (nbutlast str-list))))))))
     (error nil)))
 
 ;;;###autoload
@@ -802,202 +750,6 @@ Return nil if there is nothing appropriate in the buffer near point."
 
 ;;; Initialize some common modes.
 
-(info-lookup-maybe-add-help
- :mode 'c-mode :topic 'symbol
- :regexp "\\(struct \\|union \\|enum \\)?[_a-zA-Z][_a-zA-Z0-9]*"
- :doc-spec '(("(libc)Function Index" nil
-	      "^[ \t]+-+ \\(Function\\|Macro\\): .*\\<" "\\>")
-             ;; prefix/suffix has to match things like
-             ;;   " -- Macro: int F_DUPFD"
-             ;;   " -- Variable: char * tzname [2]"
-             ;;   "`DBL_MAX'"    (texinfo @table)
-             ;; suffix "\\>" is not used because that sends DBL_MAX to
-             ;; DBL_MAX_EXP ("_" is a non-word char)
-	     ("(libc)Variable Index" nil
-              "^\\([ \t]+-+ \\(Variable\\|Macro\\): .*\\<\\|['`‘]\\)"
-              "\\( \\|['’]?$\\)")
-	     ("(libc)Type Index" nil
-	      "^[ \t]+-+ Data Type: \\<" "\\>")
-	     ("(termcap)Var Index" nil
-	      "^[ \t]*['`‘]" "['’]"))
- :parse-rule 'info-lookup-guess-c-symbol)
-
-(info-lookup-maybe-add-help
- :mode 'c-mode :topic 'file
- :regexp "[_a-zA-Z0-9./+-]+"
- :doc-spec '(("(libc)File Index")))
-
-(info-lookup-maybe-add-help
- :mode 'bison-mode
- :regexp "[:;|]\\|%\\([%{}]\\|[_a-z]+\\)\\|YY[_A-Z]+\\|yy[_a-z]+"
- :doc-spec '(("(bison)Index" nil
-	      "['`‘]" "['’]"))
- :parse-rule "[:;|]\\|%\\([%{}]\\|[_a-zA-Z][_a-zA-Z0-9]*\\)"
- :other-modes '(c-mode))
-
-(info-lookup-maybe-add-help
- :mode 'makefile-mode
- :regexp "\\$[^({]\\|\\.[_A-Z]*\\|[_a-zA-Z][_a-zA-Z0-9-]*"
- :doc-spec '(("(make)Name Index" nil
-	      "^[ \t]*['`‘]" "['’]"))
- :parse-rule "\\$[^({]\\|\\.[_A-Z]*\\|[_a-zA-Z0-9-]+")
-
-(info-lookup-maybe-add-help
- :topic      'symbol
- :mode       'makefile-automake-mode
- ;; similar regexp/parse-rule as makefile-mode, but also the following
- ;; (which have index entries),
- ;;   "##" special automake comment
- ;;   "+=" append operator, separate from the GNU make one
- :regexp     "\\$[^({]\\|\\.[_A-Z]*\\|[_a-zA-Z][_a-zA-Z0-9-]*\\|##\\|\\+="
- :parse-rule "\\$[^({]\\|\\.[_A-Z]*\\|[_a-zA-Z0-9-]+\\|##\\|\\+="
- :doc-spec   '(
-               ;; "(automake)Macro Index" is autoconf macros used in
-               ;; configure.ac, not Makefile.am, so don't have that here.
-               ("(automake)Variable Index" nil "^[ \t]*['`‘]" "['’]")
-               ;; In automake 1.4 macros and variables were a combined node.
-               ("(automake)Macro and Variable Index" nil "^[ \t]*['`‘]"
-		"['’]")
-               ;; Directives like "if" are in the "General Index".
-               ;; Prefix "`" since the text for say `+=' isn't always an
-               ;; @item etc and so not always at the start of a line.
-               ("(automake)General Index" nil "['`‘]" "['’]")
-               ;; In automake 1.3 there was just a single "Index" node.
-               ("(automake)Index" nil "['`‘]" "['’]"))
- :other-modes '(makefile-mode))
-
-(info-lookup-maybe-add-help
- :mode 'texinfo-mode
- :regexp "@\\([a-zA-Z]+\\|[^a-zA-Z]\\)"
- :doc-spec `(("(texinfo)Command and Variable Index"
-              ;; Ignore Emacs commands and prepend a `@'.
-              ,(lambda (item)
-                 (if (string-match "^\\([a-zA-Z]+\\|[^a-zA-Z]\\)\\( .*\\)?$" item)
-                     (concat "@" (match-string 1 item))))
-              "['`‘]" "['’ ]")))
-
-(info-lookup-maybe-add-help
- :mode 'autoconf-mode
- :regexp "A[CM]_[_A-Z0-9]+"
- :doc-spec `(;; Autoconf Macro Index entries are without an "AC_" prefix,
-             ;; but with "AH_" or "AU_" for those.  So add "AC_" if there
-             ;; isn't already an "A._".
-             ("(autoconf)Autoconf Macro Index"
-              ,(lambda (item)
-                 (if (string-match "^A._" item) item (concat "AC_" item)))
-              "^[ \t]+-+ \\(Macro\\|Variable\\): .*\\<" "\\>")
-             ;; M4 Macro Index entries are without "AS_" prefixes, and
-             ;; mostly without "m4_" prefixes.  "dnl" is an exception, not
-             ;; wanting any prefix.  So AS_ is added back to upper-case
-             ;; names (if needed), m4_ to others which don't already an m4_.
-             ("(autoconf)M4 Macro Index"
-              ,(lambda (item)
-                 (let ((case-fold-search nil))
-                   (cond ((or (string-equal item "dnl")
-                              (string-match "^m4_" item)
-                              ;; Autoconf 2.62 index includes some macros
-                              ;; (e.g., AS_HELP_STRING), so avoid prefixing.
-                              (string-match "^AS_" item))
-                          item)
-                         ((string-match "^[A-Z0-9_]+$" item)
-                          (concat "AS_" item))
-                         (t
-                          (concat "m4_" item)))))
-              "^[ \t]+-+ Macro: .*\\<" "\\>")
-             ;; Autotest Macro Index entries are without "AT_".
-             ("(autoconf)Autotest Macro Index" "AT_"
-	      "^[ \t]+-+ Macro: .*\\<" "\\>")
-	     ;; This is for older versions (probably pre autoconf 2.5x):
-	     ("(autoconf)Macro Index" "AC_"
-	      "^[ \t]+-+ \\(Macro\\|Variable\\): .*\\<" "\\>")
-	     ;; Automake has index entries for its notes on various autoconf
-	     ;; macros (eg. AC_PROG_CC).  Ensure this is after the autoconf
-	     ;; index, so as to prefer the autoconf docs.
-	     ("(automake)Macro and Variable Index" nil
-	      "^[ \t]*['`‘]" "['’]"))
- ;; Autoconf symbols are M4 macros.  Thus use M4's parser.
- :parse-rule 'ignore)
-
-(info-lookup-maybe-add-help
- :mode 'awk-mode
- :regexp "[_a-zA-Z]+"
- :doc-spec `(("(gawk)Index"
-              ,(lambda (item)
-                 (let ((case-fold-search nil))
-                   (cond
-                    ;; `BEGIN' and `END'.
-                    ((string-match "^\\([A-Z]+\\) special pattern\\b" item)
-                     (match-string 1 item))
-                    ;; `if', `while', `do', ...
-                    ((string-match "^\\([a-z]+\\) statement\\b" item)
-                     (if (not (string-equal (match-string 1 item) "control"))
-                         (match-string 1 item)))
-                    ;; `NR', `NF', ...
-                    ((string-match "^[A-Z]+$" item)
-                     item)
-                    ;; Built-in functions (matches to many entries).
-                    ((string-match "^[a-z]+$" item)
-                     item))))
-              "['`‘]" "\\([ \t]*([^)]*)\\)?['’]")))
-
-(info-lookup-maybe-add-help
- :mode 'perl-mode
- :regexp "[$@%][^a-zA-Z]\\|\\$\\^[A-Z]\\|[$@%]?[a-zA-Z][_a-zA-Z0-9]*"
- :doc-spec `(("(perl5)Function Index"
-              ,(lambda (item)
-                 (if (string-match "^\\([a-zA-Z0-9]+\\)" item)
-                     (match-string 1 item)))
-              "^" "\\b")
-             ("(perl5)Variable Index"
-              ,(lambda (item)
-                 ;; Work around bad formatted array variables.
-                 (let ((sym (cond ((or (string-match "^\\$\\(.\\|@@\\)$" item)
-                                       (string-match "^\\$\\^[A-Z]$" item))
-                                   item)
-                                  ((string-match
-                                    "^\\([$%@]\\|@@\\)?[_a-zA-Z0-9]+" item)
-                                   (match-string 0 item))
-                                  (t ""))))
-                   (if (string-match "@@" sym)
-                       (setq sym (concat (substring sym 0 (match-beginning 0))
-                                         (substring sym (1- (match-end 0))))))
-                   (if (string-equal sym "") nil sym)))
-              "^" "\\b"))
- :parse-rule "[$@%]?\\([_a-zA-Z0-9]+\\|[^a-zA-Z]\\)")
-
-(info-lookup-maybe-add-help
- :mode 'python-mode
- ;; Debian includes Python info files, but they're version-named
- ;; instead of having a symlink.
- :doc-spec-function
- (lambda ()
-   ;; Python is released annually (PEP 602).
-   (let* ((yy (- (decoded-time-year (decode-time (current-time))) 2000))
-          (manual (cl-loop for version from yy downto 7
-                           for name = (format "python3.%d" version)
-                           if (Info-find-file name t)
-                           return name
-                           finally return "python")))
-     `((,(format "(%s)Index" manual))
-       (,(format "(%s)Python Module Index" manual))))))
-
-(info-lookup-maybe-add-help
- :mode 'perl-mode
- :regexp "[$@%][^a-zA-Z]\\|\\$\\^[A-Z]\\|[$@%]?[a-zA-Z][_a-zA-Z0-9]*")
-
-(info-lookup-maybe-add-help
- :mode 'latex-mode
- :regexp "\\\\\\([a-zA-Z]+\\|[^a-zA-Z]\\)"
- :doc-spec `((,(if (Info-find-file "latex2e" t)
-                   ;; From CTAN's https://ctan.org/pkg/latex2e-help-texinfo
-                   ;; and https://puszcza.gnu.org.ua/projects/latexrefman/
-		   "(latex2e)Index"
-                 ;; From https://savannah.nongnu.org/projects/latex-manual/
-		 "(latex-manual)Command Index")
-	      ;; \frac{NUM}{DEN} etc can have more than one {xx} argument.
-	      ;; \sqrt[ROOT]{num} and others can have square brackets.
-	      nil "[`'‘]" "\\({[^}]*}|\\[[^]]*\\]\\)*['’]")))
-
 
 (info-lookup-maybe-add-help
  :mode 'emacs-lisp-mode
@@ -1043,21 +795,17 @@ Return nil if there is nothing appropriate in the buffer near point."
  ;; manual, then the full "(manual)Node" name has to be used.
  '(("auth" "Function Index" "Variable Index")
    ("autotype" "Command Index" "Variable Index")
-   ;;("cc-mode" "Variable Index" "Command and Function Index")
    ("dbus" "Index")
    ("ediff" "Index")
    ("eieio" "Function Index")
    ("gnutls" "(emacs-gnutls)Variable Index" "(emacs-gnutls)Function Index")
-   ("eglot" "Index")
    ("epa" "Variable Index" "Function Index")
    ("ert" "Index")
    ("eshell" "Function and Variable Index")
    ("flymake" "Index")
    ("forms" "Index")
-   ("idlwave" "Index")
    ("ido" "Variable Index" "Function Index")
    ("info" "Index")
-   ("reftex" "Index")
    ("use-package" "Index")
    ("vtable" "Index")
    ("widget" "Index")))
@@ -1084,26 +832,6 @@ Return nil if there is nothing appropriate in the buffer near point."
  :regexp "[^()`'‘’,\" \t\n]+"
  :parse-rule 'ignore
  :other-modes '(emacs-lisp-mode))
-
-(info-lookup-maybe-add-help
- :mode 'scheme-mode
- :regexp "[^()`'‘’,\" \t\n]+"
- :ignore-case t
- ;; Aubrey Jaffer's rendition from <https://people.csail.mit.edu/jaffer/SCM>
- :doc-spec '(("(r5rs)Index" nil
-	      "^[ \t]+-+ [^:]+:[ \t]*" "\\b")))
-
-(info-lookup-maybe-add-help
- :mode 'maxima-mode
- :ignore-case t
- :regexp "[a-zA-Z0-9_%]+"
- :doc-spec '( ("(maxima)Function and Variable Index" nil
-	       "^ -+ [^:]+:[ ]+\\(\\[[^=]*=[ ]+\\)?" nil)))
-
-(info-lookup-maybe-add-help
- :mode 'inferior-maxima-mode
- :regexp "[a-zA-Z0-9_%]+"
- :other-modes '(maxima-mode))
 
 ;; coreutils and bash builtins overlap in places, eg. printf, so there's a
 ;; question which should come first.  Some of the coreutils descriptions are
@@ -1172,13 +900,6 @@ Return nil if there is nothing appropriate in the buffer near point."
  :regexp "[^][()`'‘’,:\" \t\n]+"
  :other-modes '(emacs-lisp-mode))
 
-(info-lookup-maybe-add-help
- :mode 'gdb-script-mode
- :ignore-case nil
- :regexp "\\([-a-z]+\\(\\s-+[-a-z]+\\)*\\)"
- :doc-spec '(("(gdb)Command and Variable Index" nil
-              nil nil))
- :parse-rule 'info-lookup-guess-gdb-script-symbol)
 
 (provide 'info-look)
 

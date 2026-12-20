@@ -1646,7 +1646,6 @@ for decoding and encoding files, process I/O, etc."
 	("\\.tar\\'" . (no-conversion . no-conversion))
 	("\\(?:\\.rmail\\|\\(?:\\`\\|[/\\]\\)RMAIL\\)\\'"
 	 . (no-conversion . no-conversion))
-	("\\.\\(tex\\|ltx\\|dtx\\|drv\\)\\'" . latexenc-find-file-coding-system)
         ("" . (undecided . nil))))
 
 

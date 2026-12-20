@@ -210,23 +210,6 @@ test-lisp-net-inotify:
     target: emacs-inotify
     make_params: -C test check-lisp-net
 
-test-lisp-nxml-inotify:
-  stage: normal
-  extends: [.job-template, .test-template]
-  needs:
-    - job: build-image-inotify
-      optional: true
-  rules:
-    - if: '$CI_PIPELINE_SOURCE == "schedule"'
-      when: never
-    - changes:
-        - lisp/nxml/*.el
-        - test/lisp/nxml/*resources/**
-        - test/lisp/nxml/*.el
-  variables:
-    target: emacs-inotify
-    make_params: -C test check-lisp-nxml
-
 test-lisp-progmodes-inotify:
   stage: normal
   extends: [.job-template, .test-template]
@@ -237,9 +220,7 @@ test-lisp-progmodes-inotify:
     - if: '$CI_PIPELINE_SOURCE == "schedule"'
       when: never
     - changes:
-        - lisp/progmodes/eglot.el
         - lisp/progmodes/*-ts-mode.el
-        - test/lisp/progmodes/eglot-tests.el
         - test/lisp/progmodes/*-ts-mode-resources/**
         - test/lisp/progmodes/*-ts-mode-tests.el
       when: never

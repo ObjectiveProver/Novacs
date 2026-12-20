@@ -1378,7 +1378,7 @@ features on text terminals.
 @item Text Properties
 Text properties are annotations recorded for particular characters in
 the buffer.  Images in the buffer are recorded as text properties;
-they also specify formatting information.  @xref{Editing Format Info}.
+they also specify formatting information.
 
 @item Theme
 A theme is a set of customizations (q.v.@:) that give Emacs a

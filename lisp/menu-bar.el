@@ -1756,16 +1756,9 @@ mail status in mode line"))
     (define-key menu [separator-prog]
       menu-bar-separator)
 
-    (define-key menu [eglot]
-      '(menu-item "Language Server Support (Eglot)" eglot
-                  :help "Start language server suitable for this buffer's major-mode"))
-
     (define-key menu [project]
       menu-bar-project-item)
 
-    (define-key menu [gdb]
-      '(menu-item "Debugger (GDB)..." gdb
-                  :help "Debug a program from within Emacs with GDB"))
     (define-key menu [project-compile]
       '(menu-item "Compile Project..." project-compile
                   :help "Invoke compiler or Make for current project, view errors"))

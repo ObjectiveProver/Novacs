@@ -201,11 +201,7 @@ through `ert'.
 
    ;; check newcomment.el facilities
    (and comment-start (looking-at (regexp-quote comment-start)))
-   (and comment-start-skip (looking-at comment-start-skip))
-
-   ;; sometimes comment syntax is just hardcoded
-   (and (derived-mode-p '(c-mode c++-mode java-mode))
-        (looking-at-p "//"))))
+   (and comment-start-skip (looking-at comment-start-skip))))
 
 (defun ert-font-lock--line-comment-p ()
   "Return t if the current line is a comment-only line."

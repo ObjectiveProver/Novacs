@@ -1,0 +1,1 @@
+(defun main () (message "Hello, World!\n") (when t 0))

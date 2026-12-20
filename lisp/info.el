@@ -222,13 +222,11 @@ These directories are searched after those in `Info-directory-list'."
   :type '(repeat directory))
 
 (defcustom Info-url-alist
-  '((("auth" "autotype" "ccmode" "cl" "dbus" "dired-x"
-      "ediff" "efaq" "eglot" "eieio"
+  '((("auth" "autotype" "cl" "dbus" "dired-x"
+      "ediff" "efaq" "eieio"
       "eintr" "elisp" "emacs" "emacs-gnutls" "epa"
       "ert" "eshell" "flymake" "forms"
       "ido" "info"
-      "nxml-mode"
-      "reftex" "remember"
       "transient" "use-package"
       "vtable" "widget") .
      "https://www.gnu.org/software/emacs/manual/html_node/%m/%e"))
@@ -4811,13 +4809,10 @@ Advanced commands:
 (defvar Info-file-list-for-emacs
   '("ediff" "forms" "info" ("Info" . "info")
     ("dired" . "dired-x")
-    ("c" . "ccmode") ("c++" . "ccmode") ("objc" . "ccmode")
-    ("java" . "ccmode") ("idl" . "ccmode") ("pike" . "ccmode")
     ("skeleton" . "autotype") ("auto-insert" . "autotype")
     ("copyright" . "autotype") ("executable" . "autotype")
     ("tempo" . "autotype") ("hippie-expand" . "autotype")
-    ("ada" . "ada-mode")
-    "eshell" "cl" "reftex" "widget"
+    "eshell" "cl" "widget"
     "dbus")
   "List of Info files that describe Emacs commands.
 An element can be a file name, or a list of the form (PREFIX . FILE)

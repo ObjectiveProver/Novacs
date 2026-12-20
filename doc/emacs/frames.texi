@@ -370,8 +370,7 @@ menu smarter and more customizable.  @xref{Buffer Menus}.
 @item C-mouse-2
 @kindex C-mouse-2
 This menu contains entries for examining faces and other text
-properties, and well as for setting them (the latter is mainly useful
-when editing enriched text; @pxref{Enriched Text}).
+properties, and well as for setting them.
 
 @item C-mouse-3
 @kindex C-mouse-3
@@ -1728,10 +1727,6 @@ Nextstep can also be customized by setting the @code{foreground} and
 @code{use-system-tooltips} to @code{nil}.  If you do this, or if Emacs
 is built without the appropriate windowing support, most attributes of
 the tooltip text are specified by the @code{tooltip} face.
-
-  @dfn{GUD tooltips} are special tooltips that show the values of
-variables when debugging a program with GUD@.  @xref{Debugger
-Operation}.
 
 @node Mouse Avoidance
 @section Mouse Avoidance

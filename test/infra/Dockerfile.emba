@@ -59,40 +59,6 @@ RUN ./autogen.sh autoconf
 RUN ./configure --with-file-notification=gfile
 RUN make -j `nproc` bootstrap
 
-FROM debian:trixie AS emacs-eglot
-
-# This mimics emacs-base.
-RUN apt-get update && \
-    apt-get install -y --no-install-recommends -o=Dpkg::Use-Pty=0 \
-      libc-dev gcc g++ make autoconf automake libncurses-dev gnutls-dev \
-      libxml2-dev libdbus-1-dev libacl1-dev acl git man-db texinfo gdb \
-    && rm -rf /var/lib/apt/lists/*
-
-# Install clangd, tsserver, rust-analyzer.
-RUN apt-get update && \
-    apt-get install -y --no-install-recommends -o=Dpkg::Use-Pty=0 \
-      clangd npm node-typescript pipx rust-analyzer cargo rust-src \
-    && rm -rf /var/lib/apt/lists/*
-
-RUN npm install -g typescript-language-server
-RUN npm install -g vscode-json-languageserver
-
-# rassumfrassum is available as Debian package in forky.
-# ruff is available as Debian package in sid.
-RUN pipx install rassumfrassum
-RUN pipx install ruff
-RUN pipx install ty
-
-# eclipse-jdt-ls is planned as Java language server.
-# See <https://bugs.debian.org/cgi-bin/bugreport.cgi?bug=1024246>.
-
-COPY . /checkout
-WORKDIR /checkout
-RUN ./autogen.sh autoconf
-RUN ./configure
-RUN make -j `nproc` bootstrap
-RUN mkdir /root/.emacs.d
-
 FROM emacs-base AS emacs-tree-sitter
 
 # Install tree-sitter library.

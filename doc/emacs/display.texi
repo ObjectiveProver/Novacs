@@ -1251,12 +1251,8 @@ occur, such as Lisp and Prolog.  In such languages, syntactic analysis
 alone misses a lot of important information that coders need to reason
 about their programs.
 
-Some language servers provide semantic highlighting information, which
-Emacs can leverage via its LSP client, Eglot.  @xref{Eglot Features,,,
-eglot, Eglot: The Emacs LSP Client}.
-
 @vindex elisp-fontify-semantically
-Additionally, Emacs implements semantic highlighting for Emacs Lisp as
+Emacs implements semantic highlighting for Emacs Lisp as
 an optional feature of @code{emacs-lisp-mode} (@pxref{Executing Lisp}).
 To enable it, customize the option @code{elisp-fontify-semantically} to
 a non-@code{nil} value.  The rest of this subsection describes the use
@@ -1501,8 +1497,7 @@ arrow.
 
   The fringes can also indicate other things, such as buffer
 boundaries (@pxref{Displaying Boundaries}), unused lines near the end
-of the window (@pxref{indicate-empty-lines}), and where a program you
-are debugging is executing (@pxref{Debuggers}).
+of the window (@pxref{indicate-empty-lines}).
 
 @vindex overflow-newline-into-fringe
   The fringe is also used for drawing the cursor, if the current line

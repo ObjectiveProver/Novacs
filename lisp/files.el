@@ -3006,18 +3006,7 @@ since only a single case-insensitive search through the alist is made."
   :type 'boolean)
 
 (defvar auto-mode-alist
-  ;; Note: The entries for the modes defined in cc-mode.el (c-mode,
-  ;; c++-mode, java-mode and more) are added through autoload
-  ;; directives in that file.
-  `(;; do this first, so that .html.pl is Polish html, not Perl
-    ("\\.[sx]?html?\\(\\.[a-zA-Z_]+\\)?\\'" . mhtml-mode)
-    ("\\.svgz?\\'" . xml-mode)
-    ("\\.x[bp]m\\'" . c-mode)
-    ("\\.te?xt\\'" . text-mode)
-    ("\\.[tT]e[xX]\\'" . tex-mode)
-    ("\\.ins\\'" . tex-mode)		;Installation files for TeX packages.
-    ("\\.ltx\\'" . latex-mode)
-    ("\\.dtx\\'" . doctex-mode)
+  `(("\\.te?xt\\'" . text-mode)
     ("\\.org\\'" . outline-mode)
     ;; .dir-locals.el is not really Elisp.  Could use the
     ;; `dir-locals-file' constant if it weren't defined below.
@@ -3029,41 +3018,14 @@ since only a single case-insensitive search through the alist is made."
     ("places\\'" . lisp-data-mode)
     ("\\.emacs-places\\'" . lisp-data-mode)
     ("\\.el\\'" . emacs-lisp-mode)
-    ("\\(?:\\.\\(?:scm\\|sls\\|sld\\|stk\\|ss\\|sch\\)\\|/\\.guile\\)\\'" . scheme-mode)
     ("\\.l\\'" . lisp-mode)
     ("\\.li?sp\\'" . lisp-mode)
-    ("\\.\\([pP]\\([Llm]\\|erl\\|od\\)\\|al\\)\\'" . perl-mode)
-    ("Imakefile\\'" . makefile-imake-mode)
-    ("Makeppfile\\(?:\\.mk\\)?\\'" . makefile-makepp-mode) ; Put this before .mk
-    ("\\.makepp\\'" . makefile-makepp-mode)
-    ,@(if (memq system-type '(berkeley-unix darwin))
-	  '(("\\.mk\\'" . makefile-bsdmake-mode)
-	    ("\\.make\\'" . makefile-bsdmake-mode)
-	    ("GNUmakefile\\'" . makefile-gmake-mode)
-	    ("[Mm]akefile\\'" . makefile-bsdmake-mode))
-	'(("\\.mk\\'" . makefile-gmake-mode)	; Might be any make, give GNU the host advantage
-	  ("\\.make\\'" . makefile-gmake-mode)
-	  ("[Mm]akefile\\'" . makefile-gmake-mode)))
-    ("\\.am\\'" . makefile-automake-mode)
     ;; Less common extensions come here
     ;; so more common ones above are found faster.
-    ("\\.texinfo\\'" . texinfo-mode)
-    ("\\.te?xi\\'" . texinfo-mode)
-    ("\\.css\\'" . css-mode)
     ("\\.gcov\\'" . compilation-mode)
-    ;; Besides .gdbinit, gdb documents other names to be usable for init
-    ;; files, cross-debuggers can use something like
-    ;; .PROCESSORNAME-gdbinit so that the host and target gdbinit files
-    ;; don't interfere with each other.
-    ("/[._]?[A-Za-z0-9-]*\\(?:gdbinit\\(?:\\.\\(?:ini?\\|loader\\)\\)?\\|gdb\\.ini\\)\\'" . gdb-script-mode)
-    ;; GDB 7.5 introduced OBJFILE-gdb.gdb script files; e.g. a file
-    ;; named 'emacs-gdb.gdb', if it exists, will be automatically
-    ;; loaded when GDB reads an objfile called 'emacs'.
-    ("-gdb\\.gdb" . gdb-script-mode)
     ("[cC]hange\\.?[lL]og?\\'" . change-log-mode)
     ("[cC]hange[lL]og[-.][0-9]+\\'" . change-log-mode)
     ("\\$CHANGE_LOG\\$\\.TXT" . change-log-mode)
-    ("\\.scm\\.[0-9]*\\'" . scheme-mode)
     ("\\.[ckz]?sh\\'\\|\\.shar\\'\\|/\\.z?profile\\'" . sh-mode)
     ("\\.bash\\'" . sh-mode)
     ;; Bash builtin 'fc' creates a temp file named "bash-fc.XXXXXX"
@@ -3076,20 +3038,8 @@ since only a single case-insensitive search through the alist is made."
     ("\\(/\\|\\`\\)\\.\\(shrc\\|zshrc\\|m?kshrc\\|bashrc\\|t?cshrc\\|esrc\\)\\'" . sh-mode)
     ("\\(/\\|\\`\\)\\.\\([kz]shenv\\|xinitrc\\|startxrc\\|xsession\\)\\'" . sh-mode)
     ("\\.m?spec\\'" . sh-mode)
-    ("\\.sty\\'" . latex-mode)
-    ("\\.cl[so]\\'" . latex-mode)		;LaTeX 2e class option
-    ("\\.bbl\\'" . latex-mode)
-    ("\\.bib\\'" . bibtex-mode)
-    ("\\.bst\\'" . bibtex-style-mode)
-    ("\\.sql\\'" . sql-mode)
-    ;; These .m4 files are Autoconf files.
-    ("\\(acinclude\\|aclocal\\|acsite\\)\\.m4\\'" . autoconf-mode)
     ("\\.article\\'" . text-mode)
     ("\\.letter\\'" . text-mode)
-    ("\\.i?tcl\\'" . tcl-mode)
-    ("\\.exp\\'" . tcl-mode)
-    ("\\.itk\\'" . tcl-mode)
-    ("\\.mss\\'" . scribe-mode)
     ("\\.tar\\'" . tar-mode)
     ;; The list of archive file extensions should be in sync with
     ;; `auto-coding-alist' with `no-conversion' coding system.
@@ -3104,17 +3054,6 @@ ARC\\|ZIP\\|LZH\\|LHA\\|ZOO\\|[JEW]AR\\|XPI\\|RAR\\|CBR\\|7Z\\|SQUASHFS\\)\\'" .
     ("/Message[0-9]*\\'" . text-mode)
     ;; some news reader is reported to use this
     ("\\`/tmp/fol/" . text-mode)
-    ("\\.oak\\'" . scheme-mode)
-    ("\\.sgml?\\'" . sgml-mode)
-    ("\\.x[ms]l\\'" . xml-mode)
-    ("\\.slnx\\'" . xml-mode)
-    ("\\.dbk\\'" . xml-mode)
-    ("\\.dtd\\'" . sgml-mode)
-    ("\\.ds\\(ss\\)?l\\'" . dsssl-mode)
-    ("\\.js[mx]?\\'" . javascript-mode)
-    ;; https://en.wikipedia.org/wiki/.har
-    ("\\.har\\'" . javascript-mode)
-    ("\\.json\\'" . js-json-mode)
     ("\\.erts\\'" . erts-mode)
     ;; .emacs or .gnus following a directory delimiter in
     ;; Unix or MS-DOS syntax.
@@ -3124,59 +3063,22 @@ ARC\\|ZIP\\|LZH\\|LHA\\|ZOO\\|[JEW]AR\\|XPI\\|RAR\\|CBR\\|7Z\\|SQUASHFS\\)\\'" .
     ("[:/]_emacs\\'" . emacs-lisp-mode)
     ("/crontab\\.X*[0-9]+\\'" . shell-script-mode)
     ("\\.ml\\'" . lisp-mode)
-    ;; .xs is also used for ld scripts, but seems to be more commonly
-    ;; associated with Perl .xs files (C with Perl bindings).  (Bug#7071)
-    ("\\.xs\\'" . c-mode)
-    ("\\.zone\\'" . dns-mode)
-    ("\\.soa\\'" . dns-mode)
     ;; Common Lisp ASDF package system.
     ("\\.asd\\'" . lisp-mode)
     ("\\.\\(diffs?\\|patch\\|rej\\)\\'" . diff-mode)
     ("\\.\\(dif\\|pat\\)\\'" . diff-mode) ; for MS-DOS
-    ("\\.[eE]?[pP][sS]\\'" . ps-mode)
-    ("configure\\.\\(ac\\|in\\)\\'" . autoconf-mode)
-    ("\\.docbook\\'" . sgml-mode)
     ("/config\\.\\(?:bat\\|log\\)\\'" . fundamental-mode)
     ("/\\.?\\(authinfo\\|netrc\\)\\'" . authinfo-mode)
-    ;; Windows candidates may be opened case sensitively on Unix
-    ("\\.\\(?:[iI][nN][iI]\\|[lL][sS][tT]\\|[rR][eE][gG]\\|[sS][yY][sS]\\)\\'" . conf-mode)
-    ("\\.la\\'" . conf-unix-mode)
-    ("\\.ppd\\'" . conf-ppd-mode)
-    ("java.+\\.conf\\'" . conf-javaprop-mode)
-    ("\\.properties\\(?:\\.[a-zA-Z0-9._-]+\\)?\\'" . conf-javaprop-mode)
-    ("\\.toml\\'" . conf-toml-mode)
-    ("\\.desktop\\'" . conf-desktop-mode)
-    ;; Dot is excluded from npmrc, because global configs may lack it,
-    ;; e.g. in /etc/npmrc files.
-    ("npmrc\\'" . conf-npmrc-mode)
-    ("/\\.redshift\\.conf\\'" . conf-windows-mode)
-    ("/\\.buckconfig\\(?:\\.local\\)?\\'" . conf-mode)
-    ("\\`/etc/\\(?:DIR_COLORS\\|ethers\\|.?fstab\\|.*hosts\\|lesskey\\|login\\.?de\\(?:fs\\|vperm\\)\\|magic\\|mtab\\|pam\\.d/.*\\|permissions\\(?:\\.d/.+\\)?\\|protocols\\|rpc\\|services\\)\\'" . conf-space-mode)
-    ("\\`/etc/\\(?:acpid?/.+\\|aliases\\(?:\\.d/.+\\)?\\|default/.+\\|group-?\\|hosts\\..+\\|inittab\\|ksysguarddrc\\|opera6rc\\|passwd-?\\|shadow-?\\|sysconfig/.+\\)\\'" . conf-mode)
     ;; ChangeLog.old etc.  Other change-log-mode entries are above;
     ;; this has lower priority to avoid matching changelog.sgml etc.
     ("[cC]hange[lL]og[-.][-0-9a-z]+\\'" . change-log-mode)
-    ;; either user's dot-files or under /etc or some such
-    ("/\\.?\\(?:gitconfig\\|gnokiirc\\|hgrc\\|kde.*rc\\|mime\\.types\\|wgetrc\\)\\'" . conf-mode)
-    ("/\\.mailmap\\'" . conf-unix-mode)
-    ;; alas not all ~/.*rc files are like this
-    ("/\\.\\(?:asound\\|enigma\\|fetchmail\\|gltron\\|gtk\\|hxplayer\\|mairix\\|mbsync\\|msmtp\\|net\\|neverball\\|nvidia-settings-\\|offlineimap\\|qt/.+\\|realplayer\\|reportbug\\|rtorrent\\.\\|screen\\|scummvm\\|sversion\\|sylpheed/.+\\|xmp\\)rc\\'" . conf-mode)
-    ("/\\.\\(?:gdbtkinit\\|grip\\|mpdconf\\|notmuch-config\\|orbital/.+txt\\|rhosts\\|tuxracer/options\\)\\'" . conf-mode)
-    ("/\\.?X\\(?:default\\|resource\\|re\\)s\\>" . conf-xdefaults-mode)
-    ("/X11.+app-defaults/\\|\\.ad\\'" . conf-xdefaults-mode)
-    ("/X11.+locale/.+/Compose\\'" . conf-colon-mode)
-    ;; this contains everything twice, with space and with colon :-(
-    ("/X11.+locale/compose\\.dir\\'" . conf-javaprop-mode)
     ;; Get rid of any trailing .n.m and try again.
     ;; This is for files saved by cvs-merge that look like .#<file>.<rev>
     ;; or .#<file>.<rev>-<rev> or VC's <file>.~<rev>~.
     ;; Using mode nil rather than `ignore' would let the search continue
     ;; through this list (with the shortened name) rather than start over.
     ("\\.~?[0-9]+\\.[0-9][-.0-9]*~?\\'" nil t)
-    ("\\.\\(?:orig\\|in\\|[bB][aA][kK]\\)\\'" nil t)
-    ;; This should come after "in" stripping (e.g. config.h.in).
-    ;; *.cf, *.cfg, *.conf, *.config[.local|.de_DE.UTF8|...], */config
-    ("[/.]c\\(?:on\\)?f\\(?:i?g\\)?\\(?:\\.[a-zA-Z0-9._-]+\\)?\\'" . conf-mode-maybe))
+    ("\\.\\(?:orig\\|in\\|[bB][aA][kK]\\)\\'" nil t))
   "Alist of file name patterns vs corresponding major mode functions.
 Each element looks like (REGEXP . FUNCTION) or (REGEXP FUNCTION NON-NIL).
 \(NON-NIL stands for anything that is not nil; the value does not matter.)
@@ -3195,26 +3097,8 @@ based on the interpreters they specify to run,
 and `magic-mode-alist', which determines modes based on file contents.")
 (put 'auto-mode-alist 'risky-local-variable t)
 
-(defun conf-mode-maybe ()
-  "Select Conf mode or XML mode according to start of file."
-  (if (save-excursion
-	(save-restriction
-	  (widen)
-	  (goto-char (point-min))
-	  (looking-at "<\\?xml \\|<!-- \\|<!DOCTYPE ")))
-      (xml-mode)
-    (conf-mode)))
-
 (defvar interpreter-mode-alist
-  ;; Note: The entries for the modes defined in cc-mode.el (awk-mode
-  ;; and pike-mode) are added through autoload directives in that
-  ;; file.
-  '(("\\(mini\\)?perl5?" . perl-mode)
-    ("wishx?" . tcl-mode)
-    ("tcl\\(sh\\)?" . tcl-mode)
-    ("expect" . tcl-mode)
-    ("scm" . scheme-mode)
-    ("[acjkwz]sh" . sh-mode)
+  '(("[acjkwz]sh" . sh-mode)
     ("r?bash2?" . sh-mode)
     ("dash" . sh-mode)
     ("mksh" . sh-mode)
@@ -3229,8 +3113,6 @@ and `magic-mode-alist', which determines modes based on file contents.")
     ("more" . text-mode)
     ("less" . text-mode)
     ("pg" . text-mode)
-    ("make" . makefile-gmake-mode)		; Debian uses this
-    ("guile" . scheme-mode)
     ("clisp" . lisp-mode)
     ("emacs" . emacs-lisp-mode))
   "Alist mapping interpreter names to major modes.
@@ -3331,26 +3213,7 @@ If FUNCTION is nil, then it is not called.  (That is a way of saying
 (put 'magic-mode-alist 'risky-local-variable t)
 
 (defvar magic-fallback-mode-alist
-  `(("\\(PK00\\)?[P]K\003\004" . archive-mode) ; zip
-    ;; The < comes before the groups (but the first) to reduce backtracking.
-    ;; TODO: UTF-16 <?xml may be preceded by a BOM 0xff 0xfe or 0xfe 0xff.
-    ;; We use [ \t\r\n] instead of `\\s ' to make regex overflow less likely.
-    (,(let* ((incomment-re "\\(?:[^-]\\|-[^-]\\)")
-	     (comment-re (concat "\\(?:!--" incomment-re "*-->[ \t\r\n]*<\\)")))
-	(concat "\\(?:<\\?xml[ \t\r\n]+[^>]*>\\)?[ \t\r\n]*<"
-		comment-re "*"
-		"\\(?:!DOCTYPE[ \t\r\n]+[^>]*>[ \t\r\n]*<[ \t\r\n]*" comment-re "*\\)?"
-		"[Hh][Tt][Mm][Ll]"))
-     . mhtml-mode)
-    ("<![Dd][Oo][Cc][Tt][Yy][Pp][Ee][ \t\r\n]+[Hh][Tt][Mm][Ll]" . mhtml-mode)
-    ;; These two must come after html, because they are more general:
-    ("<\\?xml " . xml-mode)
-    (,(let* ((incomment-re "\\(?:[^-]\\|-[^-]\\)")
-	     (comment-re (concat "\\(?:!--" incomment-re "*-->[ \t\r\n]*<\\)")))
-	(concat "[ \t\r\n]*<" comment-re "*!DOCTYPE "))
-     . sgml-mode)
-    ("%!PS" . ps-mode)
-    ("# xmcd " . conf-unix-mode))
+  '(("\\(PK00\\)?[P]K\003\004" . archive-mode)) ; zip
   "Like `magic-mode-alist' but has lower priority than `auto-mode-alist'.
 Each element looks like (REGEXP . FUNCTION) or (MATCH-FUNCTION . FUNCTION).
 After visiting a file, if REGEXP matches the text at the beginning of the
@@ -3796,8 +3659,6 @@ asking you for confirmation."
 
 (put 'bidi-paragraph-direction 'safe-local-variable
      (lambda (v) (memq v '(nil right-to-left left-to-right))))
-
-(put 'c-set-style 'safe-local-eval-function t)
 
 (defvar-local file-local-variables-alist nil
   "Alist of file-local variable settings in the current buffer.
@@ -4418,8 +4279,7 @@ It is dangerous if either of these conditions are met:
 	   (let ((prop (nth 1 (nth 2 exp)))
 		 (val (nth 3 exp)))
 	     (cond ((memq prop '(lisp-indent-hook
-				 lisp-indent-function
-				 scheme-indent-function))
+				 lisp-indent-function))
 		    ;; Allow only safe values (not functions).
 		    (or (numberp val)
 			(and (hack-one-local-variable-quotep val)

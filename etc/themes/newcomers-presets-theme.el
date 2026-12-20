@@ -131,7 +131,6 @@ You can use \\[copy-theme-options] to do this."
  '(repeat-mode t)
  '(set-mark-command-repeat-pop t)       ; Given `repeat-mode'.
  '(delete-selection-mode t)
- '(editorconfig-mode t)
  '(indent-tabs-mode nil)
  '(imenu-auto-rescan t)
  '(view-read-only t)

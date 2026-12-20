@@ -1064,8 +1064,8 @@ Text mode is a major mode for editing human languages.  It defines the
 @code{completion-at-point} to complete words based on the spelling
 dictionary (@pxref{Completion in Buffers}).
 
-An example of a major mode derived from Text mode is HTML mode.
-@xref{HTML Mode,,SGML and HTML Modes, emacs, The GNU Emacs Manual}.
+An example of a major mode derived from Text mode is Outline mode.
+@xref{Outline Mode,,, emacs, The GNU Emacs Manual}.
 @end deffn
 
 @deffn Command prog-mode

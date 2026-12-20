@@ -200,16 +200,6 @@ default:
         - test/lisp/autorevert-tests.el
         - test/lisp/filenotify-tests.el
 
-.eglot-template:
-  rules:
-    - if: '$CI_PIPELINE_SOURCE == "web"'
-    - if: '$CI_PIPELINE_SOURCE == "schedule"'
-      changes:
-        - "**.in"
-        - lisp/progmodes/eglot.el
-        - test/infra/*
-        - test/lisp/progmodes/eglot-tests.el
-
 .tree-sitter-template:
   rules:
     - if: '$CI_PIPELINE_SOURCE == "web"'
@@ -218,12 +208,8 @@ default:
         - "**.in"
         - lisp/align.el
         - lisp/progmodes/*-ts-mode.el
-        - lisp/progmodes/c-ts-common.el
-        - lisp/progmodes/js.el
-        - lisp/progmodes/python.el
         - lisp/progmodes/sh-script.el
         - lisp/textmodes/*-ts-mode.el
-        - lisp/textmodes/css-mode.el
         - lisp/treesit*.el
         - src/treesit.{h,c}
         - test/infra/*
@@ -231,9 +217,6 @@ default:
         - test/lisp/align-tests.el
         - test/lisp/progmodes/*-ts-mode-resources/**
         - test/lisp/progmodes/*-ts-mode-tests.el
-        - test/lisp/progmodes/js-resources/**
-        - test/lisp/progmodes/js-tests.el
-        - test/lisp/progmodes/python-tests.el
         - test/lisp/textmodes/*-ts-mode-resources/**
         - test/lisp/textmodes/*-ts-mode-tests.el
         - test/src/treesit-tests.el
@@ -303,28 +286,6 @@ test-filenotify-gio:
       check-expensive
       TEST_HOME=/root
       LOGFILES="lisp/autorevert-tests.log lisp/filenotify-tests.log"
-
-build-image-eglot:
-  stage: platform-images
-  extends: [.job-template, .build-template, .eglot-template]
-  variables:
-    target: emacs-eglot
-
-test-eglot:
-  stage: platforms
-  extends: [.job-template, .test-template, .eglot-template]
-  needs:
-    - job: build-image-eglot
-      optional: true
-  variables:
-    target: emacs-eglot
-    # This is needed in order to get a JUnit test report.
-    # eglot-init.el initializes eglot tests.
-    make_params: >-
-      check-expensive
-      TEST_HOME=/root
-      LOGFILES="lisp/progmodes/eglot-tests.log"
-      EMACS_EXTRAOPT='-l infra/eglot-init.el'
 
 build-image-tree-sitter:
   stage: platform-images

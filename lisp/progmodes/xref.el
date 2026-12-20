@@ -2075,15 +2075,7 @@ SYMBOL in files under DIR."
   :version "31.1")
 
 (defvar xref-file-pattern-alist
-  '((c-mode "*.[ch]")
-    (c++-mode "*.[chCH]" "*.[ch]pp" "*.cc" "*.hh")
-    (html-mode "*.html" "*.shtml" "*.php")
-    (mhtml-mode "*.html" "*.shtml" "*.php")
-    (ruby-mode "*.r[bu]" "*.rake" "*.gemspec" "*.erb" "*.haml"
-               "Rakefile" "Thorfile" "Capfile" "Guardfile" "Vagrantfile")
-    (python-mode "*.py" "*.pyi" "*.pyw")
-    (perl-mode "*.pl" "*.PL")
-    (lisp-interaction-mode "*.el" ".emacs" "_emacs"))
+  '((lisp-interaction-mode "*.el" ".emacs" "_emacs"))
   "Alist of major modes and the file name patterns to search in.
 Each element has the form (MODE PATTERN...), where each PATTERN is a
 glob as understood by \"find -name\".  `xref-references-in-directory-grep'

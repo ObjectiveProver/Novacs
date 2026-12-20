@@ -40,17 +40,14 @@
 
 ;; There are several variables which define how certain "categories"
 ;; of syntax are to be treated.  These variables go by the name
-;; `align-CATEGORY-modes'.  For example, "c++" is such a category.
-;; There are several rules which apply to c++, but since several other
-;; languages have a syntax similar to c++ (e.g., c, java, etc), these
-;; modes are treated as belonging to the same category.
+;; `align-CATEGORY-modes'.  For example, "lisp" is such a category.
 ;;
 ;; If you want to add a new mode under a certain category, just
 ;; customize that list, or add the new mode manually.  For example, to
-;; make jde-mode a c++ category mode, use this code in your .emacs
+;; make fennel-mode a Lisp category mode, use this code in your .emacs
 ;; file:
 ;;
-;;    (setq align-c++-modes (cons 'jde-mode align-c++-modes))
+;;    (setq align-lisp-modes (cons 'fennel-mode align-lisp-modes))
 
 ;; In some programming modes, it's useful to have the aligner run only
 ;; after indentation is performed.  To achieve this, customize or set
@@ -173,42 +170,20 @@ Used by the `align-highlight-rule' command."
 If nil, then no messages will ever be printed to the minibuffer."
   :type '(choice (const :tag "Align a large region silently" nil) integer))
 
-(defcustom align-c++-modes '( c++-mode c-mode java-mode)
-  "A list of modes whose syntax resembles C/C++."
-  :type '(repeat symbol))
-
-(defcustom align-perl-modes '(perl-mode)
-  "A list of modes where Perl syntax is to be seen."
-  :type '(repeat symbol))
-
 (defcustom align-lisp-modes
-  '(emacs-lisp-mode lisp-interaction-mode lisp-mode scheme-mode)
+  '(emacs-lisp-mode lisp-interaction-mode lisp-mode)
   "A list of modes whose syntax resembles Lisp."
-  :type '(repeat symbol))
-
-(defcustom align-tex-modes
-  '(tex-mode plain-tex-mode latex-mode slitex-mode)
-  "A list of modes whose syntax resembles TeX (and family)."
   :type '(repeat symbol))
 
 (defcustom align-text-modes '(text-mode outline-mode)
   "A list of modes whose content is plain text."
   :type '(repeat symbol))
 
-(defcustom align-dq-string-modes
-  (append align-lisp-modes align-c++-modes align-perl-modes
-          '(python-base-mode))
+(defcustom align-dq-string-modes align-lisp-modes
   "A list of modes where double quoted strings should be excluded."
   :type '(repeat symbol))
 
-(defcustom align-sq-string-modes
-  (append align-perl-modes '(python-base-mode))
-  "A list of modes where single quoted strings should be excluded."
-  :type '(repeat symbol))
-
-(defcustom align-open-comment-modes
-  (append align-lisp-modes align-c++-modes align-perl-modes
-          '(python-base-mode makefile-mode))
+(defcustom align-open-comment-modes align-lisp-modes
   "A list of modes with a single-line comment syntax.
 These are comments as in Lisp, which have a beginning, but end with
 the line (i.e., `comment-end' is an empty string)."
@@ -389,153 +364,14 @@ The possible settings for `align-region-separate' are:
                                      "\\(.+\\)$") end t)))
      (modes    . align-open-comment-modes))
 
-    (c-macro-definition
-     (regexp   . "^\\s-*#\\s-*define\\s-+\\S-+\\(\\s-+\\)")
-     (modes    . align-c++-modes))
-
-    (c-variable-declaration
-     (regexp   . ,(concat "[*&0-9A-Za-z_]>?[][&*]*\\(\\s-+[*&]*\\)"
-			  "[A-Za-z_][][0-9A-Za-z:_]*\\s-*\\(\\()\\|"
-			  "=[^=\n].*\\|(.*)\\|\\(\\[.*\\]\\)*\\)"
-			  "\\s-*[;,]\\|)\\s-*$\\)"))
-     (group    . 1)
-     (modes    . align-c++-modes)
-     (justify  . t)
-     (valid
-      . ,(lambda ()
-           (not (or (save-excursion
-                      (goto-char (match-beginning 1))
-                      (backward-word 1)
-                      (looking-at
-                       "\\(goto\\|return\\|new\\|delete\\|throw\\)"))
-                    (if font-lock-mode
-                        (eq (get-text-property (point) 'face)
-                            'font-lock-comment-face)
-                      (eq (caar (c-guess-basic-syntax)) 'c)))))))
-
-    (c-assignment
-     (regexp   . ,(concat "[^-=!^&*+<>/| \t\n]\\(\\s-*[-=!^&*+<>/|]*\\)"
-			  "=\\(\\s-*\\)\\([^= \t\n]\\|$\\)"))
-     (group    . (1 2))
-     (modes    . align-c++-modes)
-     (justify  . t)
-     (tab-stop . nil))
-
-    (perl-assignment
-     (regexp   . ,(concat "[^=!^&*+<>/| \t\n-]\\(\\s-*\\)=[~>]?"
-			  "\\(\\s-*\\)\\([^>= \t\n]\\|$\\)"))
-     (group    . (1 2))
-     (modes    . align-perl-modes)
-     (tab-stop . nil))
-
-    (python-assignment
-     (regexp   . ,(concat "[^=!<> \t\n]\\(\\s-*\\)="
-			  "\\(\\s-*\\)\\([^>= \t\n]\\|$\\)"))
-     (group    . (1 2))
-     (modes    . '(python-base-mode))
-     (tab-stop . nil))
-
-    (make-assignment
-     (regexp   . "^\\s-*\\w+\\(\\s-*\\):?=\\(\\s-*\\)\\([^\t\n \\]\\|$\\)")
-     (group    . (1 2))
-     (modes    . '(makefile-mode))
-     (tab-stop . nil))
-
-    (c-comma-delimiter
-     (regexp   . ",\\(\\s-*\\)[^/ \t\n]")
-     (repeat   . t)
-     (modes    . align-c++-modes)
-     (run-if   . ,(lambda () current-prefix-arg)))
 					;      (valid
-                                        ;       . ,(lambda ()
-					;	    (memq (caar (c-guess-basic-syntax))
-					;		  '(brace-list-intro
-					;		    brace-list-entry
-                                        ;		    brace-entry-open)))))
-
-    ;; With a prefix argument, comma delimiter will be aligned.  Since
-    ;; perl-mode doesn't give us enough syntactic information (and we
-    ;; don't do our own parsing yet), this rule is too destructive to
-    ;; run normally.
-    (basic-comma-delimiter
-     (regexp   . ",\\(\\s-*\\)[^# \t\n]")
-     (repeat   . t)
-     (modes    . (append align-perl-modes '(python-base-mode)))
-     (run-if   . ,(lambda () current-prefix-arg)))
-
-    (c++-comment
-     (regexp   . "\\(\\s-*\\)\\(//.*\\|/\\*.*\\*/\\s-*\\)$")
-     (modes    . align-c++-modes)
-     (column   . comment-column)
-     (valid    . ,(lambda ()
-                    (save-excursion
-                      (goto-char (match-beginning 1))
-                      (not (bolp))))))
-
-    (c-chain-logic
-     (regexp   . "\\(\\s-*\\)\\(&&\\|||\\|\\<and\\>\\|\\<or\\>\\)")
-     (modes    . align-c++-modes)
-     (valid    . ,(lambda ()
-                    (save-excursion
-                      (goto-char (match-end 2))
-                      (looking-at "\\s-*\\(/[*/]\\|$\\)")))))
-
-    (perl-chain-logic
-     (regexp   . "\\(\\s-*\\)\\(&&\\|||\\|\\<and\\>\\|\\<or\\>\\)")
-     (modes    . align-perl-modes)
-     (valid    . ,(lambda ()
-                    (save-excursion
-                      (goto-char (match-end 2))
-                      (looking-at "\\s-*\\(#\\|$\\)")))))
-
-    (python-chain-logic
-     (regexp   . "\\(\\s-*\\)\\(\\<and\\>\\|\\<or\\>\\)")
-     (modes    . '(python-base-mode))
-     (valid    . ,(lambda ()
-                    (save-excursion
-                      (goto-char (match-end 2))
-                      (looking-at "\\s-*\\(#\\|$\\|\\\\\\)")))))
-
-    (c-macro-line-continuation
-     (regexp   . "\\(\\s-*\\)\\\\$")
-     (modes    . align-c++-modes)
-     (column   . c-backslash-column))
-					;      (valid
-                                        ;       . ,(lambda ()
-					;	    (memq (caar (c-guess-basic-syntax))
-                                        ;		  '(cpp-macro cpp-macro-cont)))))
-
-    (basic-line-continuation
-     (regexp   . "\\(\\s-*\\)\\\\$")
-     (modes    . '(python-base-mode makefile-mode)))
-
-    (tex-record-separator
-     (regexp . ,(lambda (end reverse)
-                  (align-match-tex-pattern "&" end reverse)))
-     (group    . (1 2))
-     (modes    . align-tex-modes)
-     (repeat   . t))
-
-    (tex-tabbing-separator
-     (regexp   . ,(lambda (end reverse)
-                    (align-match-tex-pattern "\\\\[=>]" end reverse)))
-     (group    . (1 2))
-     (modes    . '(latex-mode))
-     (repeat   . t))
-
-    (tex-record-break
-     (regexp   . "\\(\\s-*\\)\\\\\\\\")
-     (modes    . align-tex-modes))
-
     ;; Align space delimited text as columns.
     (text-column
      (regexp   . "\\(^\\|\\S-\\)\\([ \t]+\\)\\(\\S-\\|$\\)")
      (group    . 2)
      (modes    . align-text-modes)
      (repeat   . t)
-     (run-if   . ,(lambda ()
-                    (and (not (eq '- current-prefix-arg))
-                         (not (derived-mode-p align-tex-modes))))))
+     (run-if   . ,(lambda () (not (eq '- current-prefix-arg)))))
 
     ;; With a negative prefix argument, lists of dollar figures will
     ;; be aligned.
@@ -544,19 +380,7 @@ The possible settings for `align-region-separate' are:
      (modes    . align-text-modes)
      (justify  . t)
      (run-if   . ,(lambda ()
-                    (eq '- current-prefix-arg))))
-
-    (css-declaration
-     (regexp . "^\\s-*\\(?:\\w-?\\)+:\\(\\s-*\\).*;")
-     (group . (1))
-     (modes . '(css-base-mode html-mode)))
-
-    (toml-assignment
-     (regexp . ,(rx (group (zero-or-more (syntax whitespace)))
-                    "="
-                    (group (zero-or-more (syntax whitespace)))))
-     (group . (1 2))
-     (modes . '(conf-toml-mode))))
+                    (eq '- current-prefix-arg)))))
   "A list describing all of the available alignment rules.
 The format is:
 
@@ -723,11 +547,6 @@ The following attributes are meaningful:
      (repeat . t)
      (modes  . align-dq-string-modes))
 
-    (exc-sq-string
-     (regexp . "'\\([^'\n]+\\)'")
-     (repeat . t)
-     (modes  . align-sq-string-modes))
-
     (exc-open-comment
      (regexp
       . ,(lambda (end reverse)
@@ -736,22 +555,7 @@ The following attributes are meaningful:
                     (concat "[^ \t\n\\]"
                             (regexp-quote comment-start)
                             "\\(.+\\)$") end t)))
-     (modes  . align-open-comment-modes))
-
-    (exc-c-comment
-     (regexp . "/\\*\\(.+\\)\\*/")
-     (repeat . t)
-     (modes  . align-c++-modes))
-
-    (exc-c-func-params
-     (regexp . "(\\([^)\n]+\\))")
-     (repeat . t)
-     (modes  . align-c++-modes))
-
-    (exc-c-macro
-     (regexp . "^\\s-*#\\s-*\\(if\\w*\\|endif\\)\\(.*\\)$")
-     (group  . 2)
-     (modes  . align-c++-modes)))
+     (modes  . align-open-comment-modes)))
   "A list describing text that should be excluded from alignment.
 See the documentation for `align-rules-list' for more info."
   :type align-exclude-rules-list-type
@@ -1005,28 +809,6 @@ indented."
       (align (point) end))))
 
 ;;; Internal Functions:
-
-(defun align-match-tex-pattern (regexp end &optional reverse)
-  "Match REGEXP in TeX mode, counting backslashes appropriately.
-END denotes the end of the region to be searched, while REVERSE, if
-non-nil, indicates that the search should proceed backward from the
-current position."
-  (let (result)
-    (while
-	(and (setq result
-		   (funcall
-		    (if reverse 're-search-backward
-		      're-search-forward)
-		    (concat "\\(\\s-*\\)" regexp
-			    "\\(\\s-*\\)") end t))
-	     (let ((pos (match-end 1))
-		   (count 0))
-	       (while (and (> pos (point-min))
-			   (eq (char-before pos) ?\\))
-		 (setq count (1+ count) pos (1- pos)))
-	       (oddp count))
-	     (goto-char (match-beginning (if reverse 1 2)))))
-    result))
 
 (defun align-new-section-p (beg end separator)
   "Is there a section divider between BEG and END?

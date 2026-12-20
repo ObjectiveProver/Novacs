@@ -34,14 +34,14 @@
   ;; `mule-cmds--test-universal-coding-system-argument')?
   ;; (skip-when noninteractive)
   ;; Check that `partial-completion' works when completing library names.
-  (should (equal "progmodes/python"
+  (should (equal "progmodes/elisp-mode"
                  (ert-simulate-keys
-                     (kbd "p / p y t h TAB RET")
+                     (kbd "p / e l i s TAB RET")
                    (read-library-name))))
   ;; Check that absolute file names also work.
-  (should (equal (expand-file-name "nxml/" data-directory)
+  (should (equal (expand-file-name "themes/" data-directory)
                  (ert-simulate-keys
-                     (concat data-directory (kbd "n x / TAB RET"))
+                     (concat data-directory (kbd "t h / TAB RET"))
                    (read-library-name)))))
 
 (ert-deftest find-func-tests--locate-symbols ()
@@ -119,11 +119,11 @@ expected function symbol and function library, respectively."
 (ert-deftest find-func-tests--locate-macro-generated-symbols () ;bug#45443
   (let ((trusted-content
          (list (abbreviate-file-name (find-library-name "compile"))
-               (abbreviate-file-name (find-library-name "cc-mode")))))
+               (abbreviate-file-name (find-library-name "lisp-mode")))))
     (should (cdr (find-function-search-for-symbol
                   #'compilation--message->loc nil "compile")))
     (should (cdr (find-function-search-for-symbol
-                  'c-mode-hook 'defvar "cc-mode")))))
+                  'lisp-data-mode-hook 'defvar "lisp-mode")))))
 
 (provide 'find-func-tests)
 ;;; find-func-tests.el ends here

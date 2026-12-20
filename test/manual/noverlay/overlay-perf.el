@@ -636,38 +636,6 @@ Return test-total elapsed time."
 ;; | Real World
 ;; +===================================================================================+
 
-(require 'python)
-
-(defconst perf-many-errors-file
-  (expand-file-name "many-errors.py"
-                    (and load-file-name (file-name-directory load-file-name))))
-
-(perf-define-constant-test perf-realworld-flycheck
-  (interactive)
-  (when (and (require 'flycheck nil t)
-             (file-exists-p perf-many-errors-file)
-             (or (executable-find "pylint")
-                 (executable-find "flake8")))
-    (setq flycheck-python-pylint-executable
-          (executable-find "pylint"))
-    (setq flycheck-python-flake8-executable
-          (executable-find "flake8"))
-    (setq python-indent-guess-indent-offset-verbose nil)
-    (setq flycheck-check-syntax-automatically nil)
-    (setq flycheck-checker-error-threshold nil)
-    (setq flycheck-display-errors-function nil)
-    (with-current-buffer (find-file-noselect perf-many-errors-file)
-      (let* ((done)
-             (flycheck-after-syntax-check-hook
-              (list (lambda () (setq done t)))))
-        (flycheck-mode 1)
-        (flycheck-buffer)
-        (benchmark-run 1
-          (while (not done)
-            (accept-process-output))
-          (perf-switch-to-buffer-scroll-up-and-down)
-          (flycheck-mode -1))))))
-
 ;; https://lists.gnu.org/archive/html/emacs-devel/2009-04/msg00242.html
 (defun make-lines-invisible (regexp &optional arg)
   "Make all lines matching a regexp invisible and intangible.

@@ -23,17 +23,4 @@
 
 (require 'ert)
 
-(ert-deftest test-uncomment-space-comment-continue ()
-  (let ((comment-style 'multi-line)
-        (comment-continue "   ")
-        (text "  a\n  b"))
-    (should
-     (equal text
-            (with-temp-buffer
-              (c-mode)
-              (insert text)
-              (comment-region (point-min) (point-max))
-              (uncomment-region (point-min) (point-max))
-              (buffer-string))))))
-
 ;;; newcomment-tests.el ends here

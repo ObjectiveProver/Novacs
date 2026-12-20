@@ -523,42 +523,4 @@ check-defun-dups:
 ## ones that don't change very often at that) seems pretty pointless
 ## to me.
 
-# https://debbugs.gnu.org/1004
-# CC Mode uses a compile time macro system which causes a compile time
-# dependency in cc-*.elc files on the macros in other cc-*.el and the
-# version string in cc-defs.el.
-$(lisp)/progmodes/cc-align.elc\
- $(lisp)/progmodes/cc-cmds.elc $(lisp)/progmodes/cc-engine.elc \
- $(lisp)/progmodes/cc-fonts.elc $(lisp)/progmodes/cc-langs.elc \
- $(lisp)/progmodes/cc-menus.elc $(lisp)/progmodes/cc-mode.elc \
- $(lisp)/progmodes/cc-styles.elc $(lisp)/progmodes/cc-vars.elc: \
-   $(lisp)/progmodes/cc-bytecomp.elc $(lisp)/progmodes/cc-defs.elc
-
-$(lisp)/progmodes/cc-align.elc $(lisp)/progmodes/cc-cmds.elc: \
-   $(lisp)/progmodes/cc-vars.elc $(lisp)/progmodes/cc-engine.elc
-
-$(lisp)/progmodes/cc-defs.elc: $(lisp)/progmodes/cc-bytecomp.elc
-
-$(lisp)/progmodes/cc-engine.elc: $(lisp)/progmodes/cc-langs.elc \
-   $(lisp)/progmodes/cc-vars.elc
-
-$(lisp)/progmodes/cc-fonts.elc: $(lisp)/progmodes/cc-langs.elc \
-   $(lisp)/progmodes/cc-vars.elc $(lisp)/progmodes/cc-engine.elc
-
-$(lisp)/progmodes/cc-langs.elc: $(lisp)/progmodes/cc-vars.elc
-
-$(lisp)/progmodes/cc-mode.elc: $(lisp)/progmodes/cc-langs.elc \
-   $(lisp)/progmodes/cc-vars.elc $(lisp)/progmodes/cc-engine.elc \
-   $(lisp)/progmodes/cc-styles.elc $(lisp)/progmodes/cc-cmds.elc \
-   $(lisp)/progmodes/cc-align.elc $(lisp)/progmodes/cc-menus.elc
-
-$(lisp)/progmodes/cc-styles.elc: $(lisp)/progmodes/cc-vars.elc \
-   $(lisp)/progmodes/cc-align.elc
-
-# https://debbugs.gnu.org/43037
-# js.elc (like all modes using CC Mode's compile time macros) needs to
-# be compiled under the same version of CC Mode it will run with.
-$(lisp)/progmodes/js.elc: $(lisp)/progmodes/cc-defs.elc \
-   $(lisp)/progmodes/cc-engine.elc $(lisp)/progmodes/cc-mode.elc
-
 # Makefile ends here.

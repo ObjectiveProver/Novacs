@@ -35,6 +35,33 @@
 ;;; Helpers
 ;;
 
+(defvar ert-font-lock-tests-mode-syntax-table
+  (let ((st (make-syntax-table)))
+    (modify-syntax-entry ?_ "_" st)
+    (modify-syntax-entry ?/ ". 124b" st)
+    (modify-syntax-entry ?* ". 23" st)
+    (modify-syntax-entry ?\n "> b" st)
+    st)
+  "Syntax table for `ert-font-lock-tests-mode'.")
+
+(defvar ert-font-lock-tests-mode-font-lock-keywords
+  '(("\\_<\\(?:var\\|function\\)\\_>" . font-lock-keyword-face)
+    ("\\_<var\\s-+\\(\\(?:\\sw\\|\\s_\\)+\\)" 1 font-lock-variable-name-face)
+    ("\\_<function\\s-*(\\(\\(?:\\sw\\|\\s_\\)+\\)"
+     1 font-lock-variable-name-face))
+  "Font Lock keywords for `ert-font-lock-tests-mode'.")
+
+(define-derived-mode ert-font-lock-tests-mode prog-mode "ERT-Font-Lock-Test"
+  "Small JavaScript-like major mode for the ert-font-lock tests.
+It highlights `var' and `function' as keywords, and the names they
+introduce as variables.  Comments start with // or are between /*
+and */."
+  (setq-local comment-start "// ")
+  (setq-local comment-end "")
+  (setq-local comment-start-skip "\\(?://+\\|/\\*+\\)\\s *")
+  (setq-local font-lock-defaults
+              '(ert-font-lock-tests-mode-font-lock-keywords)))
+
 (defmacro with-temp-buffer-str-mode (mode str &rest body)
   "Create a buffer with STR contents and MODE. "
   (declare (indent 1) (debug t))
@@ -116,23 +143,9 @@
     (should (ert-font-lock--line-comment-p))))
 
 (declare-function php-mode "php-mode")
-(ert-deftest test-line-comment-p--php ()
-  (skip-unless (fboundp 'php-mode))
 
-  (with-temp-buffer-str-mode php-mode
-    "echo 'Not a comment'
-// comment
-/* comment */
-"
-    (should-not (ert-font-lock--line-comment-p))
-    (forward-line)
-    (should (ert-font-lock--line-comment-p))
-    (forward-line)
-    (should (ert-font-lock--line-comment-p))))
-
-
-(ert-deftest test-line-comment-p--javascript ()
-  (with-temp-buffer-str-mode javascript-mode
+(ert-deftest test-line-comment-p--c-like ()
+  (with-temp-buffer-str-mode ert-font-lock-tests-mode
     "// comment
 
    // comment, after a blank line
@@ -153,34 +166,6 @@ var abc = function(d) {};
     (forward-line)
     (should-not (ert-font-lock--line-comment-p))))
 
-(ert-deftest test-line-comment-p--python ()
-
-  (with-temp-buffer-str-mode python-mode
-    "# comment
-
-   # comment
-print(\"Hello, world!\")"
-    (should (ert-font-lock--line-comment-p))
-
-    (forward-line)
-    (should-not (ert-font-lock--line-comment-p))
-
-    (forward-line)
-    (should (ert-font-lock--line-comment-p))
-
-    (forward-line)
-    (should-not (ert-font-lock--line-comment-p))))
-
-(ert-deftest test-line-comment-p--c ()
-
-  (with-temp-buffer-str-mode c-mode
-    "// comment
-/* also comment */"
-    (should (ert-font-lock--line-comment-p))
-
-    (forward-line)
-    (should (ert-font-lock--line-comment-p))))
-
 (ert-deftest test-parse-comments--no-assertion-error ()
   (let* ((str "
 not_an_assertion
@@ -188,7 +173,7 @@ random_symbol
 "))
     (with-temp-buffer
       (insert str)
-      (javascript-mode)
+      (ert-font-lock-tests-mode)
 
       (should-error (ert-font-lock--parse-comments) :type 'user-error))))
 
@@ -196,7 +181,7 @@ random_symbol
   (let* ((str "// ^ face.face1"))
     (with-temp-buffer
       (insert str)
-      (javascript-mode)
+      (ert-font-lock-tests-mode)
 
       (should-error (ert-font-lock--parse-comments) :type 'user-error))))
 
@@ -208,7 +193,7 @@ first
          asserts)
     (with-temp-buffer
       (insert str)
-      (javascript-mode)
+      (ert-font-lock-tests-mode)
 
       (setq asserts (ert-font-lock--parse-comments))
       (should (eql (length asserts) 1))
@@ -223,7 +208,7 @@ multiplecarets
          asserts)
     (with-temp-buffer
       (insert str)
-      (javascript-mode)
+      (ert-font-lock-tests-mode)
 
       (setq asserts (ert-font-lock--parse-comments))
       (should (eql (length asserts) 6))
@@ -245,7 +230,7 @@ facelist
          asserts)
     (with-temp-buffer
       (insert str)
-      (javascript-mode)
+      (ert-font-lock-tests-mode)
 
       (setq asserts (ert-font-lock--parse-comments))
       (should (eql (length asserts) 3))
@@ -263,7 +248,7 @@ first
          asserts)
     (with-temp-buffer
       (insert str)
-      (javascript-mode)
+      (ert-font-lock-tests-mode)
 
       (setq asserts (ert-font-lock--parse-comments))
       (should (eql (length asserts) 2))
@@ -284,7 +269,7 @@ first
 
     (with-temp-buffer
       (insert str)
-      (javascript-mode)
+      (ert-font-lock-tests-mode)
 
       (setq asserts (ert-font-lock--parse-comments))
       (should (eql (length asserts) 4))
@@ -306,7 +291,7 @@ third
          asserts)
     (with-temp-buffer
       (insert str)
-      (javascript-mode)
+      (ert-font-lock-tests-mode)
 
       (setq asserts (ert-font-lock--parse-comments))
       (should (eql (length asserts) 3))
@@ -324,7 +309,7 @@ first
          asserts)
     (with-temp-buffer
       (insert str)
-      (javascript-mode)
+      (ert-font-lock-tests-mode)
 
       (setq asserts (ert-font-lock--parse-comments))
       (should (eql (length asserts) 1))
@@ -342,7 +327,7 @@ first
          asserts)
     (with-temp-buffer
       (insert str)
-      (javascript-mode)
+      (ert-font-lock-tests-mode)
 
       (setq asserts (ert-font-lock--parse-comments))
       (should (eql (length asserts) 3))
@@ -359,7 +344,7 @@ first
          asserts)
     (with-temp-buffer
       (insert str)
-      (javascript-mode)
+      (ert-font-lock-tests-mode)
 
       (setq asserts (ert-font-lock--parse-comments))
       (should (eql (length asserts) 1))
@@ -376,7 +361,7 @@ first
          asserts)
     (with-temp-buffer
       (insert str)
-      (javascript-mode)
+      (ert-font-lock-tests-mode)
 
       (setq asserts (ert-font-lock--parse-comments))
       (should (eql (length asserts) 3))
@@ -385,43 +370,6 @@ first
                        (:line-checked 2 :line-assert 4 :column-checked 10 :face comment-face :negation nil)
                        (:line-checked 2 :line-assert 5 :column-checked 18 :face comment-face :negation nil)))))))
 
-
-(ert-deftest test-parse-comments--multiline-comment-single ()
-  (let* ((str "
-/*
-  this is a comment
-   ^ comment-face
- */
-")
-         asserts)
-    (with-temp-buffer
-      (insert str)
-      (c-mode)
-
-      (setq asserts (ert-font-lock--parse-comments))
-      (should (eql (length asserts) 1))
-      (should (equal (car asserts)
-                     '(:line-checked 3 :line-assert 4 :column-checked 3 :face comment-face :negation nil))))))
-
-(ert-deftest test-parse-comments--multiline-comment-multiple ()
-  (let* ((str "
-/*
-  this is a comment
-   ^ comment-face
-  another comment
-    ^ comment-face
- */
-")
-         asserts)
-    (with-temp-buffer
-      (insert str)
-      (c-mode)
-
-      (setq asserts (ert-font-lock--parse-comments))
-      (should (eql (length asserts) 2))
-      (should (equal asserts
-                     '((:line-checked 3 :line-assert 4 :column-checked 3 :face comment-face :negation nil)
-                       (:line-checked 5 :line-assert 6 :column-checked 4 :face comment-face :negation nil)))))))
 
 ;;; Syntax highlighting assertion tests
 ;;
@@ -436,7 +384,7 @@ var abc = function(d) {
 "))
     (with-temp-buffer
       (insert str)
-      (javascript-mode)
+      (ert-font-lock-tests-mode)
       (font-lock-ensure)
 
       (ert-font-lock--check-faces
@@ -451,7 +399,7 @@ var abc = function(d) {
 "))
     (with-temp-buffer
       (insert str)
-      (javascript-mode)
+      (ert-font-lock-tests-mode)
       (font-lock-ensure)
 
       (add-face-text-property (point-min) (point-max) 'test-face-1)
@@ -471,7 +419,7 @@ var abc = function(d) {
 "))
     (with-temp-buffer
       (insert str)
-      (javascript-mode)
+      (ert-font-lock-tests-mode)
       (font-lock-ensure)
 
       (ert-font-lock--check-faces
@@ -485,7 +433,7 @@ var abc = function(d) {
 "))
     (with-temp-buffer
       (insert str)
-      (javascript-mode)
+      (ert-font-lock-tests-mode)
       (font-lock-ensure)
 
       (should-error (ert-font-lock--check-faces
@@ -499,7 +447,7 @@ var abc = function(d) {
 "))
     (with-temp-buffer
       (insert str)
-      (javascript-mode)
+      (ert-font-lock-tests-mode)
       (font-lock-ensure)
 
       (ert-font-lock--check-faces
@@ -514,30 +462,12 @@ var abc = function(d) {
 "))
     (with-temp-buffer
       (insert str)
-      (javascript-mode)
+      (ert-font-lock-tests-mode)
       (font-lock-ensure)
 
       (ert-font-lock--check-faces
        (ert-font-lock--parse-comments)))))
 
-
-(ert-deftest test-syntax-highlight-inline--multiline-comment-face ()
-  (let* ((str "
-/*
-  this is a comment
-   ^ font-lock-comment-face
-  another comment
-  more comments
-    ^ font-lock-comment-face
- */
-"))
-    (with-temp-buffer
-      (insert str)
-      (c-mode)
-      (font-lock-ensure)
-
-      (ert-font-lock--check-faces
-       (ert-font-lock--parse-comments)))))
 
 
 (ert-deftest test-font-lock-test-string--correct ()
@@ -551,18 +481,18 @@ var abc = function(d) {
 };
 
 "
-   'javascript-mode))
+   'ert-font-lock-tests-mode))
 
 (ert-deftest test-font-lock-test-file--correct ()
   (ert-font-lock-test-file
    (ert-resource-file "correct.js")
-   'javascript-mode))
+   'ert-font-lock-tests-mode))
 
 (ert-deftest test-font-lock-test-file--wrong ()
   :expected-result :failed
   (ert-font-lock-test-file
    (ert-resource-file "broken.js")
-   'javascript-mode))
+   'ert-font-lock-tests-mode))
 
 ;;; Macro tests
 ;;
@@ -592,19 +522,19 @@ var abc = function(d) {
 
 (ert-font-lock-deftest-file test-macro-test--file
   "Test reading correct assertions from a file."
-  javascript-mode
+  ert-font-lock-tests-mode
   "correct.js")
 
 (ert-font-lock-deftest-file test-macro-test--file-no-asserts
   "Check failing on files without assertions."
   :expected-result :failed
-  javascript-mode
+  ert-font-lock-tests-mode
   "no-asserts.js")
 
 (ert-font-lock-deftest-file test-macro-test--file-failing
   "Test reading wrong assertions from a file."
   :expected-result :failed
-  javascript-mode
+  ert-font-lock-tests-mode
   "broken.js")
 
 ;;; ert-font-lock-tests.el ends here

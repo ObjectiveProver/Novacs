@@ -151,21 +151,6 @@ is consulted."
       (viewer . mailcap-save-binary-file)
       (non-viewer . t)
       (type   . "application/x-tar"))
-     ("x-latex"
-      (viewer . tex-mode)
-      (type   . "application/x-latex"))
-     ("x-tex"
-      (viewer . tex-mode)
-      (type   . "application/x-tex"))
-     ("latex"
-      (viewer . tex-mode)
-      (type   . "application/latex"))
-     ("tex"
-      (viewer . tex-mode)
-      (type   . "application/tex"))
-     ("texinfo"
-      (viewer . texinfo-mode)
-      (type   . "application/tex"))
      ("zip"
       (viewer . mailcap-save-binary-file)
       (non-viewer . t)
@@ -258,13 +243,7 @@ is consulted."
       (type    . "text/plain"))
      ("plain"
       (viewer  . fundamental-mode)
-      (type    . "text/plain"))
-     ("enriched"
-      (viewer . enriched-decode)
-      (type   . "text/enriched"))
-     ("dns"
-      (viewer . dns-mode)
-      (type   . "text/dns")))
+      (type    . "text/plain")))
     ("video"
      ("mpeg"
       (viewer . "mpeg_play %s")

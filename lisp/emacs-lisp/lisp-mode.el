@@ -728,7 +728,6 @@ If ELISP is non-nil, set up font lock for Emacs Lisp code."
   ;;(setq-local adaptive-fill-mode nil)
   (setq-local indent-line-function #'lisp-indent-line)
   (setq-local indent-region-function #'lisp-indent-region)
-  (setq-local editorconfig-indent-size-vars #'lisp--indent-size-vars)
   (setq-local comment-indent-function #'lisp-comment-indent)
   (setq-local outline-regexp (concat ";;;;* [^ \t\n]\\|(\\|\\("
                                      lisp-mode-autoload-regexp
@@ -840,19 +839,13 @@ If ELISP is non-nil, set up font lock for Emacs Lisp code."
 (defvar-keymap lisp-mode-map
   :doc "Keymap for ordinary Lisp mode.
 All commands in `lisp-mode-shared-map' are inherited by this map."
-  :parent lisp-mode-shared-map
-  "C-M-x"   #'lisp-eval-defun
-  "C-c C-z" #'run-lisp)
+  :parent lisp-mode-shared-map)
 
 (easy-menu-define lisp-mode-menu lisp-mode-map
   "Menu for ordinary Lisp mode."
   '("Lisp"
     ["Indent sexp" indent-sexp
-     :help "Indent each line of the list starting just after point"]
-    ["Eval defun" lisp-eval-defun
-     :help "Send the current defun to the Lisp process made by M-x run-lisp"]
-    ["Run inferior Lisp" run-lisp
-     :help "Run an inferior Lisp process, input and output via buffer `*inferior-lisp*'"]))
+     :help "Indent each line of the list starting just after point"]))
 
 (define-derived-mode lisp-mode lisp-data-mode "Lisp"
   "Major mode for editing programs in Common Lisp and other similar Lisps.
@@ -860,9 +853,7 @@ Commands:
 Delete converts tabs to spaces as it moves back.
 Blank lines separate paragraphs.  Semicolons start comments.
 
-\\{lisp-mode-map}
-Note that `run-lisp' may be used either to start an inferior Lisp job
-or to switch back to an existing one."
+\\{lisp-mode-map}"
   (setq-local lisp-indent-function #'common-lisp-indent-function)
   (setq-local find-tag-default-function #'lisp-find-tag-default)
   (setq-local comment-start-skip
@@ -881,8 +872,6 @@ or to switch back to an existing one."
 
 ;; Used in old LispM code.
 (defalias 'common-lisp-mode #'lisp-mode)
-
-(autoload 'lisp-eval-defun "inf-lisp" nil t)
 
 (defun lisp-comment-indent ()
   "Like `comment-indent-default', but don't put space after open paren."
@@ -909,30 +898,6 @@ should accept two arguments: the indent-point, and the
 function is `common-lisp-indent-function'."
   :type 'function
   :group 'lisp)
-
-(define-obsolete-variable-alias 'editorconfig-lisp-use-default-indent
-  'lisp-override-editorconfig-indent "32.1")
-(defvar lisp--override-editorconfig-indent nil
-  "Selectively ignore the value of EditorConfig's indent_size for Lisp files.
-Prevents selectively `lisp-indent-offset' from being set.
-
-nil - `lisp-indent-offset' is always set from indent_size.
-t   - `lisp-indent-offset' is never set from indent_size.
-       (always use default indent for lisps).
-number - `lisp-indent-offset' is set from indent_size unless indent_size
-       is equal to this number.")
-
-(defun lisp--indent-size-vars (size)
-  "Set indent size to SIZE for Lisp mode(s)."
-  ;; FIXME: This doesn't work if we want to use this indent-size-vars settings
-  ;; for other purposes than EditorConfig, such as for `indent-bars-mode'.
-  ;; Maybe we should just get rid of lisp--override-editorconfig-indent?
-  (when (cond ((null lisp--override-editorconfig-indent)  t)
-              ((eql t lisp--override-editorconfig-indent) nil)
-              ((numberp lisp--override-editorconfig-indent)
-               (not (eql size lisp--override-editorconfig-indent)))
-              (t t))
-    `((lisp-indent-offset . ,size))))
 
 (defun lisp-ppss (&optional pos)
   "Return Parse-Partial-Sexp State at POS, defaulting to point.

@@ -32,6 +32,37 @@
 (require 'elec-pair)
 (require 'cl-lib)
 
+;; The test macro below calls the mode while it expands, so the mode
+;; must exist at compile time too.
+(eval-and-compile
+  (defvar electric-tests-mode-syntax-table
+    (let ((st (make-syntax-table)))
+      (modify-syntax-entry ?' "\"" st)
+      (modify-syntax-entry ?/ ". 124b" st)
+      (modify-syntax-entry ?* ". 23" st)
+      (modify-syntax-entry ?\n "> b" st)
+      st)
+    "Syntax table for `electric-tests-mode'.")
+
+  (define-derived-mode electric-tests-mode prog-mode "Electric-Test"
+    "C-like major mode for the electric tests.
+Strings use double or single quotes, and comments are either line
+comments starting with // or block comments between /* and */."
+    (setq-local comment-start "// ")
+    (setq-local comment-end "")
+    (setq-local comment-start-skip "\\(?://+\\|/\\*+\\)\\s *")
+    (setq-local indent-line-function #'electric-tests-indent-line))
+
+  (defun electric-tests-indent-line ()
+    "Indent the current line by 2 columns per enclosing paren."
+    (let ((depth (save-excursion
+                   (back-to-indentation)
+                   (- (car (syntax-ppss))
+                      (if (looking-at-p "\\s)") 1 0)))))
+      (if (> (current-column) (current-indentation))
+          (save-excursion (indent-line-to (* 2 (max depth 0))))
+        (indent-line-to (* 2 (max depth 0)))))))
+
 (defun call-with-saved-electric-modes (fn)
   (let ((saved-electric (if electric-pair-mode 1 -1))
         (saved-layout (if electric-layout-mode 1 -1))
@@ -54,18 +85,17 @@
                                        expected-point mode bindings
                                        fixture-fn &optional doc-string)
   (with-temp-buffer
-    (dlet ((python-indent-guess-indent-offset-verbose nil))
-      (funcall mode)
-      (insert fixture)
-      (save-electric-modes
-       (let ((last-command-event char)
-             (transient-mark-mode 'lambda))
-         (goto-char where)
-         (funcall fixture-fn)
-         (cl-progv
-             (mapcar #'car bindings)
-             (mapcar #'cdr bindings)
-           (call-interactively (key-binding `[,last-command-event]))))))
+    (funcall mode)
+    (insert fixture)
+    (save-electric-modes
+      (let ((last-command-event char)
+            (transient-mark-mode 'lambda))
+        (goto-char where)
+        (funcall fixture-fn)
+        (cl-progv
+            (mapcar #'car bindings)
+            (mapcar #'cdr bindings)
+          (call-interactively (key-binding `[,last-command-event])))))
     (when
         (and doc-string
              (not
@@ -99,22 +129,21 @@
                       ;; FIXME: avoid `eval'
                       (mapcar #'car (eval bindings t))
                       (mapcar #'cdr (eval bindings t))
-                    (dlet ((python-indent-guess-indent-offset-verbose nil))
-                      (funcall mode)
-                      (insert fixture)
-                      (goto-char (1+ pos))
-                      (insert char)
-                      (cond ((eq (aref skip-pair-string pos)
-                                 ?p)
-                             (insert (cadr (electric-pair-syntax-info char)))
-                             (backward-char 1))
-                            ((eq (aref skip-pair-string pos)
-                                 ?s)
-                             (delete-char -1)
-                             (forward-char 1)))
-                      (list
-                       (buffer-substring-no-properties (point-min) (point-max))
-                       (point)))))
+                    (funcall mode)
+                    (insert fixture)
+                    (goto-char (1+ pos))
+                    (insert char)
+                    (cond ((eq (aref skip-pair-string pos)
+                               ?p)
+                           (insert (cadr (electric-pair-syntax-info char)))
+                           (backward-char 1))
+                          ((eq (aref skip-pair-string pos)
+                               ?s)
+                           (delete-char -1)
+                           (forward-char 1)))
+                    (list
+                     (buffer-substring-no-properties (point-min) (point-max))
+                     (point))))
               (list expected-string expected-point)))
            (expected-string (car expected-string-and-point))
            (expected-point (cadr expected-string-and-point))
@@ -176,7 +205,7 @@ The buffer's contents should %s:
           expected-string
           expected-point
           bindings
-          (modes '(quote (ruby-mode js-mode python-mode c-mode)))
+          (modes '(quote (electric-tests-mode)))
           (test-in-comments t)
           (test-in-strings t)
           (test-in-code t)
@@ -193,13 +222,11 @@ The buffer's contents should %s:
          for (prefix suffix extra-desc) in
          (append (if test-in-comments
                      `((,(with-temp-buffer
-                           (dlet ((python-indent-guess-indent-offset-verbose
-                                   nil))
-                             (funcall mode)
-                             (insert "z")
-                             (comment-region (point-min) (point-max))
-                             (buffer-substring-no-properties (point-min)
-                                                             (1- (point-max)))))
+                           (funcall mode)
+                           (insert "z")
+                           (comment-region (point-min) (point-max))
+                           (buffer-substring-no-properties (point-min)
+                                                           (1- (point-max))))
                         ""
                         "-in-comments")))
                  (if test-in-strings
@@ -229,8 +256,7 @@ The buffer's contents should %s:
 ;;; Basic pairs and skips
 ;;;
 (define-electric-pair-test balanced-situation
-  " (())  " "(((((((" :skip-pair-string "ppppppp"
-  :modes '(ruby-mode))
+  " (())  " "(((((((" :skip-pair-string "ppppppp")
 
 (define-electric-pair-test too-many-openings
   " ((()) " "(((((((" :skip-pair-string "ppppppp")
@@ -306,35 +332,6 @@ The buffer's contents should %s:
   :bindings `((electric-pair-text-syntax-table
                . ,prog-mode-syntax-table)))
 
-(define-electric-pair-test skip-single-quotes-in-ruby-mode
-  " '' " "--'-" :skip-pair-string "--s-"
-  :modes '(ruby-mode)
-  :test-in-comments nil
-  :test-in-strings nil
-  :bindings `((electric-pair-text-syntax-table
-               . ,prog-mode-syntax-table)))
-
-(define-electric-pair-test leave-unbalanced-quotes-alone
-  " \"' " "-\"'-" :skip-pair-string "----"
-  :modes '(ruby-mode)
-  :test-in-strings nil
-  :bindings `((electric-pair-text-syntax-table
-               . ,prog-mode-syntax-table)))
-
-(define-electric-pair-test leave-unbalanced-quotes-alone-2
-  " \"\\\"' " "-\"--'-" :skip-pair-string "------"
-  :modes '(ruby-mode)
-  :test-in-strings nil
-  :bindings `((electric-pair-text-syntax-table
-               . ,prog-mode-syntax-table)))
-
-(define-electric-pair-test leave-unbalanced-quotes-alone-3
-  " foo\\''" "'------" :skip-pair-string "-------"
-  :modes '(ruby-mode)
-  :test-in-strings nil
-  :bindings `((electric-pair-text-syntax-table
-               . ,prog-mode-syntax-table)))
-
 (define-electric-pair-test inhibit-if-strings-mismatched
   "\"foo\"\"bar" "\""
   :expected-string "\"\"foo\"\"bar"
@@ -343,29 +340,6 @@ The buffer's contents should %s:
   :bindings `((electric-pair-text-syntax-table
                . ,prog-mode-syntax-table)))
 
-(define-electric-pair-test inhibit-in-mismatched-string-inside-ruby-comments
-  "foo\"\"
-#
-#    \"bar\"
-#    \"   \"
-#    \"
-#
-baz\"\""
-  "\""
-  :modes '(ruby-mode)
-  :test-in-strings nil
-  :test-in-comments nil
-  :expected-point 19
-  :expected-string
-  "foo\"\"
-#
-#    \"bar\"\"
-#    \"   \"
-#    \"
-#
-baz\"\""
-  :fixture-fn (lambda () (goto-char (point-min)) (search-forward "bar")))
-
 (define-electric-pair-test inhibit-in-mismatched-string-inside-c-comments
   "foo\"\"/*
     \"bar\"
@@ -373,7 +347,6 @@ baz\"\""
     \"
 */baz\"\""
   "\""
-  :modes '(c-mode)
   :test-in-strings nil
   :test-in-comments nil
   :expected-point 18
@@ -415,22 +388,13 @@ baz\"\""
   :bindings '((electric-pair-skip-whitespace . chomp))
   :test-in-comments nil)
 
-(ert-deftest electric-pair-whitespace-chomping-2-at-point-4-in-c++-mode-in-strings nil
-  "Check if whitespace chomping works in `c++' unterminated strings."
-  (electric-pair-test-for
-   "\" ( \n		\n  )  \"" 4 41 "\" ()  \"" 5 'c++-mode
-   '((electric-pair-skip-whitespace . chomp))
-   (lambda () (electric-pair-mode 1))))
-
 (define-electric-pair-test whitespace-chomping-dont-cross-comments
   " ( \n\t\t\n  )  " "--)------" :expected-string " () \n\t\t\n  )  "
   :expected-point 4
   :bindings '((electric-pair-skip-whitespace . chomp))
   :test-in-strings nil
   :test-in-code nil
-  :test-in-comments t
-  :fixture-fn (lambda () (when (eq major-mode 'c-mode)
-                           (c-toggle-comment-style -1))))
+  :test-in-comments t)
 
 (define-electric-pair-test whitespace-skipping-for-quotes-not-outside
   "  \"  \"" "\"-----" :expected-string "\"\"  \"  \""
@@ -522,33 +486,7 @@ baz\"\""
   :bindings '((electric-pair-text-pairs . ((?\` . ?\')))))
 
 
-;;; `js-mode' has `electric-layout-rules' for '{ and '}
-;;;
-(define-electric-pair-test js-mode-braces
-  "" "{" :expected-string "{}" :expected-point 2
-  :modes '(js-mode)
-  :fixture-fn (lambda ()
-                (electric-pair-mode 1)))
 
-
-(define-electric-pair-test js-mode-braces-with-layout
-  "" "{" :expected-string "{\n\n}" :expected-point 3
-  :modes '(js-mode)
-  :test-in-comments nil
-  :test-in-strings nil
-  :fixture-fn (lambda ()
-                (electric-layout-mode 1)
-                (electric-pair-mode 1)))
-
-(define-electric-pair-test js-mode-braces-with-layout-and-indent
-  "" "{" :expected-string "{\n    \n}" :expected-point 7
-  :modes '(js-mode)
-  :test-in-comments nil
-  :test-in-strings nil
-  :fixture-fn (lambda ()
-                (electric-pair-mode 1)
-                (electric-indent-mode 1)
-                (electric-layout-mode 1)))
 
 ;;; String pairs
 ;;; TODO: add more tests
@@ -616,22 +554,6 @@ baz\"\""
     (should (string= (buffer-string) "(())"))))
 
 
-;;; Electric newlines between pairs
-;;; TODO: better tests
-(ert-deftest electric-pair-open-extra-newline ()
-  (save-electric-modes
-    (with-temp-buffer
-      (c-mode)
-      (electric-pair-mode 1)
-      (electric-indent-mode 1)
-      (insert "int main {}")
-      (backward-char 1)
-      (let ((c-basic-offset 4))
-        (newline 1 t)
-        (should (equal "int main {\n    \n}"
-                       (buffer-string)))
-        (should (equal (point) (- (point-max) 2)))))))
-
 
 
 ;;; Autowrapping
@@ -672,16 +594,6 @@ baz\"\""
 
 (define-electric-pair-test autowrapping-6
   "foo" "\"" :expected-string "\"foo\"" :expected-point 6
-  :fixture-fn (lambda ()
-                (electric-pair-mode 1)
-                (goto-char (point-max))
-                (skip-chars-backward "\"")
-                (mark-sexp -1)))
-
-(define-electric-pair-test autowrapping-7
-  "foo" "\"" :expected-string "``foo''" :expected-point 8
-  :modes '(tex-mode)
-  :test-in-comments nil
   :fixture-fn (lambda ()
                 (electric-pair-mode 1)
                 (goto-char (point-max))
@@ -887,7 +799,7 @@ baz\"\""
 
 (define-electric-pair-test electric-quote-replace-double-escaped-open
   "foo \\" "-----\"" :expected-string "foo \\“"
-  :expected-point 7 :modes '(emacs-lisp-mode c-mode)
+  :expected-point 7 :modes '(emacs-lisp-mode electric-tests-mode)
   :fixture-fn #'electric-quote-local-mode
   :bindings '((electric-quote-replace-double . t)
               (electric-quote-comment . t)
@@ -896,7 +808,7 @@ baz\"\""
 
 (define-electric-pair-test electric-quote-replace-double-escaped-close
   "foo \\“foo\\" "----------\"" :expected-string "foo \\“foo\\”"
-  :expected-point 12 :modes '(emacs-lisp-mode c-mode)
+  :expected-point 12 :modes '(emacs-lisp-mode electric-tests-mode)
   :fixture-fn #'electric-quote-local-mode
   :bindings '((electric-quote-replace-double . t)
               (electric-quote-comment . t)
@@ -932,38 +844,9 @@ baz\"\""
 
 ;;; tests for `electric-layout-mode'
 
-(define-derived-mode plainer-c-mode c-mode "pC"
-  "A plainer/saner C-mode with no internal electric machinery."
-  (c-toggle-electric-state -1)
-  (setq-local electric-indent-local-mode-hook nil)
-  (setq-local electric-indent-mode-hook nil)
-  (electric-indent-local-mode 1)
-  (dolist (key '(?\" ?\' ?\{ ?\} ?\( ?\) ?\[ ?\]))
-    (local-set-key (vector key) 'self-insert-command)))
-
-(defun electric-layout-for-c-style-du-jour (inserted)
-  "A function to use in `electric-layout-rules'."
-  (when (memq inserted '(?\{ ?\}))
-    (save-excursion
-      (backward-char 2) (c-point-syntax) (forward-char) ; silly, but needed
-      (c-brace-newlines (c-point-syntax)))))
-
-(ert-deftest electric-layout-plainer-c-mode-use-c-style ()
-  (ert-with-test-buffer ()
-    (plainer-c-mode)
-    (electric-layout-local-mode 1)
-    (electric-pair-local-mode 1)
-    (electric-indent-local-mode 1)
-    (setq-local electric-layout-rules
-                '(electric-layout-for-c-style-du-jour))
-    (insert "int main () ")
-    (let ((last-command-event ?\{))
-      (call-interactively (key-binding `[,last-command-event])))
-    (should (equal (buffer-string) "int main ()\n{\n  \n}\n"))))
-
 (ert-deftest electric-layout-int-main-kernel-style ()
   (ert-with-test-buffer ()
-    (plainer-c-mode)
+    (electric-tests-mode)
     (electric-layout-local-mode 1)
     (electric-pair-local-mode 1)
     (electric-indent-local-mode 1)
@@ -979,7 +862,7 @@ baz\"\""
   "Same as `electric-layout-int-main-kernel-style', but checking
 Bug#35254."
   (ert-with-test-buffer ()
-    (plainer-c-mode)
+    (electric-tests-mode)
     (electric-layout-local-mode 1)
     (electric-pair-local-mode 1)
     (electric-indent-local-mode 1)
@@ -997,7 +880,7 @@ Bug#35254."
 
 (ert-deftest electric-modes-int-main-allman-style ()
   (ert-with-test-buffer ()
-    (plainer-c-mode)
+    (electric-tests-mode)
     (electric-layout-local-mode 1)
     (electric-pair-local-mode 1)
     (electric-indent-local-mode 1)
@@ -1011,7 +894,7 @@ Bug#35254."
 
 (ert-deftest electric-pair-mode-newline-between-parens ()
   (ert-with-test-buffer ()
-    (plainer-c-mode)
+    (electric-tests-mode)
     (electric-layout-local-mode -1) ;; ensure e-l-m mode is off
     (electric-pair-local-mode 1)
     (insert-before-markers "int main () {}")
@@ -1022,7 +905,7 @@ Bug#35254."
 
 (ert-deftest electric-layout-mode-newline-between-parens-without-e-p-m ()
   (ert-with-test-buffer ()
-    (plainer-c-mode)
+    (electric-tests-mode)
     (electric-layout-local-mode 1)
     (electric-pair-local-mode -1) ;; ensure e-p-m mode is off
     (electric-indent-local-mode 1)
@@ -1043,7 +926,7 @@ Bug#35254."
 
 (ert-deftest electric-layout-mode-newline-between-parens-without-e-p-m-2 ()
   (ert-with-test-buffer ()
-    (plainer-c-mode)
+    (electric-tests-mode)
     (electric-layout-local-mode 1)
     (electric-pair-local-mode -1) ;; ensure e-p-m mode is off
     (electric-indent-local-mode 1)

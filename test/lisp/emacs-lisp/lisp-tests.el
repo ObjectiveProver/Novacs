@@ -30,7 +30,6 @@
 ;;; Code:
 
 (require 'ert)
-(require 'python)
 (require 'cl-lib)
 
 (ert-deftest lisp-forward-sexp-1-empty-parens ()
@@ -175,26 +174,6 @@
     (should (= ?- (char-after)))
     (forward-sexp)
     (should (= ?. (char-before)))))
-
-(ert-deftest lisp-forward-sexp-python-triple-quoted-string ()
-  "Test \\[forward-sexp] on Python doc strings for #11321."
-  (with-temp-buffer
-    (insert "\"\"\"Triple-quoted string\"\"\"")
-    (goto-char (point-min))
-    (let ((python-indent-guess-indent-offset nil))
-      (python-mode))
-    (forward-sexp)
-    (should (eobp))))
-
-(ert-deftest lisp-forward-sexp-python-triple-quotes-string ()
-  "Test \\[forward-sexp] on Python doc strings for #11321."
-  (with-temp-buffer
-    (insert "'''Triple-quoted string'''")
-    (goto-char (point-min))
-    (let ((python-indent-guess-indent-offset nil))
-      (python-mode))
-    (forward-sexp)
-    (should (eobp))))
 
 (ert-deftest lisp-forward-sexp-emacs-lisp-semi-char-error ()
   "Test \\[forward-sexp] on expression with unquoted semicolon per #4030."

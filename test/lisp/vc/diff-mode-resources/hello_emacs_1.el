@@ -1,0 +1,1 @@
+(defun main () (message "Hello, Emacs!\n") (when t 0))

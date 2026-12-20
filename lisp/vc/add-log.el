@@ -1213,9 +1213,6 @@ The regexp's first submatch is placed in the ChangeLog entry, in
 parentheses."
   :type 'regexp)
 
-(declare-function c-cpp-define-name "cc-cmds" ())
-(declare-function c-defun-name      "cc-cmds" ())
-
 ;;;###autoload
 (defun add-log-current-defun ()
   "Return name of function definition point is in, or nil.

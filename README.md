@@ -10,6 +10,24 @@ manuals are modified directly.  It was forked from the GNU Emacs
 development sources (version 32.0.50) and has been modified since
 2026.
 
+## Goal
+
+Novacs aims to be a minimal Emacs with a clean core, built in three
+stages:
+
+1. **Minimal.**  Remove everything that a terminal text editor does not
+   need.
+2. **Clean core.**  Simplify the C core and the core Lisp libraries,
+   and drop compatibility code: obsolete aliases, branches for old
+   Emacs versions and other platforms, and deprecated calling
+   conventions.
+3. **Modern packages.**  Add useful packages back, ported to the
+   cleaned-up core so they can drop their own compatibility code.
+
+Every core change that affects other Lisp code gets a translation rule
+in [PORTING.md](PORTING.md), so that packages can be ported
+mechanically.
+
 ## Simplifications
 
 ### Code size
@@ -22,7 +40,7 @@ everything else, such as build files and data files under `etc/`.
 | Stage | C | Lisp | Texinfo | Other | Total | Change |
 |---|--:|--:|--:|--:|--:|--:|
 | Forked (32.0.50) | 716,133 | 1,942,585 | 402,643 | 2,001,379 | 5,062,740 | — |
-| Current | 410,377 | 967,380 | 244,665 | 537,435 | 2,159,857 | -57.34% |
+| Current | 410,332 | 785,078 | 224,074 | 510,693 | 1,930,177 | -61.87% |
 
 ### Changes
 
@@ -123,6 +141,12 @@ The simplifications made so far:
 - **No remote files.**  Tramp and Ange-FTP are gone, so names like
   `/ssh:host:file` and `/sudo::file` are ordinary file names.  Edit
   remote files over SSH with a terminal Novacs on the remote host.
+
+- **Lisp and shell scripts only.**  CC Mode, Python, Ruby, JavaScript,
+  Perl, SQL, the TeX, HTML and XML modes, the other language modes and
+  their tree-sitter variants are gone, and so are Eglot, GUD and GDB,
+  RefTeX and EditorConfig.  Novacs edits Emacs Lisp, Common Lisp and
+  shell scripts; other languages will return as separate packages.
 
 ## Relationship to GNU Emacs
 

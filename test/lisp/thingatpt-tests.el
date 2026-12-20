@@ -164,11 +164,11 @@ position to retrieve THING.")
 
 (ert-deftest thing-at-point-url-in-comment ()
   (with-temp-buffer
-    (c-mode)
-    (insert "/* (http://foo/bar)\n(http://foo/bar(baz)) */\n")
+    (emacs-lisp-mode)
+    (insert ";; (http://foo/bar)\n;; (http://foo/bar(baz))\n")
     (goto-char 6)
     (should (equal (thing-at-point 'url) "http://foo/bar"))
-    (goto-char 23)
+    (goto-char 26)
     (should (equal (thing-at-point 'url) "http://foo/bar(baz)"))))
 
 (ert-deftest thing-at-point-looking-at ()

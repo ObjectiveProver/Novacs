@@ -40,8 +40,6 @@
                  "https://www.gnu.org/software/emacs/manual/html_node/eintr/car-_0026-cdr.html"))
   (should (equal (Info-url-for-node "(eshell)\tIndex")
                  "https://www.gnu.org/software/emacs/manual/html_node/eshell/Index.html"))
-  (should (equal (Info-url-for-node "(nxml-mode) Using the document's URI to locate a schema")
-                 "https://www.gnu.org/software/emacs/manual/html_node/nxml-mode/Using-the-document_0027s-URI-to-locate-a-schema.html"))
   (should-error (Info-url-for-node "(nonexistent)Example")))
 
 ;;; info-tests.el ends here

@@ -374,9 +374,11 @@ The same keyword arguments are supported as in
 
 (defun ert-gcc-is-clang-p ()
   "Return non-nil if the `gcc' command actually runs the Clang compiler."
-  (require 'ffap)
-  (declare-function ffap--gcc-is-clang-p "ffap" ())
-  (ffap--gcc-is-clang-p))
+  (when-let* ((out (ignore-errors
+                     (with-temp-buffer
+                       (call-process "gcc" nil t nil "--version")
+                       (buffer-string)))))
+    (string-match-p "Apple \\(LLVM\\|[Cc]lang\\)\\|Xcode\\.app" out)))
 
 (defun ert-play-keys (keys)
   "Play the key sequence KEYS as if it was user input.

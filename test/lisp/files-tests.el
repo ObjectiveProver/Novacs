@@ -1779,18 +1779,6 @@ See <https://debbugs.gnu.org/36401>."
   (should (equal (parse-colon-path (concat "/foo" path-separator "///bar"))
                  '("/foo/" "/bar/"))))
 
-(ert-deftest files-test-magic-mode-alist-doctype ()
-  "Test that DOCTYPE and variants put files in mhtml-mode."
-  (with-temp-buffer
-    (goto-char (point-min))
-    (insert "<!DOCTYPE html>")
-    (normal-mode)
-    (should (eq major-mode 'mhtml-mode))
-    (erase-buffer)
-    (insert "<!doctype html>")
-    (normal-mode)
-    (should (eq major-mode 'mhtml-mode))))
-
 (defvar files-tests-lao "The Way that can be told of is not the eternal Way;
 The name that can be named is not the eternal name.
 The Nameless is the origin of Heaven and Earth;
@@ -1882,18 +1870,9 @@ The door of all subtleties!
 
 (ert-deftest files-tests-auto-mode-alist ()
   (should (eq (files-tests--check-mode "foo.el.orig") #'emacs-lisp-mode))
-  (should (eq (files-tests--check-mode ".gdbinit.in") #'gdb-script-mode))
-  (should (eq (files-tests--check-mode ".gdbinit") #'gdb-script-mode))
-  (should (eq (files-tests--check-mode "_gdbinit") #'gdb-script-mode)) ; for MS-DOS
-  (should (eq (files-tests--check-mode "gdb.ini") #'gdb-script-mode)) ; likewise
-  (should (eq (files-tests--check-mode "gdbinit") #'gdb-script-mode))
-  (should (eq (files-tests--check-mode "gdbinit.in") #'gdb-script-mode))
-  (should (eq (files-tests--check-mode "SOMETHING-gdbinit") #'gdb-script-mode))
-  (should (eq (files-tests--check-mode ".gdbinit.loader") #'gdb-script-mode))
-  (should-not (eq (files-tests--check-mode "gdbinit-history.exp") #'gdb-script-mode))
-  (should-not (eq (files-tests--check-mode "gdbinit.c") #'gdb-script-mode))
-  (should-not (eq (files-tests--check-mode "gdbinit.5") #'gdb-script-mode))
-  (should-not (eq (files-tests--check-mode ".gdbinit.py.in") #'gdb-script-mode)))
+  (should (eq (files-tests--check-mode "foo.sh.in") #'sh-mode))
+  (should (eq (files-tests--check-mode ".bashrc") #'sh-mode))
+  (should-not (eq (files-tests--check-mode "foo.elc") #'emacs-lisp-mode)))
 
 (ert-deftest files-tests--bug75961 ()
   (let* ((auto-mode-alist (cons '("\\.text\\'" text-mode t) auto-mode-alist))
@@ -1904,12 +1883,12 @@ The door of all subtleties!
      (normal-mode)
      (should (derived-mode-p 'text-mode))
      (add-hook 'text-mode-hook fun)
-     (setq buffer-file-name "foo.html.text")
+     (setq buffer-file-name "foo.el.text")
      (should (not called-fun))
      (normal-mode)
      (remove-hook 'text-mode-hook fun)
      (should called-fun)
-     (should (derived-mode-p 'html-mode)))))
+     (should (derived-mode-p 'emacs-lisp-mode)))))
 
 (defvar sh-shell)
 
@@ -1936,22 +1915,17 @@ set to."
   "Test that `set-auto-mode' deduces correct modes from shebangs."
   ;; Straightforward interpreter invocation.
   (files-tests--check-shebang "#!/bin/bash" 'sh-base-mode 'bash)
-  (files-tests--check-shebang "#!/usr/bin/make -f" 'makefile-mode)
   ;; Invocation through env.
   (files-tests--check-shebang "#!/usr/bin/env bash" 'sh-base-mode 'bash)
-  (files-tests--check-shebang "#!/usr/bin/env python" 'python-base-mode)
-  (files-tests--check-shebang "#!/usr/bin/env python3" 'python-base-mode)
   ;; Invocation through env, with supplementary arguments.
   (files-tests--check-shebang "#!/usr/bin/env --split-string=bash -eux" 'sh-base-mode 'bash)
   (files-tests--check-shebang "#!/usr/bin/env --split-string=-iv --default-signal bash -eux" 'sh-base-mode 'bash)
-  (files-tests--check-shebang "#!/usr/bin/env -S awk -v FS=\"\\t\" -v OFS=\"\\t\" -f" 'awk-mode)
-  (files-tests--check-shebang "#!/usr/bin/env -S make -f" 'makefile-mode)
   (files-tests--check-shebang "#!/usr/bin/env -S-vi bash -eux" 'sh-base-mode 'bash)
   (files-tests--check-shebang "#!/usr/bin/env -ivS --default-signal=INT bash -eux" 'sh-base-mode 'bash)
   (files-tests--check-shebang "#!/usr/bin/env -ivS --default-signal bash -eux" 'sh-base-mode 'bash)
   (files-tests--check-shebang "#!/usr/bin/env -vS -uFOOBAR bash -eux" 'sh-base-mode 'bash)
   ;; Invocation through env, with modified environment.
-  (files-tests--check-shebang "#!/usr/bin/env -S PYTHONPATH=/...:${PYTHONPATH} python" 'python-base-mode))
+  (files-tests--check-shebang "#!/usr/bin/env -S PATH=/...:${PATH} bash" 'sh-base-mode 'bash))
 
 (ert-deftest dir-locals--file-names ()
   "Ensure that we generate well-known file name pair."
@@ -2000,7 +1974,7 @@ set to."
 (ert-deftest files-test-dir-locals-auto-mode-alist ()
   "Test an `auto-mode-alist' entry in `.dir-locals.el'."
   (find-file (ert-resource-file "whatever.quux"))
-  (should (eq major-mode 'tcl-mode))
+  (should (eq major-mode 'outline-mode))
   (find-file (ert-resource-file "auto-test.zot1"))
   (should (eq major-mode 'fundamental-mode))
   (find-file (ert-resource-file "auto-test.zot2"))

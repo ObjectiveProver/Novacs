@@ -28,6 +28,15 @@
 (require 'ert-x)
 (require 'ispell)
 
+(define-derived-mode ispell-tests-xml-mode prog-mode "Ispell-Test-XML"
+  "Major mode with XML-style comments for the ispell tests.
+Comments start with <!-- and end with -->, so they have both an
+opening and a closing marker."
+  (setq-local comment-start "<!--")
+  (setq-local comment-start-skip "<!--[ \t\r\n]*")
+  (setq-local comment-end "-->")
+  (setq-local comment-end-skip "[ \t\r\n]*-->"))
+
 (eval-and-compile
   (let ((load-path (cons (file-name-directory
                           (or (macroexp-file-name) load-file-name))
@@ -385,13 +394,13 @@ Uses default emacs-lisp comment syntax."
 ; " ispell-words-keyword " " testword "
 "))))))
 
-(ert-deftest ispell/ispell-add-per-file-word-list/nxml ()
+(ert-deftest ispell/ispell-add-per-file-word-list/xml ()
   "Adding a per-file word to an empty buffer.
 Uses default
 xml comment syntax, which has an opening and a closing marker."
   (with-temp-buffer
     (let ((testword (format "%s" (random))))
-      (nxml-mode)
+      (ispell-tests-xml-mode)
       (ispell-add-per-file-word-list testword)
       (should (equal (buffer-string)
                      (concat "
@@ -406,7 +415,7 @@ Uses default
 xml comment syntax, which has an opening and a closing marker."
   (with-temp-buffer
     (let ((testword (format "%s" (random))))
-      (nxml-mode)
+      (ispell-tests-xml-mode)
       (insert "
 <!-- " ispell-words-keyword "
 -->
@@ -423,12 +432,12 @@ xml comment syntax, which has an opening and a closing marker."
 Uses default
 xml comment syntax, which has an opening and a closing marker.
 This test fails, because ispell.el does not work well with
-nXML comments."
+XML comments."
   (ispell-tests--letopt ((ispell-program-name "ispell"))
     (with-temp-buffer
       (let* ((testword (format "%s" (random)))
              (fill-column 50))
-        (nxml-mode)
+        (ispell-tests-xml-mode)
         (insert "
 <!-- " ispell-words-keyword (make-string fill-column ?a) "
 -->
@@ -457,7 +466,7 @@ presumably nobody will have (`hellooooooo')
       (ispell-tests--with-ispell-global-dictionary
           nil
         (with-temp-buffer
-          (nxml-mode)
+          (ispell-tests-xml-mode)
           (ignore-errors (ispell-kill-ispell))
           (ispell-init-process)
           (let ((test-output (ispell--run-on-word ispell-tests--constants/english/wrong)))
@@ -483,7 +492,7 @@ presumably nobody will have `ispell-tests--constants/english/wrong'
           nil
         (cd temporary-file-directory)
         (with-temp-buffer
-          (nxml-mode)
+          (ispell-tests-xml-mode)
           (ignore-errors (ispell-kill-ispell))
           (ispell-init-process)
           (let ((test-output (ispell--run-on-word ispell-tests--constants/english/wrong)))
@@ -531,7 +540,7 @@ presumably nobody will have `ispell-tests--constants/english/wrong'
     "ispell.el can recognize keyword-defined dictionary and keyword-defined
 personal-dictionary."
     (with-temp-buffer
-      (nxml-mode)
+      (ispell-tests-xml-mode)
       (let ((test-dict "ispellnonexistent"))
         (seq-map (lambda (test-pdict)
                    (insert
@@ -548,7 +557,7 @@ personal-dictionary."
 personal-dictionary."
     :expected-result :failed
     (with-temp-buffer
-      (nxml-mode)
+      (ispell-tests-xml-mode)
       (let ((test-dict "ispellnonexistent"))
         (seq-map (lambda (test-pdict)
                    (insert
@@ -565,7 +574,7 @@ personal-dictionary."
     "ispell.el can recognize keyword-defined dictionary and keyword-defined
 personal-dictionary.  With no-reload it needs no backend at all."
     (with-temp-buffer
-      (nxml-mode)
+      (ispell-tests-xml-mode)
       (let ((test-dict "ispellnonexistent3"))
         (seq-map (lambda (test-pdict)
                    (insert
@@ -584,7 +593,7 @@ personal-dictionary.  With no-reload it needs no backend at all."
 personal-dictionary.  With no-reload it needs no backend at all."
     :expected-result :failed
     (with-temp-buffer
-      (nxml-mode)
+      (ispell-tests-xml-mode)
       (let ((test-dict "ispellnonexistent5"))
         (seq-map
          (lambda (test-pdict)
@@ -680,81 +689,6 @@ personal-dictionary.  With no-reload it needs no backend at all."
               (advice-remove 'ispell-send-string #'checker)))))))
   )
 
-(ert-deftest ispell/ispell-buffer-local-parsing/mode-tex ()
-  "Check that ispell.el can successfully pick up a tex parser from tex-based mode-name.
-There is another implicit check here: explicit-character-mode
-\(argument 7 from the ispell.el dictionary structure) is nil."
-  (with-temp-buffer
-    (let ((test-dictname "testdict")
-          (test-extcharmode nil))
-      (ispell-tests--letopt
-          ((ispell-check-comments t)
-           (ispell-parser 'use-mode-name)
-           (ispell-local-dictionary-alist
-            `((,test-dictname "[A-Za-z]" "[^A-Za-z]" "[']"
-                              nil ("-B") ,test-extcharmode utf-8)))
-           (ispell-current-dictionary test-dictname))
-
-        (insert
-         (car ispell-tests--constants/english/correct-list) "\n\n\n")
-        (tex-mode)
-        (let* ((counter 0))
-          (cl-labels
-              ((checker (s)
-                 (setq counter (+ 1 counter))
-                 (when (equal counter 1)
-                   (should (string-equal s "!\n")))
-                 (when (equal counter 2)
-                   (should (string-equal s "+\n")))
-                 (when (equal counter 3)
-                   (error "Should not have a third call to `ispell-send-string'"))
-                 t))
-            (unwind-protect
-                (progn
-                  (advice-add 'ispell-send-string :override
-                              #'checker)
-                  (ispell-buffer-local-parsing))
-              (advice-remove 'ispell-send-string #'checker)))))))
-  )
-
-(ert-deftest ispell/ispell-buffer-local-parsing/extended-character-mode ()
-  "Check that ispell.el can successfully pick up an extended character mode from the dictionary."
-  (with-temp-buffer
-    (insert
-     ispell-tests--constants/english/correct-one "\n\n\n")
-    (let ((test-extcharmode "~latin3"))
-      (ispell-tests--letopt
-          ((ispell-check-comments t)
-           (ispell-parser 'use-mode-name)
-           ;; FIXME: what if default dictionary sets
-           ;; (ispell-get-extended-character-mode)?
-           (ispell-local-dictionary-alist
-            `(("english" "[A-Za-z]" "[^A-Za-z]" "[']"
-               nil ("-B") ,test-extcharmode utf-8))))
-
-        (tex-mode)
-        (let* ((counter 0))
-          (cl-labels
-              ((checker (s)
-                 (setq counter (+ 1 counter))
-                 (when (equal counter 1)
-                   (should (string-equal s "!\n")))
-                 (when (equal counter 2)
-                   (should (string-equal s "+\n")))
-                 (when (equal counter 3)
-                   (should (string-equal s (concat test-extcharmode "\n"))))
-                 (when (equal counter 4)
-                   (error "Should not have a third call to `ispell-send-string'"))
-                 t))
-
-            (unwind-protect
-                (progn
-                  (advice-add 'ispell-send-string :override
-                              #'checker)
-                  (ispell-buffer-local-parsing))
-              (advice-remove 'ispell-send-string #'checker)))))))
-  )
-
 ;; Let us now test the most important state-related function:
 ;; `ispell-accept-buffer-local-defs'.
 ;; Why is it important?
@@ -763,105 +697,6 @@ There is another implicit check here: explicit-character-mode
 ;; Indeed, when we are running the checker in batch mode,
 ;; we do not want to have any global state.
 
-
-(ert-deftest ispell/ispell-accept-buffer-local-defs/simple ()
-  "Check that `ispell-accept-buffer-local-defs' works for a batch mode.
-1. local words
-2. dictionary and pdict
-3. parser and extcharmode.
-This does not work well on hunspell, because hunspell
-lies in their Man page, and in enchant-2 when it is using
-hunspell.  Hence skipping."
-  (skip-unless (not (or (equal (ispell-tests--some-backend)
-                               "hunspell")
-                        (equal (ispell-tests--some-backend)
-                               "enchant-2"))))
-  (with-environment-variables (("HOME" temporary-file-directory))
-    (with-temp-buffer
-      (ispell-tests--letopt
-          ((ispell-program-name (ispell-tests--some-backend)))
-
-        (ispell-check-version)
-        (if (and ispell-really-aspell
-                 (equal ispell-program-name "ispell"))
-            ;; Don't let Aspell hide its true nature.
-            (setq ispell-program-name "aspell"))
-        (let ((test-dictname (ispell-tests--some-valid-dictionary ispell-program-name))
-              (test-extcharmode "~latin3")
-              (test-parser "~testparser")
-              (test-localword1 "aaaaaaaaaaaaa")
-              (test-localword2 "bbbbbbbbbbb")
-              (test-pdict "test-pdict.pdict"))
-          (insert
-           (car ispell-tests--constants/english/correct-list) "\n\n\n"
-           ispell-dictionary-keyword test-dictname "\n"
-           ispell-pdict-keyword (expand-file-name test-pdict temporary-file-directory) "\n"
-           ispell-parsing-keyword test-parser "\n"
-           ispell-words-keyword " " test-localword1 " " test-localword2 "\n")
-          (ispell-tests--letopt
-              ((ispell-check-comments t)
-               (ispell-parser 'tex)
-               ;; FIXME: what if default dictionary sets
-               ;; (ispell-get-extended-character-mode)?
-               (ispell-local-dictionary-alist
-                `((,test-dictname "[A-Za-z]" "[^A-Za-z]" "[']"
-                                  nil ("-B") ,test-extcharmode utf-8))))
-
-            (tex-mode)
-            (let* ((counter 0))
-              (cl-labels
-                  ((checker-ispell-send-string (s)
-                     (let ((references
-                            (list nil
-                                  (concat test-extcharmode "\n")
-                                  (concat "@" test-localword1 "\n")
-                                  (concat "@" test-localword2 "\n")
-                                  "!\n"
-                                  "+\n"
-                                  (concat test-extcharmode "\n")
-                                  (concat test-parser "\n"))))
-                       (setq counter (+ 1 counter))
-                       (should (<= counter (length references)))
-                       (should (string-equal
-                                (concat s)
-                                (concat (nth counter references))))
-                       t)))
-
-                (unwind-protect
-                    (progn
-                      (advice-add 'ispell-send-string :before
-                                  #'checker-ispell-send-string)
-                      (ignore-errors (ispell-kill-ispell))
-                      (ispell-accept-buffer-local-defs)
-                      (should (equal ispell-local-dictionary test-dictname))
-                      (should (equal ispell-local-pdict (expand-file-name test-pdict temporary-file-directory)))
-                      )
-                  (advice-remove 'ispell-send-string #'checker-ispell-send-string)))))))))
-  )
-
-(ert-deftest ispell/ispell-accept-buffer-local-defs/received-file ()
-  "Check that `ispell-accept-buffer-local-defs' is broken when a file has a nonexistent file-local dictionary.
-We do not control this data, but this should make ispell.el fail."
-  :expected-result :failed
-  (with-environment-variables (("HOME" temporary-file-directory))
-    (with-temp-buffer
-      (ispell-tests--letopt
-          ((ispell-program-name (ispell-tests--some-backend)))
-
-        (let ((test-dictname ispell-tests--constants/nonexistent-dictionary))
-          (insert
-           (car ispell-tests--constants/english/correct-list) "\n\n\n"
-           ispell-dictionary-keyword test-dictname "\n")
-          (ispell-tests--letopt
-              ((ispell-check-comments t)
-               (ispell-parser 'tex))
-
-            (tex-mode)
-            (progn
-              (ignore-errors (ispell-kill-ispell))
-              ;; should not error
-              (ispell-accept-buffer-local-defs)
-              )))))))
 
 (ert-deftest ispell/ispell--run-on-word/default ()
   "`ispell--run-on-word' should be the simplest interface for checking a word."
@@ -873,7 +708,7 @@ We do not control this data, but this should make ispell.el fail."
     (let ((default-directory temporary-file-directory))
       (with-temp-buffer
         (with-environment-variables (("HOME" temporary-file-directory))
-          (nxml-mode)
+          (ispell-tests-xml-mode)
           ;; t t kills regardless and clears buffer-local words
           (ignore-errors (ispell-kill-ispell t t))
           (ispell-init-process)
@@ -911,7 +746,7 @@ before each call."
     (let ((default-directory temporary-file-directory))
       (with-temp-buffer
         (with-environment-variables (("HOME" temporary-file-directory))
-          (nxml-mode)
+          (ispell-tests-xml-mode)
           ;; t t kills regardless and clears buffer-local words
           (ignore-errors (ispell-kill-ispell t t))
           (ispell-init-process)
