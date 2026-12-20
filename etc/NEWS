@@ -136,8 +136,9 @@ family keeps its support, including "term/lk201.el".
 ** The leftovers of the MS-Windows and Android ports have been removed.
 This covers the MS-Windows build and packaging scripts in "admin/nt",
 the "admin/download-android-deps.sh" script, the FAQ for Emacs on
-MS-Windows (the "efaq-w32" manual) and the sections of "etc/PROBLEMS"
-about MS-Windows, MS-DOS, Cygwin and Android.
+MS-Windows (the "efaq-w32" manual), the Android test harness in
+"test/infra/android" and the sections of "etc/PROBLEMS" about
+MS-Windows, MS-DOS, Cygwin and Android.
 
 ** MH-E, the Emacs interface to the MH mail system, has been removed.
 The "lisp/mh-e" directory, its manual and "etc/MH-E-NEWS" are gone.

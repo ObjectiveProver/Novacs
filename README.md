@@ -22,7 +22,7 @@ everything else, such as build files and data files under `etc/`.
 | Stage | C | Lisp | Texinfo | Other | Total | Change |
 |---|--:|--:|--:|--:|--:|--:|
 | Forked (32.0.50) | 716,133 | 1,942,585 | 402,643 | 2,001,379 | 5,062,740 | — |
-| Current | 410,404 | 972,277 | 244,665 | 537,921 | 2,165,267 | -57.23% |
+| Current | 410,404 | 969,270 | 244,665 | 537,510 | 2,161,849 | -57.30% |
 
 ### Changes
 
