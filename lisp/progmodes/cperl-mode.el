@@ -78,8 +78,6 @@
 (defvar imenu-max-items)
 (defvar msb-menu-cond)
 (defvar gud-perldb-history)
-(defvar vc-rcs-header)
-(defvar vc-sccs-header)
 
 (defun cperl-choose-color (&rest list)
   "Old-fashioned way to set colors for syntax highlighting.
@@ -354,16 +352,6 @@ Affects: `cperl-font-lock', `cperl-electric-lbrace-space',
   "Non-nil means that comment started at column 0 should be indentable."
   :type 'boolean
   :group 'cperl-indentation-details)
-
-(defcustom cperl-vc-sccs-header '("($sccs) = ('%W\ %' =~ /(\\d+(\\.\\d+)+)/) ;")
-  "Special version of `vc-sccs-header' that is used in CPerl mode buffers."
-  :type '(repeat string)
-  :group 'cperl)
-
-(defcustom cperl-vc-rcs-header '("($rcs) = (' $Id\ $ ' =~ /(\\d+(\\.\\d+)+)/);")
-  "Special version of `vc-rcs-header' that is used in CPerl mode buffers."
-  :type '(repeat string)
-  :group 'cperl)
 
 (defcustom cperl-info-on-command-no-prompt nil
   "Not-nil (and non-null) means not to prompt on \\[cperl-info-on-command].
@@ -1904,8 +1892,6 @@ or as help on variables `cperl-tips', `cperl-problems',
   ;;(setq auto-fill-function #'cperl-do-auto-fill) ; Need to switch on and off!
   (setq-local imenu-create-index-function #'cperl-imenu--create-perl-index)
   (setq-local imenu-sort-function nil)
-  (setq-local vc-rcs-header cperl-vc-rcs-header)
-  (setq-local vc-sccs-header cperl-vc-sccs-header)
   (when (boundp 'compilation-error-regexp-alist-alist)
     ;; The let here is just a compatibility kludge for the obsolete
     ;; variable `cperl-compilation-error-regexp-alist'.  It can be removed

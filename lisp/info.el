@@ -228,7 +228,7 @@ These directories are searched after those in `Info-directory-list'."
       "ert" "eshell" "eudc" "eww" "flymake" "forms" "gnus"
       "htmlfontify" "ido" "info" "mairix-el" "message"
       "modus-themes" "nxml-mode"
-      "org" "pcl-cvs" "reftex" "remember" "sasl" "sc"
+      "org" "reftex" "remember" "sasl" "sc"
       "semantic" "ses" "sieve" "smtpmail" "speedbar" "srecode"
       "todo-mode" "tramp" "transient" "url" "use-package"
       "vtable" "widget" "wisent") .
@@ -4861,7 +4861,7 @@ Advanced commands:
     ("skeleton" . "autotype") ("auto-insert" . "autotype")
     ("copyright" . "autotype") ("executable" . "autotype")
     ("tempo" . "autotype") ("hippie-expand" . "autotype")
-    ("cvs" . "pcl-cvs") ("ada" . "ada-mode") "calc"
+    ("ada" . "ada-mode") "calc"
     ("calcAlg" . "calc") ("calcDigit" . "calc") ("calcVar" . "calc")
     "ebrowse" "eshell" "cl" "reftex" "speedbar" "widget"
     ("mail-header" . "emacs-mime") ("mail-content" . "emacs-mime")

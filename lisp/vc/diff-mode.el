@@ -1165,11 +1165,10 @@ If the OLD prefix arg is passed, tell the file NAME of the old file."
 	          (list (if old (match-string 3) (match-string 5))
 		        (if old (match-string 4) (match-string 3)))))))))
 
-(defun diff-find-file-name (&optional old noprompt prefix)
+(defun diff-find-file-name (&optional old noprompt)
   "Return the file corresponding to the current patch.
 Non-nil OLD means that we want the old file.
-Non-nil NOPROMPT means to prefer returning nil than to prompt the user.
-PREFIX is only used internally: don't use it."
+Non-nil NOPROMPT means to prefer returning nil than to prompt the user."
   (unless (equal diff-remembered-defdir default-directory)
     ;; Flush diff-remembered-files-alist if the default-directory is changed.
     (setq-local diff-remembered-defdir default-directory)
@@ -1185,7 +1184,6 @@ PREFIX is only used internally: don't use it."
           (setq fs
                 (mapcar (lambda (f) (replace-regexp-in-string "\\`[icoawib]/" "" f))
                         fs)))
-        (if prefix (setq fs (mapcar (lambda (f) (concat prefix f)) fs)))
         (or
          ;; use any previously used preference
          (cdr (assoc fs diff-remembered-files-alist))
@@ -1212,13 +1210,6 @@ PREFIX is only used internally: don't use it."
          (and (string-match "\\.rej\\'" (or buffer-file-name ""))
 	      (let ((file (substring buffer-file-name 0 (match-beginning 0))))
 	        (when (file-exists-p file) file)))
-         ;; If we haven't found the file, maybe it's because we haven't paid
-         ;; attention to the PCL-CVS hint.
-         (and (not prefix)
-	      (boundp 'cvs-pcl-cvs-dirchange-re)
-	      (save-excursion
-	        (re-search-backward cvs-pcl-cvs-dirchange-re nil t))
-	      (diff-find-file-name old noprompt (match-string 1)))
          ;; if all else fails, ask the user
          (unless noprompt
            (let ((file (or (car fs) ""))

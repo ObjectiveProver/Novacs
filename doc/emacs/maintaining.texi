@@ -69,9 +69,7 @@ changed.
 @cindex VC
   The Emacs version control interface is called @dfn{VC}@.  VC
 commands work with several different version control systems;
-currently, it supports Bazaar, CVS, Git, Mercurial, RCS,
-SRC, SCCS/CSSC, and Subversion.  Of these, the GNU project distributes
-CVS, RCS, and Bazaar.
+currently, it supports Git, Mercurial, and Subversion.
 
   VC is enabled automatically whenever you visit a file governed by a
 version control system.  To disable VC entirely, set the customizable
@@ -179,8 +177,8 @@ important form of communication among developers.
 @subsubsection Supported Version Control Systems
 
 @cindex backend (version control)
-  VC currently works with many different version control systems,
-which it refers to as @dfn{backends}:
+  VC currently works with these version control systems, which it
+refers to as @dfn{backends}:
 
 @itemize @bullet
 
@@ -191,15 +189,6 @@ Linus Torvalds to support development of Linux (his kernel).  VC
 supports all the common Git operations, but notably, Git rebases other
 than simply to edit a commit message must be done from the command line.
 
-@cindex CVS
-@item
-CVS is the free version control system that was, until circa 2008,
-used by the majority of free software projects.  Since then, it has
-been superseded by newer systems.  CVS allows concurrent multi-user
-development either locally or over the network.  Unlike newer systems,
-it lacks support for atomic commits and file moving/renaming.  VC
-supports all basic editing operations under CVS.
-
 @cindex SVN
 @cindex Subversion
 @item
@@ -208,51 +197,12 @@ similar to CVS but without its problems (e.g., it supports atomic
 commits of filesets, and versioning of directories, symbolic links,
 meta-data, renames, copies, and deletes).
 
-@cindex SCCS
-@item
-SCCS was the first version control system ever built, and was long ago
-superseded by more advanced ones.  VC compensates for certain features
-missing in SCCS (e.g., tag names for releases) by implementing them
-itself.  Other VC features, such as multiple branches, are simply
-unavailable.  Since SCCS is non-free, we recommend avoiding it.
-
-@cindex CSSC
-@item
-CSSC is a free replacement for SCCS@.  You should use CSSC only if, for
-some reason, you cannot use a more recent and better-designed version
-control system.
-
-@cindex RCS
-@item
-RCS is the free version control system around which VC was initially
-built.  It is relatively primitive: it cannot be used over the
-network, and works at the level of individual files.  Almost
-everything you can do with RCS can be done through VC.
-
 @cindex hg
 @cindex Mercurial
 @item
 Mercurial (hg) is a decentralized version control system broadly
 resembling Git.  VC supports most Mercurial commands.
 
-@cindex bzr
-@cindex Bazaar
-@item
-Bazaar (bzr) is a decentralized version control system that supports
-both repository-based and decentralized versioning.  VC supports most
-basic editing operations under Bazaar.
-
-@cindex SRC
-@cindex src
-@item
-SRC (src) is RCS, reloaded---a specialized version-control system
-designed for single-file projects worked on by only one person.  It
-allows multiple files with independent version-control histories to
-exist in one directory, and is thus particularly well suited for
-maintaining small documents, scripts, and dotfiles.  While it uses RCS
-for revision storage, it presents a modern user interface featuring
-lockless operation and integer sequential version numbers.  VC
-supports almost all SRC operations.
 @end itemize
 
 @node VCS Concepts
@@ -327,11 +277,9 @@ communication.  Experience has shown that merging is superior to
 locking, both in convenience to developers and in minimizing the
 number and severity of conflicts that actually occur.
 
-  SCCS always uses locking.  RCS is lock-based by default but can be
-told to operate in a merging style.  CVS and Subversion are
-merge-based by default but can be told to operate in a locking mode.
-Decentralized version control systems, such as Git and Mercurial, are
-exclusively merging-based.
+  Subversion is merge-based by default but can be told to operate in a
+locking mode.  Decentralized version control systems, such as Git and
+Mercurial, are exclusively merging-based.
 
   VC mode supports both locking and merging version control.  The
 terms ``commit'' and ``update'' are used in newer version control
@@ -343,8 +291,8 @@ possible.
 @subsubsection Changeset-based vs File-based Version Control
 
 @cindex file-based version control
-  On SCCS, RCS, CVS, and other early version control systems (and also
-in SRC), version control operations are @dfn{file-based}: each file
+  On early version control systems, such as SCCS, RCS and CVS,
+version control operations are @dfn{file-based}: each file
 has its own comment and revision history separate from that of all
 other files.  Newer systems, beginning with Subversion, are
 @dfn{changeset-based}: a commit may include changes to several files,
@@ -366,13 +314,12 @@ all of it.
 @cindex distributed version control
   Early version control systems were designed around a
 @dfn{centralized} model in which each project has only one repository
-used by all developers.  SCCS, RCS, CVS, Subversion, and SRC share this
-kind of model.  One of its drawbacks is that the repository is a choke
+used by all developers.  Subversion shares this kind of model.  One of its drawbacks is that the repository is a choke
 point for reliability and efficiency.
 
   GNU Arch pioneered the concept of @dfn{distributed} or
-@dfn{decentralized} version control, later implemented in Git,
-Mercurial, and Bazaar.  A project may have several different
+@dfn{decentralized} version control, later implemented in Git
+and Mercurial.  A project may have several different
 repositories, and these systems support a sort of super-merge between
 repositories that tries to reconcile their change histories.  In
 effect, there is one repository for each developer, and repository
@@ -418,24 +365,15 @@ policy, which you should follow.
   When the policy is to use both, you typically want to write an entry
 for each change just once, then put it into both logs.  You can write
 the entry in @file{ChangeLog}, then copy it to the log buffer with
-@kbd{C-c C-a} when committing the change (@pxref{Log Buffer}).  Or you
-can write the entry in the log buffer while committing the change
-(with the help of @kbd{C-c C-w}), and later use the @kbd{C-x v a}
-command to copy it to @file{ChangeLog}
-@iftex
-(@pxref{Change Logs and VC,,,emacs-xtra, Specialized Emacs Features}).
-@end iftex
-@ifnottex
-(@pxref{Change Logs and VC}).
-@end ifnottex
+@kbd{C-c C-a} when committing the change (@pxref{Log Buffer}).
 
 @node VC Mode Line
 @subsection Version Control and the Mode Line
 @cindex VC mode line indicator
 
   When you visit a file that is under version control, Emacs indicates
-this on the mode line.  For example, @samp{Bzr-1223} says that Bazaar
-is used for that file, and the current revision ID is 1223.
+this on the mode line.  For example, @samp{SVN-1223} says that
+Subversion is used for that file, and the current revision ID is 1223.
 
 @cindex version control status
   The character between the back-end name and the revision ID
@@ -451,7 +389,7 @@ control, but is missing from the working tree.
 
   In a lock-based system, @samp{-} indicates an unlocked file, and
 @samp{:} a locked file; if the file is locked by another user (for
-instance, @samp{jim}), that is displayed as @samp{RCS:jim:1.3}.
+instance, @samp{jim}), that is displayed as @samp{SVN:jim:1223}.
 @samp{@@} means that the file was locally added, but not yet committed
 to the master repository.
 
@@ -489,13 +427,10 @@ consists of the marked files (@pxref{Marks vs Flags}), defaulting to
 the file shown on the current line if no files are marked.
 
   With modern changeset-based version control systems (@pxref{VCS
-Changesets}), such as Git, Mercurial, and Bazaar, VC commands handle
+Changesets}), such as Git, Mercurial, and Subversion, VC commands handle
 multi-file VC filesets as a group.  For example, committing a
 multi-file VC fileset generates a single revision, containing the
-changes to all those files.  On older file-based version control
-systems like CVS, each file in a multi-file VC fileset is handled
-individually; thus, committing a fileset generates one revision for
-each changed file in the fileset.
+changes to all those files.
 
 @table @kbd
 @item C-x v v
@@ -523,8 +458,8 @@ for viewing and visiting files in functional groups
 and don't persist across sessions.
 
 @menu
-* VC With A Merging VCS::  Without locking: default mode for Git, Hg, SVN, CVS.
-* VC With A Locking VCS::  RCS in its default mode, SCCS, and optionally CVS.
+* VC With A Merging VCS::  Without locking: default mode for Git, Hg, SVN.
+* VC With A Locking VCS::  Optional locking mode of SVN.
 * Advanced C-x v v::       Advanced features available with a prefix argument.
 @end menu
 
@@ -607,22 +542,11 @@ file in the VC fileset is outdated with respect to the upstream
 repository, offer to update the fileset from the repository.
 @end itemize
 
-  These rules also apply when you use RCS in its non-locking mode,
-except that changes are not automatically merged from the repository.
-Nothing informs you if another user has committed changes in the same
-file since you began editing it; when you commit your revision, that
-other user's changes are removed (however, they remain in the
-repository and are thus not irrevocably lost).  Therefore, you must
-verify that the current revision is unchanged before committing your
-changes.  In addition, locking is possible with RCS even in this mode:
-@kbd{C-x v v} with an unmodified file locks the file, just as it does
-with RCS in its normal locking mode (@pxref{VC With A Locking VCS}).
-
 @node VC With A Locking VCS
 @subsubsection Basic Version Control with Locking
 
-  With a locking-based version control system (such as SCCS, and RCS in
-its default mode), @kbd{C-x v v} does the following:
+  With a locking-based version control system (such as Subversion in
+its locking mode), @kbd{C-x v v} does the following:
 
 @itemize @bullet
 @item
@@ -667,9 +591,6 @@ revert the file to the last checked-in revision.  (This situation is
 exceptional and should not normally happen.)
 @end itemize
 
-  These rules also apply when you use CVS in locking mode, except
-that CVS does not support stealing locks.
-
 @node Advanced C-x v v
 @subsubsection Advanced Control in @kbd{C-x v v}
 
@@ -687,13 +608,9 @@ if the fileset can be managed by more than one version control system,
 and Emacs fails to detect the correct one.
 
 @item
-Otherwise, if using CVS, RCS or SRC, you can specify a revision ID.
-
-If the fileset is modified (or locked), this makes Emacs commit the
-files with that revision ID@.  You can create a new branch by
-supplying an appropriate revision ID (@pxref{Branches}).
-
-If the fileset is unmodified (and unlocked), this checks out the
+Otherwise, with a centralized system such as Subversion, you can
+specify a revision ID@.  If the fileset is unmodified (and unlocked),
+this checks out the
 specified revision into the working tree.  You can also specify a
 revision on another branch by giving its revision or branch ID
 (@pxref{Switching Branches}).  An empty argument (i.e., @kbd{C-u C-x v
@@ -834,11 +751,6 @@ header.  Finally, if one or more files listed in the ChangeLog entry are
 not in the current VC fileset, VC displays a warning urging you to fix
 this discrepancy before committing the changes.
 
-@ifnottex
-  If you are using CVS or RCS, see @ref{Change Logs and VC}, for the
-opposite way of working---generating ChangeLog entries from the Log
-Edit buffer.
-@end ifnottex
 
   To abort a commit, just @emph{don't} type @kbd{C-c C-c} in that
 buffer.  You can switch buffers and do other editing.  As long as you
@@ -954,15 +866,14 @@ comparison again, generating a new diff.
 prompts for two revision IDs (@pxref{VCS Concepts}), and displays a
 diff between those versions of the fileset.  This will not work
 reliably for multi-file VC filesets, if the version control system is
-file-based rather than changeset-based (e.g., CVS), since then
-revision IDs for different files would not be related in any
-meaningful way.
+file-based rather than changeset-based, since then revision IDs for
+different files would not be related in any meaningful way.
 
   Instead of the revision ID, some version control systems let you
-specify revisions in other formats.  For instance, under Bazaar you
-can enter @samp{date:yesterday} for the argument to @kbd{C-u C-x v =}
-(and related commands) to specify the first revision committed after
-yesterday.  See the documentation of the version control system for
+specify revisions in other formats.  For instance, under Git you can
+enter @samp{HEAD~3} for the argument to @kbd{C-u C-x v =} (and related
+commands) to specify the revision three commits before the current
+one.  See the documentation of the version control system for
 details.
 
   If you invoke @kbd{C-x v =} or @kbd{C-u C-x v =} from a Dired buffer
@@ -989,7 +900,7 @@ the directory.
 @code{vc-root-diff} with a prefix argument: @kbd{C-u C-x v D}.  This
 prompts for two revision IDs (@pxref{VCS Concepts}), and displays a
 diff between those versions of the entire version-controlled directory
-trees (RCS, SCCS, CVS, and SRC do not support this feature).
+trees.
 
 @vindex vc-diff-switches
   You can customize the @command{diff} options that @kbd{C-x v =} and
@@ -998,7 +909,7 @@ from the first non-@code{nil} value amongst the variables
 @code{vc-@var{backend}-diff-switches}, @code{vc-diff-switches}, and
 @code{diff-switches} (@pxref{Comparing Files}), in that order.  Here,
 @var{backend} stands for the relevant version control system,
-e.g., @code{bzr} for Bazaar.  Since @code{nil} means to check the
+e.g., @code{git} for Git.  Since @code{nil} means to check the
 next variable in the sequence, either of the first two may use the
 value @code{t} to mean no switches at all.  Most of the
 @code{vc-@var{backend}-diff-switches} variables default to @code{nil},
@@ -1209,19 +1120,14 @@ number of revisions to display.
 @findex log-view-toggle-entry-display
   @kbd{C-x v L} (@code{vc-print-root-log}) displays a
 @file{*vc-change-log*} buffer showing the history of the entire
-version-controlled directory tree (RCS, SCCS, CVS, and SRC do not
-support this feature).  With a prefix argument, the command prompts
+version-controlled directory tree.  With a prefix argument, the command prompts
 for the maximum number of revisions to display.  A numeric prefix
 argument specifies the maximum number of revisions without prompting.
 
   If the numeric prefix argument is 1, as in @w{@kbd{C-1 C-x v L}} or
 @w{@kbd{C-u 1 C-x v L}}, the command prompts for the revision ID, and
 displays the log entry of that revision together with the changes
-(diffs) it introduced.  (Some less capable version control systems,
-such as RCS and CVS, don't have commands to show a revision log with
-its diffs; for them the command displays only the log entry, and you
-can request to show the diffs by typing @kbd{d} or @kbd{D}, see
-below.)
+(diffs) it introduced.
 
   The @kbd{C-x v L} history is shown in a compact form, usually
 showing only the first line of each log entry.  However, you can type
@@ -1404,7 +1310,7 @@ if you set the value to zero, that removes the limit.  You can also
 increase the number of revisions shown in an existing
 @file{*vc-change-log*} buffer by clicking on the @samp{Show 4X
 entries} or @samp{Show unlimited entries} buttons at the end of the
-buffer.  However, RCS, SCCS, CVS, and SRC do not support this feature.
+buffer.
 
 @kindex C-x v h
 @findex vc-region-history
@@ -1551,15 +1457,6 @@ than one system is being used in the directory, you should invoke the
 command with a prefix argument, @kbd{C-u C-x v d}; this prompts for
 the version control system which the VC Directory buffer should use.
 
-@ifnottex
-@cindex PCL-CVS
-@pindex cvs
-@cindex CVS directory mode
-  In addition to the VC Directory buffer, Emacs has a similar facility
-called PCL-CVS which is specialized for CVS@.  @xref{Top, , About
-PCL-CVS, pcl-cvs, PCL-CVS---The Emacs Front-End to CVS}.
-@end ifnottex
-
   You can also invoke VC commands from Dired buffers (@pxref{Dired}).
 In that case, any VC command you invoke considers the marked files as
 the current fileset (@pxref{Basic VC Editing}), defaulting to the file
@@ -1614,11 +1511,10 @@ the current VC fileset
 @end ifnottex
 
   The above example is typical for a decentralized version control
-system like Bazaar, Git, or Mercurial (@pxref{VCS Repositories}).  Other
-systems can show other statuses.  For instance, CVS shows the
+system like Git or Mercurial (@pxref{VCS Repositories}).  Other
+systems can show other statuses.  For instance, Subversion shows the
 @samp{needs-update} status if the repository has changes that have not
-been applied to the work file.  RCS and SCCS show the name of the user
-locking a file as its status.
+been applied to the work file.
 
 @vindex vc-dir-auto-hide-up-to-date
   As mentioned above, by default files and directories which become
@@ -1629,16 +1525,6 @@ customize the variable @code{vc-dir-auto-hide-up-to-date} to the value
 which case such files will be removed only when you refresh the VC
 Directory display, e.g., by typing @kbd{g} (@pxref{VC Directory
 Commands}).
-
-@ifnottex
-  On CVS, the @code{vc-dir} command normally contacts the repository,
-which may be on a remote machine, to check for updates.  If you change
-the variable @code{vc-cvs-stay-local} to @code{nil} (@pxref{CVS
-Options}), then Emacs avoids contacting a remote repository when
-generating the VC Directory buffer (it will still contact it when
-necessary, e.g., when doing a commit).  This may be desirable if you
-are working offline or the network is slow.
-@end ifnottex
 
 @vindex vc-directory-exclusion-list
   The VC Directory buffer omits subdirectories listed in the variable
@@ -1844,7 +1730,7 @@ marked as deleted in the version control system.
   The above commands are also available via the menu bar, and via a
 context menu invoked by @kbd{mouse-2}.  Furthermore, some VC backends
 use the menu to provide extra backend-specific commands.  For example,
-Git and Bazaar allow you to manipulate @dfn{stashes} and @dfn{shelves}
+Git allows you to manipulate @dfn{stashes}
 (which are a way to temporarily put aside uncommitted changes, and
 bring them back at a later time).
 
@@ -1880,15 +1766,13 @@ different branches.
   The various version control systems differ in how branches are
 implemented, and these differences cannot be entirely concealed by VC.
 
-  On some decentralized version control systems, including Bazaar and
+  On some decentralized version control systems, including
 Mercurial in its normal mode of operation, each branch has its own
 working directory tree, so switching between branches just involves
 switching directories.  On Git, branches are normally @dfn{co-located}
 in the same directory, and switching between branches is done using
 the @kbd{git checkout} command, which changes the contents of the
-working tree to match the branch you switch to.  Bazaar also supports
-co-located branches, in which case the @kbd{bzr switch} command
-will switch branches in the current directory.  With Subversion, you
+working tree to match the branch you switch to.  With Subversion, you
 switch to another branch using the @kbd{svn switch} command.  With
 Mercurial, command @kbd{hg update} is used to switch to another
 branch.
@@ -1897,21 +1781,6 @@ branch.
 @findex vc-switch-branch
   The VC command to switch to another branch in the current directory
 is @kbd{C-x v b s @var{branch-name} @key{RET}} (@code{vc-switch-branch}).
-
-  On centralized version control systems, you can also switch between
-branches by typing @kbd{C-u C-x v v} in an up-to-date work file
-(@pxref{Advanced C-x v v}), and entering the revision ID for a
-revision on another branch.  On CVS, for instance, revisions on the
-@dfn{trunk} (the main line of development) normally have IDs of the
-form 1.1, 1.2, 1.3, @dots{}, while the first branch created from (say)
-revision 1.2 has revision IDs 1.2.1.1, 1.2.1.2, @dots{}, the second
-branch created from revision 1.2 has revision IDs 1.2.2.1, 1.2.2.2,
-@dots{}, and so forth.  You can also specify the @dfn{branch ID},
-which is a branch revision ID omitting its final component
-(e.g., 1.2.1), to switch to the latest revision on that branch.
-
-  On a locking-based system, switching to a different branch also
-unlocks (write-protects) the working tree.
 
   Once you have switched to a branch, VC commands will apply to that
 branch until you switch away; for instance, any VC filesets that you
@@ -1946,8 +1815,8 @@ On a decentralized version control system, the command @kbd{C-x v P}
 @dfn{upstream repository}, with locally-committed changes from the
 current branch.  With a prefix argument, it prompts for the exact
 version control command to run, which lets you specify where to push
-changes; the default is @kbd{bzr push} with Bazaar, @kbd{git push}
-with Git, and @kbd{hg push} with Mercurial.  The default commands
+changes; the default is @kbd{git push} with Git, and @kbd{hg push}
+with Mercurial.  The default commands
 always push to the repository in the default location determined by
 the version control system from your branch configuration.
 
@@ -1955,15 +1824,10 @@ Prior to pushing, you can use @kbd{C-x v O}
 (@code{vc-root-log-outgoing}) to view a log buffer of the changes to be
 sent upstream.  @xref{VC Change Log}.
 
-@cindex bound branch (Bazaar VCS)
-This command is currently supported only by Bazaar, Git, and Mercurial.
-The concept of ``pushing'' does not exist for centralized version
-control systems, where this operation is a part of committing a
-changeset, so invoking this command on a centralized VCS signals an
-error.  This command also signals an error when attempted in a Bazaar
-@dfn{bound branch}, where committing a changeset automatically pushes
-the changes to the remote repository to which the local branch is
-bound.
+This command is currently supported only by Git and Mercurial.  The
+concept of ``pushing'' does not exist for centralized version control
+systems, where this operation is a part of committing a changeset, so
+invoking this command on a centralized VCS signals an error.
 
 @kindex C-x v +
 @findex vc-pull
@@ -1978,10 +1842,7 @@ default location determined by the version control system from your
 branch configuration.
 
   Amongst decentralized version control systems, @kbd{C-x v +} is
-currently supported only by Bazaar, Git, and Mercurial.  With Bazaar,
-it calls @kbd{bzr pull} for ordinary branches (to pull from a
-master branch into a mirroring branch), and @kbd{bzr update} for a
-bound branch (to pull from a central repository).  With Git, it calls
+currently supported only by Git and Mercurial.  With Git, it calls
 @kbd{git pull} to fetch changes from a remote repository and merge
 it into the current branch.  With Mercurial, it calls @kbd{hg pull
 -u} to fetch changesets from the default remote repository and update
@@ -1991,7 +1852,7 @@ the working directory.
 (@code{vc-root-log-incoming}) to view a log buffer of the changes to be
 applied.  @xref{VC Change Log}.
 
-  With a centralized version control system like CVS, @kbd{C-x v +}
+  With a centralized version control system like Subversion, @kbd{C-x v +}
 updates the current VC fileset from the repository.
 
 @node Merging
@@ -2013,15 +1874,13 @@ trivial operation, as overlapping and conflicting changes may have
 been made to the two branches.
 
   With a decentralized version control system, you merge changes with
-the command @kbd{C-x v m} (@code{vc-merge}).  With Bazaar, this
-prompts for the exact arguments to pass to the @command{bzr merge}
-command, offering a sensible default if possible.  With Git, this
+the command @kbd{C-x v m} (@code{vc-merge}).  With Git, this
 prompts for the name of a branch to merge from, with completion (based
 on the branch names known to the current repository).  With Mercurial,
 this prompts for argument to pass to @command{hg merge}.  The output
 from running the merge command is shown in a separate buffer.
 
-  With a centralized version control system like CVS, @kbd{C-x v m}
+  With a centralized version control system like Subversion, @kbd{C-x v m}
 prompts for a branch ID, or a pair of revision IDs (@pxref{Switching
 Branches}); then it finds the changes from that branch, or the changes
 between the two revisions you specified, and merges those changes into
@@ -2048,40 +1907,10 @@ usual way for the merge to take effect (@pxref{Basic VC Editing}).
 @node Creating Branches
 @subsubsection Creating New Branches
 
-  On centralized version control systems like CVS, Emacs supports
-creating new branches as part of a commit operation.  When committing
-a modified VC fileset, type @kbd{C-u C-x v v} (@code{vc-next-action}
-with a prefix argument; @pxref{Advanced C-x v v}).  Then Emacs prompts
-for a revision ID for the new revision.  You should specify a suitable
-branch ID for a branch starting at the current revision.  For example,
-if the current revision is 2.5, the branch ID should be 2.5.1, 2.5.2,
-and so on, depending on the number of existing branches at that point.
-
 @kindex C-x v b c
 @findex vc-create-branch
-  This procedure will not work for distributed version control systems
-like Git or Mercurial.  For those systems you should use the command
-@code{vc-create-branch} (@w{@kbd{C-x v b c @var{branch-name} @key{RET}}})
-instead.
-
-  To create a new branch at an older revision (one that is no longer
-the head of a branch), first select that revision (@pxref{Switching
-Branches}).  Your procedure will then differ depending on whether you
-are using a locking or merging-based VCS.
-
-  On a locking VCS, you will need to lock the old revision branch with
-@kbd{C-x v v}.  You'll be asked to confirm, when you lock the old
-revision, that you really mean to create a new branch---if you say no,
-you'll be offered a chance to lock the latest revision instead.  On a
-merging-based VCS you will skip this step.
-
-  Then make your changes and type @kbd{C-x v v} again to commit a new
-revision.  This creates a new branch starting from the selected
-revision.
-
-  After the branch is created, subsequent commits create new revisions
-on that branch.  To leave the branch, you must explicitly select a
-different revision with @kbd{C-u C-x v v}.
+  To create a new branch, use the command @code{vc-create-branch}
+(@w{@kbd{C-x v b c @var{branch-name} @key{RET}}}).
 
 @node Copying Between Branches
 @subsubsection Copying Changes Made By Revisions Between Branches

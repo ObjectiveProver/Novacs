@@ -579,7 +579,6 @@ project backend implementation of `project-external-roots'.")
 (defvar project-vc-backend-markers-alist
   `((Git . ".git")
     (Hg . ".hg")
-    (Bzr . ".bzr")
     ;; See the comment above `vc-svn-admin-directory' for why we're
     ;; duplicating the definition.
     (SVN . ,(if (and (memq system-type '(cygwin windows-nt ms-dos))

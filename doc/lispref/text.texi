@@ -4441,13 +4441,13 @@ is inside a link if @code{(@var{func} @var{pos})} evaluates to
 non-@code{nil}.  The value returned by @var{func} serves as the action
 code.
 
-For example, here is how pcvs enables @kbd{mouse-1} to follow links on
-file names only:
+For example, here is how a mode can enable @kbd{mouse-1} to follow
+links on file names only:
 
 @smallexample
 (keymap-set map "<follow-link>"
             (lambda (pos)
-              (eq (get-char-property pos 'face) 'cvs-filename-face)))
+              (eq (get-char-property pos 'face) 'my-filename-face)))
 @end smallexample
 
 @item anything else

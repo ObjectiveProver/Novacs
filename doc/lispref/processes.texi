@@ -199,7 +199,6 @@ also use the function @code{exec-suffixes} instead of the variable.
 @vindex emacsclient-program-name
 @vindex movemail-program-name
 @vindex ebrowse-program-name
-@vindex rcs2log-program-name
   When starting a program that is part of the Emacs distribution, you
 must take into account that the program may have been renamed in order
 to comply with executable naming restrictions present on the system.
@@ -208,8 +207,7 @@ to comply with executable naming restrictions present on the system.
 the value of @code{emacsclient-program-name} instead.  Likewise, instead of
 starting @command{movemail}, you must start
 @code{movemail-program-name}, and the same goes for @command{etags},
-@command{hexl}, @code{rcs2log}, and
-@command{ebrowse}.
+@command{hexl}, and @command{ebrowse}.
 
 @node Shell Arguments
 @section Shell Arguments

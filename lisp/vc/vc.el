@@ -55,30 +55,17 @@
 
 ;; This mode is fully documented in the Emacs user's manual.
 ;;
-;; Supported version-control systems presently include CVS, RCS, SRC,
-;; GNU Subversion, Bzr, Git, Mercurial, Monotone and SCCS (or its free
-;; replacement, CSSC).
+;; Supported version-control systems presently include GNU Subversion,
+;; Git and Mercurial.
 ;;
 ;; If your site uses the ChangeLog convention supported by Emacs, the
 ;; function `log-edit-comment-to-change-log' could prove a useful checkin hook,
 ;; although you might prefer to use C-c C-a (i.e. `log-edit-insert-changelog')
 ;; from the commit buffer instead or to set `log-edit-setup-invert'.
 ;;
-;; When using SCCS, RCS, CVS: be careful not to do repo surgery, or
-;; operations like registrations and deletions and renames, outside VC
-;; while VC is running.  The support for these systems was designed
-;; when disks were much slower, and the code maintains a lot of
-;; internal state in order to reduce expensive operations to a
-;; minimum.  Thus, if you mess with the repo while VC's back is turned,
-;; VC may get seriously confused.
-;;
-;; When using Subversion or a later system, anything you do outside VC
-;; *through the VCS tools* should safely interlock with VC
-;; operations.  Under these VC does little state caching, because local
-;; operations are assumed to be fast.
-;;
-;; The 'assumed to be fast' category includes SRC, even though it's
-;; a wrapper around RCS.
+;; Anything you do outside VC *through the VCS tools* should safely
+;; interlock with VC operations.  VC does little state caching, because
+;; local operations are assumed to be fast.
 ;;
 ;; ADDING SUPPORT FOR OTHER BACKENDS
 ;;
@@ -524,13 +511,6 @@
 ;;   Return a string containing all log entries that were made for FILE.
 ;;   This is used for transferring a file from one backend to another,
 ;;   retaining comment information.
-;;
-;; - update-changelog (files)
-;;
-;;   Using recent log entries, create ChangeLog entries for FILES, or for
-;;   all files at or below the default-directory if FILES is nil.  The
-;;   default implementation runs rcs2log, which handles RCS- and
-;;   CVS-style logs.
 ;;
 ;; * diff (files &optional rev1 rev2 buffer async)
 ;;
@@ -1218,12 +1198,7 @@ value other than `ask' if you have a strong grasp of the VCS in use."
               (: "hg." (or "savannah" "sv") "." (? "non") "gnu.org/hgweb/"
                  (+ (or alnum "-" "." "_")) (? "/")))
           eos)
-     . Hg)
-    (,(rx bos "http" (? "s") "://"
-          (or (: "bzr." (or "savannah" "sv") "." (? "non") "gnu.org/r/"
-                 (+ (or alnum "-" "." "_")) (? "/")))
-          eos)
-     . Bzr))
+     . Hg))
   "Alist mapping repository URLs to VC backends.
 `vc-clone' consults this alist to determine the VC
 backend from the repository URL when you call it without
@@ -1765,27 +1740,6 @@ from which to check out the file(s)."
      ;; Files have local changes
      ((memq state '(added missing removed edited))
       (let ((ready-for-commit files))
-	;; CVS, SVN and bzr don't care about read-only (bug#9781).
-	;; RCS does, SCCS might (someone should check...).
-	(when (memq backend '(RCS SCCS))
-	  ;; If files are edited but read-only, give user a chance to correct.
-	  (dolist (file files)
-	    ;; If committing a mix of removed and edited files, the
-	    ;; fileset has state = 'edited.  Rather than checking the
-	    ;; state of each individual file in the fileset, it seems
-	    ;; simplest to just check if the file exists.  Bug#9781.
-	    (when (and (file-exists-p file) (not (file-writable-p file)))
-	      ;; Make the file-buffer read-write.
-	      (unless (y-or-n-p (format "%s is edited but read-only; make it writable and continue? " file))
-		(error "Aborted"))
-	      ;; Maybe we somehow lost permissions on the directory.
-	      (condition-case nil
-		  (set-file-modes file (logior (file-modes file) 128))
-		(error (error "Unable to make file writable")))
-	      (let ((visited (get-file-buffer file)))
-		(when visited
-		  (with-current-buffer visited
-		    (read-only-mode -1)))))))
 	;; Allow user to revert files with no changes
         ;; FIXME: This will never do anything because STATE will never
         ;; be `up-to-date' in this branch of the cond.
@@ -2740,7 +2694,7 @@ BACKEND is a symbol such as `CVS', which will be downcased.
 OP is a symbol such as `diff'.
 
 In decreasing order of preference, return the value of:
-vc-BACKEND-OP-switches (e.g. `vc-cvs-diff-switches');
+vc-BACKEND-OP-switches (e.g. `vc-git-diff-switches');
 vc-OP-switches (e.g. `vc-diff-switches'); or, in the case of
 diff only, `diff-switches'.
 
@@ -2904,8 +2858,7 @@ Return t if the buffer had changes, nil otherwise."
         (setq files (nreverse filtered))))
     (with-current-buffer buffer
       ;; Make the *vc-diff* buffer read only, the diff-mode key
-      ;; bindings are nicer for read only buffers. pcl-cvs does the
-      ;; same thing.
+      ;; bindings are nicer for read only buffers.
       (setq buffer-read-only t)
       ;; Set the major mode and some local variables before calling into
       ;; the backend.  This means that the backend can itself set local
@@ -5369,38 +5322,6 @@ called from Lisp with optional argument OK-IF-ALREADY-EXISTS non-nil."
 	  (set-visited-file-name new))
 	(vc-mode-line new (vc-backend new))
 	(set-buffer-modified-p nil)))))
-
-;;;###autoload
-(defun vc-update-change-log (&rest args)
-  "Find change log file and add entries from recent version control logs.
-Normally, find log entries for all registered files in the default
-directory.
-
-With prefix arg of \\[universal-argument], only find log entries for the current buffer's file.
-
-With any numeric prefix arg, find log entries for all currently visited
-files that are under version control.  This puts all the entries in the
-log for the default directory, which may not be appropriate.
-
-From a program, any ARGS are assumed to be filenames for which
-log entries should be gathered."
-  (interactive
-   (cond ((consp current-prefix-arg)	;C-u
-	  (list buffer-file-name))
-	 (current-prefix-arg		;Numeric argument.
-	  (let ((files nil))
-            (dolist (buffer (buffer-list))
-	      (let ((file (buffer-file-name buffer)))
-                (and file (vc-backend file)
-                     (setq files (cons file files)))))
-	    files))
-	 (t
-          ;; Don't supply any filenames to backend; this means
-          ;; it should find all relevant files relative to
-          ;; the default-directory.
-	  nil)))
-  (vc-call-backend (vc-responsible-backend default-directory)
-                   'update-changelog args))
 
 (defvar vc-filter-command-function)
 

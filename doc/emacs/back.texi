@@ -68,7 +68,7 @@ Enjoy the use of extensive @strong{merge} and @strong{diff} functions.
 
 @item
 Take advantage of built-in support for many @strong{version control
-systems,} including Git, Mercurial, Bazaar, Subversion, and CVS.
+systems,} including Git, Mercurial, and Subversion.
 
 @item
 And much more!

@@ -128,7 +128,6 @@ Consult older versions of this document if interested.]
 lisp/version.el           # emacs-copyright
 lib-src/ebrowse.c         # version
 lib-src/etags.c           # print_version
-lib-src/rcs2log           # Copyright
 Cocoa/Emacs.base/Contents/Info.plist
 Cocoa/Emacs.base/Contents/Resources/English.lproj/InfoPlist.strings
 GNUstep/Emacs.base/Resources/Info-gnustep.plist

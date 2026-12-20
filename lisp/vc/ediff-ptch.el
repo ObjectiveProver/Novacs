@@ -702,10 +702,6 @@ an optional argument, then use it."
     (setq magic-file-name
           (with-current-buffer buf-to-patch ediff--magic-file-name))
 
-    ;; Checkout orig file, if necessary, so that the patched file
-    ;; could be checked back in.
-    (ediff-maybe-checkout buf-to-patch)
-
     (ediff-with-current-buffer patch-diagnostics
       (insert-buffer-substring patch-buf)
       (message "Applying patch ... ")

@@ -2172,39 +2172,14 @@ feature is controlled by the following variables:
 @table @code
 @item ediff-version-control-package
 @vindex ediff-version-control-package
-A symbol.  The default is @samp{vc}.
-
-If you are like most Emacs users, Ediff will use VC as the version control
-package.  This is the standard Emacs interface to RCS, CVS, and SCCS.
-
-However, if your needs are better served by other interfaces, you will
-have to tell Ediff which version control package you are using, e.g.,
-@example
-(setq ediff-version-control-package 'rcs)
-@end example
-
-Apart from the standard @file{vc.el}, Ediff supports three other interfaces
-to version control: @file{rcs.el}, @file{pcl-cvs.el} (recently renamed
-pcvs.el), and @file{generic-sc.el}.  The package @file{rcs.el} is written
-by Sebastian Kremer <sk@@thp.Uni-Koeln.DE> and is available as
-@example
-@file{ftp.cs.buffalo.edu:pub/Emacs/rcs.tar.Z}
-@file{ftp.uni-koeln.de:/pub/gnu/emacs/rcs.tar.Z}
-@end example
-@pindex @file{vc.el}
-@pindex @file{rcs.el}
-@pindex @file{pcl-cvs.el}
-@pindex @file{generic-sc.el}
+A symbol.  The default is @samp{vc}, the standard Emacs interface to
+version control, and it is the only package supported.
 @end table
 
-Ediff's interface to the above packages allows the user to compare the
+Ediff's interface to VC allows the user to compare the
 versions of the current buffer or to merge them (with or without an
 ancestor-version).  These operations can also be performed on directories
 containing files under version control.
-
-In case of @file{pcl-cvs.el}, Ediff can also be invoked via the function
-@code{run-ediff-from-cvs-buffer}---see the documentation string for this
-function.
 
 @node Customizing the Mode Line
 @section Customizing the Mode Line

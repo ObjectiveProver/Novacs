@@ -136,12 +136,6 @@ Don't set it globally, the functions should be let-bound.")
   "Run the `revision-granularity' backend function."
   (vc-call-backend backend 'revision-granularity))
 
-(defmacro vc--fix-home-for-bzr (tempdir)
-  ;; See the comment in `vc-bzr-test-bug9726'.
-  `(when (eq backend 'Bzr)
-     (push (format "BZR_HOME=%s" ,tempdir) process-environment)
-     (push (format "HOME=%s" ,tempdir) process-environment)))
-
 (defun vc-test--create-repo (backend)
   "Create a test repository in `default-directory', a temporary directory."
   (ert-with-temp-directory tempdir
@@ -152,7 +146,6 @@ Don't set it globally, the functions should be let-bound.")
              (make-temp-name "vc-test") temporary-file-directory)))
           (process-environment process-environment)
           vc-test--cleanup-hook)
-      (vc--fix-home-for-bzr tempdir)
       (unwind-protect
           (progn
             ;; Cleanup.
@@ -179,8 +172,7 @@ Don't set it globally, the functions should be let-bound.")
 (defun vc-test--unregister-function (backend file)
   "Run the `vc-unregister' backend function.
 For backends which don't support it, `vc-not-supported' is signaled."
-  ;; CVS, SVN, SCCS, SRC and Mtn are not supported, and will signal
-  ;; `vc-not-supported'.
+  ;; SVN is not supported, and will signal `vc-not-supported'.
   (prog1
       (vc-call-backend backend 'unregister file)
     (vc-file-clearprops file)))
@@ -203,7 +195,6 @@ This checks also `vc-backend' and `vc-responsible-backend'."
              (make-temp-name "vc-test") temporary-file-directory)))
           (process-environment process-environment)
           vc-test--cleanup-hook)
-      (vc--fix-home-for-bzr tempdir)
       (unwind-protect
           (progn
             ;; Cleanup.
@@ -215,7 +206,7 @@ This checks also `vc-backend' and `vc-responsible-backend'."
             ;; Create empty repository.
             (make-directory default-directory)
             (vc-test--create-repo-function backend)
-            ;; For file oriented backends CVS, RCS and SVN the backend is
+            ;; For the file oriented backend SVN the backend is
             ;; returned, and the directory is registered already.
             (should (if (vc-backend default-directory)
                         (vc-registered default-directory)
@@ -282,7 +273,6 @@ This checks also `vc-backend' and `vc-responsible-backend'."
              (make-temp-name "vc-test") temporary-file-directory)))
           (process-environment process-environment)
           vc-test--cleanup-hook)
-      (vc--fix-home-for-bzr tempdir)
       (unwind-protect
           (progn
             ;; Cleanup.
@@ -304,8 +294,7 @@ This checks also `vc-backend' and `vc-responsible-backend'."
               ;; Write a new file.  Check state.
               (write-region "foo" nil tmp-name nil 'nomessage)
 
-              ;; nil: Mtn
-              ;; unregistered: Bzr CVS Git Hg SVN RCS
+              ;; unregistered: Git Hg SVN
               (message "vc-state3 %s %s" backend (vc-state tmp-name backend))
               (should (memq (vc-state tmp-name backend) '(nil unregistered)))
 
@@ -313,10 +302,7 @@ This checks also `vc-backend' and `vc-responsible-backend'."
               (vc-register
                (list backend (list (file-name-nondirectory tmp-name))))
 
-              ;; FIXME: nil is definitely wrong.
-              ;; nil: SRC
-              ;; added: Bzr CVS Git Hg Mtn SVN
-              ;; up-to-date: RCS SCCS
+              ;; added: Git Hg SVN
               (message "vc-state4 %s" (vc-state tmp-name))
               (should (memq (vc-state tmp-name) '(nil added up-to-date)))
 
@@ -325,8 +311,8 @@ This checks also `vc-backend' and `vc-responsible-backend'."
                        'vc-test--unregister-function backend tmp-name)
                       'vc-not-supported)
                   (message "vc-state5 unsupported")
-                ;; unregistered: Bzr Git RCS Hg
-                ;; unsupported: CVS SCCS SRC SVN
+                ;; unregistered: Git Hg
+                ;; unsupported: SVN
                 (message "vc-state5 %s %s" backend (vc-state tmp-name backend))
                 (should (memq (vc-state tmp-name backend)
                               '(nil unregistered))))))
@@ -345,7 +331,6 @@ This checks also `vc-backend' and `vc-responsible-backend'."
              (make-temp-name "vc-test") temporary-file-directory)))
           (process-environment process-environment)
           vc-test--cleanup-hook)
-      (vc--fix-home-for-bzr tempdir)
       (unwind-protect
           (progn
             ;; Cleanup.
@@ -360,7 +345,7 @@ This checks also `vc-backend' and `vc-responsible-backend'."
             (vc-test--create-repo-function backend)
 
             ;; FIXME: Is the value for SVN correct?
-            ;; nil: Bzr CVS Git Hg Mtn RCS SCCS SRC
+            ;; nil: Git Hg
             ;; "0": SVN
             (message
              "vc-working-revision1 %s" (vc-working-revision default-directory))
@@ -385,9 +370,8 @@ This checks also `vc-backend' and `vc-responsible-backend'."
 
               ;; XXX: nil is fine, at least in Git's case, because
               ;; `vc-register' only makes the file `added' in this case.
-              ;; nil: Git Mtn
-              ;; "0": Bzr CVS Hg SRC SVN
-              ;; "1.1": RCS SCCS
+              ;; nil: Git
+              ;; "0": Hg SVN
               ;; "0000000000000000000000000000000000000000": Hg
               ;; "-1": Hg versions before 5 (probably)
               (message "vc-working-revision4 %s" (vc-working-revision tmp-name))
@@ -404,8 +388,8 @@ This checks also `vc-backend' and `vc-responsible-backend'."
                        'vc-test--unregister-function backend tmp-name)
                       'vc-not-supported)
                   (message "vc-working-revision5 unsupported")
-                ;; nil: Bzr Git Hg RCS
-                ;; unsupported: CVS Mtn SCCS SRC SVN
+                ;; nil: Git Hg
+                ;; unsupported: SVN
                 (message "vc-working-revision5 %s" (vc-working-revision tmp-name))
                 (should-not (vc-working-revision tmp-name)))))
 
@@ -423,7 +407,6 @@ This checks also `vc-backend' and `vc-responsible-backend'."
              (make-temp-name "vc-test") temporary-file-directory)))
           (process-environment process-environment)
           vc-test--cleanup-hook)
-      (vc--fix-home-for-bzr tempdir)
       (unwind-protect
           (progn
             ;; Cleanup.
@@ -437,8 +420,7 @@ This checks also `vc-backend' and `vc-responsible-backend'."
             (vc-test--create-repo-function backend)
 
             ;; Surprisingly, none of the backends returns 'announce.
-            ;; implicit: Bzr CVS Git Hg Mtn SRC SVN
-            ;; locking: RCS SCCS
+            ;; implicit: Git Hg SVN
             (message
              "vc-checkout-model1 %s"
              (vc-checkout-model backend default-directory))
@@ -448,8 +430,7 @@ This checks also `vc-backend' and `vc-responsible-backend'."
             (let ((tmp-name (expand-file-name "foo" default-directory)))
               ;; Check checkout model of a nonexistent file.
 
-              ;; implicit: Bzr CVS Git Hg Mtn SRC SVN
-              ;; locking: RCS SCCS
+              ;; implicit: Git Hg SVN
               (message
                "vc-checkout-model2 %s" (vc-checkout-model backend tmp-name))
               (should (memq (vc-checkout-model backend tmp-name)
@@ -458,8 +439,7 @@ This checks also `vc-backend' and `vc-responsible-backend'."
               ;; Write a new file.  Check checkout model.
               (write-region "foo" nil tmp-name nil 'nomessage)
 
-              ;; implicit: Bzr CVS Git Hg Mtn SRC SVN
-              ;; locking: RCS SCCS
+              ;; implicit: Git Hg SVN
               (message
                "vc-checkout-model3 %s" (vc-checkout-model backend tmp-name))
               (should (memq (vc-checkout-model backend tmp-name)
@@ -469,8 +449,7 @@ This checks also `vc-backend' and `vc-responsible-backend'."
               (vc-register
                (list backend (list (file-name-nondirectory tmp-name))))
 
-              ;; implicit: Bzr CVS Git Hg Mtn SRC SVN
-              ;; locking: RCS SCCS
+              ;; implicit: Git Hg SVN
               (message
                "vc-checkout-model4 %s" (vc-checkout-model backend tmp-name))
               (should (memq (vc-checkout-model backend tmp-name)
@@ -481,9 +460,8 @@ This checks also `vc-backend' and `vc-responsible-backend'."
                        'vc-test--unregister-function backend tmp-name)
                       'vc-not-supported)
                   (message "vc-checkout-model5 unsupported")
-                ;; implicit: Bzr Git Hg
-                ;; locking: RCS
-                ;; unsupported: CVS Mtn SCCS SRC SVN
+                ;; implicit: Git Hg
+                ;; unsupported: SVN
                 (message
                  "vc-checkout-model5 %s" (vc-checkout-model backend tmp-name))
                 (should (memq (vc-checkout-model backend tmp-name)
@@ -503,7 +481,6 @@ This checks also `vc-backend' and `vc-responsible-backend'."
              (make-temp-name "vc-test") temporary-file-directory)))
           (process-environment process-environment)
           vc-test--cleanup-hook)
-      (vc--fix-home-for-bzr tempdir)
       (unwind-protect
           (progn
             ;; Cleanup.
@@ -539,26 +516,22 @@ This checks also `vc-backend' and `vc-responsible-backend'."
               (should (file-exists-p new-name))
 
               (should (equal (vc-state new-name)
-                             (if (memq backend '(RCS SCCS))
-                                 'up-to-date
-                               'added))))
+                             'added)))
 
             ;; Test OK-IF-ALREADY-EXISTS.
-            ;; RCS, SRC and SCCS don't support `vc-delete-file'.
-            (unless (memq backend '(RCS SRC SCCS))
-              (let ((tmp-name (expand-file-name "qux" default-directory))
-                    (new-name (expand-file-name "quuux" default-directory)))
-                (write-region "qux" nil tmp-name nil 'nomessage)
-                (write-region "quuux" nil new-name nil 'nomessage)
-                (vc-register
-                 (list backend (list (file-name-nondirectory tmp-name)
-                                     (file-name-nondirectory new-name))))
+            (let ((tmp-name (expand-file-name "qux" default-directory))
+                  (new-name (expand-file-name "quuux" default-directory)))
+              (write-region "qux" nil tmp-name nil 'nomessage)
+              (write-region "quuux" nil new-name nil 'nomessage)
+              (vc-register
+               (list backend (list (file-name-nondirectory tmp-name)
+                                   (file-name-nondirectory new-name))))
 
-                (should-error (vc-rename-file tmp-name new-name)
-                              :type 'file-already-exists)
-                (vc-rename-file tmp-name new-name 'ok-if-already-exists)
-                (should-not (file-exists-p tmp-name))
-                (should (file-exists-p new-name))))
+              (should-error (vc-rename-file tmp-name new-name)
+                            :type 'file-already-exists)
+              (vc-rename-file tmp-name new-name 'ok-if-already-exists)
+              (should-not (file-exists-p tmp-name))
+              (should (file-exists-p new-name)))
 
             ;; Test moving into an existing directory.
             (let ((tmp-name (expand-file-name "quux" default-directory))
@@ -588,7 +561,6 @@ This checks also `vc-backend' and `vc-responsible-backend'."
              (make-temp-name "vc-test") temporary-file-directory)))
           (process-environment process-environment)
           vc-test--cleanup-hook)
-      (vc--fix-home-for-bzr tempdir)
       (unwind-protect
           (progn
             ;; Cleanup.
@@ -612,9 +584,6 @@ This checks also `vc-backend' and `vc-responsible-backend'."
               (write-region "foo" nil tmp-name1 nil 'nomessage)
               (write-region "bar" nil tmp-name2 nil 'nomessage)
               ;; Register TMP-NAME1 but *not* TMP-NAME2.
-              ;; (We disable yes-or-no-p for RCS, which asks whether to
-              ;; create the RCS/ subdirectory of a directory where we
-              ;; register the first file.)
               (cl-letf (((symbol-function #'yes-or-no-p)
                          #'always))
                 (vc-register `(,backend
@@ -651,9 +620,6 @@ This checks also `vc-backend' and `vc-responsible-backend'."
                    (new-name (expand-file-name "foo" new-dir)))
               (make-directory tmp-dir)
               (write-region "foo" nil tmp-name nil 'nomessage)
-              ;; (We disable yes-or-no-p for RCS, which asks whether to
-              ;; create the RCS/ subdirectory of a directory where we
-              ;; register the first file.)
               (cl-letf (((symbol-function #'yes-or-no-p)
                          #'always))
                 (vc-register `(,backend
@@ -682,7 +648,6 @@ This checks also `vc-backend' and `vc-responsible-backend'."
              (expand-file-name
               (make-temp-name "vc-test") temporary-file-directory))))
           vc-test--cleanup-hook)
-      (vc--fix-home-for-bzr tempdir)
       (vc-test--with-author-identity backend
 
         (unwind-protect
@@ -706,10 +671,6 @@ This checks also `vc-backend' and `vc-responsible-backend'."
                 (let ((buff (find-file tmp-name)))
                   (with-current-buffer buff
                     (progn
-                      ;; Optionally checkout file.
-                      (when (memq backend '(RCS CVS SCCS))
-                        (vc-checkout tmp-name))
-
                       ;; Checkin file.
                       (vc-checkin files backend)
                       (insert "Testing vc-version-diff")
@@ -717,14 +678,10 @@ This checks also `vc-backend' and `vc-responsible-backend'."
                         (log-edit-done)))))
 
                 ;; Modify file content.
-                (when (memq backend '(RCS CVS SCCS))
-                  (vc-checkout tmp-name))
                 (write-region "updatedtext" nil tmp-name nil 'nomessage)
 
                 ;; Check version diff.
                 (vc-version-diff files nil nil)
-                (if (eq backend 'Bzr)
-                    (sleep-for 1))
                 (should (bufferp (get-buffer "*vc-diff*")))
 
                 (with-current-buffer "*vc-diff*"
@@ -1062,27 +1019,10 @@ This checks also `vc-backend' and `vc-responsible-backend'."
 
 ;; Create the test cases.
 
-(defun vc-test--rcs-enabled ()
-  (executable-find "rcs"))
-
-(defun vc-test--cvs-enabled ()
-  (executable-find "cvs"))
-
 (defvar vc-svn-program)
 (defun vc-test--svn-enabled ()
   (and (executable-find "svnadmin")
        (executable-find vc-svn-program)))
-
-(defun vc-test--sccs-enabled ()
-  (executable-find "sccs"))
-
-(defvar vc-src-program)
-(defun vc-test--src-enabled ()
-  (executable-find vc-src-program))
-
-(defvar vc-bzr-program)
-(defun vc-test--bzr-enabled ()
-  (executable-find vc-bzr-program))
 
 (defvar vc-git-program)
 (defun vc-test--git-enabled ()
@@ -1091,15 +1031,6 @@ This checks also `vc-backend' and `vc-responsible-backend'."
 (defvar vc-hg-program)
 (defun vc-test--hg-enabled ()
   (executable-find vc-hg-program))
-
-(defvar vc-mtn-program)
-(defun vc-test--mtn-enabled ()
-  (executable-find vc-mtn-program))
-
-;; Obsoleted.
-(defvar vc-arch-program)
-(defun vc-test--arch-enabled ()
-  (executable-find vc-arch-program))
 
 ;; Create the test cases.
 (dolist (backend vc-handled-backends)
@@ -1173,10 +1104,6 @@ This checks also `vc-backend' and `vc-responsible-backend'."
              (ert-get-test
               ',(intern
                  (format "vc-test-%s01-register" backend-string))))))
-          ;; CVS calls vc-delete-file, which insists on prompting
-          ;; "Really want to delete ...?", and `vc-mtn.el' does not implement
-          ;; `delete-file' at all.
-          (skip-when (memq ',backend '(CVS Mtn)))
           (vc-test--rename-file ',backend))
 
         (ert-deftest
@@ -1189,9 +1116,6 @@ This checks also `vc-backend' and `vc-responsible-backend'."
              (ert-get-test
               ',(intern
                  (format "vc-test-%s01-register" backend-string))))))
-          ;; `vc-mtn.el' gives me:
-          ;; "Failed (status 1): mtn commit -m Testing vc-version-diff\n\n foo"
-          (skip-when (memq ',backend '(Mtn)))
           ;; `vc-hg.el' gives me, only on MS-Windows and only in batch mode:
           ;; "Failed (status 255): hg --config ui.report_untrusted=0 commit -m Testing vc-version-diff\n\n foo"
           (skip-when (and (memq ',backend '(Hg))
@@ -1258,10 +1182,9 @@ This checks also `vc-backend' and `vc-responsible-backend'."
              (ert-get-test
               ',(intern
                  (format "vc-test-%s01-register" backend-string))))))
-          ;; See vc-test-*-rename-file regarding CVS and Mtn.
           ;; SVN requires all files to rename are registered but we want
           ;; to test a mix of registered and unregistered files in this test.
-          (skip-when (memq ',backend '(CVS SVN Mtn)))
+          (skip-when (eq ',backend 'SVN))
           (vc-test--rename-directory ',backend))))))
 
 (provide 'vc-tests)

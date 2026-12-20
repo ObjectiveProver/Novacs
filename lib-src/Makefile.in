@@ -110,7 +110,6 @@ archlibdir=@archlibdir@
 # ../configure figures out the correct values for these.
 INSTALL = @INSTALL@
 INSTALL_PROGRAM = @INSTALL_PROGRAM@
-INSTALL_SCRIPT = @INSTALL_SCRIPT@
 # By default, we uphold the dignity of our programs.
 INSTALL_STRIP =
 MKDIR_P = @MKDIR_P@
@@ -126,10 +125,6 @@ UTILITIES = hexl${EXEEXT} 			 	 \
 	    $(if $(with_mailutils), , movemail${EXEEXT})
 
 DONT_INSTALL= make-docfile${EXEEXT} make-fingerprint${EXEEXT}
-
-# Like UTILITIES, but they're not system-dependent, and should not be
-#  deleted by the distclean target.
-SCRIPTS= rcs2log
 
 # All files that are created by the linker, i.e., whose names end in ${EXEEXT}.
 EXE_FILES = ${INSTALLABLES} ${UTILITIES} ${DONT_INSTALL}
@@ -217,7 +212,7 @@ CPP_CFLAGS = ${BASE_CFLAGS} ${PROFILING_CFLAGS} ${CPPFLAGS} ${CFLAGS}
 # Configuration files for .o files to depend on.
 config_h = ../src/config.h $(srcdir)/../src/conf_post.h
 
-all: ${EXE_FILES} ${SCRIPTS}
+all: ${EXE_FILES}
 
 ifeq ($(SECCOMP_FILTER),1)
 all: seccomp-filter.bpf seccomp-filter-exec.bpf
@@ -263,13 +258,6 @@ $(DESTDIR)${archlibdir}: all
 	      "$(DESTDIR)${archlibdir}/$$file" || exit; \
 	  done ; \
         fi
-	exp_archlibdir=`cd "$(DESTDIR)${archlibdir}" && pwd -P` && \
-	if [ "$$exp_archlibdir" != "`cd ${srcdir} && pwd -P`" ]; then \
-	  for file in ${SCRIPTS}; do \
-	    $(INSTALL_SCRIPT) ${srcdir}/$$file \
-	      "$(DESTDIR)${archlibdir}/$$file" || exit; \
-	  done ; \
-	fi
 
 .PHONY: install uninstall mostlyclean clean distclean maintainer-clean
 .PHONY: bootstrap-clean check tags
@@ -293,7 +281,7 @@ uninstall:
 	done
 	if [ -d "$(DESTDIR)${archlibdir}" ]; then \
 	  cd "$(DESTDIR)${archlibdir}" && \
-	  rm -f ${UTILITIES} ${SCRIPTS}; \
+	  rm -f ${UTILITIES}; \
 	fi
 
 mostlyclean:

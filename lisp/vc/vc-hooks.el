@@ -109,10 +109,8 @@ interpreted as hostnames."
   :type 'regexp
   :group 'vc)
 
-(defcustom vc-handled-backends '(RCS CVS SVN SCCS SRC Bzr Git Hg)
-  ;; RCS, CVS, SVN, SCCS, and SRC come first because they are per-dir
-  ;; rather than per-tree.  RCS comes first because of the multibackend
-  ;; support intended to use RCS for local commits (with a remote CVS server).
+(defcustom vc-handled-backends '(SVN Git Hg)
+  ;; SVN comes first because it is per-dir rather than per-tree.
   "List of version control backends for which VC will be used.
 Entries in this list will be tried in order to determine whether a
 file is under that sort of version control.
@@ -167,11 +165,6 @@ revision number and lock status."
                  (const :tag "Show only backend name" nil))
   :group 'vc)
 
-
-(defcustom vc-consult-headers t
-  "If non-nil, identify work files by searching for version headers."
-  :type 'boolean
-  :group 'vc)
 
 (defcustom vc-resolve-conflicts t
   "Whether to mark conflicted file as resolved upon saving.
@@ -640,62 +633,6 @@ If FILE is not registered, this function always returns nil."
     (vc-call-backend (or backend (vc-backend file))
                      'working-revision file)))
 
-(defun vc-default-registered (backend file)
-  "Check if FILE is registered in BACKEND using vc-BACKEND-master-templates."
-  (let ((sym (vc-make-backend-sym backend 'master-templates)))
-    (unless (get backend 'vc-templates-grabbed)
-      (put backend 'vc-templates-grabbed t))
-    (let ((result (vc-check-master-templates file (symbol-value sym))))
-      (if (stringp result)
-	  (vc-file-setprop file 'vc-master-name result)
-	nil))))				; Not registered
-
-;;;###autoload
-(defun vc-possible-master (s dirname basename)
-  (cond
-   ((stringp s) (format s dirname basename))
-   ((functionp s)
-    ;; The template is a function to invoke.  If the
-    ;; function returns non-nil, that means it has found a
-    ;; master.  For backward compatibility, we also handle
-    ;; the case that the function throws a 'found atom
-    ;; and a pair (cons MASTER-FILE BACKEND).
-    (let ((result (catch 'found (funcall s dirname basename))))
-      (if (consp result) (car result) result)))))
-
-(defun vc-check-master-templates (file templates)
-  "Return non-nil if there is a master corresponding to FILE.
-
-TEMPLATES is a list of strings or functions.  If an element is a
-string, it must be a control string as required by `format', with two
-string placeholders, such as \"%sRCS/%s,v\".  The directory part of
-FILE is substituted for the first placeholder, the basename of FILE
-for the second.  If a file with the resulting name exists, it is taken
-as the master of FILE, and returned.
-
-If an element of TEMPLATES is a function, it is called with the
-directory part and the basename of FILE as arguments.  It should
-return non-nil if it finds a master; that value is then returned by
-this function."
-  (let ((dirname (or (file-name-directory file) ""))
-        (basename (file-name-nondirectory file)))
-    (catch 'found
-      (mapcar
-       (lambda (s)
-	 (let ((trial (vc-possible-master s dirname basename)))
-	   (when (and trial (file-exists-p trial)
-		      ;; Make sure the file we found with name
-		      ;; TRIAL is not the source file itself.
-		      ;; That can happen with RCS-style names if
-		      ;; the file name is truncated (e.g. to 14
-		      ;; chars).  See if either directory or
-		      ;; attributes differ.
-		      (or (not (string= dirname
-					(file-name-directory trial)))
-			  (not (equal (file-attributes file)
-				      (file-attributes trial)))))
-	       (throw 'found trial))))
-       templates))))
 
 
 (defun vc-default-make-version-backups-p (_backend _file)
@@ -1023,7 +960,6 @@ In the latter case, VC mode is deactivated for this buffer."
 ;; (autoload 'vc-prefix-map "vc" nil nil 'keymap)
 (defvar-keymap vc-prefix-map
   :prefix t
-  "a"   #'vc-update-change-log
   "b c" #'vc-create-branch
   "b l" #'vc-print-fileset-branch-log
   "b L" #'vc-print-root-branch-log
@@ -1155,9 +1091,6 @@ they had none before."
     (define-key map [vc-root-diff]
       '(menu-item "Compare Tree with Base Version" vc-root-diff
 		  :help "Compare current tree with the base version"))
-    (define-key map [vc-update-change-log]
-      '(menu-item "Update ChangeLog" vc-update-change-log
-		  :help "Find change log file and add entries from recent version control logs"))
     (define-key map [vc-log-out]
       '(menu-item "Show Outgoing Log" vc-root-log-outgoing
 		  :help "Show a log of changes that will be sent with a push operation"))

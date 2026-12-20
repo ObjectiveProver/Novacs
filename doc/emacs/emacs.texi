@@ -836,8 +836,8 @@ Introduction to Version Control
 
 Basic Editing under Version Control
 
-* VC With A Merging VCS::  Without locking: default mode for CVS.
-* VC With A Locking VCS::  RCS in its default mode, SCCS, and optionally CVS.
+* VC With A Merging VCS::  Without locking: default mode for Git, Hg, SVN.
+* VC With A Locking VCS::  Optional locking mode of SVN.
 * Advanced C-x v v::       Advanced features available with a prefix argument.
 
 VC Directory Mode
@@ -856,7 +856,6 @@ Version Control Branches
 @ifnottex
 Miscellaneous Commands and Features of VC
 
-* Change Logs and VC::    Generating a change log file from log entries.
 * VC Delete/Rename::      Deleting and renaming version-controlled files.
 * Revision Tags::         Symbolic names for revisions.
 * Merge Bases::           The most recent revision existing on both branches.
@@ -871,8 +870,6 @@ Miscellaneous Commands and Features of VC
 Customizing VC
 
 * General VC Options::    Options that apply to multiple back ends.
-* RCS and SCCS::          Options for RCS and SCCS.
-* CVS Options::           Options for CVS.
 @end ifnottex
 
 Projects

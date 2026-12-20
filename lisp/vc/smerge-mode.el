@@ -60,7 +60,6 @@
   "Buffer name to use for displaying diffs."
   :type '(choice
 	  (const "*vc-diff*")
-	  (const "*cvs-diff*")
 	  (const "*smerge-diff*")
 	  string))
 

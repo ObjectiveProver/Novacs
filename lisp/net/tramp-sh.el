@@ -34,7 +34,6 @@
 (require 'cl-lib)
 (require 'tramp)
 
-(defvar vc-bzr-program)
 (defvar vc-git-program)
 (defvar vc-hg-program)
 
@@ -3666,13 +3665,6 @@ Return the possibly modified list of FILES."
 	          remote-file-name-inhibit-cache process-file-side-effects)
 	      ;; Reduce `vc-handled-backends' in order to minimize
 	      ;; process calls.
-	      (when (and
-		     (memq 'Bzr vc-handled-backends)
-		     (or (not (require 'vc-bzr nil 'noerror))
-			 (not (with-tramp-connection-property v vc-bzr-program
-				(tramp-find-executable
-				 v vc-bzr-program (tramp-get-remote-path v))))))
-		(setq vc-handled-backends (remq 'Bzr vc-handled-backends)))
 	      (when (and
 		     (memq 'Git vc-handled-backends)
 		     (or (not (require 'vc-git nil 'noerror))

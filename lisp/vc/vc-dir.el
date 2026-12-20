@@ -1361,10 +1361,6 @@ that file."
 (defun vc-dir-recompute-file-state (fname def-dir)
   "Compute state of FNAME known to live inside DEF-DIR."
   (let ((fname-short (file-relative-name fname def-dir)))
-    (when (eq vc-dir-backend 'CVS)
-      ;; FIXME: Warning: UGLY HACK.  The CVS backend caches the state
-      ;; info, this forces the backend to update it.
-      (vc-call-backend vc-dir-backend 'registered fname))
     (let* ((default-directory def-dir)
            (state (vc-call-backend vc-dir-backend 'state fname-short))
            (extra (vc-call-backend vc-dir-backend
@@ -1885,8 +1881,8 @@ progress, kill it and start a new one."
 		  (unless (vc-dir-fileinfo->directory info)
 		    (setf (vc-dir-fileinfo->needs-update info) t) nil))
                 vc-ewoc)
-      ;; Bzr has serious locking problems, so setup the headers first (this is
-      ;; mostly synchronous) rather than doing it while dir-status is running.
+      ;; Set up the headers first (this is mostly synchronous) rather than
+      ;; doing it while dir-status is running.
       (vc-dir--set-header def-dir 'reset-footer)
       (let ((buffer (current-buffer)))
         (with-current-buffer vc-dir-process-buffer

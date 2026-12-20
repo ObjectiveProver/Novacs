@@ -23,27 +23,10 @@
 ;;; Commentary:
 
 ;; Major mode to browse revision log histories.
-;; Currently supports the format output by:
-;; SCCS, RCS, CVS, Subversion, DaRCS, and Mercurial.
+;; Currently supports the format output by Subversion, Git and
+;; Mercurial.
 
 ;; Examples of log output:
-
-;;;; SCCS:
-
-;;;; RCS/CVS:
-
-;; ----------------------------
-;; revision 1.35	locked by: turlutut
-;; date: 2005-03-22 18:48:38 +0000;  author: monnier;  state: Exp;  lines: +6 -8
-;; (gnus-display-time-event-handler):
-;; Check display-time-timer at runtime rather than only at load time
-;; in case display-time-mode is turned off in the mean time.
-;; ----------------------------
-;; revision 1.34
-;; date: 2005-02-09 15:50:38 +0000;  author: kfstorm;  state: Exp;  lines: +7 -7
-;; branches:  1.34.2;
-;; Change release version from 21.4 to 22.1 throughout.
-;; Change development version from 21.3.50 to 22.0.50.
 
 ;;;; Subversion:
 
@@ -103,13 +86,10 @@
 
 ;;; Todo:
 
-;; - add ability to modify a log-entry (via cvs-mode-admin ;-)
-;; - remove references to cvs-*
 ;; - make it easier to add support for new backends without changing the code.
 
 ;;; Code:
 
-(require 'pcvs-util)
 (require 'easy-mmode)
 (require 'log-edit)
 (autoload 'vc-find-revision "vc")
@@ -120,12 +100,9 @@
 (autoload 'vc-exec-after "vc-dispatcher")
 (eval-when-compile (require 'vc-dispatcher))
 
-(defvar cvs-minor-wrap-function)
-(defvar cvs-force-command)
-
 (defgroup log-view nil
   "Major mode for browsing log output of revision log histories."
-  :group 'pcl-cvs
+  :group 'vc
   :prefix "log-view-")
 
 (defvar-keymap log-view-mode-map
@@ -181,17 +158,7 @@
     ["Next Log Entry"  log-view-msg-next
      :help "Go to the next count'th log message"]
     ["Previous Log Entry"  log-view-msg-prev
-     :help "Go to the previous count'th log message"]
-    ["Next File"  log-view-file-next
-     :help "Go to the next count'th file"
-     :active (derived-mode-p 'vc-cvs-log-view-mode
-                             'vc-rcs-log-view-mode
-                             'vc-sccs-log-view-mode)]
-    ["Previous File"  log-view-file-prev
-     :help "Go to the previous count'th file"
-     :active (derived-mode-p 'vc-cvs-log-view-mode
-                             'vc-rcs-log-view-mode
-                             'vc-sccs-log-view-mode)]))
+     :help "Go to the previous count'th log message"]))
 
 (defvar log-view-mode-hook nil
   "Hook run at the end of `log-view-mode'.")
@@ -260,7 +227,6 @@ The match group number 1 should match the revision number itself.")
   ;; We use `eval' so as to use the buffer-local value of log-view-file-re
   ;; and log-view-message-re, if applicable.
   '((eval . `(,log-view-file-re
-              (1 (if (boundp 'cvs-filename-face) cvs-filename-face))
               (0 'log-view-file append)))
     (eval . `(,log-view-message-re . 'log-view-message))))
 
@@ -281,12 +247,11 @@ The match group number 1 should match the revision number itself.")
 
 ;;;###autoload
 (define-derived-mode log-view-mode special-mode "Log-View"
-  "Major mode for browsing CVS log output."
+  "Major mode for browsing VC log output."
   (setq buffer-read-only t)
   (setq-local font-lock-defaults log-view-font-lock-defaults)
   (setq-local beginning-of-defun-function #'log-view-beginning-of-defun)
   (setq-local end-of-defun-function #'log-view-end-of-defun)
-  (setq-local cvs-minor-wrap-function #'log-view-minor-wrap)
   (setq-local project-find-matching-buffer-function
               #'project-change-to-matching-directory)
   (add-hook 'revert-buffer-restore-functions #'log-view--restore-marks
@@ -323,12 +288,6 @@ Interactively, COUNT is the numeric prefix argument, and defaults to 1."
   (log-view-msg-next (- count))
   (log-view-display-entry-and-diff))
 
-;;;;
-;;;; Linkage to PCL-CVS (mostly copied from cvs-status.el)
-;;;;
-
-(defconst log-view-dir-re "^cvs[.ex]* [a-z]+: Logging \\(.+\\)$")
-
 (defun log-view-current-file ()
   "Return the current file."
   (save-excursion
@@ -336,17 +295,7 @@ Interactively, COUNT is the numeric prefix argument, and defaults to 1."
     (or (re-search-backward log-view-file-re nil t)
 	(re-search-forward log-view-file-re nil t)
 	(error "Unable to determine the current file"))
-    (let* ((file (match-string 1))
-	   (cvsdir (and (re-search-backward log-view-dir-re nil t)
-			(match-string 1)))
-	   (pcldir (and (boundp 'cvs-pcl-cvs-dirchange-re)
-			(re-search-backward cvs-pcl-cvs-dirchange-re nil t)
-			(match-string 1)))
-	   (dir ""))
-      (let ((default-directory ""))
-	(when pcldir (setq dir (expand-file-name pcldir dir)))
-	(when cvsdir (setq dir (expand-file-name cvsdir dir))))
-      (expand-file-name file dir))))
+    (expand-file-name (match-string 1))))
 
 (defun log-view-current-entry (&optional pos move)
   "Return the position and revision tag of the Log View entry at POS.
@@ -623,37 +572,6 @@ Works like `end-of-defun'."
     (dotimes (_n arg)
       (log-view-end-of-defun-1))))
 
-(defvar cvs-minor-current-files)
-(defvar cvs-branch-prefix)
-(defvar cvs-secondary-branch-prefix)
-
-(defun log-view-minor-wrap (buf f)
-  (let ((data (with-current-buffer buf
-		(let* ((beg (point))
-		       (end (if (use-region-p) (mark) (point)))
-		       (fr (log-view-current-tag beg))
-		       (to (log-view-current-tag end)))
-		  (when (string-equal fr to)
-		    (save-excursion
-		      (goto-char end)
-		      (log-view-msg-next)
-		      (setq to (log-view-current-tag))))
-		  (cons
-                   ;; The first revision has to be the one at point, for
-                   ;; operations that only take one revision
-                   ;; (e.g. cvs-mode-edit).
-		   (cons (log-view-current-file) fr)
-		   (cons (log-view-current-file) to))))))
-    (let ((cvs-branch-prefix (cdar data))
-	  (cvs-secondary-branch-prefix (and (cdar data) (cddr data)))
-	  (cvs-minor-current-files
-	   (cons (caar data)
-		 (when (and (cadr data) (not (equal (caar data) (cadr data))))
-		   (list (cadr data)))))
-	  ;; FIXME:  I need to force because the fileinfos are UNKNOWN
-	  (cvs-force-command "/F"))
-      (funcall f))))
-
 (defun log-view-find-revision (pos)
   "Visit the version at POS.
 If called interactively, visit the version at point."
@@ -682,7 +600,7 @@ If called interactively, visit the version at point."
       (setq en (point))
       (or (log-view-current-entry nil t)
           (throw 'beginning-of-buffer nil))
-      (cond ((memq backend '(SCCS RCS CVS SVN))
+      (cond ((eq backend 'SVN)
 	     (forward-line 2))
 	    ((eq backend 'Hg)
 	     (forward-line 4)

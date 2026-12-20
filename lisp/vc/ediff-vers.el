@@ -26,7 +26,6 @@
 
 (eval-when-compile (require 'ediff-init))
 
-(defvar rcs-default-co-switches)
 
 (defcustom ediff-keep-tmp-versions nil
   "If t, do not delete temporary previous versions for the files on which
@@ -83,58 +82,6 @@ comparison or merge operations are being performed."
      startup-hooks
      'ediff-revision)))
 
-;; RCS.el support
-(defun rcs-ediff-view-revision (&optional rev)
-  "View previous RCS revision of current file.
-With prefix argument, prompts for a revision name."
-  (interactive (list (if current-prefix-arg
-			 (read-string "Revision: "))))
-  (let* ((filename (buffer-file-name (current-buffer)))
-	 (switches (append '("-p")
-			   (if rev (list (concat "-r" rev)) nil)))
-	 (buff (concat (file-name-nondirectory filename) ".~" rev "~")))
-    (message "Working ...")
-    (setq filename (expand-file-name filename))
-    (with-output-to-temp-buffer buff
-      (ediff-with-current-buffer standard-output
-	(fundamental-mode))
-      (let ((output-buffer (ediff-rcs-get-output-buffer filename buff)))
-	(delete-windows-on output-buffer)
-	(with-current-buffer output-buffer
-	  (apply #'call-process "co" nil t nil
-		 ;; -q: quiet (no diagnostics)
-		 (append switches rcs-default-co-switches
-			 (list "-q" filename)))))
-      (message "")
-      buff)))
-
-(defun ediff-rcs-get-output-buffer (file name)
-  ;; Get a buffer for RCS output for FILE, make it writable and clean it up.
-  ;; Optional NAME is name to use instead of `*RCS-output*'.
-  ;; This is a modified version from rcs.el v1.1.  I use it here to make
-  ;; Ediff immune to changes in rcs.el
-  (let ((buf (get-buffer-create name)))
-    (with-current-buffer buf
-      (setq buffer-read-only nil
-	    default-directory (file-name-directory (expand-file-name file)))
-      (erase-buffer))
-    buf))
-
-(defun ediff-rcs-internal (rev1 rev2 &optional startup-hooks)
-;; Run Ediff on versions of the current buffer.
-;; If REV2 is "" then use current buffer.
-  (let (rev2buf rev1buf)
-    (save-window-excursion
-      (setq rev2buf (if (string= rev2 "")
-			(current-buffer)
-		      (rcs-ediff-view-revision rev2))
-	    rev1buf (rcs-ediff-view-revision rev1)))
-
-    ;; rcs.el doesn't create temp version files, so we don't have to delete
-    ;; anything in startup hooks to ediff-buffers
-    (ediff-buffers rev1buf rev2buf startup-hooks 'ediff-revision)
-    ))
-
 ;;; Merge with Version Control
 
 (defun ediff-vc-merge-internal (rev1 rev2 ancestor-rev
@@ -164,30 +111,6 @@ With prefix argument, prompts for a revision name."
       (ediff-merge-buffers
        buf1 buf2 startup-hooks 'ediff-merge-revisions merge-buffer-file))
     ))
-
-(defun ediff-rcs-merge-internal (rev1 rev2 ancestor-rev
-				      &optional
-				      startup-hooks merge-buffer-file)
-  ;; If ANCESTOR-REV non-nil, merge with ancestor
-  (let (buf1 buf2 ancestor-buf)
-    (save-window-excursion
-      (setq buf1 (rcs-ediff-view-revision rev1)
-	    buf2 (if (string= rev2 "")
-		     (current-buffer)
-		   (rcs-ediff-view-revision rev2))
-	    ancestor-buf (if ancestor-rev
-			     (if (string= ancestor-rev "")
-				 (current-buffer)
-			       (rcs-ediff-view-revision ancestor-rev)))))
-    ;; rcs.el doesn't create temp version files, so we don't have to delete
-    ;; anything in startup hooks to ediff-buffers
-    (if ancestor-rev
-	(ediff-merge-buffers-with-ancestor
-	 buf1 buf2 ancestor-buf
-	 startup-hooks 'ediff-merge-revisions-with-ancestor merge-buffer-file)
-      (ediff-merge-buffers
-       buf1 buf2 startup-hooks 'ediff-merge-revisions merge-buffer-file))))
-
 
 (provide 'ediff-vers)
 ;;; ediff-vers.el ends here

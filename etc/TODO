@@ -898,7 +898,7 @@ mouse-sel, net-utils, soundex [should be interactive?], strokes [start
 from the web page], talk, thingatpt [interactive functions?],
 type-break, vcursor, xscheme, zone-mode [?], mlconvert [?], iso-cvt,
 feedmail [?], gametree, scribe, texinfo, cmacexp, hideif, pcomplete,
-xml, cvs-status (should be described in PCL-CVS manual); other
+xml; other
 progmodes, probably in separate manual.
 
 ** Convenient access to the 'values' variable
@@ -1824,10 +1824,6 @@ button class to the standard "link" face.
 
 ** Maybe replace etags.c with a Lisp implementation.
 https://lists.gnu.org/r/emacs-devel/2012-06/msg00354.html
-
-** Maybe replace lib-src/rcs2log with a Lisp implementation
-It wouldn't have to be a complete replacement, just enough
-for vc-rcs-update-changelog.
 
 ** Replace tramp-archive.el by a native libarchive(3) implementation.
 The former is based on the GVFS archive backend, which makes it

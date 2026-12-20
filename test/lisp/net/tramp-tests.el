@@ -64,7 +64,6 @@
 (require 'tar-mode)
 (require 'trace)
 (require 'vc)
-(require 'vc-bzr)
 (require 'vc-git)
 (require 'vc-hg)
 
@@ -7341,15 +7340,6 @@ Check also tilde and environment variable expansion."
 	    (cond
 	     ((executable-find vc-git-program 'remote) '(Git))
 	     ((executable-find vc-hg-program 'remote) '(Hg))
-	     ((executable-find vc-bzr-program 'remote)
-	      (setq tramp-remote-process-environment
-		    (cons (format "BZR_HOME=%s"
-				  (file-remote-p tmp-name1 'localname))
-			  tramp-remote-process-environment))
-	      ;; We must force a reconnect, in order to activate $BZR_HOME.
-	      (tramp-cleanup-connection
-	       tramp-test-vec 'keep-debug 'keep-password)
-	      '(Bzr))
 	     (t nil))))
       (skip-unless vc-handled-backends)
       (unless quoted (tramp--test-message "%s" vc-handled-backends))

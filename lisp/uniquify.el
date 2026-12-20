@@ -214,7 +214,7 @@ reload your buffers."
   :initialize #'custom-initialize-default
   :set #'uniquify--set-option)
 
-(defvar uniquify-list-buffers-directory-modes '(dired-mode cvs-mode vc-dir-mode)
+(defvar uniquify-list-buffers-directory-modes '(dired-mode vc-dir-mode)
   "List of modes for which uniquify should obey `list-buffers-directory'.
 That means that when `buffer-file-name' is set to nil, `list-buffers-directory'
 contains the name of the directory which the buffer is visiting.")

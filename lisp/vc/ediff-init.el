@@ -682,10 +682,8 @@ Not used any more, but may be needed in the future.")
 
 (defcustom ediff-version-control-package 'vc
   "Version control package used.
-Currently, Ediff supports vc.el, rcs.el, pcl-cvs.el, and generic-sc.el.  The
-standard Emacs interface to RCS, CVS, SCCS, etc., is vc.el.  However, some
-people find the other two packages more convenient.  Set this variable to the
-appropriate symbol: `rcs', `pcl-cvs', or `generic-sc' if you so desire."
+Ediff calls the functions `ediff-PACKAGE-internal' and
+`ediff-PACKAGE-merge-internal' for it.  Only vc.el is supported."
   :type 'symbol
   :group 'ediff)
 

@@ -75,6 +75,10 @@ The simplifications made so far:
   Emacs (texinfmt, refer, WoMan, Emerge, dynamic completion, electric
   help, two-column editing and others) have been removed.
 
+- **No obsolete version control systems.**  VC supports Git, Mercurial
+  and Subversion.  CVS (with PCL-CVS), RCS, SCCS, SRC and Bazaar
+  support, and the `rcs2log` script, have been removed.
+
 ## Code size
 
 The size of the source tree after each simplification, counted as the
@@ -102,6 +106,7 @@ the change from the forked GNU Emacs sources.
 | Niche language modes removed | 417,532 | 1,673,919 | 366,939 | 639,027 | 3,097,417 | -1.77% | -38.82% |
 | PostScript printing removed | 417,532 | 1,647,681 | 366,679 | 638,003 | 3,069,895 | -0.89% | -39.36% |
 | Obsolete leftovers removed | 417,532 | 1,623,155 | 364,655 | 638,014 | 3,043,356 | -0.86% | -39.89% |
+| Dead version control systems removed | 417,525 | 1,612,051 | 362,786 | 637,201 | 3,029,563 | -0.45% | -40.16% |
 
 ## Relationship to GNU Emacs
 

@@ -1013,13 +1013,11 @@ In both cases, operates on the current difference region."
 ;; If BUF, this is the buffer to toggle, not current buffer.
 (defun ediff-toggle-read-only (&optional buf)
   "Toggle read-only in current buffer.
-If buffer is under version control and locked, check it out first.
 If optional argument BUF is specified, toggle read-only in that buffer instead
 of the current buffer."
   (interactive)
   (ediff-barf-if-not-control-buffer)
-  (let ((ctl-buf (if (null buf) (current-buffer)))
-	(buf-type (ediff-char-to-buftype last-command-event)))
+  (let ((buf-type (ediff-char-to-buftype last-command-event)))
     (or buf (ediff-recenter))
     (or buf
 	(setq buf (ediff-get-buffer buf-type)))
@@ -1034,36 +1032,6 @@ of the current buffer."
 				   'read-only-mode)
 				  (file-writable 'read-only-mode)
 				  (t (key-binding "\C-x\C-q")))))
-	;; If the file is checked in, make sure we don't make buffer modifiable
-	;; without warning the user.  The user can fool our checks by making the
-	;; buffer non-RO without checking the file out.  We regard this as a
-	;; user problem.
-	(if (and (ediff-file-checked-in-p file)
-		 ;; If ctl-buf is null, this means we called this
-		 ;; non-interactively, in which case don't ask questions
-		 ctl-buf)
-	    (cond ((not buffer-read-only)
-		   (setq toggle-ro-cmd 'read-only-mode))
-		  ((and (or (beep 1) t) ; always beep
-			(y-or-n-p
-			 (format
-			  "File %s is under version control.  Check it out? "
-			  (ediff-abbreviate-file-name file))))
-		   (setq this-command 'ediff-toggle-read-only) ; bug#38219
-		   ;; if we checked the file out, we should also change the
-		   ;; original state of buffer-read-only to nil.  If we don't
-		   ;; do this, the mode line will show %%, since the file was
-		   ;; RO before ediff started, so the user will think the file
-		   ;; is checked in.
-		   (ediff-with-current-buffer ctl-buf
-		     (ediff-change-saved-variable
-		      'buffer-read-only nil buf-type)))
-		  (t
-		   (setq toggle-ro-cmd 'read-only-mode)
-		   (beep 1) (beep 1)
-		   (message
-		    "Boy, this is risky! Don't modify this file...")
-		   (sit-for 3)))) ; let the user see the warning
 	(if (and toggle-ro-cmd
 		 (string-match "read-only-mode" (symbol-name toggle-ro-cmd)))
 	    (save-window-excursion
@@ -1083,45 +1051,6 @@ of the current buffer."
 		       (ediff-abbreviate-file-name file))))
 	))))
 
-;; checkout if visited file is checked in
-(defun ediff-maybe-checkout (buf)
-  (let ((file (expand-file-name (buffer-file-name buf)))
-	(checkout-function (key-binding "\C-x\C-q")))
-    (if (and (ediff-file-checked-in-p file)
-	     (or (beep 1) t)
-	     (y-or-n-p
-	      (format
-	       "File %s is under version control.  Check it out? "
-	       (ediff-abbreviate-file-name file))))
-	(ediff-with-current-buffer buf
-	  (command-execute checkout-function)))))
-
-
-;; This is a simple-minded check for whether a file is under version control.
-;; If file,v exists but file doesn't, this file is considered to be not checked
-;; in and not checked out for the purpose of patching (since patch won't be
-;; able to read such a file anyway).
-;; FILE is a string representing file name
-;;(defun ediff-file-under-version-control (file)
-;;  (let* ((filedir (file-name-directory file))
-;;	 (file-nondir (file-name-nondirectory file))
-;;	 (trial (concat file-nondir ",v"))
-;;	 (full-trial (concat filedir trial))
-;;	 (full-rcs-trial (concat filedir "RCS/" trial)))
-;;    (and (stringp file)
-;;	 (file-exists-p file)
-;;	 (or
-;;	  (and
-;;	   (file-exists-p full-trial)
-;;	   ;; in FAT FS, `file,v' and `file' may turn out to be the same!
-;;	   ;; don't be fooled by this!
-;;	   (not (equal (file-attributes file)
-;;		       (file-attributes full-trial))))
-;;	  ;; check if a version is in RCS/ directory
-;;	  (file-exists-p full-rcs-trial)))
-;;       ))
-
-
 (defun ediff-file-checked-out-p (file)
   (or (not (featurep 'vc-hooks))
       (and (vc-backend file)
@@ -1129,14 +1058,6 @@ of the current buffer."
 	       (or (memq (vc-state file) '(edited needs-merge))
 		   (stringp (vc-state file)))))))
 
-(defun ediff-file-checked-in-p (file)
-  (and (featurep 'vc-hooks)
-       ;; Only RCS and SCCS files are considered checked in
-       (memq (vc-backend file) '(RCS SCCS))
-       (if (fboundp 'vc-state)
-	   (and
-	    (not (memq (vc-state file) '(edited needs-merge)))
-	    (not (stringp (vc-state file)))))))
 
 (defun ediff-file-compressed-p (file)
   (require 'jka-compr)

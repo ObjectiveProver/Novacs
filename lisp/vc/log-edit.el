@@ -1,9 +1,9 @@
-;;; log-edit.el --- Major mode for editing CVS commit messages -*- lexical-binding: t -*-
+;;; log-edit.el --- Major mode for editing VC commit messages -*- lexical-binding: t -*-
 
 ;; Copyright (C) 1999-2026 Free Software Foundation, Inc.
 
 ;; Author: Stefan Monnier <monnier@iro.umontreal.ca>
-;; Keywords: pcl-cvs cvs commit log vc
+;; Keywords: commit log vc
 
 ;; This file is part of GNU Emacs.
 
@@ -30,7 +30,6 @@
 ;;; Code:
 
 (require 'add-log)			; for all the ChangeLog goodies
-(require 'pcvs-util)
 (require 'ring)
 (require 'cl-lib)
 
@@ -39,14 +38,10 @@
 ;;;;
 
 (defgroup log-edit nil
-  "Major mode for editing RCS and CVS commit messages."
-  :group 'pcl-cvs
-  :group 'vc				; It's used by VC.
+  "Major mode for editing VC commit messages."
+  :group 'vc
   :version "21.1"
   :prefix "log-edit-")
-
-;; compiler pacifiers
-(defvar cvs-buffer)
 
 
 ;; The main keymap
@@ -181,16 +176,13 @@ This applies when its SETUP argument is non-nil."
   :safe 'booleanp)
 
 (defcustom log-edit-hook '(log-edit-insert-message-template
-			   log-edit-insert-cvs-template
 			   log-edit-insert-changelog
 			   log-edit-show-files)
   "Hook run at the end of `log-edit'."
   ;; Added `log-edit-maybe-show-diff'.
-  :version "31.1"
+  :version "32.1"
   :group 'log-edit
   :type '(hook :options (log-edit-insert-message-template
-			 log-edit-insert-cvs-rcstemplate
-			 log-edit-insert-cvs-template
 			 log-edit-insert-changelog
 			 log-edit-insert-filenames
 			 log-edit-insert-filenames-without-changelog
@@ -210,8 +202,7 @@ such as a bug-tracking system.  The list of files about to be committed
 can be obtained from `log-edit-files'."
   :group 'log-edit
   :type '(hook :options (log-edit-set-common-indentation
-                         log-edit-add-to-changelog
-                         log-edit-done-strip-cvs-lines)))
+                         log-edit-add-to-changelog)))
 
 (defcustom log-edit-strip-single-file-name nil
   "If non-nil, remove file name from single-file log entries."
@@ -758,11 +749,53 @@ according to `fill-column'."
              (point))
     (do-auto-fill)))
 
+(defun log-edit--insert-strings (strings)
+  "Insert a list of STRINGS into the current buffer.
+Uses columns to keep the listing readable but compact."
+  (when (consp strings)
+    (let* ((length (apply #'max (mapcar #'length strings)))
+	   (wwidth (1- (window-width)))
+	   (columns (min
+		     ;; At least 2 columns; at least 2 spaces between columns.
+		     (max 2 (/ wwidth (+ 2 length)))
+		     ;; Don't allocate more columns than we can fill.
+		     ;; Windows can't show less than 3 lines anyway.
+		     (max 1 (/ (length strings) 2))))
+	   (colwidth (/ wwidth columns)))
+      ;; Use tab-width rather than indent-to.
+      (setq tab-width colwidth)
+      ;; The insertion should be "sensible" no matter what choices were made.
+      (dolist (str strings)
+	(unless (bolp)
+          (insert " \t")
+          (when (< wwidth (+ (max colwidth (length str)) (current-column)))
+            (delete-char -2) (insert "\n")))
+        (insert str)))))
+
+(defun log-edit--bury-buffer (buf &optional mainbuf)
+  "Hide the buffer BUF that was temporarily popped up.
+BUF is assumed to be a temporary buffer used from the buffer MAINBUF."
+  (save-current-buffer
+    (let ((win (if (eq buf (window-buffer)) (selected-window)
+		 (get-buffer-window buf t))))
+      (when (and win (window-dedicated-p win))
+	(condition-case ()
+	    (delete-window win)
+	  (error (iconify-frame (window-frame win))))))
+    (with-current-buffer buf
+      (bury-buffer (unless (and (eq buf (window-buffer))
+				(not (window-dedicated-p)))
+		     buf)))
+    (when mainbuf
+      (let ((mainwin (or (get-buffer-window mainbuf)
+			 (get-buffer-window mainbuf 'visible))))
+	(when mainwin (select-window mainwin))))))
+
 (defun log-edit-hide-buf (&optional buf where)
   (when (setq buf (get-buffer (or buf log-edit-files-buf)))
     ;; FIXME: Should use something like `quit-windows-on' here, but
     ;; that function never deletes this buffer's window because it
-    ;; was created using `cvs-pop-to-buffer-same-frame'.
+    ;; was popped up from the log buffer.
     (save-selected-window
       (let ((win (get-buffer-window buf where)))
         (if win (ignore-errors (delete-window win))))
@@ -818,7 +851,7 @@ If you want to abort the commit, simply delete the buffer."
       (run-hooks 'log-edit-done-hook)
       (log-edit-hide-buf)
       (unless (or log-edit-keep-buffer (not log-edit-parent-buffer))
-	(cvs-bury-buffer (current-buffer) log-edit-parent-buffer))
+	(log-edit--bury-buffer (current-buffer) log-edit-parent-buffer))
       (call-interactively log-edit-callback))))
 
 (defun log-edit-kill-buffer ()
@@ -915,7 +948,7 @@ visible when the *vc-log* buffer pops up."
       (log-edit-hide-buf buf 'all)
       (setq buffer-read-only nil)
       (erase-buffer)
-      (cvs-insert-strings files)
+      (log-edit--insert-strings files)
       (special-mode)
       (goto-char (point-min))
       (display-buffer buf '((display-buffer-below-selected)
@@ -957,45 +990,6 @@ visible when the *vc-log* buffer pops up."
       (insert (log-edit--make-header-line "Author")))
     (insert (log-edit--make-header-line "Summary") "\n")
     (end-of-line -1)))
-
-(defun log-edit-insert-cvs-template ()
-  "Insert the commit log template specified by the CVS administrator, if any.
-This simply uses the local CVS/Template file."
-  (interactive)
-  (when (or (called-interactively-p 'interactive)
-            (log-edit-empty-buffer-p))
-    ;; Should the template take precedence over an empty Summary:,
-    ;; ie should we first erase the buffer?
-    (when (file-readable-p "CVS/Template")
-      (goto-char (point-max))
-      (insert-file-contents "CVS/Template"))))
-
-(defun log-edit-done-strip-cvs-lines (&optional interactive)
-  "Strip lines starting with \"CVS:\" from commit log message.
-When not called interactively do this only when the VC backend is CVS.
-This mimicks what CVS does when invoked as \\='cvs commit [files...]'."
-  (interactive "p")
-  (when (or interactive (eq log-edit-vc-backend 'CVS))
-    (let ((case-fold-search nil))
-      (goto-char (point-min))
-      ;; NB: While CVS defines CVSEDITPREFIX as "CVS: " it actually
-      ;; checks only the first four characters of af a line, i.e. "CVS:"
-      ;; to deal with editors that strip trailing whitespace.
-      ;; c.f. src/cvs.h and src/logmsg.c:do_editor()
-      (flush-lines "^CVS:"))))
-
-(defun log-edit-insert-cvs-rcstemplate ()
-  "Insert the RCS commit log template from the CVS repository.
-This contacts the repository to get the rcstemplate file and
-can thus take some time."
-  (interactive)
-  (when (or (called-interactively-p 'interactive)
-            (log-edit-empty-buffer-p))
-    (when (file-readable-p "CVS/Root")
-      (goto-char (point-max))
-      ;; Ignore the stderr stuff, even if it's an error.
-      (call-process "cvs" nil '(t nil) nil
-                    "checkout" "-p" "CVSROOT/rcstemplate"))))
 
 (defun log-edit-insert-filenames ()
   "Insert the list of files that are to be committed."
@@ -1138,7 +1132,6 @@ name or time."
 	       (skip-chars-forward ": ")
 	       (delete-region start (point)))))
       ;; FIXME also add "Co-authored-by" when appropriate.
-      ;; Bzr accepts multiple --author arguments, others (?) don't.
       (and log-edit-rewrite-tiny-change
            (eq 'tiny (cdr author))
            (goto-char (point-max))

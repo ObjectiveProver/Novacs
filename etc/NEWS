@@ -239,6 +239,16 @@ These packages are gone:
 Ispell's 'electric' help, the help in Term's pager and Eshell's
 predicate and modifier help now use ordinary help windows.
 
+** CVS, RCS, SCCS, SRC and Bazaar support has been removed.
+VC now supports Git, Mercurial and Subversion only, and the default
+value of 'vc-handled-backends' is '(SVN Git Hg)'.  PCL-CVS ('cvs-mode')
+and its manual, 'cvs-status-mode', 'pcomplete/cvs', the 'rcs2log'
+program and 'rcs2log-program-name' are gone, as are
+'vc-update-change-log' ('C-x v a'), 'vc-consult-headers', the CVS
+template functions of Log Edit mode, CPerl mode's
+'cperl-vc-sccs-header' and 'cperl-vc-rcs-header', and Ediff's RCS
+interface.
+
 
 * Startup Changes in Emacs 32.1
 

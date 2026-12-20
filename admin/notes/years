@@ -16,7 +16,7 @@ A few known problems with the build-aux/update-copyright script:
   . it doesn't update the second Copyright notice, the one that gets
     output into PDF and PS, in etc/refcards/ru-refcard.tex
   . it doesn't update the copyright year down in the output of
-    lib-src/rcs2log and msdos/sed2v2.inp
+    msdos/sed2v2.inp
   . it doesn't update etc/refcards/gnus-refcard.tex, doc/misc/org.org,
     nt/emacs.rc.in, and nt/emacsclient.rc.in, because their Copyright
     statements have a non-standard format
