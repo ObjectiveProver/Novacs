@@ -198,8 +198,7 @@ This hook will be installed if the variable
   "List of generic modes that are defined by default.")
 
 (defconst generic-mswindows-modes
-  '(bat-generic-mode
-    inf-generic-mode
+  '(inf-generic-mode
     ini-generic-mode
     rc-generic-mode
     reg-generic-mode
@@ -430,10 +429,6 @@ like an INI file.  You can add this hook to `find-file-hook'."
   "Generic mode for MS-Windows Registry files."))
 
 (declare-function w32-shell-name "w32-fns" ())
-
-;;; DOS/Windows BAT files
-(when (memq 'bat-generic-mode generic-extras-enable-list)
-  (define-obsolete-function-alias 'bat-generic-mode 'bat-mode "24.4"))
 
 ;;; Mailagent
 ;; Mailagent is a Unix mail filtering program.  Anyone wanna do a

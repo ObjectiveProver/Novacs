@@ -66,8 +66,6 @@ be included.")
     "define-widget"
     "define-short-documentation-group"
     "def-edebug-elem-spec"
-    "defvar-mode-local"
-    "defcustom-mode-local-semantic-dependency-system-include-path"
     "define-ibuffer-column"
     "define-ibuffer-sorter")
   "List of strings naming definitions to ignore for prefixes.

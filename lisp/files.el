@@ -3131,15 +3131,9 @@ since only a single case-insensitive search through the alist is made."
     ("places\\'" . lisp-data-mode)
     ("\\.emacs-places\\'" . lisp-data-mode)
     ("\\.el\\'" . emacs-lisp-mode)
-    ("Project\\.ede\\'" . emacs-lisp-mode)
     ("\\(?:\\.\\(?:scm\\|sls\\|sld\\|stk\\|ss\\|sch\\)\\|/\\.guile\\)\\'" . scheme-mode)
     ("\\.l\\'" . lisp-mode)
     ("\\.li?sp\\'" . lisp-mode)
-    ("\\.[fF]\\'" . fortran-mode)
-    ("\\.for\\'" . fortran-mode)
-    ("\\.p\\'" . pascal-mode)
-    ("\\.pas\\'" . pascal-mode)
-    ("\\.\\(dpr\\|DPR\\)\\'" . opascal-mode)
     ("\\.\\([pP]\\([Llm]\\|erl\\|od\\)\\|al\\)\\'" . perl-mode)
     ("Imakefile\\'" . makefile-imake-mode)
     ("Makeppfile\\(?:\\.mk\\)?\\'" . makefile-makepp-mode) ; Put this before .mk
@@ -3157,8 +3151,6 @@ since only a single case-insensitive search through the alist is made."
     ;; so more common ones above are found faster.
     ("\\.texinfo\\'" . texinfo-mode)
     ("\\.te?xi\\'" . texinfo-mode)
-    ("\\.[sS]\\'" . asm-mode)
-    ("\\.asm\\'" . asm-mode)
     ("\\.css\\'" . css-mode)
     ("\\.gcov\\'" . compilation-mode)
     ;; Besides .gdbinit, gdb documents other names to be usable for init
@@ -3186,8 +3178,6 @@ since only a single case-insensitive search through the alist is made."
     ("\\(/\\|\\`\\)\\.\\(shrc\\|zshrc\\|m?kshrc\\|bashrc\\|t?cshrc\\|esrc\\)\\'" . sh-mode)
     ("\\(/\\|\\`\\)\\.\\([kz]shenv\\|xinitrc\\|startxrc\\|xsession\\)\\'" . sh-mode)
     ("\\.m?spec\\'" . sh-mode)
-    ("\\.m[mes]\\'" . nroff-mode)
-    ("\\.man\\'" . nroff-mode)
     ("\\.sty\\'" . latex-mode)
     ("\\.cl[so]\\'" . latex-mode)		;LaTeX 2e class option
     ("\\.bbl\\'" . latex-mode)
@@ -3196,22 +3186,12 @@ since only a single case-insensitive search through the alist is made."
     ("\\.sql\\'" . sql-mode)
     ;; These .m4 files are Autoconf files.
     ("\\(acinclude\\|aclocal\\|acsite\\)\\.m4\\'" . autoconf-mode)
-    ("\\.m[4c]\\'" . m4-mode)
-    ("\\.mf\\'" . metafont-mode)
-    ("\\.mp\\'" . metapost-mode)
     ("\\.article\\'" . text-mode)
     ("\\.letter\\'" . text-mode)
     ("\\.i?tcl\\'" . tcl-mode)
     ("\\.exp\\'" . tcl-mode)
     ("\\.itk\\'" . tcl-mode)
     ("\\.mss\\'" . scribe-mode)
-    ;; The Fortran standard does not say anything about file extensions.
-    ;; .f90 was widely used for F90, now we seem to be trapped into
-    ;; using a different extension for each language revision.
-    ;; Anyway, the following extensions are supported by gfortran.
-    ("\\.f9[05]\\'" . f90-mode)
-    ("\\.f0[38]\\'" . f90-mode)
-    ("\\.srt\\'" . srecode-template-mode)
     ("\\.tar\\'" . tar-mode)
     ;; The list of archive file extensions should be in sync with
     ;; `auto-coding-alist' with `no-conversion' coding system.
@@ -3237,8 +3217,6 @@ ARC\\|ZIP\\|LZH\\|LHA\\|ZOO\\|[JEW]AR\\|XPI\\|RAR\\|CBR\\|7Z\\|SQUASHFS\\)\\'" .
     ;; https://en.wikipedia.org/wiki/.har
     ("\\.har\\'" . javascript-mode)
     ("\\.json\\'" . js-json-mode)
-    ("\\.by\\'" . bovine-grammar-mode)
-    ("\\.wy\\'" . wisent-grammar-mode)
     ("\\.erts\\'" . erts-mode)
     ;; .emacs or .gnus following a directory delimiter in
     ;; Unix or MS-DOS syntax.
@@ -3248,18 +3226,9 @@ ARC\\|ZIP\\|LZH\\|LHA\\|ZOO\\|[JEW]AR\\|XPI\\|RAR\\|CBR\\|7Z\\|SQUASHFS\\)\\'" .
     ("[:/]_emacs\\'" . emacs-lisp-mode)
     ("/crontab\\.X*[0-9]+\\'" . shell-script-mode)
     ("\\.ml\\'" . lisp-mode)
-    ;; Linux-2.6.9 uses some different suffix for linker scripts:
-    ;; "ld", "lds", "lds.S", "lds.in", "ld.script", and "ld.script.balo".
-    ;; eCos uses "ld" and "ldi".  Netbsd uses "ldscript.*".
-    ("\\.ld[si]?\\'" . ld-script-mode)
-    ("ld\\.?script\\'" . ld-script-mode)
     ;; .xs is also used for ld scripts, but seems to be more commonly
     ;; associated with Perl .xs files (C with Perl bindings).  (Bug#7071)
     ("\\.xs\\'" . c-mode)
-    ;; Explained in binutils ld/genscripts.sh.  Eg:
-    ;; A .x script file is the default script.
-    ;; A .xr script is for linking without relocation (-r flag).  Etc.
-    ("\\.x[abdsru]?[cnw]?\\'" . ld-script-mode)
     ("\\.zone\\'" . dns-mode)
     ("\\.soa\\'" . dns-mode)
     ;; Common Lisp ASDF package system.
@@ -3269,8 +3238,6 @@ ARC\\|ZIP\\|LZH\\|LHA\\|ZOO\\|[JEW]AR\\|XPI\\|RAR\\|CBR\\|7Z\\|SQUASHFS\\)\\'" .
     ("\\.[eE]?[pP][sS]\\'" . ps-mode)
     ("configure\\.\\(ac\\|in\\)\\'" . autoconf-mode)
     ("\\.s\\(v\\|iv\\|ieve\\)\\'" . sieve-mode)
-    ("BROWSE\\'" . ebrowse-tree-mode)
-    ("\\.ebrowse\\'" . ebrowse-tree-mode)
     ("#\\*mail\\*" . mail-mode)
     ("\\.ses\\'" . ses-mode)
     ("\\.docbook\\'" . sgml-mode)
@@ -3314,11 +3281,7 @@ ARC\\|ZIP\\|LZH\\|LHA\\|ZOO\\|[JEW]AR\\|XPI\\|RAR\\|CBR\\|7Z\\|SQUASHFS\\)\\'" .
     ("\\.\\(?:orig\\|in\\|[bB][aA][kK]\\)\\'" nil t)
     ;; This should come after "in" stripping (e.g. config.h.in).
     ;; *.cf, *.cfg, *.conf, *.config[.local|.de_DE.UTF8|...], */config
-    ("[/.]c\\(?:on\\)?f\\(?:i?g\\)?\\(?:\\.[a-zA-Z0-9._-]+\\)?\\'" . conf-mode-maybe)
-    ;; The following should come after the ChangeLog pattern
-    ;; for the sake of ChangeLog.1, etc.
-    ;; and after the .scm.[0-9] and CVS' <file>.<rev> patterns too.
-    ("\\.[1-9]\\'" . nroff-mode))
+    ("[/.]c\\(?:on\\)?f\\(?:i?g\\)?\\(?:\\.[a-zA-Z0-9._-]+\\)?\\'" . conf-mode-maybe))
   "Alist of file name patterns vs corresponding major mode functions.
 Each element looks like (REGEXP . FUNCTION) or (REGEXP FUNCTION NON-NIL).
 \(NON-NIL stands for anything that is not nil; the value does not matter.)

@@ -2711,12 +2711,12 @@ parenthesis, it simply inserts a % like normal.
 @node Hiding #ifdef lines
 @section In C mode, can I show just the lines that will be left after @code{#ifdef} commands are handled by the compiler?
 @cindex @code{#ifdef}, selective display of
-@cindex @code{hide-ifdef-mode}
 @cindex Hiding @code{#ifdef} text
 @cindex Selectively displaying @code{#ifdef} code
 
-@kbd{M-x hide-ifdef-mode}.  (This is a minor mode.)  You might also want
-to investigate @file{cpp.el}, which is distributed with Emacs.
+Use @kbd{M-x cpp-highlight-buffer}, from @file{cpp.el}, which is
+distributed with Emacs.  It can hide or highlight the conditional
+sections of the buffer.
 
 @node Repeating commands
 @section How do I repeat a command as many times as possible?

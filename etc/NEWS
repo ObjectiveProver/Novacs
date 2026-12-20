@@ -249,6 +249,35 @@ template functions of Log Edit mode, CPerl mode's
 'cperl-vc-sccs-header' and 'cperl-vc-rcs-header', and Ediff's RCS
 interface.
 
+** More niche language modes have been removed.
+The modes for MS-DOS batch files, Fortran (fixed and free form),
+Pascal and Object Pascal, Metafont and MetaPost, assembler, linker
+scripts, M4, nroff, PO files, C#, PHP, Elixir, HEEx, Lua and Markdown
+are gone, as are the MIT Scheme and inferior Scheme interaction
+packages ('xscheme', 'cmuscheme' and 'run-scheme').  Scheme mode
+itself is still available.  The C mode helpers 'c-macro-expand'
+('C-c C-e'), CWarn mode, Glasses mode and Hide-ifdef mode are gone
+too.  Files with the removed modes' extensions are now visited in
+Fundamental mode.  'disassemble' no longer puts native code
+disassembly in Asm mode.
+
+** CEDET, Speedbar and Ebrowse have been removed.
+The Semantic, EDE and SRecode packages, with their manuals, grammars
+and templates, are gone, together with 'mode-local', 'data-debug',
+'eieio-datadebug', 'eieio-speedbar' and 'chart'.  EIEIO is still
+available.  Speedbar, 'dframe', 'ezimage', the Ebrowse C++ class
+browser (the 'ebrowse' program, 'ebrowse-program-name' and
+'electric-buffer-list') are gone as well, along with the Speedbar
+support in Info, GUD and EIEIO.
+
+GDB's watch expressions ('gud-watch', 'C-x C-a C-w'), which were
+displayed in the Speedbar, are no longer available.
+
+'xref-find-references' and 'xref-references-in-directory' now always
+search with Find and Grep.  The new variable 'xref-file-pattern-alist'
+replaces 'semantic-symref-filepattern-alist' to choose which files to
+search for each major mode.
+
 
 * Startup Changes in Emacs 32.1
 

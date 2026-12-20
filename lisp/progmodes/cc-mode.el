@@ -2873,8 +2873,6 @@ opening \" and the next unescaped end of line."
   (let ((map (c-make-inherited-keymap)))
     map)
   "Keymap used in `c-mode' buffers.")
-;; Add bindings which are only useful for C.
-(define-key c-mode-map "\C-c\C-e"  'c-macro-expand)
 
 
 (easy-menu-define c-c-menu c-mode-map "C Mode Commands."
@@ -3000,7 +2998,6 @@ the code is C or C++ and based on that chooses whether to enable
     map)
   "Keymap used in c++-mode buffers.")
 ;; Add bindings which are only useful for C++.
-(define-key c++-mode-map "\C-c\C-e" 'c-macro-expand)
 (define-key c++-mode-map "\C-c:"    'c-scope-operator)
 (define-key c++-mode-map "<"        'c-electric-lt-gt)
 (define-key c++-mode-map ">"        'c-electric-lt-gt)
@@ -3048,8 +3045,6 @@ Key bindings:
   (let ((map (c-make-inherited-keymap)))
     map)
   "Keymap used in `objc-mode' buffers.")
-;; Add bindings which are only useful for Objective-C.
-(define-key objc-mode-map "\C-c\C-e" 'c-macro-expand)
 
 (easy-menu-define c-objc-menu objc-mode-map "ObjC Mode Commands."
 		  (cons "ObjC" (c-lang-const c-mode-menu objc)))
@@ -3189,8 +3184,6 @@ Key bindings:
   (let ((map (c-make-inherited-keymap)))
     map)
   "Keymap used in `pike-mode' buffers.")
-;; Additional bindings.
-(define-key pike-mode-map "\C-c\C-e" 'c-macro-expand)
 
 (easy-menu-define c-pike-menu pike-mode-map "Pike Mode Commands."
 		  (cons "Pike" (c-lang-const c-mode-menu pike)))

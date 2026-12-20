@@ -877,12 +877,6 @@ Return nil if there is nothing appropriate in the buffer near point."
               "['`‘]" "['’ ]")))
 
 (info-lookup-maybe-add-help
- :mode 'm4-mode
- :regexp "[_a-zA-Z][_a-zA-Z0-9]*"
- :doc-spec '(("(m4)Macro index"))
- :parse-rule "[_a-zA-Z0-9]+")
-
-(info-lookup-maybe-add-help
  :mode 'autoconf-mode
  :regexp "A[CM]_[_A-Z0-9]+"
  :doc-spec `(;; Autoconf Macro Index entries are without an "AC_" prefix,
@@ -922,8 +916,7 @@ Return nil if there is nothing appropriate in the buffer near point."
 	     ("(automake)Macro and Variable Index" nil
 	      "^[ \t]*['`‘]" "['’]"))
  ;; Autoconf symbols are M4 macros.  Thus use M4's parser.
- :parse-rule 'ignore
- :other-modes '(m4-mode))
+ :parse-rule 'ignore)
 
 (info-lookup-maybe-add-help
  :mode 'awk-mode
@@ -1076,17 +1069,14 @@ Return nil if there is nothing appropriate in the buffer near point."
    ("reftex" "Index")
    ("sasl" "Variable Index" "Function Index")
    ("sc" "Variable Index")
-   ("semantic" "Index")
    ("ses" "Index")
    ("sieve" "Index")
    ("smtpmail" "Function and Variable Index")
-   ("srecode" "Index")
    ("tramp" "Variable Index" "Function Index")
    ("url" "Variable Index" "Function Index")
    ("use-package" "Index")
    ("vtable" "Index")
-   ("widget" "Index")
-   ("wisent" "Index")))
+   ("widget" "Index")))
 
 ;; docstrings talk about elisp, so have apropos-mode follow emacs-lisp-mode
 (info-lookup-maybe-add-help

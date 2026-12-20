@@ -595,8 +595,7 @@ Powered by tree-sitter."
     ;; In a multi-language scenario, font lock settings are usually a
     ;; concatenation of language rules. As you can see, it is possible
     ;; to extend/modify the default rule or use a different set of
-    ;; rules. See `php-ts-mode--custom-html-font-lock-settings' for more
-    ;; advanced usage.
+    ;; rules.
     (setq-local treesit-font-lock-settings (mhtml-ts-mode--treesit-font-lock-settings))
 
     ;; Tells treesit the list of features to fontify.

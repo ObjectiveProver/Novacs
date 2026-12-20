@@ -2061,23 +2061,50 @@ and just use etags."
         (kill-local-variable 'xref-backend-functions))
     (setq-local xref-backend-functions xref-etags-mode--saved)))
 
-(declare-function semantic-symref-instantiate "semantic/symref")
-(declare-function semantic-symref-perform-search "semantic/symref")
 (declare-function grep-expand-template "grep")
-(defvar ede-minor-mode) ;; ede.el
 
 (defcustom xref-references-in-directory-function
-  #'xref-references-in-directory-semantic
+  #'xref-references-in-directory-grep
   "Function to find all references to a symbol in a directory.
 It should take two string arguments: SYMBOL and DIR.
 And return a list of xref values representing all code references to
 SYMBOL in files under DIR."
   :type '(choice
           (const :tag "Using Grep via Find" xref-references-in-directory-grep)
-          (const :tag "Using Semantic Symbol Reference API"
-                 xref-references-in-directory-semantic)
           function)
   :version "31.1")
+
+(defvar xref-file-pattern-alist
+  '((c-mode "*.[ch]")
+    (c++-mode "*.[chCH]" "*.[ch]pp" "*.cc" "*.hh")
+    (html-mode "*.html" "*.shtml" "*.php")
+    (mhtml-mode "*.html" "*.shtml" "*.php")
+    (ruby-mode "*.r[bu]" "*.rake" "*.gemspec" "*.erb" "*.haml"
+               "Rakefile" "Thorfile" "Capfile" "Guardfile" "Vagrantfile")
+    (python-mode "*.py" "*.pyi" "*.pyw")
+    (perl-mode "*.pl" "*.PL")
+    (lisp-interaction-mode "*.el" ".emacs" "_emacs"))
+  "Alist of major modes and the file name patterns to search in.
+Each element has the form (MODE PATTERN...), where each PATTERN is a
+glob as understood by \"find -name\".  `xref-references-in-directory-grep'
+searches the files that match the patterns for the current major mode.
+For a mode that is not in this list, the patterns are derived from
+`auto-mode-alist'.")
+
+(defun xref--file-patterns (&optional mode)
+  "Return the list of file name patterns to search for MODE.
+MODE defaults to the current major mode.  Look in
+`xref-file-pattern-alist' first, and then derive simple patterns from
+`auto-mode-alist'.  Return nil if no patterns are found."
+  (let* ((mode (or mode major-mode))
+         (pat (cdr (assq mode xref-file-pattern-alist))))
+    (unless pat
+      (dolist (elt auto-mode-alist)
+        (when (and (eq (cdr elt) mode)
+                   ;; Only take simple patterns, which can be converted.
+                   (string-match "\\\\\\.\\([^\\'>]+\\)\\\\'" (car elt)))
+          (push (concat "*." (match-string 1 (car elt))) pat))))
+    pat))
 
 ;;;###autoload
 (defun xref-references-in-directory (symbol dir)
@@ -2089,42 +2116,16 @@ Return a list of xref values."
 
 (defun xref-references-in-directory-grep (symbol dir)
   "Find all references to SYMBOL in directory DIR using find and grep.
-Return a list of xref values.  The files in DIR are filtered according
-to its project's list of ignore patterns (as returned by
+Return a list of xref values.  Only the files that match the patterns
+for the current major mode are searched (see `xref-file-pattern-alist'),
+or all files if there are none.  The files in DIR are also filtered
+according to its project's list of ignore patterns (as returned by
 `project-ignores'), or the default ignores if there is no project."
-  (let ((ignores (project-ignores (project-current nil dir) dir)))
-    (xref-matches-in-directory (regexp-quote symbol) "*" dir ignores
-                               'symbol)))
-
-(defun xref-references-in-directory-semantic (symbol dir)
-  "Find all references to SYMBOL in directory DIR.
-Return a list of xref values.
-
-This function uses the Semantic Symbol Reference API, see
-`semantic-symref-tool-alist' for details on which tools are used,
-and when."
-  (require 'semantic/symref)
-  (defvar semantic-symref-tool)
-
-  ;; Some symref backends use `ede-project-root-directory' as the root
-  ;; directory for the search, rather than `default-directory'. Since
-  ;; the caller has specified `dir', we bind `ede-minor-mode' to nil
-  ;; to force the backend to use `default-directory'.
-  (let* ((ede-minor-mode nil)
-         (default-directory dir)
-         ;; FIXME: Remove CScope and Global from the recognized tools?
-         ;; The current implementations interpret the symbol search as
-         ;; "find all calls to the given function", but not function
-         ;; definition. And they return nothing when passed a variable
-         ;; name, even a global one.
-         (semantic-symref-tool 'detect)
-         (case-fold-search nil)
-         (inst (semantic-symref-instantiate :searchfor symbol
-                                            :searchtype 'symbol
-                                            :searchscope 'subdirs
-                                            :resulttype 'line-and-text)))
-    (xref--convert-hits (semantic-symref-perform-search inst)
-                        (format "\\_<%s\\_>" (regexp-quote symbol)))))
+  (let ((ignores (project-ignores (project-current nil dir) dir))
+        (files (or (xref--file-patterns) '("*"))))
+    (xref-matches-in-directory (regexp-quote symbol)
+                               (mapconcat #'identity files " ")
+                               dir ignores 'symbol)))
 
 (define-obsolete-function-alias
   'xref-collect-references

@@ -63,7 +63,6 @@ modify this GNU manual.''
 * Subdir Switches::     Subdirectory switches in Dired.
 * Advanced Calendar/Diary Usage:: Advanced Calendar/Diary customization.
 * Advanced VC Usage::   Advanced VC (version control) features.
-* Fortran::             Fortran mode and its special features.
 @end iftex
 * GNU Free Documentation License::  The license for this documentation.
 * Index::
@@ -116,8 +115,6 @@ the Emacs manual.
 @include cal-xtra.texi
 
 @include vc-xtra.texi
-
-@include fortran-xtra.texi
 
 @lowersections
 @end iftex

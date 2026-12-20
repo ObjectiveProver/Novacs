@@ -36,7 +36,6 @@
 ;; - shell.el defines a shell-in-a-buffer mode.
 ;; - cmulisp.el defines a simple lisp-in-a-buffer mode.
 ;;
-;; - The file cmuscheme.el defines a scheme-in-a-buffer mode.
 ;; - The file tea.el tunes scheme and inferior-scheme modes for T.
 ;; - The file soar.el tunes Lisp and inferior-lisp modes for Soar.
 ;; - cmutex.el defines TeX and LaTeX modes that invoke TeX, LaTeX, BibTeX,

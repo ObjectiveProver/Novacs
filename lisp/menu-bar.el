@@ -1302,15 +1302,6 @@ mail status in mode line"))
     (define-key menu [datetime-separator]
       menu-bar-separator)
 
-    (define-key menu [showhide-speedbar]
-      '(menu-item "Speedbar" speedbar-frame-mode
-                  :help "Display a Speedbar quick-navigation frame"
-                  :button (:toggle
-                           . (and (boundp 'speedbar-frame)
-                                  (frame-live-p (symbol-value 'speedbar-frame))
-                                  (frame-visible-p
-                                   (symbol-value 'speedbar-frame))))))
-
     (define-key menu [showhide-outline-minor-mode]
       '(menu-item "Outlines" outline-minor-mode
                   :help "Turn outline-minor-mode on/off"
@@ -1807,18 +1798,6 @@ mail status in mode line"))
 
     (define-key menu [separator-prog]
       menu-bar-separator)
-
-    (define-key menu [semantic]
-      '(menu-item "Source Code Parsers (Semantic)"
-                  semantic-mode
-                  :help "Toggle automatic parsing in source code buffers (Semantic mode)"
-                  :button (:toggle . (bound-and-true-p semantic-mode))))
-
-    (define-key menu [ede]
-      '(menu-item "Project Support (EDE)"
-                  global-ede-mode
-                  :help "Toggle the Emacs Development Environment (Global EDE mode)"
-                  :button (:toggle . (bound-and-true-p global-ede-mode))))
 
     (define-key menu [eglot]
       '(menu-item "Language Server Support (Eglot)" eglot

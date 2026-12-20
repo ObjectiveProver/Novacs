@@ -79,6 +79,11 @@ The simplifications made so far:
   and Subversion.  CVS (with PCL-CVS), RCS, SCCS, SRC and Bazaar
   support, and the `rcs2log` script, have been removed.
 
+- **No CEDET, Speedbar or niche language modes.**  Semantic, EDE,
+  SRecode, Speedbar and Ebrowse have been removed, along with the modes
+  for Fortran, Pascal, assembler, M4, nroff, C#, PHP, Elixir, Lua,
+  Markdown and a few others.  Xref finds references with Grep.
+
 ## Code size
 
 The size of the source tree after each simplification, counted as the
@@ -107,6 +112,7 @@ the change from the forked GNU Emacs sources.
 | PostScript printing removed | 417,532 | 1,647,681 | 366,679 | 638,003 | 3,069,895 | -0.89% | -39.36% |
 | Obsolete leftovers removed | 417,532 | 1,623,155 | 364,655 | 638,014 | 3,043,356 | -0.86% | -39.89% |
 | Dead version control systems removed | 417,525 | 1,612,051 | 362,786 | 637,201 | 3,029,563 | -0.45% | -40.16% |
+| CEDET, Speedbar and niche language modes removed | 412,816 | 1,494,424 | 348,273 | 621,372 | 2,876,885 | -5.04% | -43.18% |
 
 ## Relationship to GNU Emacs
 

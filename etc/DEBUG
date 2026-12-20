@@ -667,14 +667,11 @@ features available just for debugging Emacs:
    allows the user to print the s-expression of the variable at point,
    in the GUD buffer.
 
-2) Pressing 'p' on a component of a watch expression that is a lisp object
-   in the speedbar prints its s-expression in the GUD buffer.
-
-3) The STOP button on the tool bar and the Signals->STOP menu-bar menu
+2) The STOP button on the tool bar and the Signals->STOP menu-bar menu
    item are adjusted so that they send SIGTSTP instead of the usual
    SIGINT.
 
-4) The command gud-pv has the global binding 'C-x C-a C-v' and prints the
+3) The command gud-pv has the global binding 'C-x C-a C-v' and prints the
    value of the lisp variable at point.
 
 ** Debugging what happens while preloading and dumping Emacs

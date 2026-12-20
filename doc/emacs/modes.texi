@@ -54,7 +54,7 @@ three major groups.  The first group contains modes for normal text,
 either plain or with mark-up.  It includes Text mode, HTML mode, SGML
 mode, @TeX{} mode and Outline mode.  The second group contains modes
 for specific programming languages.  These include Lisp mode (which
-has several variants), C mode, Fortran mode, and others.  The third
+has several variants), C mode, Python mode, and others.  The third
 group consists of major modes that are not associated directly with
 files; they are used in buffers created for specific purposes by
 Emacs.  Examples include Dired mode for buffers made by Dired
@@ -113,8 +113,8 @@ list of its key bindings, type @kbd{C-h m} (@code{describe-mode}).
   Every major mode, apart from Fundamental mode, defines a @dfn{mode
 hook}, a customizable list of Lisp functions to run each time the mode
 is enabled in a buffer.  @xref{Hooks}, for more information about
-hooks.  Each mode hook is named after its major mode, e.g., Fortran
-mode has @code{fortran-mode-hook}.  Furthermore, all text-based major
+hooks.  Each mode hook is named after its major mode, e.g., Python
+mode has @code{python-mode-hook}.  Furthermore, all text-based major
 modes run @code{text-mode-hook}, and many programming language modes
 @footnote{More specifically, the modes which are ``derived'' from
 @code{prog-mode} (@pxref{Derived Modes,,, elisp, The Emacs Lisp

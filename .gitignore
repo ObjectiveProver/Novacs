@@ -122,14 +122,6 @@ cross/ndk-build/*.o
 # Lisp-level sources built by 'make'.
 lisp/**/*cus-load.el
 lisp/**/*loaddefs.el
-lisp/cedet/semantic/bovine/c-by.el
-lisp/cedet/semantic/bovine/make-by.el
-lisp/cedet/semantic/bovine/scm-by.el
-lisp/cedet/semantic/wisent/javat-wy.el
-lisp/cedet/semantic/wisent/js-wy.el
-lisp/cedet/semantic/wisent/python-wy.el
-lisp/cedet/srecode/srt-wy.el
-lisp/cedet/semantic/grammar-wy.el
 lisp/eshell/esh-module-loaddefs.el
 lisp/eshell/esh-groups.el
 lisp/finder-inf.el
@@ -235,7 +227,6 @@ a.out
 lib-src/asset-directory-tool
 lib-src/be-resources
 lib-src/blessmail
-lib-src/ebrowse
 lib-src/emacsclient
 lib-src/etags
 lib-src/hexl

@@ -675,9 +675,8 @@ The following forms are handled specially:
 @table @asis
 @item Definitions for function or function-like objects:
 @code{defun} and @code{defmacro}; also @code{cl-defun} and
-@code{cl-defmacro} (@pxref{Argument Lists,,,cl,Common Lisp Extensions}),
-and @code{define-overloadable-function} (see the commentary in
-@file{mode-local.el}).
+@code{cl-defmacro} (@pxref{Argument Lists,,,cl,Common Lisp
+Extensions}).
 
 @item Definitions for major or minor modes:
 @code{define-minor-mode}, @code{define-globalized-minor-mode},

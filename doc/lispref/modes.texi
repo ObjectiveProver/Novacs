@@ -3003,7 +3003,7 @@ specified by @var{syntax-description}, which is passed to
 This feature is typically used to give word syntax to characters which
 normally have symbol syntax, and thus to simplify
 @code{imenu-generic-expression} and speed up matching.
-For example, Fortran mode uses it this way:
+For example, a mode can use it this way:
 
 @example
 (setq imenu-syntax-alist '(("_$" . "w")))

@@ -916,14 +916,6 @@ meaningful if it refers to a lexically bound variable."
   '(menu-item "Highlight changes (Chg)" highlight-changes-mode
 	      :help "Show changes in the buffer in a distinctive color"
 	      :button (:toggle . (bound-and-true-p highlight-changes-mode))))
-(define-key mode-line-mode-menu [hide-ifdef-mode]
-  '(menu-item "Hide ifdef (Ifdef)" hide-ifdef-mode
-	      :help "Show/Hide code within #ifdef constructs"
-	      :button (:toggle . (bound-and-true-p hide-ifdef-mode))))
-(define-key mode-line-mode-menu [glasses-mode]
-  '(menu-item "Glasses (o^o)" glasses-mode
-	      :help "Insert virtual separators to make long identifiers easy to read"
-	      :button (:toggle . (bound-and-true-p glasses-mode))))
 (define-key mode-line-mode-menu [font-lock-mode]
   '(menu-item "Font Lock" font-lock-mode
 	      :help "Syntax coloring"

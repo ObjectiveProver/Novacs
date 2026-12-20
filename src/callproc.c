@@ -1875,13 +1875,6 @@ the system.  */);
      use movemail from another source.  */
   Vmovemail_program_name = build_string ("movemail");
 
-  DEFVAR_LISP ("ebrowse-program-name", Vebrowse_program_name,
-    doc: /* Name of the `ebrowse' program distributed with Emacs.
-Use this instead of calling `ebrowse' directly, as `ebrowse'
-may have been renamed to comply with executable naming restrictions on
-the system.  */);
-  Vebrowse_program_name = build_string ("ebrowse");
-
   DEFVAR_INT ("command-line-max-length", command_line_max_length,
     doc: /* Maximum length of a command and its arguments on this system.
 This is measured in characters.

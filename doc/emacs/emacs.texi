@@ -544,7 +544,6 @@ Frames and Graphical Displays
 * Creating Frames::     Creating additional Emacs frames with various contents.
 * Frame Commands::      Iconifying, deleting, and switching frames.
 * Fonts::               Changing the frame font.
-* Speedbar::            How to make and use a speedbar frame.
 * Multiple Displays::   How one Emacs instance can talk to several displays.
 * Frame Parameters::    Changing the colors and other modes of frames.
 * Scroll Bars::         How to enable and disable scroll bars; how to use them.
@@ -614,7 +613,6 @@ Commands for Human Languages
 * Org Mode::            The Emacs organizer.
 * TeX Mode::            Editing TeX and LaTeX files.
 * HTML Mode::           Editing HTML and SGML files.
-* Nroff Mode::          Editing input to the nroff formatter.
 * Enriched Text::       Editing text enriched with fonts, colors, etc.
 * Text Based Tables::   Commands for editing text-based tables.
 
@@ -685,14 +683,9 @@ Editing Programs
 * Hideshow::            Displaying blocks selectively.
 * Symbol Completion::   Completion on symbol names of your program or language.
 * MixedCase Words::     Dealing with identifiersLikeThis.
-* Semantic::            Suite of editing tools based on source code parsing.
 * Misc for Programs::   Other Emacs features useful for editing programs.
 * C Modes::             Special commands of C, C++, Objective-C,
                           Java, IDL, Pike and AWK modes.
-* Asm Mode::            Asm mode and its special features.
-@ifnottex
-* Fortran::             Fortran mode and its special features.
-@end ifnottex
 
 Top-Level Definitions, or Defuns
 
@@ -734,27 +727,7 @@ C and Related Modes
 * Motion in C::         Commands to move by C statements, etc.
 * Electric C::          Colon and other chars can automatically reindent.
 * Hungry Delete::       A more powerful DEL command.
-* Other C Commands::    Filling comments, viewing expansion of macros,
-                          and other neat features.
-
-@ifnottex
-Fortran Mode
-
-* Fortran Motion::      Moving point by statements or subprograms.
-* Fortran Indent::      Indentation commands for Fortran.
-* Fortran Comments::    Inserting and aligning comments.
-* Fortran Autofill::    Auto fill support for Fortran.
-* Fortran Columns::     Measuring columns for valid Fortran.
-* Fortran Abbrev::      Built-in abbrevs for Fortran keywords.
-
-Fortran Indentation
-
-* ForIndent Commands::  Commands for indenting and filling Fortran.
-* ForIndent Cont::      How continuation lines indent.
-* ForIndent Num::       How line numbers auto-indent.
-* ForIndent Conv::      Conventions you must obey to avoid trouble.
-* ForIndent Vars::      Variables controlling Fortran indent style.
-@end ifnottex
+* Other C Commands::    Filling comments and other neat features.
 
 Compiling and Testing Programs
 
@@ -792,7 +765,6 @@ GDB Graphical Interface
 * Threads Buffer::              Displays your threads.
 * Stack Buffer::                Select a frame from the call stack.
 * Other GDB Buffers::           Other buffers for controlling the GDB state.
-* Watch Expressions::           Monitor variable values in the speedbar.
 * Multithreaded Debugging::     Debugging programs with several threads.
 
 Maintaining Large Programs
@@ -802,7 +774,6 @@ Maintaining Large Programs
 * Change Log::          Maintaining a change history for your program.
 * Xref::                Find definitions and references of any function,
                           method, struct, macro, @dots{} in your program.
-* EDE::                 Alternative tools for managing programming projects.
 * Bug Reference::       Highlighting references to bug reports and browsing
                           them in their issue trackers.
 
@@ -1507,7 +1478,6 @@ Lisp programming.
 @include modes.texi
 @include indent.texi
 @include text.texi
-@c Includes fortran-xtra.
 @include programs.texi
 @include building.texi
 @c Includes vc1-xtra.

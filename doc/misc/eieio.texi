@@ -1101,7 +1101,6 @@ even inherit from more than one of these classes at once.)
 * eieio-singleton::             Only one instance of a given class.
 * eieio-persistent::            Enable persistence for a class.
 * eieio-named::                 Use the object name as a :name slot.
-* eieio-speedbar::              Enable speedbar support in your objects.
 @end menu
 
 @node eieio-instance-inheritor
@@ -1239,100 +1238,6 @@ Object with a name.
 Name storage already occurs in an object.  This object provides get/set
 access to it.
 @end deftp
-
-@node eieio-speedbar
-@section @code{eieio-speedbar}
-
-This class is in package @file{eieio-speedbar}.
-
-If a series of class instances map to a tree structure, it is possible
-to cause your classes to be displayable in Speedbar.  @xref{Top,,,speedbar}.
-Inheriting from these classes will enable a speedbar major display mode
-with a minimum of effort.
-
-@deftp {Class} eieio-speedbar buttontype buttonface
-Enables base speedbar display for a class.
-@cindex @code{speedbar-make-tag-line}
-The slot @var{buttontype} is any of the symbols allowed by the
-function @code{speedbar-make-tag-line} for the @var{exp-button-type}
-argument @xref{Extending,,,speedbar}.
-The slot @var{buttonface} is the face to use for the text of the string
-displayed in speedbar.
-The slots @var{buttontype} and @var{buttonface} are class allocated
-slots, and do not take up space in your instances.
-@end deftp
-
-@deftp {Class} eieio-speedbar-directory-button buttontype buttonface
-This class inherits from @code{eieio-speedbar} and initializes
-@var{buttontype} and @var{buttonface} to appear as directory level lines.
-@end deftp
-
-@deftp {Class} eieio-speedbar-file-button buttontype buttonface
-This class inherits from @code{eieio-speedbar} and initializes
-@var{buttontype} and @var{buttonface} to appear as file level lines.
-@end deftp
-
-To use these classes, inherit from one of them in you class.  You can
-use multiple inheritance with them safely.  To customize your class for
-speedbar display, override the default values for @var{buttontype} and
-@var{buttonface} to get the desired effects.
-
-Useful methods to define for your new class include:
-
-@defmethod eieio-speedbar eieio-speedbar-derive-line-path obj depth
-Return a string representing a directory associated with an instance
-of @var{obj}.  @var{depth} can be used to index how many levels of
-indentation have been opened by the user where @var{obj} is shown.
-@end defmethod
-
-
-@defmethod eieio-speedbar eieio-speedbar-description obj
-Return a string description of @var{OBJ}.
-This is shown in the minibuffer or tooltip when the mouse hovers over
-this instance in speedbar.
-@end defmethod
-
-@defmethod eieio-speedbar eieio-speedbar-child-description obj
-Return a string representing a description of a child node of @var{obj}
-when that child is not an object.  It is often useful to just use
-item info helper functions such as @code{speedbar-item-info-file-helper}.
-@end defmethod
-
-@defmethod eieio-speedbar eieio-speedbar-object-buttonname obj
-Return a string which is the text displayed in speedbar for @var{obj}.
-@end defmethod
-
-@defmethod eieio-speedbar eieio-speedbar-object-children obj
-Return a list of children of @var{obj}.
-@end defmethod
-
-@defmethod eieio-speedbar eieio-speedbar-child-make-tag-lines obj depth
-This method inserts a list of speedbar tag lines for @var{obj} to
-represent its children.  Implement this method for your class
-if your children are not objects themselves.  You still need to
-implement @code{eieio-speedbar-object-children}.
-
-In this method, use techniques specified in the Speedbar manual.
-@xref{Extending,,,speedbar}.
-@end defmethod
-
-Some other functions you will need to learn to use are:
-
-@deffn eieio-speedbar-create make-map key-map menu name toplevelfn
-Register your object display mode with speedbar.
-@var{make-map} is a function which initialized you keymap.
-@var{key-map} is a symbol you keymap is installed into.
-@var{menu} is an easy menu vector representing menu items specific to your
-object display.
-@var{name} is a short string to use as a name identifying you mode.
-@var{toplevelfn} is a function called which must return a list of
-objects representing those in the instance system you wish to browse in
-speedbar.
-
-Read the Extending chapter in the speedbar manual for more information
-on how speedbar modes work
-@xref{Extending,,,speedbar}.
-@end deffn
 
 @node Browsing
 @chapter Browsing class trees

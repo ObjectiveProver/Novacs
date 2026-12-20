@@ -219,7 +219,6 @@ default:
         - lisp/align.el
         - lisp/progmodes/*-ts-mode.el
         - lisp/progmodes/c-ts-common.el
-        - lisp/progmodes/csharp-mode.el
         - lisp/progmodes/js.el
         - lisp/progmodes/python.el
         - lisp/progmodes/sh-script.el
@@ -232,8 +231,6 @@ default:
         - test/lisp/align-tests.el
         - test/lisp/progmodes/*-ts-mode-resources/**
         - test/lisp/progmodes/*-ts-mode-tests.el
-        - test/lisp/progmodes/csharp-mode-resources/**
-        - test/lisp/progmodes/csharp-mode-tests.el
         - test/lisp/progmodes/js-resources/**
         - test/lisp/progmodes/js-tests.el
         - test/lisp/progmodes/python-tests.el

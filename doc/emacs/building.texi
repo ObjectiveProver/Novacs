@@ -1035,7 +1035,6 @@ height and width values during the debugging session.
 * Threads Buffer::              Displays your threads.
 * Stack Buffer::                Select a frame from the call stack.
 * Other GDB Buffers::           Other buffers for controlling the GDB state.
-* Watch Expressions::           Monitor variable values in the speedbar.
 * Multithreaded Debugging::     Debugging programs with several threads.
 @end menu
 
@@ -1342,11 +1341,7 @@ stack frame for simple data types (@pxref{Frame Info, Frame Info,
 Information on a frame, gdb, The GNU debugger}).  Press @key{RET} or
 click @kbd{mouse-2} on the value if you want to edit it.
 
-Arrays and structures display their type only.  With GDB 6.4 or later,
-you can examine the value of the local variable at point by typing
-@key{RET}, or with a @kbd{mouse-2} click.  With earlier versions of
-GDB, use @key{RET} or @kbd{mouse-2} on the type description
-(@samp{[struct/union]} or @samp{[array]}).  @xref{Watch Expressions}.
+Arrays and structures display their type only.
 
 To display the Locals buffer, type @kbd{M-x gdb-display-locals-buffer}.
 
@@ -1396,73 +1391,6 @@ When @code{gdb-many-windows} is non-@code{nil}, the locals buffer
 shares its window with the registers buffer, just like breakpoints and
 threads buffers.  To switch from one to the other, click with
 @kbd{mouse-1} on the relevant button in the header line.
-
-@node Watch Expressions
-@subsubsection Watch Expressions
-@cindex Watching expressions in GDB
-
-@findex gud-watch
-@kindex C-x C-a C-w @r{(GUD)}
-  If you want to see how a variable changes each time your program
-stops, move point into the variable name and click on the watch icon
-in the tool bar (@code{gud-watch}) or type @kbd{C-x C-a C-w}.  If you
-specify a prefix argument, you can enter the variable name in the
-minibuffer.
-
-  Each watch expression is displayed in the speedbar
-(@pxref{Speedbar}).  Complex data types, such as arrays, structures
-and unions are represented in a tree format.  Leaves and simple data
-types show the name of the expression and its value and, when the
-speedbar frame is selected, display the type as a tooltip.  Higher
-levels show the name, type and address value for pointers and just the
-name and type otherwise.  Root expressions also display the frame
-address as a tooltip to help identify the frame in which they were
-defined.
-
-  To expand or contract a complex data type, click @kbd{mouse-2} or
-press @key{SPC} on the tag to the left of the expression.  Emacs asks
-for confirmation before expanding the expression if its number of
-immediate children exceeds the value of the variable
-@code{gdb-max-children}.
-
-@kindex D @r{(GDB speedbar)}
-@findex gdb-var-delete
-  To delete a complex watch expression, move point to the root
-expression in the speedbar and type @kbd{D} (@code{gdb-var-delete}).
-
-@kindex RET @r{(GDB speedbar)}
-@findex gdb-edit-value
-  To edit a variable with a simple data type, or a simple element of a
-complex data type, move point there in the speedbar and type @key{RET}
-(@code{gdb-edit-value}).  Or you can click @kbd{mouse-2} on a value to
-edit it.  Either way, this reads the new value using the minibuffer.
-
-@vindex gdb-show-changed-values
-  If you set the variable @code{gdb-show-changed-values} to
-non-@code{nil} (the default value), Emacs uses
-@code{font-lock-warning-face} to highlight values that have recently
-changed and @code{shadow} face to make variables which have gone out of
-scope less noticeable.  When a variable goes out of scope you can't
-edit its value.
-
-@vindex gdb-delete-out-of-scope
-  If the variable @code{gdb-delete-out-of-scope} is non-@code{nil}
-(the default value), Emacs automatically deletes watch expressions
-which go out of scope.  Sometimes, when your program re-enters the
-same function many times, it may be useful to set this value to
-@code{nil} so that you don't need to recreate the watch expression.
-
-@vindex gdb-use-colon-colon-notation
-  If the variable @code{gdb-use-colon-colon-notation} is
-non-@code{nil}, Emacs uses the @samp{@var{function}::@var{variable}}
-format.  This allows the user to display watch expressions which share
-the same variable name.  The default value is @code{nil}.
-
-@vindex gdb-speedbar-auto-raise
-To automatically raise the speedbar every time the display of watch
-expressions updates, set @code{gdb-speedbar-auto-raise} to
-non-@code{nil}.  This can be useful if you are debugging with a full
-screen Emacs frame.
 
 @node Multithreaded Debugging
 @subsubsection Multithreaded Debugging

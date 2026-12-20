@@ -93,8 +93,7 @@ EMACS_XTRA= \
 	${srcdir}/docstyle.texi \
 	$(srcdir)/picture-xtra.texi \
 	$(srcdir)/vc-xtra.texi \
-	$(srcdir)/vc1-xtra.texi \
-	$(srcdir)/fortran-xtra.texi
+	$(srcdir)/vc1-xtra.texi
 
 EMACSSOURCES= \
 	${srcdir}/emacs.texi \

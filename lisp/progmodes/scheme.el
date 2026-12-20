@@ -31,10 +31,6 @@
 ;; All these Lisp-ish modes vary basically in details of the language
 ;; syntax they highlight/indent/index, but dsssl-mode uses "^;;;" as
 ;; the page-delimiter since ^L isn't normally a valid SGML character.
-;;
-;; For interacting with a Scheme interpreter See also `run-scheme' in
-;; the `cmuscheme' package and also the implementation-specific
-;; `xscheme' package.
 
 ;; Here's a recipe to generate a TAGS file for DSSSL, by the way:
 ;; etags --lang=scheme --regex='/[ \t]*(\(mode\|element\)[ \t
@@ -225,28 +221,12 @@ All commands in `lisp-mode-shared-map' are inherited by this map."
     ["Uncomment Out Region" (lambda (beg end)
                                 (interactive "r")
                                 (comment-region beg end '(4)))
-     :enable mark-active]
-    ["Run Inferior Scheme" run-scheme]))
-
-;; Used by cmuscheme
-(defun scheme-mode-commands (map)
-  ;;(define-key map "\t" 'indent-for-tab-command) ; default
-  (define-key map "\177" 'backward-delete-char-untabify)
-  (define-key map "\e\C-q" 'indent-sexp))
+     :enable mark-active]))
 
 ;;;###autoload
 (define-derived-mode scheme-mode prog-mode "Scheme"
   "Major mode for editing Scheme code.
 Editing commands are similar to those of `lisp-mode'.
-
-In addition, if an inferior Scheme process is running, some additional
-commands will be defined, for evaluating expressions and controlling
-the interpreter, and the state of the process will be displayed in the
-mode line of all Scheme buffers.  The names of commands that interact
-with the Scheme process start with \"xscheme-\" if you use the MIT
-Scheme-specific `xscheme' package; for more information see the
-documentation for `xscheme-interaction-mode'.  Use \\[run-scheme] to
-start an inferior Scheme using the more general `cmuscheme' package.
 
 Commands:
 Delete converts tabs to spaces as it moves back.
@@ -283,11 +263,6 @@ See `run-hooks'."
   "Normal hook run when entering `dsssl-mode'.
 See `run-hooks'."
   :type 'hook)
-
-;; This is shared by cmuscheme and xscheme.
-(defcustom scheme-program-name "scheme"
-  "Program invoked by the `run-scheme' command."
-  :type 'string)
 
 (defvar dsssl-imenu-generic-expression
   ;; Perhaps this should also look for the style-sheet DTD tags.  I'm

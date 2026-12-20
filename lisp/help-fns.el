@@ -292,7 +292,7 @@ interactive command."
 
 (defun help-fns--setup-xref-backend ()
   (add-hook 'xref-backend-functions #'elisp--xref-backend nil t)
-  (setq-local semantic-symref-filepattern-alist '((help-mode "*.el"))))
+  (setq-local xref-file-pattern-alist '((help-mode "*.el"))))
 
 ;;;###autoload
 (defun describe-function (function)
@@ -2459,8 +2459,7 @@ one of them returns non-nil."
         (forward-line 1)
         (insert ".DS L\n"))))
   (insert "\n.DE\n")
-  (setq buffer-undo-list nil)
-  (nroff-mode))
+  (setq buffer-undo-list nil))
 
 ;; Replaces lib-src/sorted-doc.c.
 ;;;###autoload

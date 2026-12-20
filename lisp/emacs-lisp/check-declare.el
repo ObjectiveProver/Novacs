@@ -169,8 +169,7 @@ is a string giving details of the error."
 cl-def\\(?:generic\\|method\\|un\\)\\|\
 def\\(?:un\\|subst\\|foo\\|method\\|class\\|\
 ine-\\(?:derived\\|generic\\|\\(?:global\\(?:ized\\)?-\\)?minor\\)-mode\\|\
-\\(?:ine-obsolete-function-\\)?alias[ \t]+'\\|\
-ine-overloadable-function\\)\\)\
+\\(?:ine-obsolete-function-\\)?alias[ \t]+'\\)\\)\
 [ \t]*\\(\\(?:\\sw\\|\\s_\\)+\\)\\([ \t;]+\\|$\\)"))
           (while (re-search-forward re nil t)
             (skip-chars-forward " \t\n")

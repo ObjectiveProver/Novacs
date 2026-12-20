@@ -293,8 +293,6 @@ the evaluated constant value at compile time."
 	    ["Backward Conditional"   c-backward-conditional t]
 	    ["Forward Conditional"    c-forward-conditional t]
 	    "----"
-	    ["Macro Expand Region"    c-macro-expand
-	     (c-fn-region-is-active-p)]
 	    ["Backslashify"           c-backslash-region
 	     (c-fn-region-is-active-p)]))
       "----"

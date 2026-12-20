@@ -1150,10 +1150,6 @@ Unless KEEP, removes the old indentation."
      ["Faces" (describe-variable 'cperl-tips-faces) t]
      ["CPerl mode" (describe-function 'cperl-mode) t])))
 
-(autoload 'c-macro-expand "cmacexp"
-  "Display the result of expanding all C macros occurring in the region.
-The expansion is entirely correct because it uses the C preprocessor."
-  t)
 
 
 ;;; Perl Grammar Components

@@ -126,7 +126,6 @@ Consult older versions of this document if interested.]
 
 
 lisp/version.el           # emacs-copyright
-lib-src/ebrowse.c         # version
 lib-src/etags.c           # print_version
 Cocoa/Emacs.base/Contents/Info.plist
 Cocoa/Emacs.base/Contents/Resources/English.lproj/InfoPlist.strings
@@ -202,11 +201,6 @@ lib-src/etags.c
   distributions - hence the file etc/ETAGS.README.  The fact that the
   --version output just says "Copyright <year> FSF" is apparently OK
   from a legal point of view.
-
-lisp/cedet/semantic/imenu.el
-  - See https://lists.gnu.org/r/emacs-devel/2010-03/msg00410.html
-   in which Eric Ludlam established that the remaining contributions
-   from authors other than himself were negligible.
 
 lisp/net/tramp.el
   - there are also copyrights in the body of the file.  Update these too.

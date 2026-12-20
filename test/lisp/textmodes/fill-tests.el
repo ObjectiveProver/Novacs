@@ -105,7 +105,7 @@ eius. Foo")))
   (should
    (equal
     (with-temp-buffer
-      (asm-mode)
+      (lisp-data-mode)
       (dolist (line '("  ;; a b c"
                       "  ;; d e f"
                       "  ;; x y z"

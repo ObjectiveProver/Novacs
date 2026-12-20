@@ -40,7 +40,6 @@
       (should-not register-alist))))
 
 (require 'frameset)
-(require 'semantic/senator)
 (ert-deftest register--jumpable-p ()
   ;; Keyboard macro
   (should (register--jumpable-p (kmacro "test")))
@@ -66,10 +65,6 @@
   (should (register--jumpable-p '(buffer . "foo")))
   ;; File to revisit
   (should (register--jumpable-p '(file-query "quux" 1)))
-  ;; Senator's semantic tag
-  (should (register--jumpable-p
-           (senator-make-register
-            (list "foo" 'type nil nil (make-overlay 1 1)))))
   (should-not (register--jumpable-p "test")))
 
 (provide 'register-tests)

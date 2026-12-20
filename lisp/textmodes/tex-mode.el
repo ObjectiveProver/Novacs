@@ -3940,16 +3940,15 @@ There might be text before point."
 ;; Emacs and `etags' this way aims to improve the user experience "out
 ;; of the box."
 
-;; Populate `semantic-symref-filepattern-alist' for the in-tree modes;
-;; AUCTeX is doing the same for its modes.
-(with-eval-after-load 'semantic/symref/grep
-  (defvar semantic-symref-filepattern-alist)
+;; Populate `xref-file-pattern-alist' for the in-tree modes.
+(with-eval-after-load 'xref
+  (defvar xref-file-pattern-alist)
   (push '(latex-mode "*.[tT]e[xX]" "*.ltx" "*.sty" "*.cl[so]"
                      "*.bbl" "*.drv" "*.hva")
-        semantic-symref-filepattern-alist)
+        xref-file-pattern-alist)
   (push '(plain-tex-mode "*.[tT]e[xX]" "*.ins")
-        semantic-symref-filepattern-alist)
-  (push '(doctex-mode "*.dtx") semantic-symref-filepattern-alist))
+        xref-file-pattern-alist)
+  (push '(doctex-mode "*.dtx") xref-file-pattern-alist))
 
 (defun tex--xref-backend () 'tex-etags)
 
@@ -4113,8 +4112,7 @@ There might be text before point."
 
 (cl-defmethod xref-backend-references ((_backend (eql 'tex-etags)) identifier)
   "Find references of IDENTIFIER in TeX buffers and files."
-  (require 'semantic/symref/grep)
-  (defvar semantic-symref-filepattern-alist)
+  (defvar xref-file-pattern-alist)
   (let (bufs texbufs
              (mode major-mode))
     (dolist (buf (buffer-list))
@@ -4124,7 +4122,7 @@ There might be text before point."
           (push buf texbufs))))
     (unless (seq-set-equal-p tex--buffers-list bufs)
       (let* ((amalist (tex--collect-file-extensions))
-             (extlist (alist-get mode semantic-symref-filepattern-alist))
+             (extlist (alist-get mode xref-file-pattern-alist))
              (extlist-new (seq-uniq
                            (seq-union amalist extlist #'string-match-p))))
         (setq tex--buffers-list bufs)
@@ -4136,7 +4134,7 @@ There might be text before point."
                                       extlist-new))))
             (push finext extlist-new)))
         (unless (seq-set-equal-p extlist-new extlist)
-          (setf (alist-get mode semantic-symref-filepattern-alist)
+          (setf (alist-get mode xref-file-pattern-alist)
                 extlist-new))))
     (let* (setsyntax
            (punct (with-syntax-table (tex-find-references-syntax-table)

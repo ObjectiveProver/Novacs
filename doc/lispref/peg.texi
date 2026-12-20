@@ -10,10 +10,9 @@
 @cindex PEG
 
   Emacs Lisp provides several tools for parsing and matching text,
-from regular expressions (@pxref{Regular Expressions}) to full
-left-to-right (a.k.a.@: @acronym{LL}) grammar parsers (@pxref{Top,,
-Bovine parser development,bovine}).  @dfn{Parsing Expression Grammars}
-(@acronym{PEG}) are another approach to text parsing that offer more
+from regular expressions (@pxref{Regular Expressions}) to parsers
+built on tree-sitter (@pxref{Parsing Program Source}).  @dfn{Parsing
+Expression Grammars} (@acronym{PEG}) are another approach to text parsing that offer more
 structure and composability than regular expressions, but less
 complexity than context-free grammars.
 

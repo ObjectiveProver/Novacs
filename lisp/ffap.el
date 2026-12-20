@@ -771,8 +771,6 @@ This uses `ffap-file-exists-string', which may try adding suffixes from
     (c++-mode . ffap-c++-mode)         ; search ffap-c++-path
     (cc-mode . ffap-c-mode)		; same
     ("\\.\\([chCH]\\|cc\\|hh\\)\\'" . ffap-c-mode) ; stdio.h
-    (fortran-mode . ffap-fortran-mode)
-    ("\\.[fF]\\'" . ffap-fortran-mode)
     (plain-tex-mode . ffap-tex-mode)    ; search ffap-tex-path
     (latex-mode . ffap-latex-mode)	; similar
     (plain-TeX-mode . ffap-tex-mode)    ; AUCTeX v14 counterpart
@@ -967,11 +965,6 @@ Otherwise return nil if not on `darwin', or if the tools are installed."
 
 (defun ffap-c++-mode (name)
   (ffap-locate-file name t ffap-c++-path))
-
-(defvar ffap-fortran-path '("../include" "/usr/include"))
-
-(defun ffap-fortran-mode (name)
-  (ffap-locate-file name t ffap-fortran-path))
 
 (defvar ffap-tex-path
   t				; delayed initialization

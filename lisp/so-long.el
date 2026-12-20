@@ -836,7 +836,6 @@ was established."
     display-line-numbers-mode
     flymake-mode
     flyspell-mode
-    glasses-mode
     goto-address-mode
     goto-address-prog-mode
     hi-lock-mode

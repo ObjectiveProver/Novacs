@@ -41,7 +41,6 @@
 ;;   004a  Variable-pitch narrow prefix `;;; ' (GUI only).
 ;;   004b  Variable-pitch wide prefix   `%%% ' (GUI only).
 ;;   005   Non-zero `visual-wrap-extra-indent'.
-;;   006   markdown-ts-mode + `markdown-ts-hide-markup' (real-world repro).
 ;;   007   org-table-style `|' prefix (regression check for bug#73882).
 ;;   008   Buffer narrowing (bug#82120).
 
@@ -304,70 +303,6 @@ Sample line:
 > ")
       (insert visual-wrap-test--long "\n"))
     (visual-wrap-test--show buf)))
-
-(defun visual-wrap-test-006 ()
-  "markdown-ts-mode + `markdown-ts-hide-markup'.  See banner in the test buffer."
-  (interactive)
-  (let ((have-mode (fboundp 'markdown-ts-mode))
-        (buf (get-buffer-create "*visual-wrap-test-006*")))
-    (with-current-buffer buf
-      (read-only-mode -1)
-      (erase-buffer)
-      (kill-all-local-variables)
-      (unless have-mode
-        (insert "\
-WARNING: this Emacs build does not expose `markdown-ts-mode`.
-Test 006 cannot run.  Use Emacs 31 or newer.
-
-"))
-      (insert "\
-visual-wrap-test-006 — markdown-ts-mode + hide-markup (real-world repro)
-=======================================================================
-
-Mode: `markdown-ts-mode` with `markdown-ts-hide-markup` enabled.  This
-is the case that originally exposed the bug reported in bug#81039.  The
-ATX heading marker `### ` carries `invisible markdown-ts--markup`, which
-is in `buffer-invisibility-spec` while hide-markup is on.
-
-Default `adaptive-fill-regexp` matches `### ` as a paragraph
-prefix.  Under the old code, hidden hashes were still counted by
-`string-width`, so the heading text shifted right by four columns
-the moment `visual-wrap-prefix-mode` came on — visible even
-without any wrapping happening.
-
-Two cases are demonstrated below: a short heading (no wrap
-needed, but the shift was visible) and a long heading (wraps,
-and the continuation must align with the visible heading text).
-
-Expected with the redesign (bug#81039):
-* Short heading: not shifted; reads as `A short heading`.
-* Long heading: line 1 not shifted; continuation visual lines
-  align with the start of the visible heading text.
-
-To compare, revert the patch (bug#81039), restart, and re-run; you
-should see the heading text on line 1 shift right by four columns.
-
-Case 1 — short heading (no wrap; the shift was visible without
-wrapping under the old code):
-
-### A short heading
-
-Case 2 — long heading (wraps; continuation visual lines must
-align with the start of the visible heading text):
-
-### ")
-      (insert visual-wrap-test--long "\n")
-      (when have-mode
-        (markdown-ts-mode)
-        ;; Enable hide-markup directly.  `markdown-ts-toggle-hide-markup'
-        ;; is not autoloaded, so it is not yet bound at the time the
-        ;; enclosing `let' captures `fboundp' on entry.
-        (setq markdown-ts-hide-markup t)
-        (add-to-invisibility-spec 'markdown-ts--markup)
-        (font-lock-flush))
-      (goto-char (point-min))
-      (visual-wrap-prefix-mode 1))
-    (switch-to-buffer buf)))
 
 (defun visual-wrap-test-007 ()
   "Org-table-style `|' prefix.  See banner in the test buffer."

@@ -1306,11 +1306,6 @@ warns one of the users to investigate.
 @key{SPC} is the space character, which you enter by pressing the
 space bar.
 
-@item Speedbar
-The speedbar is a special tall frame that provides fast access to Emacs
-buffers, functions within those buffers, Info nodes, and other
-interesting parts of text within Emacs.  @xref{Speedbar}.
-
 @item Spell Checking
 Spell checking means checking correctness of the written form of each
 one of the words in a text.  Emacs can use various external

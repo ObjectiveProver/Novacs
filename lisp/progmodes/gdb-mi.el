@@ -81,9 +81,7 @@
 ;;    line information, e.g., a routine in libc (just a TODO item).
 
 ;; TODO:
-;; 2) Watch windows to work with threads.
-;; 3) Use treebuffer.el instead of the speedbar for watch-expressions?
-;; 4) Mark breakpoint locations on scroll-bar of source buffer?
+;; 2) Mark breakpoint locations on scroll-bar of source buffer?
 
 ;;; Code:
 
@@ -93,14 +91,6 @@
 (require 'bindat)
 (eval-when-compile (require 'pcase))
 (require 'subr-x)   ; `string-pad'
-
-(declare-function speedbar-change-initial-expansion-list
-                  "speedbar" (new-default))
-(declare-function speedbar-timer-fn "speedbar" ())
-(declare-function speedbar-line-text "speedbar" (&optional p))
-(declare-function speedbar-change-expand-button-char "speedbar" (char))
-(declare-function speedbar-delete-subblock "speedbar" (indent))
-(declare-function speedbar-center-buffer-smartly "speedbar" ())
 
 ;; FIXME: The declares below are necessary because we don't call `gud-def'
 ;; at toplevel, so the compiler doesn't know under which circumstances
@@ -117,8 +107,6 @@
 (declare-function gud-tbreak "gud" (arg))
 
 (defvar tool-bar-map)
-(defvar speedbar-initial-expansion-list-name)
-(defvar speedbar-frame)
 
 (defvar-local gdb-memory-address-expression "main"
   "This expression is passed to gdb.
@@ -164,8 +152,6 @@ set to nil.
 
 May be manually changed by user with `gdb-select-frame'.")
 
-(defvar gdb-frame-address nil "Identity of frame for watch expression.")
-
 ;; Used to show overlay arrow in source buffer. All set in
 ;; gdb-get-main-selected-frame. Disassembly buffer should not use
 ;; these but rely on buffer-local thread information instead.
@@ -204,12 +190,6 @@ as returned from \"-break-list\" by `gdb-mi--partial-output'
 `gdb-breakpoints-list-handler-custom'.")
 
 (defvar gdb-current-language nil)
-(defvar gdb-var-list nil
-  "List of variables in watch window.
-Each element has the form
-  (VARNUM EXPRESSION NUMCHILD TYPE VALUE STATUS HAS_MORE FP)
-where STATUS is nil (`unchanged'), `changed' or `out-of-scope', FP the frame
-address for root variables.")
 (defvar gdb-main-file nil "Source file from which program execution begins.")
 
 ;; Overlay arrow markers
@@ -783,23 +763,6 @@ Otherwise, send program output to the GDB buffer."
   (force-mode-line-update)
   (message "Now in non-stop/T mode."))
 
-(defun gdb-find-watch-expression ()
-  (let* ((var (nth (- (line-number-at-pos (point)) 2) gdb-var-list))
-	 (varnum (car var)) expr)
-    (string-match "\\(var[0-9]+\\)\\.\\(.*\\)" varnum)
-    (let ((var1 (assoc (match-string 1 varnum) gdb-var-list)) var2 varnumlet
-	  (component-list (split-string (match-string 2 varnum) "\\." t)))
-      (setq expr (nth 1 var1))
-      (setq varnumlet (car var1))
-      (dolist (component component-list)
-	(setq var2 (assoc varnumlet gdb-var-list))
-	(setq expr (concat expr
-			   (if (string-match ".*\\[[0-9]+\\]$" (nth 3 var2))
-			       (concat "[" component "]")
-			     (concat "." component))))
-	(setq varnumlet (concat varnumlet "." component)))
-      expr)))
-
 ;; noall is used for commands which don't take --all, but only
 ;; --thread.
 (defun gdb-gud-context-command (command &optional noall)
@@ -907,8 +870,6 @@ other with the source file with the main routine of the inferior.
 If option `gdb-many-windows' is t, regardless of the value of
 `gdb-show-main', the layout below will appear.  Keybindings are
 shown in some of the buffers.
-
-Watch expressions appear in the speedbar/slowbar.
 
 The following commands help control operation :
 
@@ -1041,12 +1002,7 @@ detailed description of this mode.
 
   ;; For debugging Emacs only.
   (gud-def gud-pp
-	   (gud-call
-	    (concat
-	     "pp " (if (eq (buffer-local-value 'major-mode (window-buffer))
-			   'speedbar-mode)
-		       (gdb-find-watch-expression) "%e"))
-	    arg)
+	   (gud-call "pp %e" arg)
 	   nil   "Print the Emacs s-expression.")
 
   (define-key gud-minor-mode-map [left-margin mouse-1]
@@ -1104,7 +1060,6 @@ detailed description of this mode.
   (setq gdb-selected-frame nil
 	gdb-frame-number nil
         gdb-thread-number nil
-	gdb-var-list nil
 	gdb-output-sink 'user
 	gdb-location-alist nil
 	gdb-source-file-list nil
@@ -1355,271 +1310,8 @@ line, and no execution takes place."
         (gud-call (concat "tbreak *%a"))
         (gud-call (concat "jump *%a"))))))
 
-(defcustom gdb-show-changed-values t
-  "If non-nil change the face of out of scope variables and changed values.
-Out of scope variables are suppressed with `shadow' face.
-Changed values are highlighted with the face `font-lock-warning-face'.
-Used by Speedbar."
-  :type 'boolean
-  :group 'gdb
-  :version "22.1")
-
-(defcustom gdb-max-children 40
-  "Maximum number of children before expansion requires confirmation.
-Used by Speedbar."
-  :type 'integer
-  :group 'gdb
-  :version "22.1")
-
-(defcustom gdb-delete-out-of-scope t
-  "If non-nil delete watch expressions automatically when they go out of scope."
-  :type 'boolean
-  :group 'gdb
-  :version "22.2")
-
-(define-minor-mode gdb-speedbar-auto-raise
-  "Minor mode to automatically raise the speedbar for watch expressions."
-  :global t
-  :group 'gdb
-  :version "22.1")
-
-(defcustom gdb-use-colon-colon-notation nil
-  "If non-nil use FUN::VAR format to display variables in the speedbar."
-  :type 'boolean
-  :group 'gdb
-  :version "22.1")
-
-(define-key gud-minor-mode-map "\C-c\C-w" 'gud-watch)
-(keymap-set gud-global-map "C-w" 'gud-watch)
-
-(declare-function tooltip-identifier-from-point "tooltip" (point))
-
-(defun gud-watch (&optional arg event)
-  "Watch expression at point.
-With arg, enter name of variable to be watched in the minibuffer."
-  (interactive (list current-prefix-arg last-input-event))
-  (let ((minor-mode (buffer-local-value 'gud-minor-mode gud-comint-buffer)))
-    (if (eq minor-mode 'gdbmi)
-	(progn
-	  (if event (posn-set-point (event-end event)))
-	  (require 'tooltip)
-	  (save-selected-window
-	    (let ((expr
-		   (if arg
-		       (completing-read "Name of variable: "
-					'gud-gdb-complete-command)
-		     (if (and transient-mark-mode mark-active)
-			 (buffer-substring (region-beginning) (region-end))
-		       (concat (if (derived-mode-p 'gdb-registers-mode) "$")
-			       (tooltip-identifier-from-point (point)))))))
-	      (set-text-properties 0 (length expr) nil expr)
-	      (gdb-input (concat "-var-create - * "  expr "")
-			 (lambda () (gdb-var-create-handler expr))))))
-      (message "gud-watch is a no-op in this mode."))))
-
 (defsubst gdb-mi--field (value field)
   (cdr (assq field value)))
-
-(defun gdb-var-create-handler (expr)
-  (let* ((result (gdb-mi--partial-output)))
-    (if (not (gdb-mi--field result 'msg))
-        (let ((var
-	       (list (gdb-mi--field result 'name)
-		     (if (and (string-equal gdb-current-language "c")
-			      gdb-use-colon-colon-notation gdb-selected-frame)
-			 (setq expr (concat gdb-selected-frame "::" expr))
-		       expr)
-		     (gdb-mi--field result 'numchild)
-		     (gdb-mi--field result 'type)
-		     (gdb-mi--field result 'value)
-		     nil
-		     (gdb-mi--field result 'has_more)
-                     gdb-frame-address)))
-	  (push var gdb-var-list)
-	  (speedbar 1)
-	  (unless (string-equal
-		   speedbar-initial-expansion-list-name "GUD")
-	    (speedbar-change-initial-expansion-list "GUD")))
-      (message-box "No symbol \"%s\" in current context." expr))))
-
-(defun gdb-speedbar-update ()
-  (when (and (boundp 'speedbar-frame) (frame-live-p speedbar-frame))
-    ;; Dummy command to update speedbar even when idle.
-    (gdb-input "-environment-pwd"
-               'gdb-speedbar-timer-fn
-               'gdb-speedbar-update)))
-
-(defun gdb-speedbar-timer-fn ()
-  (if gdb-speedbar-auto-raise
-      (raise-frame speedbar-frame))
-  (speedbar-timer-fn))
-
-                                        ; Uses "-var-list-children --all-values".  Needs GDB 6.1 onwards.
-(defun gdb-var-list-children (varnum)
-  (gdb-input (concat "-var-update " varnum) 'ignore)
-  (gdb-input (concat "-var-list-children --all-values " varnum)
-	     (lambda () (gdb-var-list-children-handler varnum))))
-
-(defun gdb-var-list-children-handler (varnum)
-  (let* ((var-list nil)
-	 (output (gdb-mi--partial-output 'child))
-	 (children (gdb-mi--field output 'children)))
-    (catch 'child-already-watched
-      (dolist (var gdb-var-list)
-	(if (string-equal varnum (car var))
-	    (progn
-	      ;; With dynamic varobjs numchild may have increased.
-	      (setcar (nthcdr 2 var) (gdb-mi--field output 'numchild))
-	      (push var var-list)
-	      (dolist (child children)
-		(let ((varchild (list (gdb-mi--field child 'name)
-				      (gdb-mi--field child 'exp)
-				      (gdb-mi--field child 'numchild)
-				      (gdb-mi--field child 'type)
-				      (gdb-mi--field child 'value)
-				      nil
-				      (gdb-mi--field child 'has_more))))
-		  (if (assoc (car varchild) gdb-var-list)
-		      (throw 'child-already-watched nil))
-		  (push varchild var-list))))
-	  (push var var-list)))
-      (setq gdb-var-list (nreverse var-list))))
-  (gdb-speedbar-update))
-
-(defun gdb-var-set-format (format)
-  "Set the output format for a variable displayed in the speedbar."
-  (let* ((var (nth (- (count-lines (point-min) (point)) 2) gdb-var-list))
-	 (varnum (car var)))
-    (gdb-input (concat "-var-set-format " varnum " " format) 'ignore)
-    (gdb-var-update)))
-
-(defun gdb-var-delete-1 (var varnum)
-  (gdb-input (concat "-var-delete " varnum) 'ignore)
-  (setq gdb-var-list (delq var gdb-var-list))
-  (dolist (varchild gdb-var-list)
-    (if (string-match (concat (car var) "\\.") (car varchild))
-	(setq gdb-var-list (delq varchild gdb-var-list)))))
-
-(defun gdb-var-delete ()
-  "Delete watch expression at point from the speedbar."
-  (interactive)
-  (let ((text (speedbar-line-text)))
-    (string-match "\\(\\S-+\\)" text)
-    (let* ((var (nth (- (count-lines (point-min) (point)) 2) gdb-var-list))
-           (varnum (car var)))
-      (if (string-search "." (car var))
-          (message-box "Can only delete a root expression")
-        (gdb-var-delete-1 var varnum)))))
-
-(defun gdb-var-delete-children (varnum)
-  "Delete children of variable object at point from the speedbar."
-  (gdb-input (concat "-var-delete -c " varnum) 'ignore))
-
-(defun gdb-edit-value (_text _token _indent)
-  "Assign a value to a variable displayed in the speedbar."
-  (let* ((var (nth (- (count-lines (point-min) (point)) 2) gdb-var-list))
-	 (varnum (car var))
-         (value (read-string "New value: ")))
-    (gdb-input (concat "-var-assign " varnum " " value)
-	       (lambda () (gdb-edit-value-handler value)))))
-
-(defconst gdb-error-regexp "\\^error,msg=\\(\".+\"\\)")
-
-(defun gdb-edit-value-handler (value)
-  (goto-char (point-min))
-  (if (re-search-forward gdb-error-regexp nil t)
-      (message-box "Invalid number or expression (%s)" value)))
-
-                                        ; Uses "-var-update --all-values".  Needs GDB 6.4 onwards.
-(defun gdb-var-update ()
-  (gdb-input "-var-update --all-values *"
-             'gdb-var-update-handler
-             'gdb-var-update))
-
-(defun gdb-var-update-handler ()
-  (let ((changelist (gdb-mi--field (gdb-mi--partial-output) 'changelist)))
-    (dolist (var gdb-var-list)
-      (setcar (nthcdr 5 var) nil))
-    (let ((temp-var-list gdb-var-list))
-      (dolist (change changelist)
-	(let* ((varnum (gdb-mi--field change 'name))
-	       (var (assoc varnum gdb-var-list))
-	       (new-num (gdb-mi--field change 'new_num_children)))
-	  (when var
-	    (let ((scope (gdb-mi--field change 'in_scope))
-		  (has-more (gdb-mi--field change 'has_more)))
-	      (cond ((string-equal scope "false")
-		     (if gdb-delete-out-of-scope
-			 (gdb-var-delete-1 var varnum)
-		       (setcar (nthcdr 5 var) 'out-of-scope)))
-		    ((string-equal scope "true")
-		     (setcar (nthcdr 6 var) has-more)
-		     (when (and (or (not has-more)
-				    (string-equal has-more "0"))
-				(not new-num)
-				(string-equal (nth 2 var) "0"))
-		       (setcar (nthcdr 4 var)
-			       (gdb-mi--field change 'value))
-		       (setcar (nthcdr 5 var) 'changed)))
-		    ((string-equal scope "invalid")
-		     (gdb-var-delete-1 var varnum)))))
-	  (let ((var-list nil) var1
-		(children (gdb-mi--field change 'new_children)))
-	    (when new-num
-              (setq var1 (pop temp-var-list))
-              (while var1
-                (if (string-equal varnum (car var1))
-                    (let ((new (string-to-number new-num))
-                          (previous (string-to-number (nth 2 var1))))
-                      (setcar (nthcdr 2 var1) new-num)
-                      (push var1 var-list)
-                      (cond
-                       ((> new previous)
-                        ;; Add new children to list.
-                        (dotimes (_ previous)
-                          (push (pop temp-var-list) var-list))
-                        (dolist (child children)
-                          (let ((varchild
-                                 (list (gdb-mi--field child 'name)
-                                       (gdb-mi--field child 'exp)
-                                       (gdb-mi--field child 'numchild)
-                                       (gdb-mi--field child 'type)
-                                       (gdb-mi--field child 'value)
-                                       'changed
-                                       (gdb-mi--field child 'has_more))))
-                            (push varchild var-list))))
-                       ;; Remove deleted children from list.
-                       ((< new previous)
-                        (dotimes (_ new)
-                          (push (pop temp-var-list) var-list))
-                        (dotimes (_ (- previous new))
-                          (pop temp-var-list)))))
-                  (push var1 var-list))
-                (setq var1 (pop temp-var-list)))
-              (setq gdb-var-list (nreverse var-list))))))))
-  (gdb-speedbar-update))
-
-(defun gdb-speedbar-expand-node (text token indent)
-  "Expand the node the user clicked on.
-TEXT is the text of the button we clicked on, a + or - item.
-TOKEN is data related to this node.
-INDENT is the current indentation depth."
-  (cond ((string-search "+" text)        ;expand this node
-	 (let* ((var (assoc token gdb-var-list))
-		(expr (nth 1 var)) (children (nth 2 var)))
-	   (if (or (<= (string-to-number children) gdb-max-children)
-		   (y-or-n-p
-                    (format "%s has %s children.  Continue?" expr children)))
-	       (gdb-var-list-children token))))
-	((string-search "-" text)	;contract this node
-	 (dolist (var gdb-var-list)
-	   (if (string-match (concat token "\\.") (car var))
-	       (setq gdb-var-list (delq var gdb-var-list))))
-	 (gdb-var-delete-children token)
-	 (speedbar-change-expand-button-char ?+)
-	 (speedbar-delete-subblock indent))
-	(t (error "Ooops...  not sure what to do")))
-  (speedbar-center-buffer-smartly))
 
 (defun gdb-get-target-string ()
   (with-current-buffer gud-comint-buffer
@@ -2171,12 +1863,7 @@ If NO-PROC is non-nil, do not try to contact the GDB process."
 
   (gdb-get-changed-registers)
   (unless no-proc
-    (gdb-emit-signal gdb-buf-publisher 'update))
-
-  (when (and (boundp 'speedbar-frame) (frame-live-p speedbar-frame))
-    (dolist (var gdb-var-list)
-      (setcar (nthcdr 5 var) nil))
-    (gdb-var-update)))
+    (gdb-emit-signal gdb-buf-publisher 'update)))
 
 ;; gdb-setq-thread-number and gdb-update-gud-running are decoupled
 ;; because we may need to update current gud-running value without
@@ -4532,14 +4219,6 @@ left-to-right display order of the properties."
             (value (bindat-get-field local 'value)))
         (puthash name value gdb-locals-values-table)))))
 
-(defvar gdb-locals-watch-map
-  (let ((map (make-sparse-keymap)))
-    (suppress-keymap map)
-    (define-key map "\r" 'gud-watch)
-    (define-key map [mouse-2] 'gud-watch)
-    map)
-  "Keymap to create watch expression of a complex data type local variable.")
-
 (defvar gdb-edit-locals-map-1
   (let ((map (make-sparse-keymap)))
     (suppress-keymap map)
@@ -4598,13 +4277,8 @@ left-to-right display order of the properties."
                   (gethash name gdb-locals-values-table "<unavailable>"))))
         (setq value (gdb-locals-value-filter value))
 
-        (if (or (not value)
-                (string-match "0x" value))
-            (add-text-properties 0 (length name)
-                                 `(mouse-face highlight
-                                              help-echo "mouse-2: create watch expression"
-                                              local-map ,gdb-locals-watch-map)
-                                 name)
+        (unless (or (not value)
+                    (string-match "0x" value))
           (add-text-properties 0 (length value)
                                `(mouse-face highlight
                                             help-echo "mouse-2: edit value"
@@ -4879,7 +4553,6 @@ overlay arrow in source buffer."
             (when-let* ((full (gdb-mi--field frame 'fullname)))
               (file-local-name full)))
       (setq gdb-frame-number (gdb-mi--field frame 'level))
-      (setq gdb-frame-address (gdb-mi--field frame 'addr))
       (let ((line (gdb-mi--field frame 'line)))
         (setq gdb-selected-line (and line (string-to-number line)))
         (when (and gdb-selected-file gdb-selected-line)
@@ -5334,7 +5007,6 @@ Kills the gdb buffers, and resets variables and the source buffers."
   (setq gdb-thread-position nil)
   (setq overlay-arrow-variable-list
         (delq 'gdb-thread-position overlay-arrow-variable-list))
-  (if (boundp 'speedbar-frame) (speedbar-timer-fn))
   (setq gud-running nil)
   (setq gdb-active-process nil)
   (remove-hook 'after-save-hook 'gdb-create-define-alist t)

@@ -1818,26 +1818,6 @@ right indentation column for the code.  Thus you can write code inside
 macros almost exactly as you can elsewhere, without having to bother
 with the trailing backslashes.
 
-@table @asis
-@item @kbd{C-c C-e} (@code{c-macro-expand})
-@kindex C-c C-e
-@findex c-macro-expand
-@findex macro-expand @r{(c-)}
-This command expands C, C++, Objective C or Pike macros in the region,
-using an appropriate external preprocessor program.  Normally it
-displays its output in a temporary buffer, but if you give it a prefix
-arg (with @kbd{C-u C-c C-e}) it will overwrite the original region
-with the expansion.
-
-The command does not work in any of the other modes, and the key
-sequence is not bound in these other modes.
-
-@code{c-macro-expand} isn't actually part of @ccmode{}, even though it
-is bound to a @ccmode{} key sequence.  If you need help setting it up
-or have other problems with it, you can either read its source code or
-ask for help in the standard (X)Emacs forums.
-@end table
-
 @comment !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 @node    Font Locking
 @chapter Font Locking

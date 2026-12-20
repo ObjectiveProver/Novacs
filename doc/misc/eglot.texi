@@ -547,11 +547,6 @@ directory.
 A VC project: source files in a directory hierarchy under some VCS,
 e.g.@: a VCS repository (@pxref{Version Control,,, emacs, GNU Emacs
 Manual}).
-
-@item
-An EDE project: source files in a directory hierarchy managed via the
-Emacs Development Environment (@pxref{EDE,,, emacs, GNU Emacs
-Manual}).
 @end itemize
 
 Eglot uses Emacs's project management infrastructure to figure out which

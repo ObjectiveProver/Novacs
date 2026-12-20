@@ -109,7 +109,6 @@ redefine OBJECT if it is a symbol."
               (delete-region (point-min) (point))
               (when (re-search-forward "^.*<.*>:" nil t 2)
                 (delete-region (match-beginning 0) (point-max)))
-              (asm-mode)
               (setq buffer-read-only t)
               (cl-return-from disassemble-internal))
 	  (error "Can't disassemble #<subr %s>" name)))

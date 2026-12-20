@@ -26,10 +26,6 @@ a chronological log of program changes.
 @acronym{Xref}, a set of commands for displaying definitions of
 symbols (a.k.a.@: ``identifiers'') and their references.
 
-@item
-@acronym{EDE}, alternative tools for managing programming projects,
-especially building and debugging.
-
 @ifnottex
 @item
 A mode for merging changes to program sources made on separate
@@ -52,7 +48,6 @@ Lisp Regression Testing}).
 * Change Log::          Maintaining a change history for your program.
 * Xref::                Find definitions and references of any function,
                           method, struct, macro, @dots{} in your program.
-* EDE::                 Alternative tools for managing programming projects.
 * Bug Reference::       Highlighting references to bug reports and browsing
                           them in their issue trackers.
 @end menu
@@ -1974,10 +1969,10 @@ is known as the @dfn{project root}.
 @cindex project backend
   Whether a given directory is a root of some project is determined by
 the project-specific infrastructure, known as @dfn{project backend}.
-Emacs currently supports two such backends: VC-aware (@pxref{Version
-Control}), whereby a VCS repository is considered a project; and EDE
-(@pxref{EDE}).  This is expected to be extended in the future to
-support additional types of projects.
+Emacs currently supports one such backend: VC-aware (@pxref{Version
+Control}), whereby a VCS repository is considered a project.  This is
+expected to be extended in the future to support additional types of
+projects.
 
   Which files do or don't belong to a project is also determined by
 the project backend.  For example, the VC-aware backend doesn't
@@ -2853,7 +2848,7 @@ When invoked in a buffer whose major mode uses the @code{etags} backend,
 @kbd{M-?} searches files and buffers whose major mode matches that of
 the original buffer.  It guesses that mode from file extensions, so if
 @kbd{M-?} seems to be skipping relevant buffers or files, try
-customizing either the variable @code{semantic-symref-filepattern-alist}
+customizing either the variable @code{xref-file-pattern-alist}
 (if your buffer's major mode already has an entry in it), or
 @code{auto-mode-alist} (if not), thereby informing @code{xref} of the
 missing extensions (@pxref{Choosing Modes}).
@@ -3029,16 +3024,6 @@ automatically as needed.
 the supported backends for @code{xref}.  Because tags tables are
 produced by the @command{etags} command that is part of an Emacs
 distribution, we describe tags tables in more detail here.
-
-@cindex C++ class browser, tags
-@cindex tags, C++
-@cindex class browser, C++
-@cindex Ebrowse
-  The Ebrowse facility is similar to @command{etags} but specifically
-tailored for C++.  @xref{Top,, Ebrowse, ebrowse, Ebrowse User's
-Manual}.  The Semantic package provides another way to generate and
-use tags, separate from the @command{etags} facility.
-@xref{Semantic}.
 
 @menu
 * Tag Syntax::          Tag syntax for various types of code and text files.
@@ -3656,71 +3641,6 @@ directory.  The order depends on which file you are in and which tags
 table mentions that file.
 
   Do not set both @code{tags-file-name} and @code{tags-table-list}.
-
-@node EDE
-@section Emacs Development Environment
-@cindex EDE (Emacs Development Environment)
-@cindex Emacs Development Environment
-@cindex Integrated development environment
-
-EDE (@dfn{Emacs Development Environment}) is a package that simplifies
-the task of creating, building, and debugging large programs with
-Emacs.  It provides some of the features of an IDE, or @dfn{Integrated
-Development Environment}, in Emacs.
-
-This section provides a brief description of EDE usage.
-@ifnottex
-For full details, see @ref{Top, EDE,, ede, Emacs Development Environment}.
-@end ifnottex
-@iftex
-For full details on Ede, type @kbd{C-h i} and then select the EDE
-manual.
-@end iftex
-
-  EDE is implemented as a global minor mode (@pxref{Minor Modes}).  To
-enable it, type @kbd{M-x global-ede-mode} or click on the
-@samp{Project Support (EDE)} item in the @samp{Tools} menu.  You can
-also enable EDE each time you start Emacs, by adding the following
-line to your initialization file:
-
-@smallexample
-(global-ede-mode t)
-@end smallexample
-
-@noindent
-Activating EDE adds a menu named @samp{Development} to the menu bar.
-Many EDE commands, including the ones described below, can be invoked
-from this menu.
-
-  EDE organizes files into @dfn{projects}, which correspond to
-directory trees.  The @dfn{project root} is the topmost directory of a
-project.  To define a new project, visit a file in the desired project
-root and type @kbd{M-x ede-new}.  This command prompts for a
-@dfn{project type}, which refers to the underlying method that EDE
-will use to manage the project (@pxref{Creating a project, EDE,, ede,
-Emacs Development Environment}).  The most common project types are
-@samp{Make}, which uses Makefiles, and @samp{Automake}, which uses GNU
-Automake (@pxref{Top, Automake,, automake, Automake}).  In both cases,
-EDE also creates a file named @file{Project.ede}, which stores
-information about the project.
-
-  A project may contain one or more @dfn{targets}.  A target can be an
-object file, executable program, or some other type of file, which is
-built from one or more of the files in the project.
-
-  To add a new @dfn{target} to a project, type @kbd{C-c . t}
-(@code{M-x ede-new-target}).  This command also asks if you wish to
-add the current file to that target, which means that the target
-is to be built from that file.  After you have defined a target, you
-can add more files to it by typing @kbd{C-c . a}
-(@code{ede-add-file}).
-
-  To build a target, type @kbd{C-c . c} (@code{ede-compile-target}).
-To build all the targets in the project, type @kbd{C-c . C}
-(@code{ede-compile-project}).  EDE uses the file types to guess how
-the target should be built.
-
-
 
 @node Bug Reference
 @section Bug Reference

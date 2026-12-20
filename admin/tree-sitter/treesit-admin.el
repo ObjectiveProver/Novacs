@@ -76,20 +76,14 @@
     c++-ts-mode
     c-ts-mode
     cmake-ts-mode
-    csharp-ts-mode
     css-ts-mode
     dockerfile-ts-mode
-    elixir-ts-mode
     go-ts-mode
-    heex-ts-mode
     html-ts-mode
     mhtml-ts-mode
     java-ts-mode
     js-ts-mode
     json-ts-mode
-    lua-ts-mode
-    markdown-ts-mode
-    php-ts-mode
     python-ts-mode
     ruby-ts-mode
     rust-ts-mode
@@ -101,20 +95,14 @@
 (defvar treesit-admin--builtin-features
   '(c-ts-mode
     cmake-ts-mode
-    csharp-mode
     css-mode
     dockerfile-ts-mode
-    elixir-ts-mode
     go-ts-mode
-    heex-ts-mode
     html-ts-mode
     mhtml-ts-mode
     java-ts-mode
     js
     json-ts-mode
-    lua-ts-mode
-    markdown-ts-mode
-    php-ts-mode
     python
     ruby-ts-mode
     rust-ts-mode

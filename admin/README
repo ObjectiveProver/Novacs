@@ -76,8 +76,6 @@ coccinelle		semantic patches for use with the static code
 			places, they are trivial for copyright
 			purposes.
 codespell		supporting files for the run-codespell script.
-grammars		wisent and bovine grammars, used to produce
-			files in lisp/cedet/.
 notes			miscellaneous notes related to administrative
 			tasks.
 nt			support files for administrative tasks related
