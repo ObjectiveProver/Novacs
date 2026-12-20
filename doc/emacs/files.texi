@@ -35,7 +35,6 @@ on file directories.
 * Misc File Ops::       Other things you can do on files.
 * Compressed Files::    Accessing compressed files.
 * File Archives::       Operating on tar, zip, jar etc.@: archive files.
-* Remote Files::        Accessing files on other machines.
 * Quoted File Names::   Quoting special characters in file names.
 * File Name Cache::     Completion against a list of files you often use.
 * File Conveniences::   Convenience features for finding files.
@@ -166,9 +165,7 @@ minibuffer, you can abort the command by typing @kbd{C-g}.  @xref{File
 Names}, for details about entering file names into minibuffers.
 
   If the specified file exists but the system does not allow you to
-read it, an error message is displayed in the echo area (on GNU and
-Unix systems you might be able to visit such a file using the
-@samp{su} or @samp{sudo} methods; @pxref{Remote Files}).  Otherwise,
+read it, an error message is displayed in the echo area.  Otherwise,
 you can tell that @kbd{C-x C-f} has completed successfully by the
 appearance of new text on the screen, and by the buffer name shown in
 the mode line (@pxref{Mode Line}).  Emacs normally constructs the
@@ -1249,17 +1246,6 @@ the major mode actually turned on as result of reverting a buffer
 depends on mode remapping, and could be different from the original mode
 if you customized @code{major-mode-remap-alist} in-between.
 
-@cindex reverting with superuser permissions
-@cindex reverting with root permissions
-@findex tramp-revert-buffer-with-sudo
-@kindex C-x x @@
-The @kbd{C-x x @@} keystroke is bound to the
-@code{tramp-revert-buffer-with-sudo} command.  This visits the file
-again, but with superuser, or root, permissions.  If called with a
-@kbd{C-u} prefix argument, it prompts for another Tramp method to use
-other than the default, @option{sudo}.  @xref{Ad-hoc multi-hops, Tramp,,
-tramp, The Tramp Manual}.
-
 @node Auto Revert
 @section Auto Revert: Keeping buffers automatically up-to-date
 @cindex Global Auto Revert mode
@@ -1400,8 +1386,7 @@ in a buffer is calculated when auto-saving is turned on in that buffer.
 of control over the auto-save file name.  It lets you specify a series
 of regular expressions and replacements to transform the auto save
 file name.  The default value puts the auto-save files for remote
-files (@pxref{Remote Files}) into the temporary file directory on the
-local machine.
+files into the temporary file directory on the local machine.
 
   When you delete a substantial part of the text in a large buffer, auto
 save turns off temporarily in that buffer.  This is because if you
@@ -2304,106 +2289,6 @@ at the archive table of contents, only to extract or manipulate the
 subfiles in the archive.  Details of the program names and their
 options can be set in the @samp{Archive} Customize group
 (@pxref{Customization Groups}).
-
-@node Remote Files
-@section Remote Files
-
-@cindex Tramp
-@cindex FTP
-@cindex remote file access
-  You can refer to files on other machines using a special file name
-syntax:
-
-@example
-@group
-/@var{method}:@var{host}:@var{filename}
-/@var{method}:@var{user}@@@var{host}:@var{filename}
-/@var{method}:@var{user}@@@var{host}#@var{port}:@var{filename}
-@end group
-@end example
-
-@noindent
-To carry out this request, Emacs uses a remote-login program such as
-@command{ssh}.
-You must always specify in the file name which method to use---for
-example, @file{/ssh:@var{user}@@@var{host}:@var{filename}} uses
-@command{ssh}.  When you specify the pseudo method @samp{-} in the
-file name, Emacs chooses the method as follows:
-
-@enumerate
-@item
-If the host name starts with @samp{ftp.} (with dot), Emacs uses FTP.
-@item
-If the user name is @samp{ftp} or @samp{anonymous}, Emacs uses FTP.
-@item
-If the variable @code{tramp-default-method} is set to @samp{ftp},
-Emacs uses FTP.
-@item
-If @command{ssh-agent} is running, Emacs uses @command{scp}.
-@item
-Otherwise, Emacs uses @command{ssh}.
-@end enumerate
-
-@cindex disabling remote files
-@cindex inhibit-remote-files
-@noindent
-You can entirely turn off the remote file name feature by running
-@kbd{M-x inhibit-remote-files}.  You can turn off the feature in
-individual cases by quoting the file name with @samp{/:}
-(@pxref{Quoted File Names}).
-
-@cindex @code{ange-ftp}
-  Remote file access through FTP is handled by the Ange-FTP package, which
-is documented in the following.  Remote file access through the other
-methods is handled by the Tramp package, which has its own manual.
-@xref{Top, The Tramp Manual,, tramp, The Tramp Manual}.
-
-@vindex ange-ftp-default-user
-@cindex user name for remote file access
-  When the Ange-FTP package is used, Emacs logs in through FTP using
-the name @var{user}, if that is specified in the remote file name.  If
-@var{user} is unspecified, Emacs logs in using your user name on the
-local system; but if you set the variable @code{ange-ftp-default-user}
-to a string, that string is used instead.  When logging in, Emacs may
-also ask for a password.
-
-@cindex backups for remote files
-@vindex ange-ftp-make-backup-files
-  For performance reasons, Emacs does not make backup files for files
-accessed via FTP by default.  To make it do so, change the variable
-@code{ange-ftp-make-backup-files} to a non-@code{nil} value.
-
-  By default, auto-save files for remote files are made in the
-temporary file directory on the local machine, as specified by the
-variable @code{auto-save-file-name-transforms}.  @xref{Auto Save
-Files}.
-
-@cindex anonymous FTP
-@vindex ange-ftp-generate-anonymous-password
-  To visit files accessible by anonymous FTP, you use special user
-names @samp{anonymous} or @samp{ftp}.  Passwords for these user names
-are handled specially.  The variable
-@code{ange-ftp-generate-anonymous-password} controls what happens: if
-the value of this variable is a string, then that string is used as
-the password; if non-@code{nil} (the default), then the value of
-@code{user-mail-address} is used; if @code{nil}, then Emacs prompts
-you for a password as usual (@pxref{Passwords}).
-
-@cindex firewall, and accessing remote files
-@cindex gateway, and remote file access with @code{ange-ftp}
-@vindex ange-ftp-smart-gateway
-@vindex ange-ftp-gateway-host
-  Sometimes you may be unable to access files on a remote machine
-because a @dfn{firewall} in between blocks the connection for security
-reasons.  If you can log in on a @dfn{gateway} machine from which the
-target files @emph{are} accessible, and whose FTP server supports
-gatewaying features, you can still use remote file names; all you have
-to do is specify the name of the gateway machine by setting the
-variable @code{ange-ftp-gateway-host}, and set
-@code{ange-ftp-smart-gateway} to @code{t}.  Otherwise you may be able
-to make remote file names work, but the procedure is complex.  You can
-read the instructions by typing @kbd{M-x finder-commentary @key{RET}
-ange-ftp @key{RET}}.
 
 @node Quoted File Names
 @section Quoted File Names

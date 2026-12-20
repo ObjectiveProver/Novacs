@@ -617,10 +617,6 @@ special face (q.v.@:) called @code{fringe}.  @xref{Faces,fringe}.
 @item FSF
 @xref{Glossary---Free Software Foundation}.
 
-@item FTP
-FTP is an acronym for File Transfer Protocol.  This is one standard
-method for retrieving remote files (q.v.).
-
 @item Function Key
 A function key is a key on the keyboard that sends input but does not
 correspond to any character.  @xref{Function Keys}.
@@ -1153,13 +1149,6 @@ Emacs feature is bookmarks (q.v.).
 A regular expression is a pattern that can match various text strings;
 for example, @samp{a[0-9]+} matches @samp{a} followed by one or more
 digits.  @xref{Regexps}.
-
-@item Remote File
-A remote file is a file that is stored on a system other than your own.
-Emacs can access files on other computers provided that they are
-reachable from your machine over the network, and (obviously) that
-you have a supported method to gain access to those files.
-@xref{Remote Files}.
 
 @item Repeat Count
 @xref{Glossary---Numeric Argument}.

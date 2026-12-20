@@ -229,7 +229,7 @@ These directories are searched after those in `Info-directory-list'."
       "ido" "info"
       "nxml-mode"
       "reftex" "remember"
-      "tramp" "transient" "use-package"
+      "transient" "use-package"
       "vtable" "widget") .
      "https://www.gnu.org/software/emacs/manual/html_node/%m/%e"))
   "Alist telling `Info-mode' where manuals are accessible online.
@@ -1740,7 +1740,7 @@ escaped (\\\",\\\\)."
     (concat "(" (file-name-nondirectory file) ") " Info-current-node))))
 
 (defun Info-display-images-node ()
-  "Display images in current node."
+  "Replace the images in current node with their alternative text."
   (save-excursion
     (let ((inhibit-read-only t)
 	  (case-fold-search t))
@@ -1751,27 +1751,13 @@ escaped (\\\",\\\\)."
 	(let* ((start (match-beginning 1))
 	       (parameter-alist (Info-split-parameter-string (match-string 2)))
                (src (cdr (assoc-string "src" parameter-alist))))
-          (if (display-images-p)
-              (let* ((image-file (if src (if (file-name-absolute-p src) src
-                                           (concat default-directory src))
-                                   ""))
-                     (image (if (file-exists-p image-file)
-                                (create-image image-file)
-                              (or (cdr (assoc-string "text" parameter-alist))
-				  (and src (concat "[broken image:" src "]"))
-				  "[broken image]"))))
-                (if (not (get-text-property start 'display))
-                    (add-text-properties
-                     start (point)
-		     `(display ,image rear-nonsticky (display)
-		       help-echo ,(cdr (assoc-string "alt" parameter-alist))))))
-            ;; text-only display, show alternative text if provided, or
-            ;; otherwise a clue that there's meant to be a picture
-            (delete-region start (point))
-            (insert (or (cdr (assoc-string "text" parameter-alist))
-                        (cdr (assoc-string "alt" parameter-alist))
-                        (and src (concat "[image:" src "]"))
-                        "[image]"))))))
+          ;; Show alternative text if provided, or otherwise a clue
+          ;; that there's meant to be a picture.
+          (delete-region start (point))
+          (insert (or (cdr (assoc-string "text" parameter-alist))
+                      (cdr (assoc-string "alt" parameter-alist))
+                      (and src (concat "[image:" src "]"))
+                      "[image]")))))
     (set-buffer-modified-p nil)))
 
 ;; Texinfo 4.7 adds cookies of the form ^@^H[NAME CONTENTS ^@^H].
@@ -4859,7 +4845,7 @@ Advanced commands:
     ("tempo" . "autotype") ("hippie-expand" . "autotype")
     ("ada" . "ada-mode")
     "eshell" "cl" "reftex" "widget"
-    "tramp" "dbus")
+    "dbus")
   "List of Info files that describe Emacs commands.
 An element can be a file name, or a list of the form (PREFIX . FILE)
 where PREFIX is a name prefix and FILE is the file to look in.

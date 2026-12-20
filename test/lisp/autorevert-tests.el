@@ -21,24 +21,6 @@
 
 ;;; Commentary:
 
-;; Some of the tests require access to a remote host files.  Since
-;; this could be problematic, a mock-up connection method "mock" is
-;; used.  Emulating a remote connection, it simply calls "sh -i".
-;; Tramp's file name handlers still run, so this test is sufficient
-;; except for connection establishing.
-
-;; If you want to test a real Tramp connection, set
-;; $REMOTE_TEMPORARY_FILE_DIRECTORY to a suitable value in order to
-;; overwrite the default value.  If you want to skip tests accessing a
-;; remote host, set this environment variable to "/dev/null" or
-;; whatever is appropriate on your system.
-
-;; For the remote file-notify library, Tramp checks for the existence
-;; of a respective command.  The first command found is used.  In
-;; order to use a dedicated one, the environment variable
-;; $REMOTE_FILE_NOTIFY_LIBRARY shall be set, possible values are
-;; "inotifywait", "gio" and "smb-notify".
-
 ;; Local file-notify libraries are auto-detected during Emacs
 ;; configuration.  This can be changed with a respective configuration
 ;; argument, like
@@ -52,7 +34,6 @@
 
 ;;; Code:
 
-(require 'tramp)
 (require 'ert-x)
 (require 'autorevert)
 
@@ -64,13 +45,7 @@
       ert-temp-file-suffix ""
       file-notify-debug nil
       password-cache-expiry nil
-      remote-file-name-inhibit-cache nil
-      tramp-allow-unsafe-temporary-files t
-      tramp-cache-read-persistent-data t ;; For auth-sources.
-      tramp-verbose 0
-      ;; When the remote user id is 0, Tramp refuses unsafe temporary files.
-      tramp-allow-unsafe-temporary-files
-      (or tramp-allow-unsafe-temporary-files noninteractive))
+      remote-file-name-inhibit-cache nil)
 
 (defvar auto-revert--test-rootdir temporary-file-directory)
 (defvar auto-revert--test-monitors nil)
@@ -81,31 +56,6 @@
 
 (defvar auto-revert--messages nil
   "Used to collect messages issued during a section of a test.")
-
-;; Filter suppressed remote file-notify libraries.
-(when (stringp (getenv "REMOTE_FILE_NOTIFY_LIBRARY"))
-  (dolist (lib '("inotifywait" "gio" "smb-notify"))
-    (unless (string-equal (getenv "REMOTE_FILE_NOTIFY_LIBRARY") lib)
-      (add-to-list 'tramp-connection-properties `(nil ,lib nil)))))
-
-(defvar auto-revert--test-enabled-remote-checked nil
-  "Cached result of `auto-revert--test-enabled-remote'.
-If the function did run, the value is a cons cell, the `cdr'
-being the result.")
-
-(defun auto-revert--test-enabled-remote ()
-  "Whether remote file access is enabled."
-  (unless (consp auto-revert--test-enabled-remote-checked)
-    (setq
-     auto-revert--test-enabled-remote-checked
-     (cons
-      t (ignore-errors
-	  (and
-	   (file-remote-p ert-remote-temporary-file-directory)
-	   (file-directory-p ert-remote-temporary-file-directory)
-	   (file-writable-p ert-remote-temporary-file-directory))))))
-  ;; Return result.
-  (cdr auto-revert--test-enabled-remote-checked))
 
 (defun auto-revert--wait-for-revert (buffer)
   "Wait until a message reports reversion of BUFFER.
@@ -122,15 +72,8 @@ This expects `auto-revert--messages' to be bound by
      (auto-revert--timeout))))
 
 (defun auto-revert--test-library ()
-  "The used library for the test, as a string.
-In the remote case, it is the process name which runs on the
-remote host, or nil."
-  (if (null (file-remote-p auto-revert--test-rootdir))
-      (symbol-name file-notify--library)
-    (and (processp auto-revert-notify-watch-descriptor)
-	 (replace-regexp-in-string
-	  "<[[:digit:]]+>\\'" ""
-	  (process-name auto-revert-notify-watch-descriptor)))))
+  "The used library for the test, as a string."
+  (symbol-name file-notify--library))
 
 (defun auto-revert--test-monitor ()
   "The used monitor for the test, as a symbol.
@@ -155,22 +98,9 @@ smb-notify libraries; otherwise it is nil.
 	  (add-to-list
 	   'auto-revert--test-monitors
 	   (cons auto-revert-notify-watch-descriptor
-	         (if (file-remote-p auto-revert--test-rootdir)
-                     ;; `auto-revert-notify-watch-descriptor' is the
-                     ;; connection process.
-                     (progn
-                       (while (and (process-live-p
-                                    auto-revert-notify-watch-descriptor)
-                                   (not (tramp-connection-property-p
-		                         auto-revert-notify-watch-descriptor
-                                         "file-monitor")))
-                         (accept-process-output
-                          auto-revert-notify-watch-descriptor 0))
-		       (tramp-get-connection-property
-		        auto-revert-notify-watch-descriptor "file-monitor"))
-		   (and (functionp 'gfile-monitor-name)
-		        (gfile-monitor-name
-                         auto-revert-notify-watch-descriptor)))))
+	         (and (functionp 'gfile-monitor-name)
+		      (gfile-monitor-name
+                       auto-revert-notify-watch-descriptor))))
           ;; If we don't know the monitor, there are good chances the
           ;; test will fail.  We skip it.
           (unless (alist-get
@@ -186,24 +116,6 @@ It is checked for buffer-local `auto-revert-notify-watch-descriptor'."
     (when (eq (auto-revert--test-monitor) 'GKqueueFileMonitor)
       (ert-skip (format "Monitor %s does not support auto-revert"
                         (auto-revert--test-monitor))))))
-
-(defmacro auto-revert--deftest-remote (test docstring)
-  "Define ert `TEST-remote' for remote files."
-  (declare (indent 1) (debug (symbolp stringp)))
-  `(ert-deftest ,(intern (concat (symbol-name test) "-remote")) ()
-     ,docstring
-     :tags '(:expensive-test)
-     (let ((auto-revert--test-rootdir
-	    ert-remote-temporary-file-directory)
-           (auto-revert-remote-files t)
-	   (ert-test (ert-get-test ',test))
-           vc-handled-backends)
-       (skip-unless (auto-revert--test-enabled-remote))
-       (tramp-cleanup-connection
-	(tramp-dissect-file-name auto-revert--test-rootdir) t 'keep-password)
-       (condition-case err
-           (funcall (ert-test-body ert-test))
-         (error (message "%S" err) (signal err))))))
 
 (defmacro with-auto-revert-test (&rest body)
   (declare (debug t))
@@ -286,9 +198,6 @@ Set modified file time in order to trigger auto-revert."
            (with-current-buffer buf (set-buffer-modified-p nil))
            (kill-buffer buf)))))))
 
-(auto-revert--deftest-remote auto-revert-test00-auto-revert-mode
-  "Check autorevert for a remote file.")
-
 ;; This is inspired by Bug#21841.
 (ert-deftest auto-revert-test01-auto-revert-several-files ()
   "Check autorevert for several files at once."
@@ -360,9 +269,6 @@ Set modified file time in order to trigger auto-revert."
                    (with-current-buffer buf (set-buffer-modified-p nil))
                    (kill-buffer buf)))))))))))
 
-(auto-revert--deftest-remote auto-revert-test01-auto-revert-several-files
-  "Check autorevert for several remote files at once.")
-
 ;; This is inspired by Bug#23276.
 (ert-deftest auto-revert-test02-auto-revert-deleted-file ()
   "Check autorevert for a deleted file."
@@ -430,9 +336,6 @@ Set modified file time in order to trigger auto-revert."
            (with-current-buffer buf (set-buffer-modified-p nil))
            (kill-buffer buf)))))))
 
-(auto-revert--deftest-remote auto-revert-test02-auto-revert-deleted-file
-  "Check autorevert for a deleted remote file.")
-
 (ert-deftest auto-revert-test03-auto-revert-tail-mode ()
   "Check autorevert tail mode."
   (with-auto-revert-test
@@ -469,9 +372,6 @@ Set modified file time in order to trigger auto-revert."
          (ignore-errors
            (with-current-buffer buf (set-buffer-modified-p nil))
            (kill-buffer buf)))))))
-
-(auto-revert--deftest-remote auto-revert-test03-auto-revert-tail-mode
-  "Check remote autorevert tail mode.")
 
 (ert-deftest auto-revert-test04-auto-revert-mode-dired ()
   "Check autorevert for dired."
@@ -538,9 +438,6 @@ Set modified file time in order to trigger auto-revert."
            (ignore-errors
              (with-current-buffer buf (set-buffer-modified-p nil))
              (kill-buffer buf))))))))
-
-(auto-revert--deftest-remote auto-revert-test04-auto-revert-mode-dired
-  "Check remote autorevert for dired.")
 
 (defun auto-revert-test--buffer-string (buffer)
   "Contents of BUFFER as a string."
@@ -665,9 +562,6 @@ Set modified file time in order to trigger auto-revert."
                  (kill-buffer buf)))
              (ignore-errors (delete-file file-2b)))))))))
 
-(auto-revert--deftest-remote auto-revert-test05-global-notify
-  "Test `global-auto-revert-mode' without polling for remote buffers.")
-
 (ert-deftest auto-revert-test06-write-file ()
   "Verify that notification follows `write-file' correctly."
   (skip-unless (or file-notify--library
@@ -707,9 +601,6 @@ Set modified file time in order to trigger auto-revert."
            (with-current-buffer buf (set-buffer-modified-p nil))
            (kill-buffer buf))
          (ignore-errors (delete-file file-2)))))))
-
-(auto-revert--deftest-remote auto-revert-test06-write-file
-  "Test `write-file' in `auto-revert-mode' for remote buffers.")
 
 ;; This is inspired by Bug#44638, Bug#71424.
 (ert-deftest auto-revert-test07-auto-revert-several-buffers ()
@@ -824,9 +715,6 @@ Set modified file time in order to trigger auto-revert."
              (with-current-buffer buf (set-buffer-modified-p nil))
              (kill-buffer buf))))))))
 
-(auto-revert--deftest-remote auto-revert-test07-auto-revert-several-buffers
-  "Check autorevert for several buffers visiting the same remote file.")
-
 (ert-deftest auto-revert-test08-auto-revert-inhibit-auto-revert ()
   "Check the power of `inhibit-auto-revert'."
   ;; `auto-revert-buffers' runs every 5".  And we must wait, until the
@@ -862,9 +750,6 @@ Set modified file time in order to trigger auto-revert."
          (ignore-errors
            (with-current-buffer buf (set-buffer-modified-p nil))
            (kill-buffer buf)))))))
-
-(auto-revert--deftest-remote auto-revert-test08-auto-revert-inhibit-auto-revert
-  "Check the power of `inhibit-auto-revert' on a remote file.")
 
 ;; Mark all tests as unstable on Cygwin (bug#49665).
 (when (eq system-type 'cygwin)

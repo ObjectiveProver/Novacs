@@ -44,7 +44,6 @@
 (require 'eglot)
 (require 'cl-lib)
 (require 'ert)
-(require 'tramp)
 (require 'ert-x) ; ert-simulate-command
 (require 'edebug)
 (require 'cc-mode) ; c-mode-hook
@@ -100,8 +99,7 @@ directory hierarchy."
                  ,(format "XDG_CONFIG_HOME=%s" null-device)
                  ;; ... on the flip-side, a similar technique in
                  ;; Emacs's `test/Makefile' spoofs HOME as
-                 ;; /nonexistent (and as `temporary-file-directory' in
-                 ;; `ert-remote-temporary-file-directory').
+                 ;; /nonexistent.
                  ;; This breaks some common installations for LSP
                  ;; servers like rust-analyzer, making these tests
                  ;; mostly useless, so we hack around it here with a
@@ -155,11 +153,7 @@ directory hierarchy."
                          fixture-directory)
     (dolist (buf buffers-to-delete) ;; Have to save otherwise will get prompted.
       (with-current-buffer buf (save-buffer) (kill-buffer)))
-    (delete-directory fixture-directory 'recursive)
-    ;; Delete Tramp buffers if needed.
-    (when (file-remote-p temporary-file-directory)
-      (tramp-cleanup-connection
-       (tramp-dissect-file-name temporary-file-directory) nil 'keep-password))))
+    (delete-directory fixture-directory 'recursive)))
 
 (cl-defmacro eglot--with-timeout (timeout &body body)
   (declare (indent 1) (debug t))
@@ -1665,46 +1659,6 @@ GUESSED-MAJOR-MODES-SYM are bound to the useful return values of
   (should (eglot--glob-match "foo/**/notes,extra.py" "foo/bar/notes,extra.py"))
   (should (eglot--glob-match "foo,bar.txt" "foo,bar.txt"))
   (should (eglot--glob-match "example.[a,b]" "example.,")))
-
-(defvar tramp-histfile-override)
-(defun eglot--call-with-tramp-test (fn)
-  (unless (>= emacs-major-version 28)
-    (ert-skip "Tramp tests only work reliably on Emacs 28+"))
-  ;; Set up a Tramp method that’s just a shell so the remote host is
-  ;; really just the local host.
-  (let* ((tramp-remote-path (cons 'tramp-own-remote-path
-                                  tramp-remote-path))
-         (tramp-histfile-override t)
-         (tramp-allow-unsafe-temporary-files t)
-         (tramp-verbose 1)
-         (temporary-file-directory
-          (or (bound-and-true-p ert-remote-temporary-file-directory)
-              (prog1 (format "/mock::%s" temporary-file-directory)
-                (add-to-list
-                 'tramp-methods
-                 '("mock"
-                   (tramp-login-program "sh")       (tramp-login-args (("-i")))
-                   (tramp-direct-async ("-c"))      (tramp-remote-shell "/bin/sh")
-                   (tramp-remote-shell-args ("-c")) (tramp-connection-timeout 10)))
-                (add-to-list 'tramp-default-host-alist
-                             `("\\`mock\\'" nil ,(system-name)))
-                (when (and noninteractive (not (file-directory-p "~/")))
-                  (setenv "HOME" temporary-file-directory)))))
-         (default-directory temporary-file-directory))
-    ;; We must check the remote LSP server.  So far, just "clangd" is used.
-    (unless (ignore-errors (executable-find "clangd" 'remote))
-      (ert-skip "Remote clangd not found"))
-    (funcall fn)))
-
-(ert-deftest eglot-test-tramp-test ()
-  "Ensure LSP servers can be used over TRAMP."
-  :tags '(:expensive-test)
-  (eglot--call-with-tramp-test #'eglot-tests--auto-detect-running-server-1))
-
-(ert-deftest eglot-test-tramp-test-2 ()
-  "Ensure LSP servers can be used over TRAMP."
-  :tags '(:expensive-test)
-  (eglot--call-with-tramp-test #'eglot-tests--lsp-abiding-column-1))
 
 (ert-deftest eglot-test-path-to-uri-windows ()
   (skip-unless (eq system-type 'windows-nt))

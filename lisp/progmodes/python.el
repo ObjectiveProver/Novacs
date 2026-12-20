@@ -184,11 +184,8 @@
 ;; shell so that relative imports work properly using the
 ;; `python-shell-package-enable' command.
 
-;; Shell remote support: remote Python shells are started with the
-;; correct environment for files opened remotely through tramp, also
-;; respecting dir-local variables provided `enable-remote-dir-locals'
-;; is non-nil.  The logic for this is transparently handled by the
-;; `python-shell-with-environment' macro.
+;; Shell environment: Python shells are started with the environment
+;; set up by the `python-shell-with-environment' macro.
 
 ;; Shell syntax highlighting: when enabled current input in shell is
 ;; highlighted.  The variable `python-shell-font-lock-enable' controls
@@ -2948,17 +2945,6 @@ already exists in PATH are moved to the beginning of the list so
 that they are prioritized when looking for executables."
   :type '(repeat string))
 
-(defcustom python-shell-remote-exec-path nil
-  "List of paths to be ensured remotely for searching executables.
-When this variable is non-nil, values are exported into remote
-hosts PATH before starting processes.  Values defined in
-`python-shell-exec-path' will take precedence to paths defined
-here.  Normally you won't use this variable directly unless you
-plan to ensure a particular set of paths to all Python shell
-executed through tramp connections."
-  :version "25.1"
-  :type '(repeat string))
-
 (define-obsolete-variable-alias
   'python-shell-virtualenv-path 'python-shell-virtualenv-root "25.1")
 
@@ -3017,12 +3003,8 @@ dedicated to the current buffer or its project (if one is found)."
 
 (defun python-shell-calculate-process-environment ()
   (declare (obsolete python-shell--calculate-process-environment "29.1"))
-  (defvar tramp-remote-process-environment)
-  (let* ((remote-p (file-remote-p default-directory)))
-    (append (python-shell--calculate-process-environment)
-            (if remote-p
-                tramp-remote-process-environment
-              process-environment))))
+  (append (python-shell--calculate-process-environment)
+          process-environment))
 
 (defun python-shell--calculate-process-environment ()
   "Return a list of entries to add to the `process-environment'.
@@ -3048,13 +3030,8 @@ virtualenv related vars."
 Prepends `python-shell-exec-path' and adds the binary directory
 for virtualenv if `python-shell-virtualenv-root' is set - this
 will use the python interpreter from inside the virtualenv when
-starting the shell.  If `default-directory' points to a remote host,
-the returned value appends `python-shell-remote-exec-path' instead
-of `exec-path'."
-  (let ((new-path (copy-sequence
-                   (if (file-remote-p default-directory)
-                       python-shell-remote-exec-path
-                     exec-path)))
+starting the shell."
+  (let ((new-path (copy-sequence exec-path))
 
         ;; Windows and POSIX systems use different venv directory structures
         (virtualenv-bin-dir (if (eq system-type 'windows-nt) "Scripts" "bin")))
@@ -3067,106 +3044,21 @@ of `exec-path'."
        (list (expand-file-name virtualenv-bin-dir python-shell-virtualenv-root)))
       new-path)))
 
-(defun python-shell-tramp-refresh-remote-path (vec paths)
-  "Update VEC's remote-path giving PATHS priority."
-  (cl-assert (featurep 'tramp))
-  (declare-function tramp-set-remote-path "tramp-sh")
-  (declare-function tramp-set-connection-property "tramp-cache")
-  (declare-function tramp-get-connection-property "tramp-cache")
-  (let ((remote-path (tramp-get-connection-property vec "remote-path" nil)))
-    (when remote-path
-      ;; FIXME: This part of the Tramp code still knows about Python!
-      (python-shell--add-to-path-with-priority remote-path paths)
-      (tramp-set-connection-property vec "remote-path" remote-path)
-      (tramp-set-remote-path vec))))
-
-
-(defun python-shell-tramp-refresh-process-environment (vec env)
-  "Update VEC's process environment with ENV."
-  (cl-assert (featurep 'tramp))
-  (defvar tramp-end-of-heredoc)
-  (defvar tramp-end-of-output)
-  ;; Do we even know that `tramp-sh' is loaded at this point?
-  ;; What about files accessed via FTP, sudo, ...?
-  (declare-function tramp-send-command "tramp-sh")
-  ;; Stolen from `tramp-open-connection-setup-interactive-shell'.
-  (let ((env (append (when (fboundp 'tramp-get-remote-locale)
-                       ;; Emacs<24.4 compat.
-                       (list (tramp-get-remote-locale vec)))
-		     (copy-sequence env)))
-        (tramp-end-of-heredoc
-         (if (boundp 'tramp-end-of-heredoc)
-             tramp-end-of-heredoc
-           (md5 tramp-end-of-output)))
-	unset vars item)
-    (while env
-      (setq item (split-string (car env) "=" 'omit))
-      (setcdr item (mapconcat #'identity (cdr item) "="))
-      (if (and (stringp (cdr item)) (not (string-equal (cdr item) "")))
-	  (push (format "%s %s" (car item) (cdr item)) vars)
-	(push (car item) unset))
-      (setq env (cdr env)))
-    (when vars
-      (tramp-send-command
-       vec
-       (format "while read var val; do export $var=$val; done <<'%s'\n%s\n%s"
-	       tramp-end-of-heredoc
-	       (mapconcat #'identity vars "\n")
-	       tramp-end-of-heredoc)
-       t))
-    (when unset
-      (tramp-send-command
-       vec (format "unset %s" (mapconcat #'identity unset " ")) t))))
-
 (defmacro python-shell-with-environment (&rest body)
   "Modify shell environment during execution of BODY.
 Temporarily sets `process-environment' and `exec-path' during
-execution of body.  If `default-directory' points to a remote
-machine then modifies `tramp-remote-process-environment' and
-`python-shell-remote-exec-path' instead."
+execution of body."
   (declare (indent 0) (debug (body)))
   `(python-shell--with-environment
     (python-shell--calculate-process-environment)
     (lambda () ,@body)))
 
 (defun python-shell--with-environment (extraenv bodyfun)
-  ;; FIXME: This is where the generic code delegates to Tramp.
-  (let* ((vec
-          (and (file-remote-p default-directory)
-               (fboundp 'tramp-dissect-file-name)
-               (ignore-errors
-                 (tramp-dissect-file-name default-directory 'noexpand)))))
-    (if vec
-        (python-shell--tramp-with-environment vec extraenv bodyfun)
-      (cl-letf (((default-value 'process-environment)
-		 (append extraenv process-environment))
-		((default-value 'exec-path)
-		 ;; FIXME: This is still Python-specific.
-		 (python-shell-calculate-exec-path)))
-        (funcall bodyfun)))))
-
-(defun python-shell--tramp-with-environment (vec extraenv bodyfun)
-  (defvar tramp-remote-process-environment)
-  (declare-function tramp-get-connection-process "tramp" (vec))
-  (let* ((tramp-remote-process-environment
-          (append extraenv tramp-remote-process-environment)))
-    (when (tramp-get-connection-process vec)
-      ;; For already existing connections, the new exec path must
-      ;; be re-set, otherwise it won't take effect.  One example
-      ;; of such case is when remote dir-locals are read and
-      ;; *then* subprocesses are triggered within the same
-      ;; connection.
-      (python-shell-tramp-refresh-remote-path
-       ;; FIXME: This is still Python-specific.
-       vec (python-shell-calculate-exec-path))
-      ;; The `tramp-remote-process-environment' variable is only
-      ;; effective when the started process is an interactive
-      ;; shell, otherwise (like in the case of processes started
-      ;; with `process-file') the environment is not changed.
-      ;; This makes environment modifications effective
-      ;; unconditionally.
-      (python-shell-tramp-refresh-process-environment
-       vec tramp-remote-process-environment))
+  (cl-letf (((default-value 'process-environment)
+	     (append extraenv process-environment))
+	    ((default-value 'exec-path)
+	     ;; FIXME: This is still Python-specific.
+	     (python-shell-calculate-exec-path)))
     (funcall bodyfun)))
 
 (defvar python-shell--prompt-calculated-input-regexp nil

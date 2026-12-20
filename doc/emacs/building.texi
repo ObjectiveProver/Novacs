@@ -697,13 +697,9 @@ Emacs assumes that the first command argument which does not start
 with a @samp{-} is the executable file name.
 
 @cindex remote host, debugging on
-  Tramp provides a facility for remote debugging, whereby both the
-debugger and the program being debugged are on the same remote host.
-@xref{Running a debugger on a remote host,,, tramp, The Tramp Manual},
-for details.  This is separate from GDB's remote debugging feature,
-where the program and the debugger run on different machines
-(@pxref{Remote Debugging,, Debugging Remote Programs, gdb, The GNU
-debugger}).
+  GDB's remote debugging feature lets the program and the debugger run
+on different machines (@pxref{Remote Debugging,, Debugging Remote
+Programs, gdb, The GNU debugger}).
 
 @node Debugger Operation
 @subsection Debugger Operation

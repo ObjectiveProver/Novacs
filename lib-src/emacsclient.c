@@ -124,8 +124,6 @@ static char const *server_file;
    use DEFAULT_TIMEOUT, 0 means wait forever.  */
 static intmax_t timeout = -1;
 
-/* If non-NULL, the tramp prefix emacs must use to find the files.  */
-static char const *tramp_prefix;
 
 /* If nonzero, PID of the Emacs server process.  */
 static pid_t emacs_pid;
@@ -160,7 +158,6 @@ static struct option const longopts[] =
   { "display",	required_argument, NULL, 'd' },
   { "parent-id", required_argument, NULL, 'p' },
   { "timeout",	required_argument, NULL, 'w' },
-  { "tramp",	required_argument, NULL, 'T' },
   { 0, 0, 0, 0 }
 };
 
@@ -171,7 +168,7 @@ static char const shortopts[] =
 #ifdef SOCKETS_IN_FILE_SYSTEM
   "s:"
 #endif
-  "f:d:T:";
+  "f:d:";
 
 
 /* Like malloc but get fatal error if memory is exhausted.  */
@@ -298,7 +295,6 @@ static void
 decode_options (int argc, char **argv)
 {
   alternate_editor = egetenv ("ALTERNATE_EDITOR");
-  tramp_prefix = egetenv ("EMACSCLIENT_TRAMP");
 
   while (true)
     {
@@ -395,10 +391,6 @@ decode_options (int argc, char **argv)
           frame_parameters = optarg;
           break;
 
-        case 'T':
-          tramp_prefix = optarg;
-          break;
-
 	default:
 	  message (true, "Try '%s --help' for more information\n", progname);
 	  exit (EXIT_FAILURE);
@@ -485,11 +477,8 @@ The following OPTIONS are accepted:\n\
 			Editor to fallback to if the server is not running\n"
 "			If EDITOR is the empty string, start Emacs in daemon\n\
 			mode and try connecting again\n"
-"-T PREFIX, --tramp=PREFIX\n\
-                        PREFIX to prepend to filenames sent by emacsclient\n\
-                        for locating files remotely via Tramp\n"
 "\n\
-Report bugs with M-x report-emacs-bug.\n");
+Report bugs to bug-gnu-emacs@gnu.org.\n");
   exit (EXIT_SUCCESS);
 }
 
@@ -1698,8 +1687,6 @@ main (int argc, char **argv)
         }
     }
   send_to_emacs (emacs_socket, "-dir ");
-  if (tramp_prefix)
-    quote_argument (emacs_socket, tramp_prefix);
   quote_argument (emacs_socket, cwd);
   free (cwd);
   send_to_emacs (emacs_socket, "/");
@@ -1789,8 +1776,6 @@ main (int argc, char **argv)
             }
 
           send_to_emacs (emacs_socket, "-file ");
-	  if (tramp_prefix && IS_ABSOLUTE_FILE_NAME (argv[i]))
-	    quote_argument (emacs_socket, tramp_prefix);
           quote_argument (emacs_socket, argv[i]);
           send_to_emacs (emacs_socket, " ");
         }

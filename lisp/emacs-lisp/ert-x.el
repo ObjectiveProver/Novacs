@@ -378,47 +378,6 @@ The same keyword arguments are supported as in
   (declare-function ffap--gcc-is-clang-p "ffap" ())
   (ffap--gcc-is-clang-p))
 
-(defvar tramp-default-host-alist)
-(defvar tramp-default-remote-shell)
-(defvar tramp-encoding-shell)
-(defvar tramp-methods)
-(defvar tramp-remote-path)
-
-;; This should happen on hydra only.
-(when (and (featurep 'tramp) (getenv "EMACS_HYDRA_CI"))
-  (add-to-list 'tramp-remote-path 'tramp-own-remote-path))
-
-;; If this defvar is used in a test file, `tramp' shall be loaded
-;; prior `ert-x'.  There is no default value on w32 systems, which
-;; could work out of the box.
-(defvar ert-remote-temporary-file-directory
-  (when (featurep 'tramp)
-    (cond
-     ((getenv "REMOTE_TEMPORARY_FILE_DIRECTORY"))
-     ((eq system-type 'windows-nt) null-device)
-     ;; Android's built-in shell is far too dysfunctional to support.
-     ;; Tramp.
-     ((eq system-type 'android) null-device)
-     (t (add-to-list
-         'tramp-methods
-         `("mock"
-	   (tramp-login-program	     ,tramp-encoding-shell)
-	   (tramp-login-args	     (("-i")))
-	   (tramp-direct-async       ("-c"))
-	   (tramp-tmpdir	     ,temporary-file-directory)
-	   (tramp-remote-shell	     ,tramp-default-remote-shell)
-	   (tramp-remote-shell-args  ("-c"))
-	   (tramp-connection-timeout 10)))
-        (add-to-list
-         'tramp-default-host-alist
-         `("\\`mock\\'" nil ,(system-name)))
-        ;; Emacs's Makefile sets $HOME to a nonexistent value.  Needed
-        ;; in batch mode only, therefore.
-        (when (and noninteractive (not (file-directory-p "~/")))
-          (setenv "HOME" (directory-file-name temporary-file-directory)))
-        (format "/mock::%s" temporary-file-directory))))
-  "Temporary directory for remote file tests.")
-
 (defun ert-play-keys (keys)
   "Play the key sequence KEYS as if it was user input.
 

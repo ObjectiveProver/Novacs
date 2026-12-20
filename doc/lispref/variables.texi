@@ -2396,8 +2396,7 @@ still respecting file-local variables (@pxref{File Local Variables}).
 @cindex connection local variables
 
   Connection-local variables provide a general mechanism for different
-variable settings in buffers with a remote connection (@pxref{Remote
-Files,, Remote Files, emacs, The GNU Emacs Manual}).  They are bound
+variable settings in buffers with a remote connection.  They are bound
 and set depending on the remote connection a buffer is dedicated to.
 
 @menu

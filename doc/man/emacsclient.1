@@ -128,15 +128,6 @@ option takes precedence.
 .B \-nw, \-t, \-\-tty, \-\-no-window-system
 Open a new Emacs frame on the current terminal.
 .TP
-.B \-T, \-\-tramp=PREFIX
-Set PREFIX to add to filenames for Emacs to locate files on remote
-machines using TRAMP.  This is mostly useful in combination with using
-the Emacs server on a remote host (either using TCP with
---server-file, or a socket forwarded over SSH).
-
-See also the EMACSCLIENT_TRAMP environment variable, over which this
-option takes precedence.
-.TP
 .B \-V, \-\-version
 Print version information and exit.
 .TP
@@ -153,12 +144,6 @@ environment variable instead.  If set to the empty string, run
 "emacs \-\-daemon" to start Emacs in daemon mode, and try to connect
 to it.  Will be overridden by the
 .B \-\-alternate-editor
-option, if present.
-.TP
-.B EMACSCLIENT_TRAMP
-A prefix to add to filenames, intended to allow Emacs to locate files
-on remote machines using TRAMP.  Will be overridden by the
-.B \-\-tramp
 option, if present.
 .TP
 .B EMACS_SERVER_FILE

@@ -39,16 +39,6 @@
   "The maximum amount of time to wait for a condition to resolve, in seconds.
 See `eshell-wait-for'.")
 
-(defun eshell-tests-remote-accessible-p ()
-  "Return if a test involving remote files can proceed.
-If using this function, be sure to load `tramp' near the
-beginning of the test file."
-  (ignore-errors
-    (and
-     (file-remote-p ert-remote-temporary-file-directory)
-     (file-directory-p ert-remote-temporary-file-directory)
-     (file-writable-p ert-remote-temporary-file-directory))))
-
 (defmacro with-temp-eshell-settings (&rest body)
   "Configure Eshell to leave no trace behind, and then evaluate BODY."
   (declare (indent 0))

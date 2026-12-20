@@ -1408,7 +1408,7 @@ risky.  The variable @code{safe-local-variable-directories} holds the
 list of such directories.  The names of the directories in this list
 must be full absolute file names.  If the variable
 @code{enable-remote-dir-locals} has a non-@code{nil} value, the list
-can include remote directories as well (@pxref{Remote Files}).
+can include remote directories as well.
 
 @vindex enable-local-variables
   The variable @code{enable-local-variables} allows you to change the
@@ -1736,7 +1736,8 @@ buffer, specifying for which @code{:application} it uses them.
 Reference Manual}, for details.
 
   After the above definition of profiles and their activation, any
-connection made by Tramp to the @samp{remotemachine} system will use
+buffer whose default directory is on the @samp{remotemachine} system
+will use
 
 @itemize
 @item @code{t} as the connection-specific value of @code{system-uses-terminfo},
@@ -3260,8 +3261,7 @@ directory too.
 @section Keeping Persistent Authentication Information
 
   Some Emacs packages, which connect to other services, require
-authentication (@pxref{Passwords}), e.g., see @ref{Top, Tramp,, tramp,
-The Tramp Manual}.  Because
+authentication (@pxref{Passwords}).  Because
 it might be annoying to provide the same user name and password again
 and again, Emacs offers to keep this information persistent via the
 @file{auth-source} library.

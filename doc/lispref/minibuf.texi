@@ -1605,7 +1605,7 @@ The variable @code{use-dialog-box} is non-@code{nil}.
 
 @item
 The @var{directory} argument, described below, does not specify a
-remote file.  @xref{Remote Files,, Remote Files, emacs, The GNU Emacs Manual}.
+remote file.
 @end enumerate
 
 @noindent

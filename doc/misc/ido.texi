@@ -323,16 +323,6 @@ On MS-DOS or Windows, to select the root of another drive, enter
 directory, enter @samp{~/}.  To enter Dired for this directory, use
 @kbd{C-d}.
 
-@c TODO: a new node for ftp hosts
-@cindex ftp hosts
-You can also visit files on other hosts using the ange-ftp
-notations @samp{/host:} and @samp{/user@@host:}.
-@c @defopt ido-record-ftp-work-directories
-@c @defopt ido-merge-ftp-work-directories
-@c @defopt ido-cache-ftp-work-directory-time
-@c @defopt ido-slow-ftp-hosts
-@c @defopt ido-slow-ftp-host-regexps
-
 You can type @kbd{M-p} and @kbd{M-n} to change to previous/next
 directories from the history, @kbd{M-s} to search for a file matching
 your input, and @kbd{M-k} to remove the current directory from the history.
@@ -570,12 +560,6 @@ This variable takes a list of regular expressions for files to ignore
 in @code{ido-find-file}.
 @end defopt
 
-@defopt ido-ignore-unc-host-regexps
-This variable takes a list of regular expressions matching UNC hosts
-to ignore.  The letter case will be ignored if
-@code{ido-downcase-unc-hosts} is non-@code{nil}.
-@end defopt
-
 @c FIXME: Where to add this variable?  This node or ``working directory''?
 @c @defopt ido-work-directory-list-ignore-regexps
 
@@ -675,14 +659,6 @@ setup.  It is run during minibuffer setup if Ido is active, and is
 intended for use in customizing ido for interoperation with other
 packages.
 @end defopt
-
-@c @defopt ido-enable-tramp-completion
-@c cross-reference to tramp.texi
-
-@c @cindex UNC host names, completion
-@c @defopt ido-unc-hosts
-@c @defopt ido-downcase-unc-hosts
-@c @defopt ido-cache-unc-host-shares-time
 
 @c @defopt ido-enable-last-directory-history
 @c @defopt ido-max-work-file-list

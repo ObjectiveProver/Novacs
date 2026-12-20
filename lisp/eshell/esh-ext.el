@@ -164,19 +164,7 @@ external version."
   :type 'character
   :group 'eshell-ext)
 
-(defcustom eshell-explicit-remote-commands t
-  "If non-nil, support explicitly-remote commands.
-These are commands with a full remote file name, such as
-\"/ssh:host:whoami\".  If this is enabled, you can also explicitly run
-commands on your local host by using the \"/local:\" prefix, like
-\"/local:whoami\"."
-  :type 'boolean
-  :version "30.1"
-  :group 'eshell-ext)
-
 ;;; Functions:
-
-(defconst eshell--local-prefix "/local:")
 
 (defun eshell-ext-initialize ()     ;Called from `eshell-mode' via intern-soft!
   "Initialize the external command handling code."
@@ -217,24 +205,6 @@ and aliases, but it also ignores file name handlers."
 (put 'eshell-quoted-file-command 'eshell-which-function
      #'eshell-quoted-file-command--which)
 
-(defun eshell-remote-command (command args)
-  "Insert output from a remote COMMAND, using ARGS.
-A \"remote\" command in Eshell is something that executes on a different
-machine.  If COMMAND is a remote file name, run it on the host for that
-file; if COMMAND is a local file name, run it locally."
-  (let* ((cwd-connection (file-remote-p default-directory))
-         (command-connection (file-remote-p command))
-         (default-directory (if (equal cwd-connection command-connection)
-                                default-directory
-                              (or command-connection (expand-file-name "~"))))
-         ;; Never use the remote connection here.  We don't want to
-         ;; expand the local name!  Instead, we want it as the user
-         ;; typed, so that if COMMAND is "/ssh:host:cat", we just get
-         ;; "cat" as the result.
-         (command-localname (or (file-remote-p command 'localname 'never)
-                                command)))
-    (eshell-connection-local-command command-localname args)))
-
 (defun eshell-connection-local-command (command args)
   "Insert output from an external COMMAND, using ARGS.
 This always runs COMMAND using the connection associated with the
@@ -243,10 +213,8 @@ current working directory."
   (let ((interp (eshell-find-interpreter
 		 command
 		 args
-		 ;; `eshell-find-interpreter' does not work correctly
-		 ;; for Tramp file name syntax.  But we don't need to
-		 ;; know the interpreter in that case, therefore the
-		 ;; check is suppressed.
+		 ;; We don't need to know the interpreter for remote
+		 ;; commands, therefore the check is suppressed.
 		 (or (and (stringp command) (file-remote-p command))
 		     (file-remote-p default-directory)))))
     (cl-assert interp)
@@ -262,16 +230,7 @@ current working directory."
 
 (defun eshell-external-command (command args)
   "Insert output from an external COMMAND, using ARGS."
-  (cond
-   ((and eshell-explicit-remote-commands
-         (file-remote-p command))
-    (eshell-remote-command command args))
-   ((and eshell-explicit-remote-commands
-         (string-prefix-p eshell--local-prefix command))
-    (eshell-remote-command
-     (substring command (length eshell--local-prefix)) args))
-   (t
-    (eshell-connection-local-command command args))))
+  (eshell-connection-local-command command args))
 
 (defun eshell/addpath (&rest args)
   "Add a set of paths to PATH."

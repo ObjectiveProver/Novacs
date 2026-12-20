@@ -23,7 +23,6 @@
 
 ;;; Code:
 
-(require 'tramp)
 (require 'ert)
 (require 'ert-x)
 (require 'em-glob)
@@ -75,11 +74,7 @@ component ending in \"symlink\" is treated as a symbolic link."
       (eshell-command-result-equal "funcall list *.txt" '("c.txt"))
       ;; When splitting, no-matches cases also return a list containing
       ;; the original non-matching glob.
-      (eshell-command-result-equal "funcall list *.no" '("*.no"))
-      (when (eshell-tests-remote-accessible-p)
-        (let ((remote (file-remote-p ert-remote-temporary-file-directory)))
-          (eshell-command-result-equal (format "funcall list %s~/a.el" remote)
-                                       `(,(format "%s~/a.el" remote))))))))
+      (eshell-command-result-equal "funcall list *.no" '("*.no")))))
 
 (ert-deftest em-glob-test/expand/no-splice-results ()
   "Test that globs are treated as lists when
@@ -92,11 +87,7 @@ component ending in \"symlink\" is treated as a symbolic link."
       (eshell-command-result-equal "funcall list *.txt" '(("c.txt")))
       ;; The no-matches cases are special here: the glob is just the
       ;; string, not the list of results.
-      (eshell-command-result-equal "funcall list *.no" '("*.no"))
-      (when (eshell-tests-remote-accessible-p)
-        (let ((remote (file-remote-p ert-remote-temporary-file-directory)))
-          (eshell-command-result-equal (format "funcall list %s~/a.el" remote)
-                                       `(,(format "%s~/a.el" remote))))))))
+      (eshell-command-result-equal "funcall list *.no" '("*.no")))))
 
 (ert-deftest em-glob-test/expand/explicitly-splice-results ()
   "Test explicitly splicing globs works the same no matter the
@@ -147,17 +138,6 @@ value of `eshell-glob-splice-results'."
   (should (equal (eshell-glob-convert
                   (eshell-parse-glob-string "/some/where/*.el"))
                  '("/some/where/" (("\\`.*\\.el\\'" . "\\`\\.")) nil))))
-
-(ert-deftest em-glob-test/convert/remote-start-directory ()
-  "Test converting a glob starting in a remote directory."
-  (skip-unless (eshell-tests-remote-accessible-p))
-  (let* ((default-directory ert-remote-temporary-file-directory)
-         (remote (file-remote-p default-directory)))
-    (should (equal (eshell-glob-convert
-                    (format (eshell-parse-glob-string "%s/some/where/*.el")
-                            remote))
-                 `(,(format "%s/some/where/" remote)
-                   (("\\`.*\\.el\\'" . "\\`\\.")) nil)))))
 
 (ert-deftest em-glob-test/convert/start-directory-with-spaces ()
   "Test converting a glob starting in a directory with spaces in its name."
@@ -322,15 +302,6 @@ value of `eshell-glob-splice-results'."
                '("*.txt"))))
     (let ((eshell-error-if-no-glob t))
       (should-error (eshell-extended-glob "*.txt")))))
-
-(ert-deftest em-glob-test/remote-user-directory ()
-  "Test that remote directories using \"~\" pass through unchanged."
-  (skip-unless (eshell-tests-remote-accessible-p))
-  (let* ((default-directory ert-remote-temporary-file-directory)
-         (remote (file-remote-p default-directory))
-         (eshell-error-if-no-glob t))
-    (should (equal (eshell-extended-glob (format "%s~/file.txt" remote))
-                   (format "%s~/file.txt" remote)))))
 
 ;; Compatibility tests
 

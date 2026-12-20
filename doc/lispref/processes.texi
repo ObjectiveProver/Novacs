@@ -1012,11 +1012,8 @@ Depending on the implementation of the file name handler, it might not be
 possible to apply @code{process-filter} or @code{process-sentinel} to
 the resulting process object.  @xref{Filter Functions}, and @ref{Sentinels}.
 
-@c FIXME  Can we find a better example (i.e., a more modern function
-@c that is actually documented).
-Some file name handlers may not support @code{start-file-process} (for
-example the function @code{ange-ftp-hook-function}).  In such cases,
-this function does nothing and returns @code{nil}.
+Some file name handlers may not support @code{start-file-process}.  In
+such cases, this function does nothing and returns @code{nil}.
 @end defun
 
 @vindex shell-file-name
@@ -1610,8 +1607,6 @@ as for @code{interrupt-process}.  These functions are called in the
 order of the list, until one of them returns non-@code{nil}.  The
 default function, which shall always be the last in this list, is
 @code{internal-default-interrupt-process}.
-
-This is the mechanism, how Tramp implements @code{interrupt-process}.
 @end defvar
 
 @defvar signal-process-functions
@@ -1621,8 +1616,6 @@ for @code{signal-process}.  These functions are called in the order of
 the list, until one of them returns non-@code{nil}.  The default
 function, which shall always be the last in this list, is
 @code{internal-default-signal-process}.
-
-This is the mechanism, how Tramp implements @code{signal-process}.
 @end defvar
 
 @node Output from Processes

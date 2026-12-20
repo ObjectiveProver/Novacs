@@ -124,11 +124,8 @@ family keeps its support, including "term/lk201.el".
 ** The leftovers of the MS-Windows and Android ports have been removed.
 This covers the MS-Windows build and packaging scripts in "admin/nt",
 the "admin/download-android-deps.sh" script, the FAQ for Emacs on
-MS-Windows (the "efaq-w32" manual), the Tramp method 'androidsu', which
-only worked when Emacs ran on Android, and the sections of
-"etc/PROBLEMS" about MS-Windows, MS-DOS, Cygwin and Android.  The
-'adb' Tramp method, used to reach Android devices from the local
-machine, is still available.
+MS-Windows (the "efaq-w32" manual) and the sections of "etc/PROBLEMS"
+about MS-Windows, MS-DOS, Cygwin and Android.
 
 ** MH-E, the Emacs interface to the MH mail system, has been removed.
 The "lisp/mh-e" directory, its manual and "etc/MH-E-NEWS" are gone.
@@ -322,7 +319,7 @@ the web itself:
 - 'report-emacs-bug', 'submit-emacs-patch' and 'vc-prepare-patch' are
   gone, as are the "Send Bug Report" item of the "Help" menu and the
   bug-report commands of CC Mode ('c-submit-bug-report', 'C-c C-b'),
-  RefTeX, Ediff ('G'), Tramp ('tramp-bug'), PostScript mode and
+  RefTeX, Ediff ('G'), PostScript mode and
   'lm-report-bug'.  Send bug reports to 'report-emacs-bug-address' with
   your mail client.
 
@@ -342,13 +339,55 @@ the web itself:
   "url-domsuf.el" and "url-vars.el" remain.  The header and MIME
   encoding libraries "mail-parse.el", "rfc2045.el", "rfc2047.el",
   "rfc2231.el", "rfc6068.el", "ietf-drums.el", "qp.el", "mail-extr.el"
-  and "mm-util.el" (now in "lisp/mail") remain, and so does
-  "uudecode.el", which Tramp uses.
+  and "mm-util.el" (now in "lisp/mail") remain.
 
 - The 'movemail' program, the variable 'movemail-program-name' and the
   'configure' options '--with-mailutils', '--with-pop',
   '--with-kerberos', '--with-kerberos5', '--with-hesiod',
   '--with-mail-unlink' and '--with-mailhost' are gone.
+
+** Remote file access has been removed.
+Tramp, Ange-FTP, "shadowfile.el", "uudecode.el" and the Eshell modules
+'eshell-tramp' (its 'su', 'sudo' and 'doas' commands) and
+'eshell-elecslash' are gone, and so are the Tramp manual and the
+"Remote Files" section of the Emacs manual.  File names such as
+"/ssh:host:file" or "/ftp:host:file" are no longer special.
+
+The file name handler mechanism, 'file-remote-p', 'file-local-name'
+and connection-local variables remain, so a third-party package can
+still provide remote files.
+
+- 'tramp-revert-buffer-with-sudo' ('C-x x @') and the Dired command
+  'tramp-dired-find-file-with-sudo' ('@') are gone.
+
+- 'emacsclient' no longer has the '--tramp' option, and the
+  'EMACSCLIENT_TRAMP' environment variable is ignored.
+
+- Eshell no longer runs explicitly remote commands such as
+  "/ssh:host:whoami", and 'eshell-explicit-remote-commands',
+  'eshell-cmpl-remote-file-ignore', 'eshell-ange-ls-uids' and
+  'eshell-du-prefer-over-ange' are gone.  'pcomplete-remote-file-ignore'
+  is gone too.
+
+- Ido no longer completes Tramp, FTP or MS-Windows UNC host names; the
+  options 'ido-enable-tramp-completion', 'ido-record-ftp-work-directories',
+  'ido-merge-ftp-work-directories', 'ido-cache-ftp-work-directory-time',
+  'ido-slow-ftp-hosts', 'ido-slow-ftp-host-regexps', 'ido-unc-hosts',
+  'ido-downcase-unc-hosts', 'ido-ignore-unc-host-regexps' and
+  'ido-cache-unc-host-shares-time' are gone.
+
+- FFAP no longer recognizes FTP file names or turns "ftp:" URLs into
+  remote file names; 'ffap-ftp-regexp', 'ffap-url-unwrap-remote',
+  'ffap-ftp-default-user' and 'ffap-prefer-remote-file' are gone.
+
+- The default value of 'browse-url-filename-alist' no longer turns
+  Ange-FTP file names into "ftp://" URLs.
+
+- Python mode no longer sets up the environment of remote Python
+  shells; 'python-shell-remote-exec-path' is gone.
+
+- Term mode's directory tracking now follows only directories on the
+  local host.
 
 
 * Startup Changes in Emacs 32.1
@@ -804,35 +843,6 @@ using lexical binding.
 
 *** The 'repeat-mode' key 'j' has been removed from 'dired-jump-repeat-map'.
 'dired-jump-repeat-map' has been renamed from 'dired-jump-map'.
-
-** Tramp
-
-+++
-*** New optional connection method "wslc".
-This connection method accesses WSL containers on MS-Windows.
-
-+++
-*** New optional connection method "encapsule".
-It allows accessing system containers provided by Encapsule.
-
-+++
-*** Tramp is more strict now in expanding the tilde "~USER".
-If this isn't possible, an error is raised.  This happens often in test
-functions, which use example file names like "/ssh:host:~user/file.txt".
-In order to suppress such errors, let-bind 'tramp-tolerate-tilde' to a
-non-nil value.
-
----
-*** Package tramp-archive.el has been removed.
-GNOME 51 doesn't support the archive GVFS backend anymore.
-
----
-*** Connection methods "afp" and "gdrive" have been removed.
-GNOME 50 / 51 don't support the corresponding GVFS backends anymore.
-
----
-*** 'tramp-recompile-elpa' is marked obsolete.
-Use 'package-recompile' instead.
 
 ** Browse URL
 

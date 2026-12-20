@@ -1058,7 +1058,6 @@ Return nil if there is nothing appropriate in the buffer near point."
    ("ido" "Variable Index" "Function Index")
    ("info" "Index")
    ("reftex" "Index")
-   ("tramp" "Variable Index" "Function Index")
    ("use-package" "Index")
    ("vtable" "Index")
    ("widget" "Index")))

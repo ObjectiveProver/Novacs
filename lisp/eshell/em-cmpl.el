@@ -148,11 +148,6 @@ to writing a completion function."
   (eshell-cmpl--custom-variable-docstring 'pcomplete-dir-ignore)
   :type (get 'pcomplete-dir-ignore 'custom-type))
 
-(defcustom eshell-cmpl-remote-file-ignore nil
-  (eshell-cmpl--custom-variable-docstring 'pcomplete-remote-file-ignore)
-  :type (get 'pcomplete-remote-file-ignore 'custom-type)
-  :version "30.1")
-
 (defcustom eshell-cmpl-ignore-case (eshell-under-windows-p)
   (eshell-cmpl--custom-variable-docstring 'completion-ignore-case)
   :type (get 'completion-ignore-case 'custom-type))
@@ -253,8 +248,6 @@ to writing a completion function."
               eshell-cmpl-file-ignore)
   (setq-local pcomplete-dir-ignore
               eshell-cmpl-dir-ignore)
-  (setq-local pcomplete-remote-file-ignore
-              eshell-cmpl-remote-file-ignore)
   (setq-local completion-ignore-case
               eshell-cmpl-ignore-case)
   (setq-local pcomplete-autolist
@@ -423,14 +416,6 @@ to writing a completion function."
        args posns)
       (setq args (nreverse evaled-args)
             posns (nreverse evaled-posns)))
-    ;; Determine, whether remote file names shall be completed.  They
-    ;; shouldn't for external commands, or when in a pipe.  Respect
-    ;; also `eshell-cmpl-remote-file-ignore', which could be set by
-    ;; the user.
-    (setq-local pcomplete-remote-file-ignore
-                (or eshell-cmpl-remote-file-ignore
-                    eshell-in-pipeline-p ; does not work
-                    (eshell-external-command-p (car args))))
     ;; Convert arguments to forms that Pcomplete can understand.
     (cons (mapcar
            (lambda (arg)

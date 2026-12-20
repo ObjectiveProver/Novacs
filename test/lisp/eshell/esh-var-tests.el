@@ -23,7 +23,6 @@
 
 ;;; Code:
 
-(require 'tramp)
 (require 'ert)
 (require 'esh-mode)
 (require 'esh-var)
@@ -885,14 +884,6 @@ the value of the $PAGER env var."
     (with-temp-eshell
      (eshell-match-command-output "echo $PATH" (regexp-quote expected-path)))))
 
-(ert-deftest esh-var-test/path-var/remote-directory ()
-  "Test using $PATH in a remote directory."
-  (skip-unless (eshell-tests-remote-accessible-p))
-  (let* ((default-directory ert-remote-temporary-file-directory)
-         (expected-path (string-join (eshell-get-path t) (path-separator))))
-    (with-temp-eshell
-     (eshell-match-command-output "echo $PATH" (regexp-quote expected-path)))))
-
 (ert-deftest esh-var-test/path-var/set ()
   "Test setting $PATH."
   (let* ((path-to-set-list '("/some/path" "/other/path"))
@@ -919,29 +910,6 @@ the value of the $PAGER env var."
       ;; After the last command, the previous $PATH value should be restored.
       (eshell-match-command-output "echo $PATH" (concat path-to-set "\n"))
       (should (equal (eshell-get-path t) path-to-set-list)))))
-
-(ert-deftest esh-var-test/path-var/preserve-across-hosts ()
-  "Test that $PATH can be set independently on multiple hosts."
-  (skip-unless (not (eq system-type 'windows-nt)))
-  (let ((local-directory default-directory)
-        local-path remote-path)
-    (with-temp-eshell
-     ;; Set the $PATH on localhost.
-     (eshell-insert-command "set PATH /local/path")
-     (setq local-path (eshell-last-output))
-     ;; `cd' to a remote host and set the $PATH there too.
-     (eshell-insert-command
-      (format "cd %s" ert-remote-temporary-file-directory))
-     (eshell-insert-command "set PATH /remote/path")
-     (setq remote-path (eshell-last-output))
-     ;; Return to localhost and check that $PATH is the value we set
-     ;; originally.
-     (eshell-insert-command (format "cd %s" local-directory))
-     (eshell-match-command-output "echo $PATH" (regexp-quote local-path))
-     ;; ... and do the same for the remote host.
-     (eshell-insert-command
-      (format "cd %s" ert-remote-temporary-file-directory))
-     (eshell-match-command-output "echo $PATH" (regexp-quote remote-path)))))
 
 (ert-deftest esh-var-test/uid-var ()
   "Test that $UID is equivalent to (user-uid) for local directories."

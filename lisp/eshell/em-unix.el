@@ -152,12 +152,6 @@ is remote with a root user)."
   :type 'boolean
   :group 'eshell-unix)
 
-(defcustom eshell-du-prefer-over-ange nil
-  "Use Eshell's du in ange-ftp remote directories.
-Otherwise, Emacs will attempt to use rsh to invoke du on the remote machine."
-  :type 'boolean
-  :group 'eshell-unix)
-
 ;;; Functions:
 
 (defun eshell-unix-initialize ()    ;Called from `eshell-mode' via intern-soft!
@@ -1004,7 +998,7 @@ Show wall-clock time elapsed during execution of COMMAND.")
 				   (flatten-tree (cdr time-args))))))))
 
 (defun eshell/whoami ()
-  "Make \"whoami\" Tramp aware."
+  "Return the name of the current user."
   (eshell-user-login-name))
 
 (defun eshell-nil-blank-string (string)

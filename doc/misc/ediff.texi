@@ -1139,19 +1139,18 @@ user whether or not to do a recursive descent.
 @chapter Remote and Compressed Files
 
 Ediff works with remote, compressed, and encrypted files.  Ediff
-supports @file{ange-ftp.el}, @file{jka-compr.el}, @file{uncompress.el}
-and @file{crypt++.el}, but it may work with other similar packages as
-well.  This means that you can compare files residing on another
-machine, or you can apply a patch to a file on another machine.  Even
-the patch itself can be a remote file!
+supports @file{jka-compr.el}, @file{uncompress.el} and
+@file{crypt++.el}, but it may work with other similar packages as
+well, such as file name handlers for files residing on another
+machine.
 
 When patching compressed or remote files, Ediff does not rename the source
 file (unlike what the @code{patch} utility would usually do).  Instead, the
 source file retains its name and the result of applying the patch is placed
 in a temporary file that has the suffix @file{_patched} attached.
 Generally, this applies to files that are handled using black magic, such
-as special file name handlers (ange-ftp and some compression and encryption
-packages also use this method).
+as special file name handlers (some compression and encryption
+packages use this method).
 
 Regular files are treated by the @code{patch} utility in the usual manner,
 i.e., the original is renamed into @file{source-name.orig} and the result

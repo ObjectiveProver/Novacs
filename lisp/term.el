@@ -78,30 +78,6 @@
 ;; directory/username/host tracking: the only drawback is that you will
 ;; have to modify your shell start-up script.  It's worth it, believe me :).
 ;;
-;; When you ssh/sudo/su and the account you access has a modified
-;; startup script, you will be able to access the remote files as usual
-;; with C-x C-f, if it's needed you will have to enter a password,
-;; otherwise the file should get loaded straight away.
-;;
-;; This is useful even if you work only on one host: it often happens that,
-;; for maintenance reasons, you have to edit files 'as root': before
-;; patching term.el, I su-ed in a term.el buffer and used vi :), now I
-;; simply do a C-x C-f and, via ange-ftp, the file is automatically loaded
-;; 'as-root'.  (If you don't want to enter the root password every time you
-;; can put it in your .netrc: note that this is -not- advisable if you're
-;; connected to the internet or if somebody else works on your workstation!)
-;;
-;; If you use wu-ftpd you can use some of its features to avoid root ftp
-;; access to the rest of the world: just put in /etc/ftphosts something like
-;;
-;; # Local access
-;; allow	root		127.0.0.1
-;;
-;; # By default nobody can't do anything
-;; deny	root		*
-;;
-;;             ----------------------------------------
-;;
 ;;  With the variable term-buffer-maximum-size you can decide how many
 ;; scrollback lines to keep: its default is 8192.
 ;;
@@ -209,8 +185,8 @@
 ;; The second method is in `term-handle-ansi-terminal-messages' which
 ;; sets user, host, and directory according to escape sequences of the
 ;; form "\033AnSiTc <directory>\n" (replace the "c" with "u" and "h"
-;; for user and host, respectively).  If the user and host don't
-;; match, it will set directory to a remote one, so it is important to
+;; for user and host, respectively).  The directory is followed only
+;; while the user and host match the local ones, so it is important to
 ;; set user and host correctly first.  See the example bash
 ;; configuration below.
 ;;
@@ -300,7 +276,6 @@
 (defconst term-protocol-version "0.96")
 
 (eval-when-compile
-  (require 'ange-ftp)
   (require 'cl-lib))
 (require 'comint) ; Password regexp.
 (require 'ansi-color)
@@ -754,9 +729,6 @@ Buffer local variable.")
 (defvar term-ansi-at-dir nil)
 (defvar term-ansi-at-user nil)
 (defvar term-ansi-at-message nil)
-(defvar term-ansi-at-save-user nil)
-(defvar term-ansi-at-save-pwd nil)
-(defvar term-ansi-at-save-anon nil)
 (defvar term-ansi-current-bold nil)
 (defvar term-ansi-current-faint nil)
 (defvar term-ansi-current-italic nil)
@@ -1197,19 +1169,9 @@ Entry to this mode runs the hooks on `term-mode-hook'."
   (unless term-input-ring
     (setq term-input-ring (make-ring term-input-ring-size)))
 
-  ;; I'm not sure these saves are necessary but, since I
-  ;; haven't tested the whole thing on a net connected machine with
-  ;; a properly configured ange-ftp, I've decided to be conservative
-  ;; and put them in. -mm
-
   (setq-local term-ansi-at-host (system-name))
   (setq-local term-ansi-at-dir default-directory)
   (setq-local term-ansi-at-message nil)
-
-  ;; For user tracking purposes -mm
-  (make-local-variable 'ange-ftp-default-user)
-  (make-local-variable 'ange-ftp-default-password)
-  (make-local-variable 'ange-ftp-generate-anonymous-password)
 
   ;; You may want to have different scroll-back sizes -mm
   (make-local-variable 'term-buffer-maximum-size)
@@ -3009,30 +2971,13 @@ See `term-prompt-regexp'."
 	    (t
 	     (setq ignore t)))
 
-      ;; Update default-directory based on the changes this command made.
-      (if ignore
-	  nil
+      ;; Update default-directory based on the changes this command
+      ;; made, but only while the shell runs locally as this user.
+      (when (and (not ignore)
+                 (string= term-ansi-at-host (system-name))
+                 (string= term-ansi-at-user (user-real-login-name)))
 	(setq default-directory
-	      (file-name-as-directory
-	       (if (and (string= term-ansi-at-host (system-name))
-                        (string= term-ansi-at-user (user-real-login-name)))
-		   (expand-file-name term-ansi-at-dir)
-                 (concat "/-:" term-ansi-at-user "@" term-ansi-at-host ":"
-                         term-ansi-at-dir))))
-
-	;; I'm not sure this is necessary,
-	;; but it's best to be on the safe side.
-	(if (string= term-ansi-at-host (system-name))
-	    (progn
-	      (setq ange-ftp-default-user term-ansi-at-save-user)
-	      (setq ange-ftp-default-password term-ansi-at-save-pwd)
-	      (setq ange-ftp-generate-anonymous-password term-ansi-at-save-anon))
-	  (setq term-ansi-at-save-user ange-ftp-default-user)
-	  (setq term-ansi-at-save-pwd ange-ftp-default-password)
-	  (setq term-ansi-at-save-anon ange-ftp-generate-anonymous-password)
-	  (setq ange-ftp-default-user nil)
-	  (setq ange-ftp-default-password nil)
-	  (setq ange-ftp-generate-anonymous-password nil)))))
+	      (file-name-as-directory (expand-file-name term-ansi-at-dir))))))
   message)
 
 

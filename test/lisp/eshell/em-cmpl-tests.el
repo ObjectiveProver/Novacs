@@ -28,7 +28,6 @@
 (require 'em-cmpl)
 (require 'em-dirs)
 (require 'em-hist)
-(require 'em-tramp)
 (require 'em-unix)
 (require 'ert-x)
 

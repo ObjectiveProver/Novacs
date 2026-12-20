@@ -107,7 +107,7 @@ program."
   "Whether or not to perform a direct save of remote files.
 This is compatible with fewer programs, but means dropped files
 will be saved with their actual file names, and not a temporary
-file name provided by TRAMP.
+file name provided by the file name handler.
 
 This defaults to `x', which means to save that way only on X
 Windows."

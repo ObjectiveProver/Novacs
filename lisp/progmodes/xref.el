@@ -2179,8 +2179,6 @@ If DELIMITED is `symbol', only select matches that span full symbols."
   #'xref-matches-in-directory
   "27.1")
 
-(declare-function tramp-tramp-file-p "tramp")
-(declare-function tramp-file-local-name "tramp")
 
 ;; TODO: Experiment with 'xargs -P4' (or any other number).
 ;; This speeds up either command, even more than rg's '-j4' does.
@@ -2276,12 +2274,7 @@ to control which program to use when looking for matches."
                                                     xref-search-program)))
                                       (xref--regexp-to-extended regexp))))
     (when remote-id
-      (require 'tramp)
-      (setq files (mapcar
-                   (if (tramp-tramp-file-p dir)
-                       #'tramp-file-local-name
-                       #'file-local-name)
-                   files)))
+      (setq files (mapcar #'file-local-name files)))
     (when (file-name-quoted-p (car files))
       (setq files (mapcar #'file-name-unquote files)))
     (with-current-buffer output

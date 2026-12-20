@@ -22,7 +22,7 @@ everything else, such as build files and data files under `etc/`.
 | Stage | C | Lisp | Texinfo | Other | Total | Change |
 |---|--:|--:|--:|--:|--:|--:|
 | Forked (32.0.50) | 716,133 | 1,942,585 | 402,643 | 2,001,379 | 5,062,740 | — |
-| Current | 410,419 | 1,033,228 | 252,955 | 537,999 | 2,234,601 | -55.86% |
+| Current | 410,404 | 985,092 | 245,411 | 537,907 | 2,178,814 | -56.96% |
 
 ### Changes
 
@@ -119,6 +119,10 @@ The simplifications made so far:
   SMTP, EUDC, the EWW browser, SHR and most of the URL package are
   gone, and so is `M-x report-emacs-bug`: send bug reports with your
   own mail client.  `browse-url` hands links to an external browser.
+
+- **No remote files.**  Tramp and Ange-FTP are gone, so names like
+  `/ssh:host:file` and `/sudo::file` are ordinary file names.  Edit
+  remote files over SSH with a terminal Novacs on the remote host.
 
 ## Relationship to GNU Emacs
 

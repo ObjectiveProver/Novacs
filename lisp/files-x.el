@@ -715,7 +715,6 @@ of the form (VAR . VALUE)."
                                (cons (symbol :tag "Variable")
                                      (sexp :tag "Value")))))
   :group 'files
-  :group 'tramp
   :version "29.1")
 
 (defcustom connection-local-criteria-alist nil
@@ -738,7 +737,6 @@ PROFILES is a list of connection profiles (symbols)."
                        (repeat :tag "Profiles"
                                (symbol :tag "Profile"))))
   :group 'files
-  :group 'tramp
   :version "29.1")
 
 (defvar connection-local-criteria nil

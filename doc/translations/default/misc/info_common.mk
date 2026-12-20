@@ -5,5 +5,5 @@ INFO_COMMON = auth autotype ccmode cl dbus dired-x		\
 	ido info		\
 	nxml-mode	\
 	reftex remember	\
-	tramp transient use-package	\
+	transient use-package	\
 	vtable widget

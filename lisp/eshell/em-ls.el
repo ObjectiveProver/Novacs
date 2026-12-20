@@ -201,8 +201,7 @@ calling FUNC with FILE as an argument."
      (cond ((cond ((numberp owner)
                    (= owner (file-user-uid)))
 		  ((stringp owner)
-                   (or (string-equal owner (eshell-user-login-name))
-		       (member owner (eshell-current-ange-uids)))))
+                   (string-equal owner (eshell-user-login-name))))
 	    ;; The user owns this file.
 	    (not (eq (aref modes ,index) ?-)))
 	   ((eq (aref modes (+ ,index 3))

@@ -737,13 +737,6 @@ Yes, there's a lot of work to be done there :-(
 Consolidate skeleton.el, tempo.el, and expand.el (any other?) and then
 advertise/use/improve it.
 
-** ange-ftp
-
-*** Make ange-ftp understand sftp
-This is hard to make work because sftp doesn't print status messages.
-
-*** Use MLS for ange-ftp-insert-directory if a list of files is specified
-
 ** Ability to map a key, including all modified-combinations
 E.g map mouse-4 to wheel-up as well as M-mouse-4 -> M-wheel-up
 M-C-mouse-4 -> M-C-wheel-up, H-S-C-M-s-double-mouse-4 ->
@@ -1793,11 +1786,6 @@ button class to the standard "link" face.
 
 ** Maybe replace etags.c with a Lisp implementation.
 https://lists.gnu.org/r/emacs-devel/2012-06/msg00354.html
-
-** Replace tramp-archive.el by a native libarchive(3) implementation.
-The former is based on the GVFS archive backend, which makes it
-available on GNU/Linux only.  That implementation has further
-drawbacks like it doesn't support to write into archives.
 
 ** Provide support for CFF outlines in the Android port.
 

@@ -2520,17 +2520,15 @@ Return the number of detected projects."
   "Helper function used by `project-forget-zombie-projects'.
 PREDICATE can be a function with 1 argument which determines which
 projects should be deleted."
-  (defvar tramp-error-show-message-timeout)
-  (let (tramp-error-show-message-timeout)
-    (dolist (proj (project-known-project-roots))
-      (when (and (funcall (or predicate #'identity) proj)
-                 (condition-case-unless-debug nil
-                     (not (file-exists-p proj))
-                   (file-error
-                    (yes-or-no-p
-                     (format "Forget unreachable project `%s'? "
-                             proj)))))
-        (project-forget-project proj)))))
+  (dolist (proj (project-known-project-roots))
+    (when (and (funcall (or predicate #'identity) proj)
+               (condition-case-unless-debug nil
+                   (not (file-exists-p proj))
+                 (file-error
+                  (yes-or-no-p
+                   (format "Forget unreachable project `%s'? "
+                           proj)))))
+      (project-forget-project proj))))
 
 (defun project-forget-zombie-projects (&optional interactive)
   "Forget all known projects that don't exist any more."

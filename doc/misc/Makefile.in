@@ -203,8 +203,6 @@ efaq%$(lang_suffix).pdf: ${srcdir}/efaq%$(lang_suffix).texi
 efaq%$(lang_suffix).html: ${srcdir}/efaq%$(lang_suffix).texi
 	$(AM_V_GEN)$(MAKEINFO) $(MAKEINFO_OPTS) $(HTML_OPTS) -o $@ $<
 
-${buildinfodir}/tramp.info tramp.html: ${srcdir}/trampver.texi
-
 
 
 .PHONY: mostlyclean clean distclean bootstrap-clean maintainer-clean

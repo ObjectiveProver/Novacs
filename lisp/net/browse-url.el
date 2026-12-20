@@ -385,12 +385,7 @@ commands reverses the effect of this variable."
   :type 'boolean)
 
 (defcustom browse-url-filename-alist
-  `(("^/\\(ftp@\\|anonymous@\\)?\\([^:/]+\\):/*" . "ftp://\\2/")
-    ;; The above loses the username to avoid the browser prompting for
-    ;; it in anonymous cases.  If it's not anonymous the next regexp
-    ;; applies.
-    ("^/\\([^:@/]+@\\)?\\([^:/]+\\):/*" . "ftp://\\1\\2/")
-    ,@(if (memq system-type '(windows-nt ms-dos))
+  `(,@(if (memq system-type '(windows-nt ms-dos))
           '(("^\\([a-zA-Z]:\\)[\\/]" . "file:///\\1/")
             ("^[\\/][\\/]+" . "file://")))
     ("^/+" . "file:///"))
@@ -398,22 +393,18 @@ commands reverses the effect of this variable."
 Any substring of a filename matching one of the REGEXPs is replaced by
 the corresponding STRING using `replace-match', not treating STRING
 literally.  All pairs are applied in the order given.  The default
-value converts ange-ftp-style file names into ftp URLs and prepends
-`file:' to any file name beginning with `/'.
+value prepends `file:' to any file name beginning with `/'.
 
-For example, adding to the default a specific translation of an ange-ftp
-address to an HTTPS URL:
+For example, adding to the default a specific translation of a local
+directory to an HTTPS URL:
 
     (setopt browse-url-filename-alist
-            \\='((\"/webmaster@webserver:/home/www/html/\" .
-               \"https://www.example.org/\")
-              (\"^/\\(ftp@\\|anonymous@\\)?\\([^:/]+\\):/*\" . \"ftp://\\2/\")
-              (\"^/\\([^:@/]+@\\)?\\([^:/]+\\):/*\" . \"ftp://\\1\\2/\")
+            \\='((\"^/var/www/html/\" . \"https://www.example.org/\")
               (\"^/+\" . \"file:/\")))"
   :type '(repeat (cons :format "%v"
                        (regexp :tag "Regexp")
                        (string :tag "Replacement")))
-  :version "25.1")
+  :version "32.1")
 
 (defcustom browse-url-save-file nil
   "If non-nil, save the buffer before displaying its file.

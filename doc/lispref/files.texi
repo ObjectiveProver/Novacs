@@ -19,9 +19,8 @@ name arguments using the function @code{expand-file-name}, so that
 @file{../} and the empty string).  @xref{File Name Expansion}.
 
   In addition, certain @dfn{magic} file names are handled specially.
-For example, when a remote file name is specified, Emacs accesses the
-file over the network via an appropriate protocol.  @xref{Remote
-Files,, Remote Files, emacs, The GNU Emacs Manual}.  This handling is
+For example, a file name handler can access remote file names over
+the network via an appropriate protocol.  This handling is
 done at a very low level, so you may assume that all the functions
 described in this chapter accept magic file names as file name
 arguments, except where noted.  @xref{Magic File Names}, for details.
@@ -3339,8 +3338,7 @@ no prefix argument is given, and @code{nil} otherwise.
 
   You can implement special handling for certain file names.  This is
 called making those names @dfn{magic}.  The principal use for this
-feature is in implementing access to remote files (@pxref{Remote Files,,
-Remote Files, emacs, The GNU Emacs Manual}).
+feature is in implementing access to remote files.
 
   To define a kind of magic file name, you must supply a regular
 expression to define the class of names (all those that match the
@@ -3660,9 +3658,7 @@ If the remote @var{file} does not contain a method, a user name, or a
 host name, the respective default value is returned.  The string
 returned for @var{identification} @code{localname} can differ depending
 on whether there is an existing connection.  File name handler specific
-implementations could support further @var{identification} symbols;
-@xref{Top, Tramp, Tramp, tramp}, for example, knows also the @code{hop}
-symbol.
+implementations could support further @var{identification} symbols.
 
 If @var{connected} is non-@code{nil}, this function returns @code{nil}
 even if @var{filename} is remote, if Emacs has no network connection

@@ -29,7 +29,6 @@
 ;; Dependencies for testing:
 (require 'electric)
 (require 'hideshow)
-(require 'tramp-sh)
 
 
 (defmacro python-tests-with-temp-buffer (contents &rest body)
@@ -4002,19 +4001,6 @@ This function is intended to be used as the PRED argument of
     (python-shell--calculate-process-environment)
     (should (equal process-environment original-process-environment))))
 
-(ert-deftest python-shell-calculate-process-environment-8 ()
-  "Test no side-effects on `tramp-remote-process-environment'."
-  (let* ((default-directory "/ssh::/example/dir/")
-         (python-shell-process-environment
-          '("TESTVAR1=value1" "TESTVAR2=value2"))
-         (python-shell-virtualenv-root "/env")
-         (python-shell-unbuffered t)
-         (python-shell-extra-pythonpaths'("/path1" "/path2"))
-         (original-process-environment
-          (copy-sequence tramp-remote-process-environment)))
-    (python-shell--calculate-process-environment)
-    (should (equal tramp-remote-process-environment original-process-environment))))
-
 (ert-deftest python-shell-calculate-exec-path-1 ()
   "Test `python-shell-exec-path' modification."
   (let* ((exec-path '("/path0"))
@@ -4040,17 +4026,6 @@ This function is intended to be used as the PRED argument of
                    (list (python-virt-bin)
                          "/path1" "/path2" "/path0")))))
 
-(ert-deftest python-shell-calculate-exec-path-4 ()
-  "Test complete `python-shell-virtualenv-root' with remote."
-  (let* ((default-directory "/ssh::/example/dir/")
-         (python-shell-remote-exec-path '("/path0"))
-         (python-shell-exec-path '("/path1" "/path2"))
-         (python-shell-virtualenv-root "/env")
-         (new-exec-path (python-shell-calculate-exec-path)))
-    (should (equal new-exec-path
-                   (list (python-virt-bin)
-                         "/path1" "/path2" "/path0")))))
-
 (ert-deftest python-shell-calculate-exec-path-5 ()
   "Test no side-effects on `exec-path'."
   (let* ((exec-path '("/path0"))
@@ -4059,16 +4034,6 @@ This function is intended to be used as the PRED argument of
          (original-exec-path (copy-sequence exec-path)))
     (python-shell-calculate-exec-path)
     (should (equal exec-path original-exec-path))))
-
-(ert-deftest python-shell-calculate-exec-path-6 ()
-  "Test no side-effects on `python-shell-remote-exec-path'."
-  (let* ((default-directory "/ssh::/example/dir/")
-         (python-shell-remote-exec-path '("/path0"))
-         (python-shell-exec-path '("/path1" "/path2"))
-         (python-shell-virtualenv-root "/env")
-         (original-exec-path (copy-sequence python-shell-remote-exec-path)))
-    (python-shell-calculate-exec-path)
-    (should (equal python-shell-remote-exec-path original-exec-path))))
 
 (ert-deftest python-shell-with-environment-1 ()
   "Test environment with local `default-directory'."
@@ -4098,29 +4063,6 @@ This function is intended to be used as the PRED argument of
 (defun python--tests-process-env-eql (pe1 pe2)
   (equal (python--tests-process-env-canonical pe1)
          (python--tests-process-env-canonical pe2)))
-
-(ert-deftest python-shell-with-environment-2 ()
-  "Test environment with remote `default-directory'."
-  (let* ((default-directory "/ssh::/example/dir/")
-         (python-shell-remote-exec-path '("/remote1" "/remote2"))
-         (python-shell-exec-path '("/path1" "/path2"))
-         (tramp-remote-process-environment '("EMACS=t"))
-         (original-process-environment
-          (copy-sequence tramp-remote-process-environment))
-         (python-shell-virtualenv-root "/env"))
-    (python-shell-with-environment
-      (should (equal (python-shell-calculate-exec-path)
-                     (list (python-virt-bin)
-                           "/path1" "/path2" "/remote1" "/remote2")))
-      (let ((process-environment
-             (append (python-shell--calculate-process-environment)
-                     tramp-remote-process-environment)))
-        (should (not (getenv "PYTHONHOME")))
-        (should (string= (getenv "VIRTUAL_ENV") "/env"))
-        (should (python--tests-process-env-eql
-                 tramp-remote-process-environment process-environment))))
-    (should (equal tramp-remote-process-environment
-                   original-process-environment))))
 
 (ert-deftest python-shell-with-environment-3 ()
   "Test `python-shell-with-environment' is idempotent."
@@ -4611,17 +4553,11 @@ and `python-shell-interpreter-args' in the new shell buffer."
    ""
    (let* ((path "/tmp/tmp.py")
           (local-path (concat python-shell-local-prefix path))
-          (remote1-path (concat "/ssh:remote1:" path))
-          (remote2-path (concat "/ssh:remote2:" path))
           (process (python-shell-get-process)))
      (dolist
          (test (list (list "/tmp" nil nil)
                      (list "/tmp" path path)
-                     (list "/tmp" local-path path)
-                     (list "/ssh:remote1:/tmp" path local-path)
-                     (list "/ssh:remote1:/tmp" local-path local-path)
-                     (list "/ssh:remote1:/tmp" remote1-path path)
-                     (list "/ssh:remote1:/tmp" remote2-path remote2-path)))
+                     (list "/tmp" local-path path)))
        (with-current-buffer (process-buffer process)
          (setq default-directory (nth 0 test)))
        (should (string= (python-shell--convert-file-name-to-send

@@ -33,3 +33,4 @@ else, such as build files, data files under `etc/` and the ChangeLogs.
 | Grammar installer removed | 412,816 | 1,401,161 | 304,268 | 619,877 | 2,738,122 | -0.04% | -45.92% |
 | Org and Calendar removed | 412,816 | 1,197,500 | 299,049 | 541,797 | 2,451,162 | -10.48% | -51.58% |
 | Email and web browser removed | 410,419 | 1,033,228 | 252,955 | 537,999 | 2,234,601 | -8.84% | -55.86% |
+| Remote files removed | 410,404 | 985,092 | 245,411 | 537,907 | 2,178,814 | -2.50% | -56.96% |

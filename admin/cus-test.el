@@ -107,8 +107,7 @@
 
 (defvar cus-test-libs-noloads
   ;; characters cannot be loaded twice ("Category `a' is already defined").
-  '("loadup.el" "international/characters.el"
-    "net/tramp-loaddefs.el")
+  '("loadup.el" "international/characters.el")
   "List of files not to load by `cus-test-load-libs'.
 Names should be as they appear in loaddefs.el.")
 

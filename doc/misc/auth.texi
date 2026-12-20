@@ -243,18 +243,6 @@ machine YOURMACHINE login YOU password SMTPPASSWORD port 433
 machine YOURMACHINE login YOU password GENERALPASSWORD
 @end example
 
-For Tramp authentication, use:
-
-@example
-machine yourmachine.com port scp login testuser password testpass
-@end example
-
-Note that the port denotes the Tramp connection method.  When you
-don't use a port entry, you match any Tramp method, as explained
-earlier.  Since Tramp has about 88 connection methods, this may be
-necessary if you have an unusual (see earlier comment on those) setup.
-@xref{Password handling, Password handling,, tramp, Tramp}.
-
 The netrc format is directly translated into JSON, if you are into that
 sort of thing.  Just point to a file which has the name extension
 @file{.json} with entries like this:

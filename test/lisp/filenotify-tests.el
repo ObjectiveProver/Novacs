@@ -21,24 +21,6 @@
 
 ;;; Commentary:
 
-;; Some of the tests require access to a remote host files.  Since
-;; this could be problematic, a mock-up connection method "mock" is
-;; used.  Emulating a remote connection, it simply calls "sh -i".
-;; Tramp's file name handlers still run, so this test is sufficient
-;; except for connection establishing.
-
-;; If you want to test a real Tramp connection, set
-;; $REMOTE_TEMPORARY_FILE_DIRECTORY to a suitable value in order to
-;; overwrite the default value.  If you want to skip tests accessing a
-;; remote host, set this environment variable to "/dev/null" or
-;; whatever is appropriate on your system.
-
-;; For the remote file-notify library, Tramp checks for the existence of
-;; a respective command.  The first command found is used.  In order to
-;; use a dedicated one, the environment variable
-;; $REMOTE_FILE_NOTIFY_LIBRARY shall be set, possible values are
-;; "inotifywait", "gio", "smb-notify" and "tramp-rpc".
-
 ;; Local file-notify libraries are auto-detected during Emacs
 ;; configuration.  This can be changed with a respective configuration
 ;; argument, like
@@ -52,17 +34,10 @@
 
 ;;; Code:
 
-(require 'tramp)
 (require 'ert-x)
 (require 'filenotify)
 
 (defvar auto-revert-buffer-list)
-
-;; Filter suppressed remote file-notify libraries.
-(when (stringp (getenv "REMOTE_FILE_NOTIFY_LIBRARY"))
-  (dolist (lib '("inotifywait" "gio" "smb-notify" "tramp-rpc"))
-    (unless (string-equal (getenv "REMOTE_FILE_NOTIFY_LIBRARY") lib)
-      (add-to-list 'tramp-connection-properties `(nil ,lib nil)))))
 
 (defvar file-notify--test-rootdir temporary-file-directory)
 (defvar file-notify--test-tmpdir nil)
@@ -159,10 +134,6 @@ Return nil when any other file notification watch is still active."
       (delete-file file-notify--test-tmpfile1)))
   (ignore-errors
     (delete-directory file-notify--test-tmpdir 'recursive))
-  (ignore-errors
-    (when (file-remote-p file-notify--test-rootdir)
-      (tramp-cleanup-connection
-       (tramp-dissect-file-name file-notify--test-rootdir) t 'keep-password)))
 
   (when (hash-table-p file-notify-descriptors)
     (clrhash file-notify-descriptors))
@@ -186,13 +157,7 @@ Return nil when any other file notification watch is still active."
       ert-temp-file-suffix ""
       file-notify-debug nil
       password-cache-expiry nil
-      remote-file-name-inhibit-cache nil
-      tramp-allow-unsafe-temporary-files t
-      tramp-cache-read-persistent-data t ;; For auth-sources.
-      tramp-verbose 0
-      ;; When the remote user id is 0, Tramp refuses unsafe temporary files.
-      tramp-allow-unsafe-temporary-files
-      (or tramp-allow-unsafe-temporary-files noninteractive))
+      remote-file-name-inhibit-cache nil)
 
 ;; (setq file-notify-debug t)
 ;; (dolist (elt (apropos-internal (rx bos "file-notify-") #'functionp))
@@ -205,52 +170,16 @@ Return nil when any other file notification watch is still active."
 
 ;; We do not want to try and fail `file-notify-add-watch'.
 (defun file-notify--test-local-enabled ()
-  "Whether local file notification is enabled.
-This is needed for local `file-notify--test-rootdir' only, in the
-remote case we return always t."
-  (or file-notify--library
-      (file-remote-p file-notify--test-rootdir)))
-
-(defvar file-notify--test-remote-enabled-checked
-  (if (getenv "EMACS_HYDRA_CI") '(t . nil))
-  "Cached result of `file-notify--test-remote-enabled'.
-If the function did run, the value is a cons cell, the `cdr'
-being the result.")
-
-(defun file-notify--test-remote-enabled ()
-  "Whether remote file notification is enabled."
-  (unless (consp file-notify--test-remote-enabled-checked)
-    (let (desc)
-      (ignore-errors
-        (and
-         (file-remote-p ert-remote-temporary-file-directory)
-         (file-directory-p ert-remote-temporary-file-directory)
-         (file-writable-p ert-remote-temporary-file-directory)
-         (setq desc
-               (file-notify-add-watch
-                ert-remote-temporary-file-directory
-                '(change) #'ignore))))
-      (setq file-notify--test-remote-enabled-checked (cons t desc))
-      (when desc (file-notify-rm-watch desc))))
-  ;; Return result.
-  (cdr file-notify--test-remote-enabled-checked))
+  "Whether local file notification is enabled."
+  file-notify--library)
 
 (defun file-notify--test-library ()
-  "The used library for the test, as a string.
-In the remote case, it is the process name which runs on the
-remote host, or nil."
-  (if (null (file-remote-p file-notify--test-rootdir))
-      (symbol-name file-notify--library)
-    (and (consp file-notify--test-remote-enabled-checked)
-	 (processp (cdr file-notify--test-remote-enabled-checked))
-	 (replace-regexp-in-string
-	  "<[[:digit:]]+>\\'" ""
-	  (process-name (cdr file-notify--test-remote-enabled-checked))))))
+  "The used library for the test, as a string."
+  (symbol-name file-notify--library))
 
 (defun file-notify--test-monitor ()
   "The used monitor for the test, as a symbol.
-This returns only for (local) gfilenotify, (remote) gio, (remote)
-smb-notify or (remote) tramp-rpc libraries; otherwise it is nil.
+This returns only for the gfilenotify library; otherwise it is nil.
 `file-notify--test-desc' must be a valid watch descriptor."
   ;; We cache the result, because after `file-notify-rm-watch',
   ;; `gfile-monitor-name' does not return a proper result anymore.
@@ -260,52 +189,22 @@ smb-notify or (remote) tramp-rpc libraries; otherwise it is nil.
   ;; - GInotifyFileMonitor (gfilenotify and gio on GNU/Linux)
   ;; - GKqueueFileMonitor (gfilenotify and gio on FreeBSD)
   ;; - GPollFileMonitor (gio on cygwin)
-  ;; - SMBSamba (smb-notify on Samba server)
-  ;; - SMBWindows (smb-notify on MS Windows)
-  ;; - TrampRPCinotify (tramp-rpc on GNU/Linux)
-  ;; - TrampRPCkqueue (tramp-rpc on FreeBSD)
-  ;; - TrampRPCfsevent (tramp-rpc on macOS)
-  ;; - TrampRPCpoll (tramp-rpc).
   (if file-notify--test-desc
       (or (alist-get file-notify--test-desc file-notify--test-monitors)
           (when (member
                  (file-notify--test-library)
-                 '("gfilenotify" "gio" "smb-notify" "tramp-rpc"))
+                 '("gfilenotify"))
 	    (add-to-list
 	     'file-notify--test-monitors
 	     (cons file-notify--test-desc
-	           (if (file-remote-p file-notify--test-rootdir)
-                       ;; `file-notify--test-desc' is the connection process.
-                       (progn
-                         (while
-                             (and (process-live-p file-notify--test-desc)
-                                  (not (tramp-connection-property-p
-		                        file-notify--test-desc "file-monitor")))
-                           (accept-process-output file-notify--test-desc 0))
-		         (tramp-get-connection-property
-		          file-notify--test-desc "file-monitor"))
-		     (and (functionp 'gfile-monitor-name)
-		          (gfile-monitor-name file-notify--test-desc)))))
+	           (and (functionp 'gfile-monitor-name)
+		        (gfile-monitor-name file-notify--test-desc))))
             ;; If we don't know the monitor, there are good chances the
             ;; test will fail.  We skip it.
             (unless (alist-get file-notify--test-desc file-notify--test-monitors)
               (ert-skip "Cannot determine test monitor")))
 	  (alist-get file-notify--test-desc file-notify--test-monitors))
     (ert-skip "`file-notify--test-desc' is nil when checking for test monitor")))
-
-(defmacro file-notify--deftest-remote (test docstring &optional unstable)
-  "Define ert `TEST-remote' for remote files.
-If UNSTABLE is non-nil, the test is tagged as `:unstable'."
-  (declare (indent 1) (debug (symbolp stringp &optional form)))
-  `(ert-deftest ,(intern (concat (symbol-name test) "-remote")) ()
-     ,docstring
-     :tags (if ,unstable '(:expensive-test :unstable) '(:expensive-test))
-     (let* ((file-notify--test-rootdir ert-remote-temporary-file-directory)
-	    (ert-test (ert-get-test ',test))
-            vc-handled-backends)
-       (skip-unless (file-notify--test-remote-enabled))
-       (file-notify--test-cleanup)
-       (funcall (ert-test-body ert-test)))))
 
 (defmacro with-file-notify-test (&rest body)
   "Setup test environment.
@@ -339,9 +238,6 @@ When returning, they are deleted."
 
    ;; The environment shall be cleaned up.
    (file-notify--test-cleanup-p)))
-
-(file-notify--deftest-remote file-notify-test00-availability
-  "Test availability of `file-notify' for remote files.")
 
 (defun file-notify--test-make-temp-name ()
   "Create a temporary file name for test."
@@ -410,9 +306,6 @@ When returning, they are deleted."
 
    ;; The environment shall be cleaned up.
    (file-notify--test-cleanup-p)))
-
-(file-notify--deftest-remote file-notify-test01-add-watch
-  "Check `file-notify-add-watch' for remote files.")
 
 ;; This test is inspired by Bug#26126 and Bug#26127.
 (ert-deftest file-notify-test02-rm-watch ()
@@ -517,9 +410,6 @@ When returning, they are deleted."
 
      ;; The environment shall be cleaned up.
      (file-notify--test-cleanup-p))))
-
-(file-notify--deftest-remote file-notify-test02-rm-watch
-  "Check `file-notify-rm-watch' for remote files.")
 
 ;; Accessors for the callback argument.
 (defun file-notify--test-event-desc (event) (car event))
@@ -917,9 +807,6 @@ delivered."
    ;; The environment shall be cleaned up.
    (file-notify--test-cleanup-p)))
 
-(file-notify--deftest-remote file-notify-test03-events
-  "Check file creation/change/removal notifications for remote files.")
-
 (require 'autorevert)
 (setq auto-revert-debug nil
       auto-revert-notify-exclude-dir-regexp "nothing-to-be-excluded"
@@ -1021,9 +908,6 @@ delivered."
      ;; Cleanup.
      (ignore-errors (kill-buffer buf)))))
 
-(file-notify--deftest-remote file-notify-test04-autorevert
-  "Check autorevert via file notification for remote files.")
-
 (ert-deftest file-notify-test05-file-validity ()
   "Check `file-notify-valid-p' for files."
   :tags '(:expensive-test)
@@ -1123,9 +1007,6 @@ delivered."
    ;; The environment shall be cleaned up.
    (file-notify--test-cleanup-p)))
 
-(file-notify--deftest-remote file-notify-test05-file-validity
-  "Check `file-notify-valid-p' via file notification for remote files.")
-
 (ert-deftest file-notify-test06-dir-validity ()
   "Check `file-notify-valid-p' for directories."
   (skip-unless (file-notify--test-local-enabled))
@@ -1165,9 +1046,6 @@ delivered."
 
    ;; The environment shall be cleaned up.
    (file-notify--test-cleanup-p)))
-
-(file-notify--deftest-remote file-notify-test06-dir-validity
-  "Check `file-notify-valid-p' via file notification for remote directories.")
 
 (ert-deftest file-notify-test07-many-events ()
   "Check that events are not dropped."
@@ -1246,9 +1124,6 @@ delivered."
 
      ;; The environment shall be cleaned up.
      (file-notify--test-cleanup-p))))
-
-(file-notify--deftest-remote file-notify-test07-many-events
-  "Check that events are not dropped for remote directories.")
 
 (ert-deftest file-notify-test08-backup ()
   "Check that backup keeps file notification."
@@ -1334,9 +1209,6 @@ delivered."
 
      ;; The environment shall be cleaned up.
      (file-notify--test-cleanup-p))))
-
-(file-notify--deftest-remote file-notify-test08-backup
-  "Check that backup keeps file notification for remote files.")
 
 (ert-deftest file-notify-test09-watched-file-in-watched-dir ()
   "Watches a directory and a file in that directory separately.
@@ -1489,9 +1361,6 @@ the file watch."
      ;; The environment shall be cleaned up.
      (file-notify--test-cleanup-p))))
 
-(file-notify--deftest-remote file-notify-test09-watched-file-in-watched-dir
-  "Check `file-notify-test09-watched-file-in-watched-dir' for remote files.")
-
 (ert-deftest file-notify-test10-move-file-to-another-watched-dir ()
   "Watches two directories, and move a file from one directory to the other one."
   :tags '(:expensive-test)
@@ -1578,9 +1447,6 @@ the file watch."
    ;; The environment shall be cleaned up.
    (file-notify--test-cleanup-p))))
 
-(file-notify--deftest-remote file-notify-test10-move-file-to-another-watched-dir
-  "Check `file-notify-test10-move-file-to-another-watched-dir' for remote files.")
-
 (ert-deftest file-notify-test11-sufficient-resources ()
   "Check that file notification does not use too many resources."
   :tags '(:expensive-test)
@@ -1614,9 +1480,6 @@ the file watch."
 
      ;; The environment shall be cleaned up.
      (file-notify--test-cleanup-p))))
-
-(file-notify--deftest-remote file-notify-test11-sufficient-resources
-  "Check `file-notify-test11-sufficient-resources' for remote files.")
 
 (ert-deftest file-notify-test12-symlinks ()
   "Check that file notification do not follow symbolic links."
@@ -1753,9 +1616,6 @@ the file watch."
        (file-notify-rm-watch file-notify--test-desc)
        (file-notify--test-cleanup-p)))))
 
-(file-notify--deftest-remote file-notify-test12-symlinks
-  "Check `file-notify-test12-symlinks' for remote files.")
-
 (ert-deftest file-notify-test13-unmount ()
   "Check that file notification stop after unmounting the filesystem."
   :tags '(:expensive-test)
@@ -1806,9 +1666,6 @@ the file watch."
 
    ;; The environment shall be cleaned up.
    (file-notify--test-cleanup-p)))
-
-(file-notify--deftest-remote file-notify-test13-unmount
-  "Check `file-notify-test13-unmount' for remote files.")
 
 (defun file-notify-test-all (&optional interactive)
   "Run all tests for \\[file-notify]."

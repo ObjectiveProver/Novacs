@@ -138,11 +138,6 @@
   "A regexp of names to be disregarded during directory completion."
   :type '(choice regexp (const :tag "None" nil)))
 
-(defcustom pcomplete-remote-file-ignore nil
-  "Whether to ignore remote file names."
-  :version "30.1"
-  :type 'boolean)
-
 (define-obsolete-variable-alias 'pcomplete-ignore-case 'completion-ignore-case
   "28.1")
 
@@ -920,7 +915,6 @@ this is `comint-dynamic-complete-functions'."
                      ,@(cdr (completion-file-name-table s p a)))
         (let ((completion-ignored-extensions nil)
 	      (completion-ignore-case completion-ignore-case)
-              (tramp-mode (and tramp-mode (not pcomplete-remote-file-ignore)))
               (non-essential (not (file-remote-p s)))
               (minibuffer-completing-file-name (not (file-remote-p s))))
           (completion-table-with-predicate

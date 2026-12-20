@@ -491,7 +491,7 @@ non-nil."
   "When nil, `auto-save-visited-mode' will auto-save remote files.
 Any other value means that it will not."
   :group 'auto-save
-  :group 'tramp
+  :group 'files
   :type 'boolean
   :version "29.1")
 
@@ -571,7 +571,7 @@ using a transform that puts the lock files on a local file system."
 (defcustom remote-file-name-inhibit-locks nil
   "Whether to create file locks for remote files."
   :group 'files
-  :group 'tramp
+  :group 'files
   :version "28.1"
   :type 'boolean)
 
@@ -847,21 +847,6 @@ Error-related messages will still be printed, but all other
 messages will not.")
 
 
-(put 'ange-ftp-completion-hook-function 'safe-magic t)
-(defun ange-ftp-completion-hook-function (op &rest args)
-  "Provides support for ange-ftp host name completion.
-Runs the usual ange-ftp hook, but only for completion operations."
-  ;; Having this here avoids the need to load ange-ftp when it's not
-  ;; really in use.
-  (if (memq op '(file-name-completion file-name-all-completions))
-      (apply 'ange-ftp-hook-function op args)
-    (let ((inhibit-file-name-handlers
-	   (cons 'ange-ftp-completion-hook-function
-		 (and (eq inhibit-file-name-operation op)
-		      inhibit-file-name-handlers)))
-	  (inhibit-file-name-operation op))
-      (apply op args))))
-
 (declare-function dos-convert-standard-filename "dos-fns.el" (filename))
 (declare-function w32-convert-standard-filename "w32-fns.el" (filename))
 
@@ -1046,8 +1031,8 @@ The path separator is colon in GNU and GNU-like systems."
                                follow-symlinks lessp)
   "Recursive body of `directory-files-recursively'.
 Expects DIR to be an absolute directory (not file) name,
-and `tramp-mode' and `completion-regexp-list' to be set
-appropriately for `file-name-all-completions'."
+and `completion-regexp-list' to be set appropriately for
+`file-name-all-completions'."
   (let ((result ()) ;; Subdirectories and their files, followed by...
         (files ())  ;; ...the current directory's regular files.
         (predfn (and (not (booleanp predicate)) predicate))
@@ -1147,9 +1132,6 @@ locale-specific collation order one might see in Dired."
          ;; the input is relative.  But skip `expand-file-name' if
          ;; possible, for speed and symmetry with the input.
          (dir (if (file-name-absolute-p dir) dir (expand-file-name dir)))
-         ;; When DIR is "/", remote file names like "/method:" could
-         ;; also be offered.  We shall suppress them.
-         (tramp-mode (and tramp-mode (file-remote-p dir)))
          ;; Avoid its influence on `file-name-all-completions',
          ;; which we use in place of `directory-files' for speed.
          (completion-regexp-list ()))
@@ -1545,7 +1527,7 @@ consecutive checks.  For example:
            (< 0 (file-attribute-size
                  (file-attributes (file-chase-links file)))))))"
   :group 'files
-  :group 'tramp
+  :group 'files
   :version "24.1"
   :type '(choice
           (const   :tag "Do not cache remote file attributes" t)
@@ -1563,7 +1545,7 @@ the value is 0 or nil, no timeout is used.
 This applies only when there isn't time spent for other actions,
 like reading passwords."
   :group 'files
-  :group 'tramp
+  :group 'files
   :version "30.1"
   ;;:type '(choice :tag "Timeout (seconds)" natnum (const nil)))
   :type '(choice
@@ -1639,14 +1621,7 @@ containing it, until no links are left at any level.
 	   (setq filename (concat (expand-file-name first-part) rest)))))
 
   (or counter (setq counter (list 100)))
-  (let (done
-	;; For speed, remove the ange-ftp completion handler from the list.
-	;; We know it's not needed here.
-	;; For even more speed, do this only on the outermost call.
-	(file-name-handler-alist
-	 (if prev-dirs file-name-handler-alist
-	   (let ((tem (copy-sequence file-name-handler-alist)))
-	     (delq (rassq 'ange-ftp-completion-hook-function tem) tem)))))
+  (let (done)
     (or prev-dirs (setq prev-dirs (list nil)))
 
     ;; andrewi@harlequin.co.uk - on Windows, there is an issue with
@@ -1677,7 +1652,7 @@ containing it, until no links are left at any level.
 	  (error "Apparent cycle of symbolic links for %s" filename))
       (let ((handler (find-file-name-handler filename 'file-truename)))
 	;; For file name that has a special handler, call handler.
-	;; This is so that ange-ftp can save time by doing a no-op.
+	;; This is so that a remote handler can save time by doing a no-op.
 	(if handler
 	    (setq filename (funcall handler 'file-truename filename)
 		  done t)
@@ -2049,13 +2024,6 @@ default try to guess the file name by looking at point in the current
 buffer.  Customize the value of `file-name-at-point-functions' or set
 it to nil, if you want only the visited file name and the current
 directory to be available on first \\[next-history-element] request.
-
-You can visit files on remote machines by specifying something
-like /ssh:SOME_REMOTE_MACHINE:FILE for the file name.  You can
-also visit local files as a different user by specifying
-/sudo::FILE for the file name.
-See the Info node `(tramp)File name Syntax' in the Tramp Info
-manual, for more about this.
 
 Interactively, or if WILDCARDS is non-nil in a call from Lisp,
 expand wildcards (if any) and visit multiple files.  You can
@@ -3125,7 +3093,6 @@ since only a single case-insensitive search through the alist is made."
     ("\\.eld\\'" . lisp-data-mode)
     ;; FIXME: The lisp-data-mode files below should use the `.eld' extension
     ;; (or a -*- mode cookie) so we don't need ad-hoc entries here.
-    ("tramp\\'" . lisp-data-mode)
     ("/archive-contents\\'" . lisp-data-mode)
     ("places\\'" . lisp-data-mode)
     ("\\.emacs-places\\'" . lisp-data-mode)
@@ -5845,7 +5812,7 @@ If the value is nil, don't make a backup.
 Uses `backup-directory-alist' in the same way as
 `make-backup-file-name--default-function' does."
   (let ((handler (find-file-name-handler fn 'find-backup-file-name)))
-    ;; Run a handler for this function so that ange-ftp can refuse to do it.
+    ;; Run a handler for this function so that a handler can refuse to do it.
     (if handler
 	(funcall handler 'find-backup-file-name fn)
       (if (or (eq version-control 'never)
@@ -6839,7 +6806,7 @@ RECURSIVE if DIRECTORY is nonempty."
 This overrules any setting of `delete-by-moving-to-trash'."
   :version "30.1"
   :group 'files
-  :group 'tramp
+  :group 'files
   :type 'boolean)
 
 (defun file-equal-p (file1 file2)
@@ -8780,77 +8747,72 @@ arguments as the running Emacs)."
 	  (when (car pair)
 	    (setcar pair (file-name-unquote (car pair) t))))
 	(setq file-arg-indices (cdr file-arg-indices))))
-    ;; In general, we don't want any file name handler, see Bug#47625,
-    ;; Bug#48349.  For some few cases, operations with two file name
-    ;; arguments which might be bound to different file name handlers,
-    ;; we still need this.
-    (let ((tramp-mode (and tramp-mode (eq method 'local-copy))))
-      (pcase method
-        ('identity (car arguments))
-        ('expand-file-name
-         (when (string-prefix-p "/:~" (car arguments))
-           (setcar arguments (file-name-unquote (car arguments) t)))
-         (apply operation arguments))
-        ('add (file-name-quote (apply operation arguments) t))
-        ('buffer-file-name
-         (let ((buffer-file-name (file-name-unquote buffer-file-name t)))
-           (apply operation arguments)))
-        ('insert-file-contents
-         (let ((visit (nth 1 arguments)))
-           (unwind-protect
-               (apply operation arguments)
-             (when (and visit buffer-file-name)
-               (setq buffer-file-name (file-name-quote buffer-file-name t))))))
-        ('unquote-then-quote
-         ;; We can't use `cl-letf' with `(buffer-local-value)' here
-         ;; because it wouldn't work during bootstrapping.
-         (let ((buffer (current-buffer)))
-           ;; `unquote-then-quote' is used only for the
-           ;; `verify-visited-file-modtime' action, which takes a
-           ;; buffer as only optional argument.
-           (with-current-buffer (or (car arguments) buffer)
-             (let ((buffer-file-name (file-name-unquote buffer-file-name t)))
-               ;; Make sure to hide the temporary buffer change from
-               ;; the underlying operation.
-               (with-current-buffer buffer
-                 (apply operation arguments))))))
-        ('local-copy
-         (let ((source (car arguments))
-               (target (car (cdr arguments)))
-               (prefix (expand-file-name
-                        "file-name-non-special" temporary-file-directory))
-               tmpfile)
-           (cond
-            ;; If source is remote, we must create a local copy.
-            ((file-remote-p source)
+    (pcase method
+      ('identity (car arguments))
+      ('expand-file-name
+       (when (string-prefix-p "/:~" (car arguments))
+         (setcar arguments (file-name-unquote (car arguments) t)))
+       (apply operation arguments))
+      ('add (file-name-quote (apply operation arguments) t))
+      ('buffer-file-name
+       (let ((buffer-file-name (file-name-unquote buffer-file-name t)))
+         (apply operation arguments)))
+      ('insert-file-contents
+       (let ((visit (nth 1 arguments)))
+         (unwind-protect
+             (apply operation arguments)
+           (when (and visit buffer-file-name)
+             (setq buffer-file-name (file-name-quote buffer-file-name t))))))
+      ('unquote-then-quote
+       ;; We can't use `cl-letf' with `(buffer-local-value)' here
+       ;; because it wouldn't work during bootstrapping.
+       (let ((buffer (current-buffer)))
+         ;; `unquote-then-quote' is used only for the
+         ;; `verify-visited-file-modtime' action, which takes a
+         ;; buffer as only optional argument.
+         (with-current-buffer (or (car arguments) buffer)
+           (let ((buffer-file-name (file-name-unquote buffer-file-name t)))
+             ;; Make sure to hide the temporary buffer change from
+             ;; the underlying operation.
+             (with-current-buffer buffer
+               (apply operation arguments))))))
+      ('local-copy
+       (let ((source (car arguments))
+             (target (car (cdr arguments)))
+             (prefix (expand-file-name
+                      "file-name-non-special" temporary-file-directory))
+             tmpfile)
+         (cond
+          ;; If source is remote, we must create a local copy.
+          ((file-remote-p source)
+           (setq tmpfile (make-temp-name prefix))
+           (apply operation source tmpfile (cddr arguments))
+           (setq source tmpfile))
+          ;; If source is quoted, and the unquoted source looks
+          ;; remote, we must create a local copy.
+          ((file-name-quoted-p source t)
+           (setq source (file-name-unquote source t))
+           (when (file-remote-p source)
              (setq tmpfile (make-temp-name prefix))
-             (apply operation source tmpfile (cddr arguments))
-             (setq source tmpfile))
-            ;; If source is quoted, and the unquoted source looks
-            ;; remote, we must create a local copy.
-            ((file-name-quoted-p source t)
-             (setq source (file-name-unquote source t))
-             (when (file-remote-p source)
-               (setq tmpfile (make-temp-name prefix))
-               (let (file-name-handler-alist)
-                 (apply operation source tmpfile (cddr arguments)))
-               (setq source tmpfile))))
-           ;; If target is quoted, and the unquoted target looks
-           ;; remote, we must disable the file name handler.
-           (when (file-name-quoted-p target t)
-             (setq target (file-name-unquote target t))
-             (when (file-remote-p target)
-               (setq file-name-handler-alist nil)))
-           ;; Do it.
-           (setcar arguments source)
-           (setcar (cdr arguments) target)
-           (apply operation arguments)
-           ;; Cleanup.
-           (when (and tmpfile (file-exists-p tmpfile))
-             (if (file-directory-p tmpfile)
-                 (delete-directory tmpfile 'recursive) (delete-file tmpfile)))))
-        (_
-         (apply operation arguments))))))
+             (let (file-name-handler-alist)
+               (apply operation source tmpfile (cddr arguments)))
+             (setq source tmpfile))))
+         ;; If target is quoted, and the unquoted target looks
+         ;; remote, we must disable the file name handler.
+         (when (file-name-quoted-p target t)
+           (setq target (file-name-unquote target t))
+           (when (file-remote-p target)
+             (setq file-name-handler-alist nil)))
+         ;; Do it.
+         (setcar arguments source)
+         (setcar (cdr arguments) target)
+         (apply operation arguments)
+         ;; Cleanup.
+         (when (and tmpfile (file-exists-p tmpfile))
+           (if (file-directory-p tmpfile)
+               (delete-directory tmpfile 'recursive) (delete-file tmpfile)))))
+      (_
+       (apply operation arguments)))))
 
 ;;;###autoload
 (defsubst file-name-quoted-p (name &optional top)

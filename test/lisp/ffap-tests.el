@@ -25,25 +25,8 @@
 
 (require 'cl-lib)
 (require 'ert)
-(require 'tramp)
 (require 'ert-x)
 (require 'ffap)
-
-(ert-deftest ffap-replace-file-component ()
-  (should (equal
-           (ffap-replace-file-component "/ftp:who@foo.com:/whatever" "/new")
-           "/ftp:who@foo.com:/new")))
-
-(ert-deftest ffap-file-remote-p ()
-  (dolist (test '(("/user@foo.bar.com:/pub" .
-                   "/user@foo.bar.com:/pub")
-                  ("/cssun.mathcs.emory.edu://dir" .
-                   "/cssun.mathcs.emory.edu:/dir")
-                  ("/ffap.el:80" .
-                   "/ffap.el:80")))
-    (let ((A (car test))
-          (B (cdr test)))
-      (should (equal (ffap-file-remote-p A) B)))))
 
 (ert-deftest ffap-machine-p ()
   (should-not (ffap-machine-p "ftp"))
@@ -289,27 +272,6 @@ End of search list.
                0)))
     (should (member (expand-file-name "/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/clang/15.0.0/include")
                     (ffap--c-path)))))
-
-(ert-deftest ffap-test-remote ()
-  (skip-unless
-   (ignore-errors
-     (and
-      (file-remote-p ert-remote-temporary-file-directory)
-      (file-directory-p ert-remote-temporary-file-directory)
-      (file-writable-p ert-remote-temporary-file-directory))))
-  (let* ((ffap-prefer-remote-file t)
-         (default-directory
-          (expand-file-name ert-remote-temporary-file-directory))
-         (temporary-file-directory default-directory)
-         (test-file (make-temp-file "ffap-test")))
-    (with-temp-buffer
-      (insert (file-local-name test-file))
-      (should (equal (ffap-file-at-point) test-file))
-      (erase-buffer)
-      (insert (concat "/usr/bin:" (file-local-name test-file)))
-      (should (equal (ffap-file-at-point) test-file))
-      (delete-file test-file)
-      (should (equal (ffap-file-at-point) default-directory)))))
 
 (provide 'ffap-tests)
 

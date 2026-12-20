@@ -134,12 +134,6 @@ second slash in the pair.  In the example above,
 the terminal allows it.  (To disable this dimming, turn off File Name
 Shadow mode with the command @w{@kbd{M-x file-name-shadow-mode}}.)
 
-  When completing remote file names (@pxref{Remote Files}), a double
-slash behaves slightly differently: it causes Emacs to ignore only the
-file-name part, leaving the rest (method, host and username, etc.)
-intact.  Typing three slashes in a row ignores everything in remote
-file names.  @xref{File name completion,,, tramp, The Tramp Manual}.
-
 @cindex home directory shorthand
   Emacs interprets @file{~/} as your home directory.  Thus,
 @file{~/foo/bar.txt} specifies a file named @file{bar.txt}, inside a
@@ -155,9 +149,6 @@ file names, change the variable @code{insert-default-directory} to
 @code{nil}.  In that case, the minibuffer starts out empty.
 Nonetheless, relative file name arguments are still interpreted based
 on the same default directory.
-
-  You can also enter remote file names in the minibuffer.
-@xref{Remote Files}.
 
 @node Minibuffer Edit
 @section Editing in the Minibuffer
@@ -1021,10 +1012,8 @@ can re-execute a command by calling @code{eval} with the
 @section Entering passwords
 @cindex entering passwords
 
-Sometimes, you may need to enter a password into Emacs.  For instance,
-when you tell Emacs to visit a file on another machine via a network
-protocol such as FTP, you often need to supply a password to gain
-access to the machine (@pxref{Remote Files}).
+Sometimes, you may need to enter a password into Emacs, for instance
+when a program that Emacs runs asks for one.
 
   Entering a password is similar to using a minibuffer.  Emacs
 displays a prompt in the echo area (such as @samp{Password: }); after

@@ -116,10 +116,7 @@
 ;;
 ;; To go to the root directory (on the current drive), enter two
 ;; slashes.  On MS-DOS or Windows, to select the root of another
-;; drive, enter X:/ where X is the drive letter.  You can also visit
-;; files on other hosts using the ange-ftp notations `/host:' and
-;; `/user@host:'.  See the variable `ido-slow-ftp-hosts' if you want
-;; to inhibit the ido substring matching for ftp access.
+;; drive, enter X:/ where X is the drive letter.
 ;;
 ;; If for some reason you cannot specify the proper file using
 ;; ido-find-file, you can press C-f to enter the normal find-file.
@@ -359,10 +356,7 @@ use either \\[customize] or the function `ido-mode'."
   :initialize #'custom-initialize-default
   :require 'ido
   :link '(emacs-commentary-link "ido.el")
-  :set-after '(ido-save-directory-list-file
-	       ;; This will clear ido-unc-hosts-cache, so set it
-	       ;; before loading history file.
-	       ido-unc-hosts)
+  :set-after '(ido-save-directory-list-file)
   :type '(choice (const :tag "Turn on only buffer" buffer)
                  (const :tag "Turn on only file" file)
                  (const :tag "Turn on both buffer and file" both)
@@ -579,67 +573,6 @@ for filename selection."
 If found, call `find-file-at-point' to visit it."
   :type 'boolean)
 
-
-(defcustom ido-enable-tramp-completion t
-  "Non-nil means that Ido shall perform tramp method and server name completion.
-A tramp file name uses the following syntax: /method:user@host:filename."
-  :type 'boolean)
-
-(defcustom ido-record-ftp-work-directories t
-  "Non-nil means record FTP file names in the work directory list."
-  :type 'boolean)
-
-(defcustom ido-merge-ftp-work-directories nil
-  "If nil, merging ignores FTP file names in the work directory list."
-  :type 'boolean)
-
-(defcustom ido-cache-ftp-work-directory-time 1.0
-  "Maximum time to cache contents of an FTP directory (in hours).
-\\<ido-file-completion-map>
-Use \\[ido-reread-directory] in prompt to refresh list.
-If zero, FTP directories are not cached."
-  :type 'number)
-
-(defcustom ido-slow-ftp-hosts nil
-  "List of slow FTP hosts where Ido prompting should not be used.
-If an FTP host is on this list, Ido automatically switches to the non-Ido
-equivalent function, e.g. `find-file' rather than `ido-find-file'."
-  :type '(repeat string))
-
-(defcustom ido-slow-ftp-host-regexps nil
-  "List of regexps matching slow FTP hosts (see `ido-slow-ftp-hosts')."
-  :type '(repeat regexp))
-
-(defvar ido-unc-hosts-cache t
-  "Cached value from the function `ido-unc-hosts'.")
-
-(defcustom ido-unc-hosts nil
-  "List of known UNC host names to complete after initial //.
-If value is a function, that function is called to search network for
-hosts on first use of UNC path."
-  :type '(choice (repeat :tag "List of UNC host names" string)
-		 (function-item :tag "Use `NET VIEW'"
-				:value ido-unc-hosts-net-view)
-		 (function :tag "Your own function"))
-  :set (lambda (symbol value)
-         (set symbol value)
-         (setq ido-unc-hosts-cache t)))
-
-(defcustom ido-downcase-unc-hosts t
-  "Non-nil if UNC host names should be downcased."
-  :type 'boolean)
-
-(defcustom ido-ignore-unc-host-regexps nil
-  "List of regexps matching UNC hosts to ignore.
-Case is ignored if `ido-downcase-unc-hosts' is set."
-  :type '(repeat regexp))
-
-(defcustom ido-cache-unc-host-shares-time 8.0
-  "Maximum time to cache shares of an UNC host (in hours).
-\\<ido-file-completion-map>
-Use \\[ido-reread-directory] in prompt to refresh list.
-If zero, UNC host shares are not cached."
-  :type 'number)
 
 (defcustom ido-max-work-file-list 10
   "Maximum number of names of recently opened files to record.
@@ -1208,135 +1141,19 @@ Only used if `ido-use-virtual-buffers' is non-nil.")
 	  (pop-to-buffer b t t)
 	  (setq truncate-lines t)))))
 
-(defun ido-local-file-exists-p (file)
-  "Tell if FILE exists locally."
-  (let (file-name-handler-alist)
-    (file-exists-p file)))
-
-(defun ido-unc-hosts (&optional query)
-  "Return list of UNC host names."
-  (let ((hosts
-	 (cond
-	  ((listp ido-unc-hosts)
-	   ido-unc-hosts)		;; static list or nil
-	  ((listp ido-unc-hosts-cache)
-	   ido-unc-hosts-cache)	;; result of net search
-	  ((and query (fboundp ido-unc-hosts))
-	   (message (propertize "Searching for UNC hosts..." 'face 'highlight))
-	   (setq ido-unc-hosts-cache (funcall ido-unc-hosts))
-	   (message nil)
-	   ido-unc-hosts-cache)
-	  (query
-	   (setq ido-unc-hosts-cache nil))
-	  (t (fboundp ido-unc-hosts)))))
-    (when query
-      (let ((case-fold-search ido-downcase-unc-hosts)
-	    res host re-list re)
-	(while hosts
-	  (setq host (car hosts)
-		hosts (cdr hosts)
-		re-list (and ido-process-ignore-lists
-			     ido-ignore-unc-host-regexps))
-	  (while re-list
-	    (setq re (car re-list)
-		  re-list (cdr re-list))
-	    (if (string-match re host)
-		(setq re-list nil
-		      host nil)))
-	  (when host
-	    (when ido-downcase-unc-hosts
-	      (setq host (downcase host)))
-	    (setq res (cons host res))))
-	(setq hosts (sort res #'string<))))
-    hosts))
-
-(defun ido-unc-hosts-net-view ()
-  "Query network for list of UNC host names using `NET VIEW'."
-  (let (hosts)
-    (with-temp-buffer
-      (shell-command "net view" t)
-      (goto-char (point-min))
-      (while (re-search-forward "^\\\\\\\\\\([[:graph:]]+\\)" nil t)
-	(setq hosts (cons (match-string 1) hosts))))
-    hosts))
-
-(defun ido-is-tramp-root (&optional dir)
-  (and ido-enable-tramp-completion
-       (string-match "\\`/[^/]+[@:]\\'"
-		     (or dir ido-current-directory))))
-
-(defun ido-is-unc-root (&optional dir)
-  (and (ido-unc-hosts)
-       (string-equal "//"
-		     (or dir ido-current-directory))))
-
-(defun ido-is-unc-host (&optional dir)
-  (and (ido-unc-hosts)
-       (string-match "\\`//[^/]+/\\'"
-		     (or dir ido-current-directory))))
-
 (defun ido-is-root-directory (&optional dir)
   (setq dir (or dir ido-current-directory))
   (or
    (string-equal "/" dir)
    (and (memq system-type '(windows-nt ms-dos))
-	(string-match "\\`[a-zA-Z]:[/\\]\\'" dir))
-   (if ido-enable-tramp-completion
-       (ido-is-tramp-root dir)
-     (string-match "\\`/[^:/][^:/]+:\\'" dir))))
-
-(defun ido-is-ftp-directory (&optional dir)
-  (string-match
-   (if ido-enable-tramp-completion
-       ;; like tramp-file-name-regexp-unified, but doesn't match single drive letters
-       "\\`/[^/:][^/:]+:"
-     "\\`/[^/:][^/:]+:/")
-   (or dir ido-current-directory)))
-
-(defun ido-is-slow-ftp-host (&optional dir)
-  (and (or ido-slow-ftp-hosts ido-slow-ftp-host-regexps)
-       (setq dir (or dir ido-current-directory))
-       ;; (featurep 'ange-ftp)
-       ;; (ange-ftp-ftp-name dir)
-       (string-match
-	(if ido-enable-tramp-completion
-	    "\\`/\\([^/]+[@:]\\)*\\([^@/:][^@/:]+\\):"
-	  "\\`/\\([^/:]*@\\)?\\([^@/:][^@/:]+\\):/")
-	dir)
-       (let ((host (substring dir (match-beginning 2) (match-end 2))))
-	 (or (member host ido-slow-ftp-hosts)
-	     (let ((re ido-slow-ftp-host-regexps))
-	       (while (and re (not (string-match (car re) host)))
-		 (setq re (cdr re)))
-	       re)))))
-
-(defun ido-time-stamp (&optional time)
-  ;; Time is a floating point number (fractions of 1 hour)
-  (/ (float-time time) 3600))
-
-(defun ido-cache-ftp-valid (&optional time)
-  (and (numberp ido-cache-ftp-work-directory-time)
-       (> ido-cache-ftp-work-directory-time 0)
-       (or (not time)
-	   (< (- (ido-time-stamp) time) ido-cache-ftp-work-directory-time))))
-
-(defun ido-cache-unc-valid (&optional time)
-  (and (numberp ido-cache-unc-host-shares-time)
-       (> ido-cache-unc-host-shares-time 0)
-       (or (not time)
-	   (< (- (ido-time-stamp) time) ido-cache-unc-host-shares-time))))
+	(string-match "\\`[a-zA-Z]:[/\\]\\'" dir))))
 
 (defun ido-may-cache-directory (&optional dir)
   (setq dir (or dir ido-current-directory))
   (cond
    ((and (ido-is-root-directory dir)
-	 (or ido-enable-tramp-completion
-	     (memq system-type '(windows-nt ms-dos))))
+	 (memq system-type '(windows-nt ms-dos)))
     nil)
-   ((ido-is-unc-host dir)
-    (ido-cache-unc-valid))
-   ((ido-is-ftp-directory dir)
-    (ido-cache-ftp-valid))
    ((ido-directory-too-big-p dir)
     nil)
    (t t)))
@@ -1372,9 +1189,6 @@ Only used if `ido-use-virtual-buffers' is non-nil.")
 	    (ido-pp 'ido-work-directory-list)
 	    (ido-pp 'ido-work-file-list)
 	    (ido-pp 'ido-dir-file-cache "\n\n ")
-	    (if (listp ido-unc-hosts-cache)
-		(ido-pp 'ido-unc-hosts-cache)
-	      (insert "\n;; ----- ido-unc-hosts-cache -----\nt\n"))
 	    (write-file ido-save-directory-list-file nil))
 	(kill-buffer buf)))))
 
@@ -1395,8 +1209,7 @@ With prefix argument, reload history unconditionally."
 		    (setq ido-last-directory-list (read (current-buffer))
 			  ido-work-directory-list (read (current-buffer))
 			  ido-work-file-list (read (current-buffer))
-			  ido-dir-file-cache (read (current-buffer))
-			  ido-unc-hosts-cache (read (current-buffer)))
+			  ido-dir-file-cache (read (current-buffer)))
 		  (error nil)))
 	    (kill-buffer buf)))))
   (ido-wash-history))
@@ -1420,9 +1233,7 @@ Removes badly formatted data and ignored directories."
 	(and (listp ido-work-directory-list)
 	     (let ((l ido-work-directory-list) r)
 	       (while l
-		 (if (and (stringp (car l))
-			  (or ido-record-ftp-work-directories
-			      (not (ido-is-ftp-directory (car l)))))
+		 (if (stringp (car l))
 		     (setq r (cons (car l) r)))
 		 (setq l (cdr l)))
 	       (nreverse r))))
@@ -1445,20 +1256,10 @@ Removes badly formatted data and ignored directories."
 				(files (cdr (cdr (car l)))))
 			    (and
 			     (stringp dir)
-			     (if (condition-case nil
-				     (not (time-equal-p time 0))
-				   (error))
-				 (ido-may-cache-directory dir)
-			       (and
-				(consp time)
-				(numberp (cdr time))
-				(cond
-				 ((eq (car time) 'ftp)
-				  (and (ido-is-ftp-directory dir)
-				       (ido-cache-ftp-valid (cdr time))))
-				 ((eq (car time) 'unc)
-				  (and (ido-is-unc-host dir)
-				       (ido-cache-unc-valid (cdr time)))))))
+			     (condition-case nil
+				 (not (time-equal-p time 0))
+			       (error))
+			     (ido-may-cache-directory dir)
 			     (let ((s files) (ok t))
 			       (while s
 				 (if (stringp (car s))
@@ -1646,7 +1447,6 @@ keybindings are changed in the keymap."
   (setq dir (ido-name dir))
   (cond
    ((string-match "/\\'" dir) dir)
-   ((ido-is-tramp-root dir) dir)
    (fix-it (concat dir "/"))
    (t nil)))
 
@@ -1659,53 +1459,34 @@ keybindings are changed in the keymap."
 
 (defun ido-nonreadable-directory-p (dir)
   ;; Return t if dir is a directory, but not readable
-  ;; Do not check for non-readable directories via tramp, as this causes a premature
-  ;; connect on incomplete tramp paths (after entering just method:).
-  (let ((ido-enable-tramp-completion nil))
-    (and (ido-final-slash dir)
-	 (not (ido-is-unc-host dir))
-	 (file-directory-p dir)
-	 (not (file-readable-p dir)))))
+  (and (ido-final-slash dir)
+       (file-directory-p dir)
+       (not (file-readable-p dir))))
 
 (defun ido-directory-too-big-p (dir)
   ;; Return t if dir is a directory, but too big to show
-  ;; Do not check for non-readable directories via tramp, as this causes a premature
-  ;; connect on incomplete tramp paths (after entering just method:).
-  (let ((ido-enable-tramp-completion nil)
-        (case-fold-search nil))
+  (let ((case-fold-search nil))
     (or (seq-some (lambda (regexp) (string-match-p regexp dir))
                   ido-big-directories)
         (and (numberp ido-max-directory-size)
 	     (ido-final-slash dir)
-	     (not (ido-is-unc-host dir))
 	     (file-directory-p dir)
 	     (> (file-attribute-size (file-attributes (file-truename dir)))
 	        ido-max-directory-size)))))
 
 (defun ido-set-current-directory (dir &optional subdir no-merge)
   ;; Set ido's current directory to DIR or DIR/SUBDIR
-  (unless (and ido-enable-tramp-completion
-	       (string-match "\\`/[^/]*@\\'" dir))
-    (setq dir (ido-final-slash dir t)))
+  (setq dir (ido-final-slash dir t))
   (setq ido-use-merged-list nil
 	ido-try-merged-list (not no-merge))
   (when subdir
-    (setq dir (concat dir subdir))
-    (unless (and ido-enable-tramp-completion
-		 (string-match "\\`/[^/]*@\\'" dir))
-      (setq dir (ido-final-slash dir t))))
+    (setq dir (ido-final-slash (concat dir subdir) t)))
   (and ido-completion-buffer
        (get-buffer ido-completion-buffer)
        (kill-buffer ido-completion-buffer))
   (cond
    ((equal dir ido-current-directory)
     nil)
-   ((ido-is-unc-root dir)
-    (ido-trace "unc" dir)
-    (setq ido-current-directory dir)
-    (setq ido-directory-nonreadable nil)
-    (setq ido-directory-too-big nil)
-    t)
    (t
     (ido-trace "cd" dir)
     (setq ido-current-directory dir)
@@ -2029,19 +1810,14 @@ If INITIAL is non-nil, it specifies the initial input string."
        ((memq ido-exit '(updir push))
 	;; cannot go up if already at the root-dir (Unix) or at the
 	;; root-dir of a certain drive (Windows or MS-DOS).
-        (if (ido-is-tramp-root)
-	    (when (string-match "\\`\\(/\\([^/]+[:@]\\)*\\)\\([^/]+\\)[:@]\\'" ido-current-directory)
-	      (setq ido-text-init (match-string 3 ido-current-directory))
-	      (ido-set-current-directory (match-string 1 ido-current-directory))
-	      (setq ido-set-default-item t))
-	  (unless (ido-is-root-directory)
-	    (when (eq ido-exit 'push)
-	      (setq ido-input-stack (cons (cons ido-cur-item ido-text) ido-input-stack))
-	      (setq ido-cur-item 'dir)
-	      (setq ido-text-init (file-name-nondirectory (substring ido-current-directory 0 -1)))
-	      (ido-trace "push" ido-input-stack))
-	    (ido-set-current-directory (file-name-directory (substring ido-current-directory 0 -1)))
-	    (setq ido-set-default-item t))))
+	(unless (ido-is-root-directory)
+	  (when (eq ido-exit 'push)
+	    (setq ido-input-stack (cons (cons ido-cur-item ido-text) ido-input-stack))
+	    (setq ido-cur-item 'dir)
+	    (setq ido-text-init (file-name-nondirectory (substring ido-current-directory 0 -1)))
+	    (ido-trace "push" ido-input-stack))
+	  (ido-set-current-directory (file-name-directory (substring ido-current-directory 0 -1)))
+	  (setq ido-set-default-item t)))
 
        ((eq ido-exit 'pop)
 	(ido-trace "pop" ido-input-stack)
@@ -2089,16 +1865,6 @@ If INITIAL is non-nil, it specifies the initial input string."
 	  (or (ido-is-root-directory)
 	      (ido-set-current-directory (file-name-directory (substring ido-current-directory 0 -1))))
 	  (setq ido-set-default-item t))
-
-	 ((and (string-match (if ido-enable-tramp-completion ".[:@]\\'" ".:\\'") ido-selected)
-	       (ido-is-root-directory) ;; Ange-ftp or Tramp
-	       (not (ido-local-file-exists-p ido-selected)))
-	  (ido-set-current-directory ido-current-directory ido-selected)
-	  (ido-trace "tramp prefix" ido-selected)
-	  (if (ido-is-slow-ftp-host)
-	      (setq ido-exit 'fallback
-		    done t)
-	    (setq ido-set-default-item t)))
 
 	 ((string-match (if (memq system-type '(windows-nt ms-dos))
 			    "\\`[a-zA-Z]:\\|[/\\][^/\\]"
@@ -2287,7 +2053,7 @@ If cursor is not at the end of the user input, move to end of input."
 	ido-directory-nonreadable ido-directory-too-big
 	filename)
 
-    (if (or (not ido-mode) (ido-is-slow-ftp-host))
+    (if (not ido-mode)
 	(setq filename t
 	      ido-exit 'fallback)
       (setq ido-directory-nonreadable
@@ -2525,11 +2291,7 @@ If cursor is not at the end of the user input, move to end of input."
       (when ido-completion-buffer
 	(call-interactively (setq this-command ido-cannot-complete-command))))
 
-     ((and (= 1 (length ido-matches))
-	   (not (and ido-enable-tramp-completion
-		     (string-equal ido-current-directory "/")
-		     (string-match ".[@:]\\'" (ido-name (car ido-matches)))))
-		     (not (ido-local-file-exists-p (ido-name (car ido-matches)))))
+     ((= 1 (length ido-matches))
       ;; only one choice, so select it.
       (if (not ido-confirm-unique-completion)
 	  (exit-minibuffer)
@@ -2738,13 +2500,11 @@ See `ido-use-virtual-buffers' for explanation of virtual buffer."
 (defun ido-reread-directory ()
   "Read current directory again.
 May be useful if cached version is no longer valid, but directory
-timestamp has not changed (e.g. with FTP or on Windows)."
+timestamp has not changed."
   (interactive)
   (if (and ido-mode (memq ido-cur-item '(file dir)))
       (progn
-	(if (ido-is-unc-root)
-	    (setq ido-unc-hosts-cache t)
-	  (ido-remove-cached-dir ido-current-directory))
+	(ido-remove-cached-dir ido-current-directory)
 	(setq ido-text-init ido-text)
 	(setq ido-rotate-temp t)
 	(setq ido-exit 'refresh)
@@ -3370,8 +3130,6 @@ instead removed from the current item list."
 	    (setq dir (car dirs)
 		  dirs (cdr dirs))
 	    (when (and dir (stringp dir)
-		       (or ido-merge-ftp-work-directories
-			   (not (ido-is-ftp-directory dir)))
 		       (file-directory-p dir)
 		       ;; TODO. check for nonreadable and too-big.
 		       (setq fl (if (eq ido-cur-item 'file)
@@ -3517,32 +3275,6 @@ it is put to the start of the list."
    ;; do not check (ido-directory-too-big-p dir) here.
    ;; Caller must have done that if necessary.
 
-   ((and ido-enable-tramp-completion
-	 (string-match "\\`/[^/]+[:@]\\'" dir))
-    ;; Strip method:user@host: part of tramp completions.
-    ;; Tramp completions do not include leading slash.
-    (let* ((len (1- (length dir)))
-	   (compl
-	    (or ;; We do not want to be disturbed by "File does not
-                ;; exist" errors.
-                (ignore-errors (file-name-all-completions "" dir))
-		;; work around bug in ange-ftp.
-		;; /ftp:user@host: => nil
-		;; /ftp:user@host:./ => ok
-		(and
-		 (not (string= "/ftp:" dir))
-		 (file-remote-p dir)
-		 ;; tramp-ftp-file-name-p is available only when tramp
-		 ;; has been loaded.
-		 (fboundp 'tramp-ftp-file-name-p)
-		 (tramp-ftp-file-name-p dir)
-		 (string-match ":\\'" dir)
-		 (file-name-all-completions "" (concat dir "./"))))))
-      (if (and compl
-	       (> (length (car compl)) len)
-	       (string= (substring (car compl) 0 len) (substring dir 1)))
-	  (mapcar (lambda (c) (substring c len)) compl)
-	compl)))
    (t
     (file-name-all-completions "" dir))))
 
@@ -3550,41 +3282,21 @@ it is put to the start of the list."
   "Return name of all files in DIR.
 Uses and updates `ido-dir-file-cache'."
   (cond
-   ((ido-is-unc-root dir)
-    (mapcar
-     (lambda (host)
-       (if (string-match "/\\'" host) host (concat host "/")))
-     (ido-unc-hosts t)))
    ((and (numberp ido-max-dir-file-cache) (> ido-max-dir-file-cache 0)
 	 (stringp dir) (> (length dir) 0)
 	 (ido-may-cache-directory dir))
     (let* ((cached (assoc dir ido-dir-file-cache))
 	     (ctime (nth 1 cached))
-	     (ftp (ido-is-ftp-directory dir))
-	     (unc (ido-is-unc-host dir))
-	     (attr (if (or ftp unc) nil (file-attributes dir)))
+	     (attr (file-attributes dir))
 	     (mtime (file-attribute-modification-time attr))
 	     valid)
 	(when cached 	    ; should we use the cached entry ?
-	  (cond
-	   (ftp
-	    (setq valid (and (eq (car ctime) 'ftp)
-			     (ido-cache-ftp-valid (cdr ctime)))))
-	   (unc
-	    (setq valid (and (eq (car ctime) 'unc)
-			     (ido-cache-unc-valid (cdr ctime)))))
-	   (t
-	    (if attr
-		(setq valid (time-equal-p ctime mtime)))))
+	  (if attr
+	      (setq valid (time-equal-p ctime mtime)))
 	  (unless valid
 	    (setq ido-dir-file-cache (delq cached ido-dir-file-cache)
 		  cached nil)))
 	(unless cached
-	  (cond
-	   (unc
-	    (setq mtime (cons 'unc (ido-time-stamp))))
-	   ((and ftp (file-readable-p dir))
-	    (setq mtime (cons 'ftp (ido-time-stamp)))))
 	  (if mtime
 	      (setq cached (cons dir (cons mtime (ido-file-name-all-completions-1 dir)))
 		    ido-dir-file-cache (cons cached ido-dir-file-cache)))
@@ -3607,8 +3319,7 @@ Uses and updates `ido-dir-file-cache'."
 (defun ido-make-file-list-1 (dir &optional merged)
   "Return list of non-ignored files in DIR.
 If MERGED is non-nil, each file is cons'ed with DIR."
-  (and (or (ido-is-tramp-root dir) (ido-is-unc-root dir)
-	   (file-directory-p dir))
+  (and (file-directory-p dir)
        (delq nil
 	     (mapcar
 	      (lambda (name)
@@ -3627,17 +3338,14 @@ in this list."
 			      (if ido-file-extensions-order
 				  #'ido-file-extension-lessp
 				#'ido-file-lessp)))
-    (unless (ido-is-tramp-root ido-current-directory)
-      (let ((default-directory ido-current-directory))
-	(ido-to-end ;; move ftp hosts and visited files to end
-	 (delq nil (mapcar
-		    (lambda (x) (if (or (and (string-match ".:\\'" x)
-					     (not (ido-local-file-exists-p x)))
-					(and (not (ido-final-slash x))
-					     (let (file-name-handler-alist)
-					       (get-file-buffer x))))
-			       x))
-		    ido-temp-list)))))
+    (let ((default-directory ido-current-directory))
+      (ido-to-end ;; move visited files to end
+       (delq nil (mapcar
+		  (lambda (x) (if (and (not (ido-final-slash x))
+				       (let (file-name-handler-alist)
+					 (get-file-buffer x)))
+				  x))
+		  ido-temp-list))))
     (ido-to-end  ;; move . files to end
      (delq nil (mapcar
 		(lambda (x) (if (string-match "\\`\\." x) x))
@@ -3665,7 +3373,7 @@ in this list."
 (defun ido-make-dir-list-1 (dir &optional merged)
   "Return list of non-ignored subdirs in DIR.
 If MERGED is non-nil, each subdir is cons'ed with DIR."
-  (and (or (ido-is-tramp-root dir) (file-directory-p dir))
+  (and (file-directory-p dir)
        (delq nil
 	     (mapcar
 	      (lambda (name)
@@ -4488,25 +4196,7 @@ For details of keybindings, see `ido-find-file'."
 	  )
 
 	 ((= (length contents) 1)
-	  (cond
-	   ((and (ido-is-tramp-root) (string-equal contents "/"))
-	    (ido-set-current-directory ido-current-directory contents)
-	    (setq refresh t))
-	   ((and (ido-unc-hosts) (string-equal contents "/")
-		 (let ((ido-enable-tramp-completion nil))
-		   (ido-is-root-directory)))
-	    (ido-set-current-directory "//")
-	    (setq refresh t))
-	  ))
-
-	 ((and (string-match (if ido-enable-tramp-completion ".[:@]\\'" ".:\\'") contents)
-	       (ido-is-root-directory) ;; Ange-ftp or tramp
-	       (not (ido-local-file-exists-p contents)))
-	  (ido-set-current-directory ido-current-directory contents)
-	  (when (ido-is-slow-ftp-host)
-	    (setq ido-exit 'fallback)
-	    (exit-minibuffer))
-	  (setq refresh t))
+	  )
 
 	 ((ido-final-slash contents)  ;; xxx/
 	  (ido-trace "final slash" contents)

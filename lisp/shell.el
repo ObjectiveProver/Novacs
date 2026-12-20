@@ -610,9 +610,6 @@ Shell buffers.  It implements `shell-completion-execonly' for
   ;; Don't use pcomplete's defaulting mechanism, rely on
   ;; shell-dynamic-complete-functions instead.
   (setq-local pcomplete-default-completion-function #'ignore)
-  ;; Do not expand remote file names.
-  (setq-local pcomplete-remote-file-ignore
-              (not (file-remote-p default-directory)))
   (setq-local comint-input-autoexpand shell-input-autoexpand)
   ;; Not needed in shell-mode because it's inherited from comint-mode, but
   ;; placed here for read-shell-command.
@@ -1907,9 +1904,7 @@ This list is used by `bookmark-set' and prompted by
 
 (defun shell-bookmark-make-record ()
   "Create a bookmark record for the current `shell-mode' buffer.
-Handle both local and remote shell buffers.
-For ad-hoc multi-hop remote connections, see Info node
-`(tramp)Ad-hoc multi-hops'."
+Handle both local and remote shell buffers."
   (let ((bookmark-shell-file-name
          (or (connection-local-value shell-file-name) sh-shell-file)))
     `((defaults . ,(funcall shell-bookmark-defaults-function))
@@ -1931,8 +1926,7 @@ the same name, default `shell-mode' behavior is to reuse that buffer.
 
 For a remote shell `default-directory' will be the remote file name.
 Remote shell buffers reuse existing connections that match the remote
-file name, or may prompt you to create a new connection.  For ad-hoc
-multi-hop remote connections, see Info node `(tramp)Ad-hoc multi-hops'.
+file name, or may prompt you to create a new connection.
 
 If called with a single \\[universal-argument] prefix, a new shell
 buffer will be created if there is an existing buffer with the same

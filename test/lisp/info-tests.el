@@ -28,8 +28,8 @@
 (require 'ert-x)
 
 (ert-deftest test-info-urls ()
-  (should (equal (Info-url-for-node "(tramp)Top")
-                 "https://www.gnu.org/software/emacs/manual/html_node/tramp/"))
+  (should (equal (Info-url-for-node "(eshell)Top")
+                 "https://www.gnu.org/software/emacs/manual/html_node/eshell/"))
   (should (equal (Info-url-for-node "(emacs)Minibuffer")
                  "https://www.gnu.org/software/emacs/manual/html_node/emacs/Minibuffer.html"))
   (should (equal (Info-url-for-node "(emacs)Minibuffer File")
