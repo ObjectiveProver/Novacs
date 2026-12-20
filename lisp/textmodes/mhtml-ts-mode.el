@@ -62,14 +62,6 @@
 ;; in a Emacs not built with tree-sitter library.
 (treesit-declare-unavailable-functions)
 
-(defun mhtml-ts-mode-install-parsers ()
-  "Install all the required treesitter parsers.
-`treesit-language-source-alist' defines which parsers to install.
-It's pre-filled by loading \"html-ts-mode\", \"css-mode\", \"js\"."
-  (interactive)
-  (dolist (lang '(html css javascript jsdoc))
-    (treesit-install-language-grammar lang)))
-
 ;;; Custom variables
 
 (defgroup mhtml-ts-mode nil
@@ -506,12 +498,8 @@ Calls REPORT-FN directly.  Requires tidy."
                            ((eq lang 'css) "CSS")))))
   "Major mode for editing HTML with embedded JavaScript and CSS.
 Powered by tree-sitter."
-  (if (not (and
-            (treesit-ensure-installed 'html)
-            (treesit-ensure-installed 'javascript)
-            (treesit-ensure-installed 'css)))
-      (error "Tree-sitter parsers for HTML isn't available.  You can
-    install the parsers with M-x `mhtml-ts-mode-install-parsers'")
+  (if (not (treesit-ready-p '(html javascript css)))
+      (error "Tree-sitter parsers for HTML, JavaScript and CSS aren't available")
 
     ;; When an language is embedded, you should initialize some variable
     ;; just like it's done in the original mode.
@@ -549,8 +537,7 @@ Powered by tree-sitter."
     ;; jsdoc is not mandatory for js-ts-mode, so we respect this by
     ;; adding jsdoc range rules only when jsdoc is available.
     ;; `treesit-ready-p' also checks for buffer size.
-    (when (and (treesit-ensure-installed 'jsdoc)
-               (treesit-ready-p 'jsdoc))
+    (when (treesit-ready-p 'jsdoc t)
       (setq-local c-ts-common--comment-regexp
                   js--treesit-jsdoc-comment-regexp))
 

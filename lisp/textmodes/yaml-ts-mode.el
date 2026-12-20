@@ -35,11 +35,6 @@
 (declare-function treesit-node-type "treesit.c")
 (declare-function treesit-node-child-by-field-name "treesit.c")
 
-(add-to-list
- 'treesit-language-source-alist
- '(yaml "https://github.com/tree-sitter-grammars/tree-sitter-yaml"
-        :commit "b733d3f5f5005890f324333dd57e1f0badec5c87")
- t)
 
 (defgroup yaml-ts-mode nil
   "Major mode for editing YAML files."
@@ -273,8 +268,7 @@ Calls REPORT-FN directly."
   :syntax-table yaml-ts-mode--syntax-table
 
   ;; `treesit-ready-p' also checks for buffer size.
-  (when (and (treesit-ensure-installed 'yaml)
-             (treesit-ready-p 'yaml))
+  (when (treesit-ready-p 'yaml)
     (setq treesit-primary-parser (treesit-parser-create 'yaml))
 
     ;; Comments.

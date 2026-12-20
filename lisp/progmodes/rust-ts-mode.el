@@ -41,15 +41,6 @@
 (require 'c-ts-common) ; For comment indent and filling.
 (treesit-declare-unavailable-functions)
 
-(add-to-list
- 'treesit-language-source-alist
- `(rust "https://github.com/tree-sitter/tree-sitter-rust"
-        :commit ,(if (and (treesit-available-p)
-                          (< (treesit-library-abi-version) 15))
-                     "1f63b33efee17e833e0ea29266dd3d713e27e321"
-                   "18b0515fca567f5a10aee9978c6d2640e878671a"))
- t)
-
 (define-obsolete-variable-alias 'rust-ts-mode-indent-offset
   'rust-ts-indent-offset "31")
 (defcustom rust-ts-indent-offset 4
@@ -558,8 +549,7 @@ See `prettify-symbols-compose-predicate'."
   :syntax-table rust-ts-mode--syntax-table
 
   ;; `treesit-ready-p' also checks for buffer size.
-  (when (and (treesit-ensure-installed 'rust)
-             (treesit-ready-p 'rust))
+  (when (treesit-ready-p 'rust)
     (setq treesit-primary-parser (treesit-parser-create 'rust))
 
     ;; Syntax.

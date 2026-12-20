@@ -315,6 +315,21 @@ third-party package manager can set it to install missing packages.
 Eglot's 'eglot-upgrade-eglot' command and EasyPG's key server search
 ('epa-search-keys', 'epa-ks') have been removed too.
 
+** The tree-sitter grammar installer has been removed.
+Emacs no longer downloads and compiles tree-sitter language grammars:
+'treesit-install-language-grammar', 'treesit-language-source-alist',
+'treesit-auto-install-grammar', 'treesit-ensure-installed' and
+'mhtml-ts-mode-install-parsers' are gone.  Install the grammars you
+need from your system's packages, or build them yourself and put them
+in a directory listed in 'treesit-extra-load-path' or in the
+"tree-sitter" subdirectory of 'user-emacs-directory'.  The commentary
+of each tree-sitter major mode lists the grammar versions it was
+tested with.
+
+The ':source' keyword of 'define-treesit-generic-mode' is now ignored;
+put the grammar's "highlights.scm" query file in the
+"tree-sitter/queries/LANG/" subdirectory of 'user-emacs-directory'.
+
 
 * Startup Changes in Emacs 32.1
 
@@ -563,16 +578,6 @@ compilation, but such side-effects are not welcome during compilation.
 In a pinch, to recover the previous behavior you can
 set 'use-package-ensure-install-during-compile' to a non-nil value,
 but it is a temporary backward compatibility hack that will disappear.
-
-** Package
-
----
-*** Package-vc can copy local changes from existing installations.
-When installing the latest release of a package, 'package-vc' will
-propose copying files from an existing tarball installation of the same
-package with the same version.  This is useful if you have started
-making local changes to your tarball installation, and then decided to
-check out the repository to prepare a patch for the package maintainer.
 
 ** Compilation mode
 

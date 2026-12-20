@@ -45,21 +45,6 @@
 (require 'c-ts-common) ; For comment indent and filling.
 (treesit-declare-unavailable-functions)
 
-(add-to-list
- 'treesit-language-source-alist
- '(typescript
-   "https://github.com/tree-sitter/tree-sitter-typescript"
-   :commit "8e13e1db35b941fc57f2bd2dd4628180448c17d5"
-   :source-dir "typescript/src")
- t)
-(add-to-list
- 'treesit-language-source-alist
- '(tsx
-   "https://github.com/tree-sitter/tree-sitter-typescript"
-   :commit "8e13e1db35b941fc57f2bd2dd4628180448c17d5"
-   :source-dir "tsx/src")
- t)
-
 (define-obsolete-variable-alias 'typescript-ts-mode-indent-offset
   'typescript-ts-indent-offset "31")
 (defcustom typescript-ts-indent-offset 2
@@ -703,8 +688,7 @@ This mode is intended to be inherited by concrete major modes."
   :syntax-table typescript-ts-mode--syntax-table
 
   ;; `treesit-ready-p' also checks for buffer size.
-  (when (and (treesit-ensure-installed 'typescript)
-             (treesit-ready-p 'typescript))
+  (when (treesit-ready-p 'typescript)
     (setq treesit-primary-parser (treesit-parser-create 'typescript))
 
     ;; Indent.
@@ -761,8 +745,7 @@ at least 3 (which is the default value)."
   :syntax-table typescript-ts-mode--syntax-table
 
   ;; `treesit-ready-p' also checks for buffer size.
-  (when (and (treesit-ensure-installed 'tsx)
-             (treesit-ready-p 'tsx))
+  (when (treesit-ready-p 'tsx)
     (setq treesit-primary-parser (treesit-parser-create 'tsx))
 
     ;; Comments.

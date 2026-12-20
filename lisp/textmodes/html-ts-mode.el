@@ -43,11 +43,6 @@
 (declare-function treesit-node-type "treesit.c")
 (declare-function treesit-search-subtree "treesit.c")
 
-(add-to-list
- 'treesit-language-source-alist
- '(html "https://github.com/tree-sitter/tree-sitter-html"
-        :commit "d9219ada6e1a2c8f0ab0304a8bd9ca4285ae0468")
- t)
 
 (define-obsolete-variable-alias 'html-ts-mode-indent-offset
   'html-ts-indent-offset "31")
@@ -167,7 +162,7 @@ Return nil if there is no name or if NODE is not a defun node."
   "Major mode for editing Html, powered by tree-sitter."
   :group 'html
 
-  (unless (treesit-ensure-installed 'html)
+  (unless (treesit-ready-p 'html)
     (error "Tree-sitter for HTML isn't available"))
 
   (setq treesit-primary-parser (treesit-parser-create 'html))

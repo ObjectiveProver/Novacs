@@ -46,22 +46,6 @@
 (eval-when-compile (require 'rx))
 (treesit-declare-unavailable-functions)
 
-(add-to-list
- 'treesit-language-source-alist
- '(go "https://github.com/tree-sitter/tree-sitter-go"
-      :commit "12fe553fdaaa7449f764bc876fd777704d4fb752")
- t)
-(add-to-list
- 'treesit-language-source-alist
- '(gomod "https://github.com/camdencheek/tree-sitter-go-mod"
-         :commit "3b01edce2b9ea6766ca19328d1850e456fde3103")
- t)
-(add-to-list
- 'treesit-language-source-alist
- '(gowork "https://github.com/omertuc/tree-sitter-go-work"
-          :commit "949a8a470559543857a62102c84700d291fc984c")
- t)
-
 (define-obsolete-variable-alias 'go-ts-mode-indent-offset
   'go-ts-indent-offset "31")
 (defcustom go-ts-indent-offset 8
@@ -288,8 +272,7 @@
   :syntax-table go-ts-mode--syntax-table
 
   ;; `treesit-ready-p' also checks for buffer size.
-  (when (and (treesit-ensure-installed 'go)
-             (treesit-ready-p 'go))
+  (when (treesit-ready-p 'go)
     (setq treesit-primary-parser (treesit-parser-create 'go))
 
     ;; Comments.
@@ -611,8 +594,7 @@ what the parent of the node would be if it were a node."
   :syntax-table go-mod-ts-mode--syntax-table
 
   ;; `treesit-ready-p' also checks for buffer size.
-  (when (and (treesit-ensure-installed 'gomod)
-             (treesit-ready-p 'gomod))
+  (when (treesit-ready-p 'gomod)
     (setq treesit-primary-parser (treesit-parser-create 'gomod))
 
     ;; Comments.
@@ -717,8 +699,7 @@ what the parent of the node would be if it were a node."
   :group 'go
 
   ;; `treesit-ready-p' also checks for buffer size.
-  (when (and (treesit-ensure-installed 'gowork)
-             (treesit-ready-p 'gowork))
+  (when (treesit-ready-p 'gowork)
     (setq treesit-primary-parser (treesit-parser-create 'gowork))
 
     ;; Comments.

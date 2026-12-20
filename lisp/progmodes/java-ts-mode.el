@@ -43,17 +43,6 @@
 (require 'c-ts-common) ; For comment indent and filling.
 (treesit-declare-unavailable-functions)
 
-(add-to-list
- 'treesit-language-source-alist
- '(java "https://github.com/tree-sitter/tree-sitter-java"
-        :commit "94703d5a6bed02b98e438d7cad1136c01a60ba2c")
- t)
-(add-to-list
- 'treesit-language-source-alist
- '(doxygen "https://github.com/tree-sitter-grammars/tree-sitter-doxygen"
-           :commit "1e28054cb5be80d5febac082706225e42eff14e6")
- t)
-
 (define-obsolete-variable-alias 'java-ts-mode-indent-offset
   'java-ts-indent-offset "31")
 (defcustom java-ts-indent-offset 4
@@ -406,7 +395,7 @@ Return nil if there is no name or if NODE is not a defun node."
   :group 'java
   :syntax-table java-ts-mode--syntax-table
 
-  (unless (treesit-ensure-installed 'java)
+  (unless (treesit-ready-p 'java)
     (error "Tree-sitter for Java isn't available"))
 
   (let ((primary-parser (treesit-parser-create 'java)))
@@ -502,7 +491,7 @@ Return nil if there is no name or if NODE is not a defun node."
 
     ;; Inject doxygen parser for comment.
     (when (and java-ts-mode-enable-doxygen
-               (treesit-ensure-installed 'doxygen))
+               (treesit-ready-p 'doxygen t))
       (setq-local treesit-primary-parser primary-parser)
       (setq-local treesit-font-lock-settings
                   (append treesit-font-lock-settings

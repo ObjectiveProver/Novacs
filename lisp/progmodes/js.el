@@ -3409,17 +3409,6 @@ This function is intended for use in `after-change-functions'."
 
 ;;; Tree sitter integration
 
-(add-to-list
- 'treesit-language-source-alist
- '(javascript "https://github.com/tree-sitter/tree-sitter-javascript"
-              :commit "108b2d4d17a04356a340aea809e4dd5b801eb40d")
- t)
-(add-to-list
- 'treesit-language-source-alist
- '(jsdoc "https://github.com/tree-sitter/tree-sitter-jsdoc"
-         :commit "b253abf68a73217b7a52c0ec254f4b6a7bb86665")
- t)
-
 (defun js--treesit-font-lock-compatibility-definition-feature ()
   "Font lock helper, to handle different releases of tree-sitter-javascript.
 Check if a node type is available, then return the right font lock rules
@@ -4056,8 +4045,7 @@ See `treesit-thing-settings' for more information.")
   :group 'js
   :syntax-table js-mode-syntax-table
   ;; `treesit-ready-p' also checks for buffer size.
-  (when (and (treesit-ensure-installed 'javascript)
-             (treesit-ready-p 'javascript))
+  (when (treesit-ready-p 'javascript)
     ;; Borrowed from `js-mode'.
     (setq-local prettify-symbols-alist js--prettify-symbols-alist)
     (setq-local parse-sexp-ignore-comments t)
@@ -4091,8 +4079,7 @@ See `treesit-thing-settings' for more information.")
     (setq-local treesit-font-lock-feature-list js--treesit-font-lock-feature-list)
 
     ;; `treesit-ready-p' also checks for buffer size.
-    (when (and (treesit-ensure-installed 'jsdoc)
-               (treesit-ready-p 'jsdoc))
+    (when (treesit-ready-p 'jsdoc t)
       (setq-local treesit-range-settings
                   (treesit-range-rules
                    :embed 'jsdoc

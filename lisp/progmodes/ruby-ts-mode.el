@@ -120,11 +120,6 @@
 (require 'ruby-mode)
 (treesit-declare-unavailable-functions)
 
-(add-to-list
- 'treesit-language-source-alist
- '(ruby "https://github.com/tree-sitter/tree-sitter-ruby"
-        :commit "71bd32fb7607035768799732addba884a37a6210")
- t)
 
 (defgroup ruby-ts nil
   "Major mode for editing Ruby code."
@@ -1162,7 +1157,7 @@ leading double colon is not added."
   :group 'ruby
   :syntax-table ruby-mode-syntax-table
 
-  (unless (treesit-ensure-installed 'ruby)
+  (unless (treesit-ready-p 'ruby)
     (error "Tree-sitter for Ruby isn't available"))
 
   (setq treesit-primary-parser (treesit-parser-create 'ruby))

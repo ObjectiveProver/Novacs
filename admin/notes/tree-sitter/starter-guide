@@ -66,10 +66,6 @@ organization has all the "official" language definitions:
 
    https://github.com/tree-sitter
 
-Alternatively, you can use treesit-install-language-grammar command
-and follow its instructions.  If everything goes right, it should
-automatically download and compile the language grammar for you.
-
 * Setting up for adding major mode features
 
 Start Emacs and load tree-sitter with:

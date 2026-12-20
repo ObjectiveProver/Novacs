@@ -94,6 +94,9 @@ The simplifications made so far:
   activation at startup are gone.  Third-party packages go in the User
   Lisp directory; `C-h p` still browses the built-in packages.
 
+- **No grammar downloads.**  Emacs no longer downloads and compiles
+  tree-sitter grammars; install them from your system's packages.
+
 ## Code size
 
 The size of the source tree after each simplification, counted as the
@@ -126,6 +129,7 @@ the change from the forked GNU Emacs sources.
 | Niche applications removed | 412,816 | 1,469,195 | 342,815 | 621,155 | 2,845,981 | -1.07% | -43.79% |
 | Calc removed | 412,816 | 1,412,505 | 305,741 | 620,471 | 2,751,533 | -3.32% | -45.65% |
 | Package manager removed | 412,816 | 1,402,241 | 304,268 | 619,935 | 2,739,260 | -0.45% | -45.89% |
+| Grammar installer removed | 412,816 | 1,401,161 | 304,268 | 619,877 | 2,738,122 | -0.04% | -45.92% |
 
 ## Relationship to GNU Emacs
 

@@ -40,11 +40,6 @@
 (eval-when-compile (require 'rx))
 (treesit-declare-unavailable-functions)
 
-(add-to-list
- 'treesit-language-source-alist
- '(cmake "https://github.com/uyha/tree-sitter-cmake"
-         :commit "e409ae33f00e04cde30f2bcffb979caf1a33562a")
- t)
 
 (define-obsolete-variable-alias 'cmake-ts-mode-indent-offset
   'cmake-ts-indent-offset "31")
@@ -221,8 +216,7 @@ Return nil if there is no name or if NODE is not a defun node."
   :syntax-table cmake-ts-mode--syntax-table
 
   ;; `treesit-ready-p' also checks for buffer size.
-  (when (and (treesit-ensure-installed 'cmake)
-             (treesit-ready-p 'cmake))
+  (when (treesit-ready-p 'cmake)
     (setq treesit-primary-parser (treesit-parser-create 'cmake))
 
     ;; Comments.

@@ -40,11 +40,6 @@
 (eval-when-compile (require 'rx))
 (treesit-declare-unavailable-functions)
 
-(add-to-list
- 'treesit-language-source-alist
- '(dockerfile "https://github.com/camdencheek/tree-sitter-dockerfile"
-              :commit "087daa20438a6cc01fa5e6fe6906d77c869d19fe")
- t)
 
 (defvar dockerfile-ts-mode--syntax-table
   (let ((table (make-syntax-table)))
@@ -168,8 +163,7 @@ Return nil if there is no name or if NODE is not a stage node."
   :syntax-table dockerfile-ts-mode--syntax-table
 
   ;; `treesit-ready-p' also checks for buffer size.
-  (when (and (treesit-ensure-installed 'dockerfile)
-             (treesit-ready-p 'dockerfile))
+  (when (treesit-ready-p 'dockerfile)
     (setq treesit-primary-parser (treesit-parser-create 'dockerfile))
 
     ;; Comments.

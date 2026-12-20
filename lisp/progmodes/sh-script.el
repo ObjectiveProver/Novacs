@@ -1593,8 +1593,7 @@ This mode automatically falls back to `sh-mode' if the buffer is
 not written in Bash or sh."
   :syntax-table sh-mode-syntax-table
   ;; `treesit-ready-p' also checks for buffer size.
-  (when (and (treesit-ensure-installed 'bash)
-             (treesit-ready-p 'bash))
+  (when (treesit-ready-p 'bash)
     (sh-set-shell "bash" nil nil)
     (add-hook 'flymake-diagnostic-functions #'sh-shellcheck-flymake nil t)
     (add-hook 'hack-local-variables-hook
@@ -3282,11 +3281,6 @@ member of `flymake-diagnostic-functions'."
 
 ;;; Tree-sitter font-lock
 
-(add-to-list
- 'treesit-language-source-alist
- '(bash "https://github.com/tree-sitter/tree-sitter-bash"
-        :commit "487734f87fd87118028a65a4599352fa99c9cde8")
- t)
 
 (defvar sh-mode--treesit-operators
   '("|" "|&" "||" "&&" ">" ">>" "<" "<<" "<<-" "<<<" "==" "!=" ";&" ";;&")

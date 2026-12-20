@@ -1338,11 +1338,6 @@ for determining whether point is within a selector."
 
 ;;; Tree-sitter
 
-(add-to-list
- 'treesit-language-source-alist
- '(css "https://github.com/tree-sitter/tree-sitter-css"
-       :commit "6a442a3cf461b0ce275339e5afa178693484c927")
- t)
 
 (defvar css-ts-mode-map (copy-keymap css-mode-map)
   "Keymap used in `css-ts-mode'.")
@@ -1886,8 +1881,7 @@ can also be used to fill comments.
 \\{css-mode-map}"
   :syntax-table css-mode-syntax-table
   ;; `treesit-ready-p' also checks for buffer size.
-  (when (and (treesit-ensure-installed 'css)
-             (treesit-ready-p 'css))
+  (when (treesit-ready-p 'css)
     ;; Borrowed from `css-mode'.
     (setq-local syntax-propertize-function
                 css-syntax-propertize-function)

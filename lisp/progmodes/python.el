@@ -271,11 +271,6 @@
 (declare-function treesit-node-prev-sibling "treesit.c")
 (declare-function treesit-node-field-name-for-child "treesit.c")
 
-(add-to-list
- 'treesit-language-source-alist
- '(python "https://github.com/tree-sitter/tree-sitter-python"
-          :commit "bffb65a8cfe4e46290331dfef0dbf0ef3679de11")
- t)
 
 ;; Avoid compiler warnings
 (defvar compilation-error-regexp-alist)
@@ -7508,10 +7503,7 @@ implementations: `python-mode' and `python-ts-mode'."
 \\{python-ts-mode-map}"
   :syntax-table python-mode-syntax-table
   ;; `treesit-ready-p' also checks for buffer size.
-  (when (and (if (fboundp 'treesit-ensure-installed) ; Emacs 31
-                 (treesit-ensure-installed 'python)
-               t)
-             (treesit-ready-p 'python))
+  (when (treesit-ready-p 'python)
     (setq treesit-primary-parser (treesit-parser-create 'python))
     (setq-local treesit-font-lock-feature-list
                 '(( comment definition)

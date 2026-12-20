@@ -40,11 +40,6 @@
 (require 'rx)
 (treesit-declare-unavailable-functions)
 
-(add-to-list
- 'treesit-language-source-alist
- '(json "https://github.com/tree-sitter/tree-sitter-json"
-        :commit "4d770d31f732d50d3ec373865822fbe659e47c75")
- t)
 
 (define-obsolete-variable-alias 'json-ts-mode-indent-offset
   'json-ts-indent-offset "31")
@@ -190,7 +185,7 @@ PATH is a list of keys (strings) and indices (numbers)."
   :group 'json
   :syntax-table json-ts-mode--syntax-table
 
-  (unless (treesit-ensure-installed 'json)
+  (unless (treesit-ready-p 'json)
     (error "Tree-sitter for JSON isn't available"))
 
   (setq treesit-primary-parser (treesit-parser-create 'json))

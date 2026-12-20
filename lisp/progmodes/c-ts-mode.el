@@ -84,22 +84,6 @@
 (eval-when-compile (require 'rx))
 (treesit-declare-unavailable-functions)
 
-(add-to-list
- 'treesit-language-source-alist
- '(c "https://github.com/tree-sitter/tree-sitter-c"
-     :commit "3aa2995549d5d8b26928e8d3fa2770fd4327414e")
- t)
-(add-to-list
- 'treesit-language-source-alist
- '(cpp "https://github.com/tree-sitter/tree-sitter-cpp"
-       :commit "f41b4f66a42100be405f96bdc4ebc4a61095d3e8")
- t)
-(add-to-list
- 'treesit-language-source-alist
- '(doxygen "https://github.com/tree-sitter-grammars/tree-sitter-doxygen"
-           :commit "1e28054cb5be80d5febac082706225e42eff14e6")
- t)
-
 ;;; Custom variables
 
 (define-obsolete-variable-alias 'c-ts-mode-indent-offset
@@ -1502,8 +1486,7 @@ in your init files, or customize `treesit-enabled-modes'."
   :after-hook (c-ts-mode-set-modeline)
 
   ;; `treesit-ready-p' also checks for buffer size.
-  (when (and (treesit-ensure-installed 'c)
-             (treesit-ready-p 'c))
+  (when (treesit-ready-p 'c)
     ;; Create an "for-each" parser, see `c-ts-mode--emacs-set-ranges'
     ;; for more.
     (when c-ts-mode-emacs-sources-support
@@ -1537,7 +1520,7 @@ in your init files, or customize `treesit-enabled-modes'."
 
       ;; Inject doxygen parser for comment.
       (when (and c-ts-mode-enable-doxygen
-                 (treesit-ensure-installed 'doxygen))
+                 (treesit-ready-p 'doxygen t))
         (setq-local treesit-primary-parser primary-parser)
         (setq-local treesit-font-lock-settings
                     (append
@@ -1579,8 +1562,7 @@ recommended to enable `electric-pair-mode' with this mode."
   :after-hook (c-ts-mode-set-modeline)
 
   ;; `treesit-ready-p' also checks for buffer size.
-  (when (and (treesit-ensure-installed 'cpp)
-             (treesit-ready-p 'cpp))
+  (when (treesit-ready-p 'cpp)
     (let ((primary-parser (treesit-parser-create 'cpp)))
 
       ;; Syntax.
@@ -1602,7 +1584,7 @@ recommended to enable `electric-pair-mode' with this mode."
 
       ;; Inject doxygen parser for comment.
       (when (and c-ts-mode-enable-doxygen
-                 (treesit-ensure-installed 'doxygen))
+                 (treesit-ready-p 'doxygen t))
         (setq-local treesit-primary-parser primary-parser)
         (setq-local treesit-font-lock-settings
                     (append

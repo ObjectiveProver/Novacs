@@ -60,10 +60,10 @@ KEYWORD-ARGS are optional arguments in the form of pairs of keyword
 and value. The following keyword arguments are currently supported:
 
   :lang is a language symbol of the corresponding tree-sitter grammar.
-
-  :source is either a string for the URL or a list in the same format
-  as for elements in `treesit-language-source-alist', i.e.
-  (URL REVISION SOURCE-DIR CC C++ COMMIT).
+  The mode reads its font-lock queries from the file
+  \"queries/LANG/highlights.scm\" in the \"tree-sitter\" directory
+  under `user-emacs-directory'; you install that file yourself,
+  together with the grammar.
 
   :auto-mode is a regular expression or a list of regular expressions
   to add to `auto-mode-alist'.  These regular expressions are added
@@ -98,20 +98,16 @@ of `define-treesit-generic-mode'.
   (let* ((mode-name (symbol-name mode))
          (pretty-name (capitalize (replace-regexp-in-string
                                    "-mode\\'" "" mode-name)))
-         lang source auto-mode parent name)
+         lang auto-mode parent name)
 
     ;; Process the keyword args.
     (while (keywordp (car body))
       (pcase (pop body)
         (:lang (setq lang (pop body)))
-        (:source (setq source (pop body)))
         (:auto-mode (setq auto-mode (pop body)))
         (:parent (setq parent (pop body)))
         (:name (setq name (pop body)))
         (_ (pop body))))
-
-    (when (stringp source)
-      (setq source (list 'quote (list source :copy-queries t))))
 
     `(progn
        ;; Add it to auto-mode-alist
@@ -132,19 +128,13 @@ of `define-treesit-generic-mode'.
                       "This a tree-sitter mode defined with `define-treesit-generic-mode'."))
          (treesit-generic-mode-setup ,lang)
          ,@body
-         (treesit-major-mode-setup))
-
-       :autoload-end
-
-       ;; Add lang and source to source-alist.
-       (add-to-list 'treesit-language-source-alist (cons ,lang ,source) t))))
+         (treesit-major-mode-setup)))))
 
 ;;;###autoload
 (defun treesit-generic-mode-setup (lang)
   "Go into the treesit generic mode MODE."
   ;; `treesit-ready-p' also checks for buffer size.
-  (when (and (treesit-ensure-installed lang)
-             (treesit-ready-p lang))
+  (when (treesit-ready-p lang)
     (setq treesit-primary-parser (treesit-parser-create lang))
 
     (when-let* ((query (treesit-generic-mode-font-lock-query lang)))
@@ -218,9 +208,6 @@ of `define-treesit-generic-mode'.
 (define-treesit-generic-mode gitattributes-generic-ts-mode
   "Tree-sitter generic mode for .gitattributes files."
   :lang 'gitattributes
-  :source '("https://github.com/tree-sitter-grammars/tree-sitter-gitattributes"
-            :commit "5425944fd61bf2b3bad2c17c2dc9f53172b0f01d"
-            :copy-queries t)
   :auto-mode "gitattributes\\'"
   :name "Git-Attributes"
   (setq-local comment-start "# ")
@@ -229,9 +216,6 @@ of `define-treesit-generic-mode'.
 (define-treesit-generic-mode liquid-generic-ts-mode
   "Tree-sitter generic mode for Liquid templates."
   :lang 'liquid
-  :source '("https://github.com/hankthetank27/tree-sitter-liquid"
-            :commit "d6ebde3974742cd1b61b55d1d94aab1dacb41056"
-            :copy-queries t)
   :auto-mode "\\.liquid\\'"
   :name "Liquid"
   :parent #'mhtml-ts-mode
