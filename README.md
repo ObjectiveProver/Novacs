@@ -12,6 +12,20 @@ development sources (version 32.0.50) and has been modified since
 
 ## Simplifications
 
+### Code size
+
+The size of the source tree, counted as the lines in its tracked text
+files, compared with the forked GNU Emacs sources.  "Other" covers
+everything else, such as build files and data files under `etc/`.
+[CODE-SIZE.md](CODE-SIZE.md) shows the size after each simplification.
+
+| Stage | C | Lisp | Texinfo | Other | Total | Change |
+|---|--:|--:|--:|--:|--:|--:|
+| Forked (32.0.50) | 716,133 | 1,942,585 | 402,643 | 2,001,379 | 5,062,740 | — |
+| Current | 410,419 | 1,033,228 | 252,955 | 537,999 | 2,234,601 | -55.86% |
+
+### Changes
+
 The simplifications made so far:
 
 - **Terminal only.**  All graphical display support has been removed
@@ -105,18 +119,6 @@ The simplifications made so far:
   SMTP, EUDC, the EWW browser, SHR and most of the URL package are
   gone, and so is `M-x report-emacs-bug`: send bug reports with your
   own mail client.  `browse-url` hands links to an external browser.
-
-## Code size
-
-The size of the source tree, counted as the lines in its tracked text
-files, compared with the forked GNU Emacs sources.  "Other" covers
-everything else, such as build files and data files under `etc/`.
-[CODE-SIZE.md](CODE-SIZE.md) shows the size after each simplification.
-
-| Stage | C | Lisp | Texinfo | Other | Total | Change |
-|---|--:|--:|--:|--:|--:|--:|
-| Forked (32.0.50) | 716,133 | 1,942,585 | 402,643 | 2,001,379 | 5,062,740 | — |
-| Current | 410,419 | 1,033,228 | 252,955 | 537,997 | 2,234,599 | -55.86% |
 
 ## Relationship to GNU Emacs
 
