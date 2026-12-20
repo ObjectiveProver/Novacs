@@ -1802,10 +1802,7 @@ number of levels specified in the faces `message-cited-text-*'."
 
 (defvar message-face-alist
   '((bold . message-bold-region)
-    (underline . underline-region)
-    (default . (lambda (b e)
-		 (message-unbold-region b e)
-		 (ununderline-region b e))))
+    (default . message-unbold-region))
   "Alist of mail and news faces for facemenu.
 The cdr of each entry is a function for applying the face to a region.")
 

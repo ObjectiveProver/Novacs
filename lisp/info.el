@@ -231,7 +231,7 @@ These directories are searched after those in `Info-directory-list'."
       "org" "pcl-cvs" "reftex" "remember" "sasl" "sc"
       "semantic" "ses" "sieve" "smtpmail" "speedbar" "srecode"
       "todo-mode" "tramp" "transient" "url" "use-package"
-      "vtable" "widget" "wisent" "woman") .
+      "vtable" "widget" "wisent") .
      "https://www.gnu.org/software/emacs/manual/html_node/%m/%e"))
   "Alist telling `Info-mode' where manuals are accessible online.
 
@@ -4863,7 +4863,7 @@ Advanced commands:
     ("tempo" . "autotype") ("hippie-expand" . "autotype")
     ("cvs" . "pcl-cvs") ("ada" . "ada-mode") "calc"
     ("calcAlg" . "calc") ("calcDigit" . "calc") ("calcVar" . "calc")
-    "ebrowse" "eshell" "cl" "reftex" "speedbar" "widget" "woman"
+    "ebrowse" "eshell" "cl" "reftex" "speedbar" "widget"
     ("mail-header" . "emacs-mime") ("mail-content" . "emacs-mime")
     ("mail-encode" . "emacs-mime") ("mail-decode" . "emacs-mime")
     ("rfc2045" . "emacs-mime")

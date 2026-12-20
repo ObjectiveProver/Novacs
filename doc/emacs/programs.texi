@@ -1509,37 +1509,6 @@ non-@code{nil}, and @code{default-directory} indicates a remote system
 Calling the @code{man} command with a prefix like @kbd{C-u M-x man}
 reverts the value of @code{Man-support-remote-systems} for that call.
 
-@findex woman
-@cindex manual pages, on MS-DOS/MS-Windows
-  An alternative way of reading manual pages is the @kbd{M-x woman}
-command.  Unlike @kbd{M-x man}, it does not run any external programs
-to format and display the man pages; the formatting is done by Emacs,
-so it works on systems such as MS-Windows where the @command{man}
-program may be unavailable.  It prompts for a man page, and displays
-it in a buffer named @file{*WoMan @var{section} @var{topic}}.
-
-  @kbd{M-x woman} computes the completion list for manpages the first
-time you invoke the command.  With a numeric argument, it recomputes
-this list; this is useful if you add or delete manual pages.
-
-  If you type a name of a manual page and @kbd{M-x woman} finds that
-several manual pages by the same name exist in different sections, it
-pops up a window with possible candidates asking you to choose one of
-them.
-
-  Note that @kbd{M-x woman} doesn't yet support the latest features of
-modern man pages, so we recommend using @kbd{M-x man} if that is
-available on your system.
-
-  For more information about setting up and using @kbd{M-x woman}, see
-@ifinfo
-@ref{Top, WoMan, Browse UN*X Manual Pages WithOut Man, woman, The
-WoMan Manual}.
-@end ifinfo
-@ifnotinfo
-the WoMan Info manual, which is distributed with Emacs.
-@end ifnotinfo
-
 @node Programming Language Doc
 @subsection Programming Language Documentation Lookup
 @cindex documentation for program symbols

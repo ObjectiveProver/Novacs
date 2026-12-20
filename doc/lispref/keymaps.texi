@@ -939,12 +939,6 @@ key.
 key.
 
 @item
-@cindex @kbd{C-x 6}
-@vindex 2C-mode-map
-@code{2C-mode-map} is the global keymap used for the @kbd{C-x 6} prefix
-key.
-
-@item
 @cindex @kbd{C-x t}
 @vindex tab-prefix-map
 @code{tab-prefix-map} is the global keymap used for the @kbd{C-x t} prefix

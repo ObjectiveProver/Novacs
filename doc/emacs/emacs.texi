@@ -617,7 +617,6 @@ Commands for Human Languages
 * Nroff Mode::          Editing input to the nroff formatter.
 * Enriched Text::       Editing text enriched with fonts, colors, etc.
 * Text Based Tables::   Commands for editing text-based tables.
-* Two-Column::          Splitting text columns into separate windows.
 
 Filling Text
 
@@ -804,9 +803,6 @@ Maintaining Large Programs
 * Xref::                Find definitions and references of any function,
                           method, struct, macro, @dots{} in your program.
 * EDE::                 Alternative tools for managing programming projects.
-@ifnottex
-* Emerge::              A convenient way of merging two versions of a program.
-@end ifnottex
 * Bug Reference::       Highlighting references to bug reports and browsing
                           them in their issue trackers.
 
@@ -911,21 +907,6 @@ Tags Tables
 * Tag Syntax::          Tag syntax for various types of code and text files.
 * Create Tags Table::   Creating a tags table with @command{etags}.
 * Etags Regexps::       Create arbitrary tags using regular expressions.
-
-@ifnottex
-Merging Files with Emerge
-
-* Overview of Emerge::  How to start Emerge.  Basic concepts.
-* Submodes of Emerge::  Fast mode vs.@: Edit mode.
-                          Skip Prefers mode and Auto Advance mode.
-* State of Difference:: You do the merge by specifying state A or B
-                          for each difference.
-* Merge Commands::      Commands for selecting a difference,
-                          changing states of differences, etc.
-* Exiting Emerge::      What to do when you've finished the merge.
-* Combining in Emerge::     How to keep both alternatives for a difference.
-* Fine Points of Emerge::   Miscellaneous issues.
-@end ifnottex
 
 Abbrevs
 
@@ -1532,7 +1513,7 @@ Lisp programming.
 @c Includes fortran-xtra.
 @include programs.texi
 @include building.texi
-@c Includes vc1-xtra, emerge-xtra.
+@c Includes vc1-xtra.
 @include maintaining.texi
 @include abbrevs.texi
 @c Includes dired-xtra.

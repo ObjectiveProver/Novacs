@@ -142,7 +142,7 @@ as that will override any bit grouping options set here."
     (define-key map "\C-f" 'hexl-forward-char)
 
     (if (not (memq (key-binding (char-to-string help-char))
-		   '(help-command ehelp-command)))
+		   '(help-command)))
 	(define-key map (char-to-string help-char) 'undefined))
 
     (define-key map "\C-k" 'undefined)

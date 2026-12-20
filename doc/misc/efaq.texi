@@ -628,14 +628,8 @@ comes with the Texinfo package.  This manual also comes installed in
 Info format, so you can read it from Emacs; type @kbd{C-h i m texinfo
 @key{RET}}.
 
-@c FIXME is this a complete alternative?
-@c Probably not, given that we require makeinfo to build Emacs.
-Alternatively, you could use the Emacs command @kbd{M-x
-texinfo-format-buffer}, after visiting the Texinfo source file of the
-manual you want to convert.
-
-Neither @code{texinfo-format-buffer} nor @file{makeinfo} installs the
-resulting Info files in Emacs's Info tree.  To install Info files,
+@file{makeinfo} does not install the resulting Info files in Emacs's
+Info tree.  To install Info files,
 perform these steps:
 
 @enumerate

@@ -890,17 +890,16 @@ This is not worth doing for all of these packages and we need not aim
 for completeness, but some may be worth documenting.
 
 Here's a list which is probably not complete/correct: align, allout,
-artist, ansi-color, array, calculator, cdl, cmuscheme, completion,
-delim-col, dirtrack, double, elide-head, easymenu, expand,
-flow-ctrl, format [format-alist], generic/generic-x [various modes],
-kermit, log-edit, makesum, midnight [other than in Kill Buffer node],
-mouse-copy [?], mouse-drag, mouse-sel, net-utils, snmp-mode
-[?], soundex [should be interactive?], strokes [start from the web
-page], talk, thingatpt [interactive functions?], type-break, vcursor,
-xscheme, zone-mode [?], mlconvert [?], iso-cvt, feedmail [?],
-gametree, page-ext, refbib, refer, scribe, texinfo, underline,
-cmacexp, hideif, pcomplete, xml, cvs-status (should be described in
-PCL-CVS manual); other progmodes, probably in separate manual.
+artist, ansi-color, calculator, cdl, cmuscheme, delim-col, dirtrack,
+double, elide-head, easymenu, expand, flow-ctrl, format [format-alist],
+generic/generic-x [various modes], kermit, log-edit, makesum, midnight
+[other than in Kill Buffer node], mouse-copy [?], mouse-drag,
+mouse-sel, net-utils, soundex [should be interactive?], strokes [start
+from the web page], talk, thingatpt [interactive functions?],
+type-break, vcursor, xscheme, zone-mode [?], mlconvert [?], iso-cvt,
+feedmail [?], gametree, scribe, texinfo, cmacexp, hideif, pcomplete,
+xml, cvs-status (should be described in PCL-CVS manual); other
+progmodes, probably in separate manual.
 
 ** Convenient access to the 'values' variable
 It would be nice to have an interface that would show you the printed

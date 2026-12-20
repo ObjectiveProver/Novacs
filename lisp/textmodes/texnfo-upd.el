@@ -1059,7 +1059,7 @@ However, there does not need to be a title field."
       ;; @detailmenu added 5 Sept 1996 to `texinfo-master-menu-header'
       ;; at Karl Berry's request to avert a bug in `makeinfo';
       ;; all agree this is a bad kludge and should eventually be removed.
-      ;; @detailmenu ... @end detailmenu is a noop in `texinfmt.el'.
+      ;; @detailmenu ... @end detailmenu is a noop.
       ;; See @end detailmenu below;
       ;; also see `texinfo-all-menus-update' above, `texinfo-master-menu',
       ;; `texinfo-multiple-files-update'.

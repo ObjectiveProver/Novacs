@@ -1198,7 +1198,7 @@ When completing \"foo\" the glob \"*f*o*o*\" is used, so that
     (initials
      completion-initials-try-completion completion-initials-all-completions
      "Completion of acronyms and initialisms.
-E.g. can complete M-x lch to list-command-history
+E.g. can complete M-x lcs to list-character-sets
 and C-x C-f ~/sew to ~/src/emacs/work.")
     (shorthand
      completion-shorthand-try-completion completion-shorthand-all-completions
@@ -5138,7 +5138,7 @@ usual. Returns (ALL PAT PREFIX SUFFIX)."
 
 
 ;; Initials completion
-;; Complete /ums to /usr/monnier/src or lch to list-command-history.
+;; Complete /ums to /usr/monnier/src or lcs to list-character-sets.
 
 (defun completion-initials-expand (str table pred)
   (let ((bounds (completion-boundaries str table pred "")))
@@ -5448,8 +5448,8 @@ inputs for the prompting command, instead of the default completion table."
   (let* ((history (symbol-value minibuffer-history-variable))
          (completions
           (if (listp history)
-              ;; Support e.g. `C-x ESC ESC TAB' as
-              ;; a replacement of `list-command-history'
+              ;; Support e.g. `C-x ESC ESC TAB' to list the
+              ;; command history
               (mapcar (lambda (h)
                         (if (stringp h) h (format "%S" h)))
                       history)

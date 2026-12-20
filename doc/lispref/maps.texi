@@ -20,10 +20,6 @@ keymaps, @pxref{Keymaps}.
 @c Only add vindex for things not covered elsewhere in this manual.
 @c Don't add xrefs to things covered in {Keymaps}.
 @table @code
-@item 2C-mode-map
-A sparse keymap for subcommands of the prefix @kbd{C-x 6}.@*
-@xref{Two-Column,, Two-Column Editing, emacs, The GNU Emacs Manual}.
-
 @item abbrev-map
 @vindex abbrev-map
 A sparse keymap for subcommands of the prefix @kbd{C-x a}.@*

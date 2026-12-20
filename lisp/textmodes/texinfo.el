@@ -250,10 +250,6 @@ Subexpression 1 is what goes into the corresponding `@end' statement.")
     (define-key map "\C-c\C-m\C-r" #'makeinfo-region)
     (define-key map "\C-c\C-m\C-b" #'makeinfo-buffer)
 
-    ;; bindings for `texinfmt.el'
-    (define-key map "\C-c\C-e\C-r"    #'texinfo-format-region)
-    (define-key map "\C-c\C-e\C-b"    #'texinfo-format-buffer)
-
     ;; AUCTeX-like bindings
     (define-key map "\e\r"		#'texinfo-insert-@item)
 
@@ -321,8 +317,6 @@ Subexpression 1 is what goes into the corresponding `@end' statement.")
     ["Update all menus"	texinfo-all-menus-update t]
     "----"
     ["Show structure"	texinfo-show-structure	t]
-    ["Format region"	texinfo-format-region	t]
-    ["Format buffer"	texinfo-format-buffer	t]
     ["Makeinfo region"	makeinfo-region		t]
     ["Makeinfo buffer"	makeinfo-buffer		t]))
 

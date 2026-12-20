@@ -1086,8 +1086,7 @@ Return nil if there is nothing appropriate in the buffer near point."
    ("use-package" "Index")
    ("vtable" "Index")
    ("widget" "Index")
-   ("wisent" "Index")
-   ("woman" "Variable Index" "Command Index")))
+   ("wisent" "Index")))
 
 ;; docstrings talk about elisp, so have apropos-mode follow emacs-lisp-mode
 (info-lookup-maybe-add-help

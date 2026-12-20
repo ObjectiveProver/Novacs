@@ -7468,7 +7468,6 @@ The function must take at least one argument with a string naming the
 man page."
   :version "22.1"
   :type '(choice (function-item :tag "Man" manual-entry)
-		 (function-item :tag "Woman" woman)
 		 (function :tag "Other"))
   :group 'gnus-article-buttons)
 
@@ -8315,9 +8314,6 @@ url is put as the `gnus-button-url' overlay property on the button."
 
 (defun gnus-button-handle-man (url)
   "Fetch a man page."
-  (gnus-message 9 "`%s' `%s'" gnus-button-man-handler url)
-  (when (eq gnus-button-man-handler 'woman)
-    (setq url (replace-regexp-in-string "([1-9][X1a-z]*).*\\'" "" url)))
   (gnus-message 9 "`%s' `%s'" gnus-button-man-handler url)
   (funcall gnus-button-man-handler url))
 

@@ -1504,7 +1504,6 @@ a multiplication."
                       "Register to get value from: ")))
   (calculator-put-value (cdr (assq reg calculator-registers))))
 
-(declare-function electric-describe-mode "ehelp" ())
 
 (defun calculator-help ()
   ;; this is used as the quick reference screen you get with `h'
@@ -1530,10 +1529,7 @@ a multiplication."
     (let ((mode-name "Calculator")
           (major-mode 'calculator-mode)
           (win (selected-window)))
-      (require 'ehelp)
-      (if (not calculator-electric-mode)
-        (describe-mode)
-        (electric-describe-mode))
+      (describe-mode)
       (select-window win)
       (message nil))
     (let ((one (one-window-p t))

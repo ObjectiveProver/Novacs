@@ -4664,9 +4664,9 @@ command-history
 expressions rather than strings.
 
   There are a number of commands devoted to the editing and recall of
-previous commands.  The commands @code{repeat-complex-command}, and
-@code{list-command-history} are described in the user manual
-(@pxref{Repetition,,, emacs, The GNU Emacs Manual}).  Within the
+previous commands.  The command @code{repeat-complex-command} is
+described in the user manual (@pxref{Repetition,,, emacs, The GNU Emacs
+Manual}).  Within the
 minibuffer, the usual minibuffer history commands are available.
 
 @node Keyboard Macros

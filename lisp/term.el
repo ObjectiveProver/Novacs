@@ -305,7 +305,6 @@
 (require 'comint) ; Password regexp.
 (require 'ansi-color)
 (require 'ansi-osc)
-(require 'ehelp)
 (require 'ring)
 (require 'shell)
 
@@ -3980,9 +3979,8 @@ The top-most line is line 0."
   (interactive)
   (message "Terminal-emulator pager break help...")
   (sit-for 0)
-  (with-electric-help
-    (lambda ()
-      (princ (substitute-command-keys
+  (with-help-window (help-buffer)
+    (princ (substitute-command-keys
 "\\<term-pager-break-map>\
 Terminal-emulator MORE break.\n\
 Type one of the following keys:\n\n\
@@ -3999,8 +3997,7 @@ Type one of the following keys:\n\n\
 \\{term-pager-break-map}\n\
 Any other key is passed through to the program
 running under the terminal emulator and disables pager processing until
-all pending output has been dealt with."))
-      nil)))
+all pending output has been dealt with."))))
 
 (defun term-pager-continue (new-count)
   (let ((process (get-buffer-process (current-buffer))))

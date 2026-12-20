@@ -657,7 +657,7 @@ in-order substrings.  For example, it can consider @samp{foo} to match
 @cindex @code{initials}, completion style
 This very aggressive completion style attempts to complete acronyms
 and initialisms.  For example, when completing command names, it
-matches @samp{lch} to @samp{list-command-history}.
+matches @samp{lcs} to @samp{list-character-sets}.
 @end table
 
 @noindent
@@ -974,14 +974,10 @@ its arguments, so that you can repeat the entire command.  In
 particular, every use of @kbd{M-x} is recorded there, since @kbd{M-x}
 uses the minibuffer to read the command name.
 
-@findex list-command-history
 @table @kbd
 @item C-x @key{ESC} @key{ESC}
 Re-execute a recent minibuffer command from the command history
  (@code{repeat-complex-command}).
-@item M-x list-command-history
-Display the entire command history, showing all the commands
-@kbd{C-x @key{ESC} @key{ESC}} can repeat, most recent first.
 @end table
 
 @kindex C-x ESC ESC

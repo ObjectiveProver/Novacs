@@ -242,15 +242,13 @@ respectively.")
 
 (defun eshell-display-predicate-help ()
   (interactive)
-  (with-electric-help
-   (lambda ()
-     (insert eshell-predicate-help-string))))
+  (with-help-window (help-buffer)
+    (princ eshell-predicate-help-string)))
 
 (defun eshell-display-modifier-help ()
   (interactive)
-  (with-electric-help
-   (lambda ()
-     (insert eshell-modifier-help-string))))
+  (with-help-window (help-buffer)
+    (princ eshell-modifier-help-string)))
 
 (define-minor-mode eshell-pred-mode
   "Minor mode for the eshell-pred module.

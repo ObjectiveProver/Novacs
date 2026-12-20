@@ -1287,9 +1287,7 @@ this:
 same source file to make a printed manual or produce other formats,
 such as HTML and DocBook.
 
-The @code{makeinfo} command converts a Texinfo file into an Info file;
-@code{texinfo-format-region} and @code{texinfo-format-buffer} are GNU
-Emacs functions that do the same.
+The @code{makeinfo} command converts a Texinfo file into an Info file.
 
 @xref{Top,, Overview of Texinfo, texinfo, Texinfo: The GNU
 Documentation Format}, for how to write a Texinfo file.

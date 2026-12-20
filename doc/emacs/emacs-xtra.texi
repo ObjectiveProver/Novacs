@@ -62,7 +62,6 @@ modify this GNU manual.''
 * Non-File Buffers::    Auto Reverting non-file buffers.
 * Subdir Switches::     Subdirectory switches in Dired.
 * Advanced Calendar/Diary Usage:: Advanced Calendar/Diary customization.
-* Emerge::              A convenient way of merging two versions of a program.
 * Advanced VC Usage::   Advanced VC (version control) features.
 * Fortran::             Fortran mode and its special features.
 @end iftex
@@ -115,8 +114,6 @@ the Emacs manual.
 @include dired-xtra.texi
 
 @include cal-xtra.texi
-
-@include emerge-xtra.texi
 
 @include vc-xtra.texi
 

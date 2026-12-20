@@ -1747,16 +1747,8 @@ mode for editing output from the @command{diff3} program.  This is
 typically the result of a failed merge from a version control system
 update outside VC, due to conflicting changes to a file.  Smerge
 mode provides commands to resolve conflicts by selecting specific
-changes.
-
-@iftex
-@xref{Emerge,,, emacs-xtra, Specialized Emacs Features},
-@end iftex
-@ifnottex
-@xref{Emerge},
-@end ifnottex
-for the Emerge facility, which provides a powerful interface for
-merging files.
+changes.  For a richer interface to merging, @pxref{Top,, Ediff,
+ediff, The Ediff Manual}.
 
 @node Diff Mode
 @section Diff Mode

@@ -302,8 +302,7 @@ The following values are supported:
              there for a couple of seconds.
   t          Pop up a new buffer and display a short help message there
              for a couple of seconds.
-  electric   Pop up a new buffer and display a long help message there.
-             User can browse and then exit the help mode."
+  electric   Pop up a help window with a long help message."
   :type '(choice (const electric) (const :tag "off" nil) (const :tag "on" t)))
 
 (defcustom ispell-quietly nil
@@ -2542,18 +2541,9 @@ Selections are:
 \\`C-z' Suspend Emacs or iconify frame."
 
   (if (equal ispell-help-in-bufferp 'electric)
-      (progn
-	(require 'ehelp)
-	(with-electric-help
-         (lambda ()
-           ;;This shouldn't be necessary: with-electric-help needs
-           ;; an optional argument telling it about the smallest
-           ;; acceptable window-height of the help buffer.
-           ;;(if (< (window-height) 15)
-           ;;	 (enlarge-window
-           ;;	  (- 15 (ispell-adjusted-window-height))))
-           (princ
-            (substitute-command-keys
+      (with-help-window (help-buffer)
+        (princ
+         (substitute-command-keys
              "Selections are:
 
 \\`0'..\\`9'  Replace the word with a digit offered in the *Choices* buffer.
@@ -2574,8 +2564,7 @@ Selections are:
 \\`C-l'   Redraw screen.
 \\`C-r'   Recursive edit.
 \\`C-u'   Toggle abbrev saving for an immediately subsequent replacement command.
-\\`C-z'   Suspend Emacs or iconify frame."))
-           nil)))
+\\`C-z'   Suspend Emacs or iconify frame.")))
 
 
     (let ((help-1 (concat "[r/R]eplace word; [a/A]ccept for this session; "

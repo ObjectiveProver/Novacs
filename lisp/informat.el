@@ -29,12 +29,6 @@
 
 (require 'info)
 
-(declare-function texinfo-format-refill "texinfmt" ())
-
-;; From texinfmt.el
-(defvar texinfo-command-start)
-(defvar texinfo-command-end)
-
 ;;;###autoload
 (defun Info-tagify (&optional input-buffer-name)
   "Create or update Info file tag table in current buffer or in a region."
@@ -62,7 +56,6 @@
           (message
            "Cannot tagify split info file.  Run this before splitting.")
         (let (tag-list
-              refillp
               (case-fold-search t)
               (regexp
                (concat
@@ -107,20 +100,12 @@
           (while (re-search-forward regexp nil t)
             (if (string-equal "@anchor" (match-string 2))
                 (progn
-                  ;; kludge lest lose match-data
-                  (if (string-equal "-yes" (match-string 3))
-                      (setq refillp t))
                   (setq tag-list
                         (cons (list
                                (concat "Ref: " (match-string 6))
                                (match-beginning 0))
                               tag-list))
-                  (if (eq refillp t)
-                      ;; set start and end so texinfo-format-refill works
-                      (let ((texinfo-command-start (match-beginning 0))
-                            (texinfo-command-end (match-end 0)))
-                        (texinfo-format-refill))
-                  (delete-region  (match-beginning 0) (match-end 0))))
+                  (delete-region (match-beginning 0) (match-end 0)))
               ;; else this is a Node
               (setq tag-list
                     (cons (list
