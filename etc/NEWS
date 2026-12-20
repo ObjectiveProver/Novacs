@@ -49,6 +49,18 @@ As a consequence, the user option 'display-time-use-mail-icon' has been
 removed.  The Dired key bindings under
 'C-t', which invoked 'image-dired', are gone.
 
+The graphical startup and About screens are gone, together with the
+user option 'fancy-splash-image'; Emacs always shows the text
+versions.  The library 'allout-widgets', which drew icons in Allout
+outlines, has been removed.  Widgets ignore their image properties
+(':tag-glyph', ':on-glyph' and ':off-glyph'), and the user options
+'widget-image-enable', 'widget-image-directory' and
+'widget-image-conversion' have been removed.  Tree widgets no longer
+have image themes: the options 'tree-widget-image-enable',
+'tree-widget-themes-directory', 'tree-widget-theme' and
+'tree-widget-image-properties-emacs' have been removed, and
+'tree-widget-set-theme' is obsolete and does nothing.
+
 ** Other removed libraries.
 'strokes', 'x-dnd', 'pgtk-dnd', 'dynamic-setting', 'ol-docview', and the obsolete 'thumbs' and 'sb-image' have been
 removed, as have the window-system specific "term/*-win.el" files and

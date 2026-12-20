@@ -186,36 +186,10 @@ present if the icon is represented by an image."
             (setq parent-keywords (cddr parent-keywords)))))))
   merged)
 
-(cl-defmethod icons--create ((_type (eql 'image)) icon keywords)
-  (let* ((file (if (file-name-absolute-p icon)
-                   icon
-                 (and (fboundp 'image-search-load-path)
-                      (image-search-load-path icon))))
-         (file-exists (and (stringp file) (file-readable-p file))))
-    (and file-exists
-         (display-images-p)
-         (image-supported-file-p file)
-         (propertize
-          " " 'display
-          (let ((props
-                 (append
-                  (if-let* ((height (plist-get keywords :height)))
-                      (list :height (if (eq height 'line)
-                                        (window-default-line-height)
-                                      height)))
-                  (if-let* ((width (plist-get keywords :width)))
-                      (list :width (if (eq width 'font)
-                                       (default-font-width)
-                                     width)))
-                  '(:scale 1)
-                  (if-let* ((rotation (plist-get keywords :rotation)))
-                      (list :rotation rotation))
-                  (if-let* ((margin (plist-get keywords :margin)))
-                      (list :margin margin))
-                  (list :ascent (if (plist-member keywords :ascent)
-                                    (plist-get keywords :ascent)
-                                  'center)))))
-            (apply 'create-image file nil nil props))))))
+;; Novacs cannot display images, so image icons always fall back to
+;; the next type in `icon-preference'.
+(cl-defmethod icons--create ((_type (eql 'image)) _icon _keywords)
+  nil)
 
 (cl-defmethod icons--create ((_type (eql 'emoji)) icon _keywords)
   (when-let* ((font (and (display-multi-font-p)

@@ -1341,8 +1341,6 @@ use for the dialog.  It defaults to \"*`recentf-menu-title'*\"."
                    " to open it.\n"
                    (substitute-command-keys
                     "Click on Cancel or type \\[recentf-cancel-dialog] to cancel.\n"))
-    ;; Use a L&F that looks like the recentf menu.
-    (tree-widget-set-theme "folder")
     (apply #'widget-create
            `(group
              :indent 2

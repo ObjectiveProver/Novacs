@@ -35,3 +35,4 @@ else, such as build files, data files under `etc/` and the ChangeLogs.
 | Email and web browser removed | 410,419 | 1,033,228 | 252,955 | 537,999 | 2,234,601 | -8.84% | -55.86% |
 | Remote files removed | 410,404 | 985,092 | 245,411 | 537,907 | 2,178,814 | -2.50% | -56.96% |
 | Bootstrap autoloads regenerated | 410,404 | 975,653 | 245,411 | 537,908 | 2,169,376 | -0.43% | -57.15% |
+| Image leftovers removed | 410,404 | 972,277 | 244,665 | 537,921 | 2,165,267 | -0.19% | -57.23% |

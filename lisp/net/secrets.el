@@ -149,7 +149,6 @@
 
 (require 'dbus)
 
-(autoload 'tree-widget-set-theme "tree-widget")
 (autoload 'widget-create-child-and-convert "wid-edit")
 (autoload 'widget-default-value-set "wid-edit")
 (autoload 'widget-field-end "wid-edit")
@@ -813,9 +812,9 @@ to their attributes."
 
 (defun secrets-show-collections (&optional _ignore _noconfirm)
   "Show all available collections."
+  (require 'tree-widget)
   (let ((inhibit-read-only t))
     (erase-buffer)
-    (tree-widget-set-theme "folder")
     (dolist (coll (secrets-list-collections))
       (widget-create
      `(tree-widget

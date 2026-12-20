@@ -207,7 +207,6 @@ Only used for files that Emacs can't find.")
 (defvar gdb-register-names nil "List of register names.")
 (defvar gdb-changed-registers nil
   "List of changed register numbers (strings).")
-(defvar gdb-buffer-fringe-width nil)
 (defvar gdb-last-command nil)
 (defvar gdb-prompt-name nil)
 (defvar gdb-token-number 0)
@@ -1069,7 +1068,6 @@ detailed description of this mode.
 	gdb-prompt-name nil
 	gdb-first-done-or-error t
 	gdb-target-async-checked nil
-	gdb-buffer-fringe-width (car (window-fringes))
 	gdb-debug-log nil
 	gdb-source-window-list nil
 	gdb-inferior-status nil
@@ -1609,63 +1607,6 @@ this trigger is subscribed to `gdb-buf-publisher' and called with
     (let ((inhibit-read-only t))
       (erase-buffer))))
 
-
-(defconst breakpoint-xpm-data
-  "/* XPM */
-static char *magick[] = {
-/* columns rows colors chars-per-pixel */
-\"10 10 2 1\",
-\"  c red\",
-\"+ c None\",
-/* pixels */
-\"+++    +++\",
-\"++      ++\",
-\"+        +\",
-\"          \",
-\"          \",
-\"          \",
-\"          \",
-\"+        +\",
-\"++      ++\",
-\"+++    +++\",
-};"
-  "XPM data used for breakpoint icon.")
-
-(defconst breakpoint-enabled-pbm-data
-  "P1
-10 10\",
-0 0 0 0 1 1 1 1 0 0 0 0
-0 0 0 1 1 1 1 1 1 0 0 0
-0 0 1 1 1 1 1 1 1 1 0 0
-0 1 1 1 1 1 1 1 1 1 1 0
-0 1 1 1 1 1 1 1 1 1 1 0
-0 1 1 1 1 1 1 1 1 1 1 0
-0 1 1 1 1 1 1 1 1 1 1 0
-0 0 1 1 1 1 1 1 1 1 0 0
-0 0 0 1 1 1 1 1 1 0 0 0
-0 0 0 0 1 1 1 1 0 0 0 0"
-  "PBM data used for enabled breakpoint icon.")
-
-(defconst breakpoint-disabled-pbm-data
-  "P1
-10 10\",
-0 0 1 0 1 0 1 0 0 0
-0 1 0 1 0 1 0 1 0 0
-1 0 1 0 1 0 1 0 1 0
-0 1 0 1 0 1 0 1 0 1
-1 0 1 0 1 0 1 0 1 0
-0 1 0 1 0 1 0 1 0 1
-1 0 1 0 1 0 1 0 1 0
-0 1 0 1 0 1 0 1 0 1
-0 0 1 0 1 0 1 0 1 0
-0 0 0 1 0 1 0 1 0 0"
-  "PBM data used for disabled breakpoint icon.")
-
-(defvar breakpoint-enabled-icon nil
-  "Icon for enabled breakpoint in display margin.")
-
-(defvar breakpoint-disabled-icon nil
-  "Icon for disabled breakpoint in display margin.")
 
 ;; Bitmap for breakpoint in fringe
 (define-fringe-bitmap 'breakpoint
@@ -5073,8 +5014,7 @@ BUFFER nil or omitted means use the current buffer."
   (let* ((posns (gdb-line-posns (or line (line-number-at-pos))))
          (start (- (car posns) 1))
          (end (+ (cdr posns) 1))
-         (putstring (make-string 1 (if enabled ?B ?b)))
-         (source-window (get-buffer-window (current-buffer) 0)))
+         (putstring (make-string 1 (if enabled ?B ?b))))
     (add-text-properties
      0 1 '(help-echo "mouse-1: clear bkpt, mouse-3: enable/disable bkpt")
      putstring)
@@ -5084,64 +5024,21 @@ BUFFER nil or omitted means use the current buffer."
       (add-text-properties
        0 1 `(gdb-bptno ,bptno gdb-enabled nil) putstring))
     (gdb-remove-breakpoint-icons start end)
-    (if (display-images-p)
-        (if (>= (or left-fringe-width
-                    (if source-window (car (window-fringes source-window)))
-                    gdb-buffer-fringe-width) 8)
-            (gdb-put-string
-             nil (1+ start)
-             `(left-fringe breakpoint
-                           ,(if enabled
-                                'breakpoint-enabled
-                              'breakpoint-disabled))
-             'gdb-bptno bptno
-             'gdb-enabled enabled)
-          (when (< left-margin-width 2)
-            (save-current-buffer
-              (setq left-margin-width 2)
-              (if source-window
-                  (set-window-margins
-                   source-window
-                   left-margin-width right-margin-width))))
-          (put-image
-           (if enabled
-               (or breakpoint-enabled-icon
-                   (setq breakpoint-enabled-icon
-                         (find-image `((:type xpm :data
-                                        ,breakpoint-xpm-data
-                                        :ascent 100 :pointer hand)
-                                       (:type pbm :data
-                                        ,breakpoint-enabled-pbm-data
-                                        :ascent 100 :pointer hand)))))
-             (or breakpoint-disabled-icon
-                 (setq breakpoint-disabled-icon
-                       (find-image `((:type xpm :data
-                                      ,breakpoint-xpm-data
-                                      :conversion disabled
-                                      :ascent 100 :pointer hand)
-                                     (:type pbm :data
-                                      ,breakpoint-disabled-pbm-data
-                                      :ascent 100 :pointer hand))))))
-           (+ start 1)
-           putstring
-           'left-margin))
-      (when (< left-margin-width 2)
-        (save-current-buffer
-          (setq left-margin-width 2)
-          (let ((window (get-buffer-window (current-buffer) 0)))
-            (if window
-                (set-window-margins
-                 window left-margin-width right-margin-width)))))
-      (gdb-put-string
-       (propertize putstring
-                   'face (if enabled
-                             'breakpoint-enabled 'breakpoint-disabled))
-       (1+ start)))))
+    (when (< left-margin-width 2)
+      (save-current-buffer
+        (setq left-margin-width 2)
+        (let ((window (get-buffer-window (current-buffer) 0)))
+          (if window
+              (set-window-margins
+               window left-margin-width right-margin-width)))))
+    (gdb-put-string
+     (propertize putstring
+                 'face (if enabled
+                           'breakpoint-enabled 'breakpoint-disabled))
+     (1+ start))))
 
 (defun gdb-remove-breakpoint-icons (start end &optional remove-margin)
   (gdb-remove-strings start end)
-  (if (display-images-p)
-      (remove-images start end))
   (when remove-margin
     (setq left-margin-width 0)
     (let ((window (get-buffer-window (current-buffer) 0)))

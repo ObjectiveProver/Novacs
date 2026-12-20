@@ -64,13 +64,9 @@
 ;; :leaf-icon  (default `tree-widget-leaf-icon')
 ;;    Those properties define the icon widgets associated to tree
 ;;    nodes.  Icon widgets must derive from the `tree-widget-icon'
-;;    widget.  The :tag and :glyph-name property values are
-;;    respectively used when drawing the text and graphic
-;;    representation of the tree.  The :tag value must be a string
-;;    that represent a node icon, like "[+]" for example.  The
-;;    :glyph-name value must the name of an image found in the current
-;;    theme, like "close" for example (see also the variable
-;;    `tree-widget-theme').
+;;    widget.  The :tag property value is used to draw the tree; it
+;;    must be a string that represents a node icon, like "[+]" for
+;;    example.
 ;;
 ;; :guide      (default `tree-widget-guide')
 ;; :end-guide  (default `tree-widget-end-guide')
@@ -78,11 +74,8 @@
 ;; :handle     (default `tree-widget-handle')
 ;; :no-handle  (default `tree-widget-no-handle')
 ;;    Those properties define `item'-like widgets used to draw the
-;;    tree guide lines.  The :tag property value is used when drawing
-;;    the text representation of the tree.  The graphic look and feel
-;;    is given by the images named "guide", "no-guide", "end-guide",
-;;    "handle", and "no-handle" found in the current theme (see also
-;;    the variable `tree-widget-theme').
+;;    tree guide lines.  The :tag property value is used to draw
+;;    them.
 ;;
 ;; These are the default :tag values for icons, and guide lines:
 ;;
@@ -104,11 +97,6 @@
 ;;  `-[-] 1.2   (end-guide+handle+open-icon :node)
 ;;     |- 1.2.1 (no-guide+no-handle+guide+handle+leaf-icon leaf)
 ;;     `- 1.2.2 (no-guide+no-handle+end-guide+handle+leaf-icon leaf)
-;;
-;; By default, images will be used instead of strings to draw a
-;; nice-looking tree.  See the `tree-widget-image-enable',
-;; `tree-widget-themes-directory', and `tree-widget-theme' options for
-;; more details.
 
 ;;; Code:
 
@@ -121,266 +109,20 @@
   :version "22.1"
   :group 'widgets)
 
-(defcustom tree-widget-image-enable t
-  "Non-nil means that tree-widget will try to use images."
-  :type  'boolean
-  :version "27.1")
-
-(defvar tree-widget-themes-load-path
-  '(load-path
-    (let ((dir data-directory))
-      (and dir (list dir (expand-file-name "images" dir)))))
-  "List of locations in which to search for the themes sub-directory.
-Each element is an expression that returns a single directory or a list
-of directories.
-The default is to search in the `load-path' first, then in the
-\"images\" sub directory in the data directory, then in the data
-directory.
-The data directory is the value of the variable `data-directory'.")
-
-(defcustom tree-widget-themes-directory "tree-widget"
-  "Name of the directory in which to look for an image theme.
-When nil use the directory where the tree-widget library is located.
-When it is a relative name, search in all occurrences of that sub
-directory in the path specified by `tree-widget-themes-load-path'.
-The default is to use the \"tree-widget\" relative name."
-  :type '(choice (const :tag "Default" "tree-widget")
-                 (const :tag "Where is this library" nil)
-                 (directory :format "%{%t%}:\n%v")))
-
-(defcustom tree-widget-theme nil
-  "Name of the theme in which to look for images.
-This is a sub directory of the themes directory specified by the
-`tree-widget-themes-directory' option.
-The default theme is \"default\".  When an image is not found in a
-theme, it is searched in its parent theme.
-
-A complete theme must at least contain images with these file names
-with a supported extension (see also `tree-widget-image-formats'):
-
-\"guide\"
-  A vertical guide line.
-\"no-guide\"
-  An invisible vertical guide line.
-\"end-guide\"
-  End of a vertical guide line.
-\"handle\"
-  Horizontal guide line that joins the vertical guide line to an icon.
-\"no-handle\"
-  An invisible handle.
-
-Plus images whose name is given by the :glyph-name property of the
-icon widgets used to draw the tree.  By default these images are used:
-
-\"open\"
-  Icon associated to an expanded tree.
-\"close\"
-  Icon associated to a collapsed tree.
-\"empty\"
-  Icon associated to an expanded tree with no child.
-\"leaf\"
-  Icon associated to a leaf node."
-  :type '(choice (const  :tag "Default" nil)
-                 (string :tag "Name")))
-
-(defcustom tree-widget-image-properties-emacs
-  '(:ascent center :mask (heuristic t))
-  "Default properties of Emacs images."
-  :type 'plist)
-
 (defcustom tree-widget-space-width 0.5
-  "Amount of space between an icon image and a node widget.
+  "Amount of space between an icon and a node widget.
 Must be a valid space :width display property.
 See Info node `(elisp)Specified Space'."
   :type '(choice (number :tag "Multiple of normal character width")
                  sexp))
 
-;;; Image support
-;;
-(defsubst tree-widget-use-image-p ()
-  "Return non-nil if image support is currently enabled."
-  (and tree-widget-image-enable
-       widget-image-enable
-       (display-images-p)))
+;; Novacs cannot display images, so tree widgets are always drawn
+;; with text and there are no image themes.
+(defun tree-widget-set-theme (&optional _name)
+  "Do nothing; Novacs draws tree widgets with text only."
+  (declare (obsolete nil "32.1"))
+  nil)
 
-(defsubst tree-widget-create-image (type file &optional props)
-  "Create an image of type TYPE from FILE, and return it.
-Give the image the specified properties PROPS."
-  (declare (obsolete create-image "27.1"))
-  (apply #'create-image `(,file ,type nil ,@props)))
-
-(defsubst tree-widget-image-formats ()
-  "Return the alist of image formats/file name extensions.
-See also the option `widget-image-conversion'."
-  (delq nil
-        (mapcar
-         (lambda (fmt)
-           (and (image-type-available-p (car fmt)) fmt))
-         widget-image-conversion)))
-
-;; Buffer local cache of theme data.
-(defvar tree-widget--theme nil)
-
-(defsubst tree-widget-theme-name ()
-  "Return the current theme name, or nil if no theme is active."
-  (and tree-widget--theme (car (aref tree-widget--theme 0))))
-
-(defsubst tree-widget-set-parent-theme (name)
-  "Set to NAME the parent theme of the current theme.
-The default parent theme is the \"default\" theme."
-  (unless (member name (aref tree-widget--theme 0))
-    (aset tree-widget--theme 0
-          (append (aref tree-widget--theme 0) (list name)))
-    ;; Load the theme setup from the first directory where the theme
-    ;; is found.
-    (catch 'found
-      (dolist (dir (tree-widget-themes-path))
-        (setq dir (expand-file-name name dir))
-        (when (file-accessible-directory-p dir)
-          (throw 'found
-                 (load (expand-file-name
-                        "tree-widget-theme-setup" dir)
-                       t)))))))
-
-(defun tree-widget-set-theme (&optional name)
-  "In the current buffer, set the theme to use for images.
-The current buffer must be where the tree widget is drawn.
-Optional argument NAME is the name of the theme to use.  It defaults
-to the value of the variable `tree-widget-theme'.
-Does nothing if NAME is already the current theme.
-
-If there is a \"tree-widget-theme-setup\" library in the theme
-directory, load it to setup a parent theme or the images properties.
-Typically it should contain something like this:
-
-  (tree-widget-set-parent-theme \"my-parent-theme\")
-  (tree-widget-set-image-properties
-     \\='(:ascent center :mask (heuristic t)))"
-  (or name (setq name (or tree-widget-theme "default")))
-  (unless (string-equal name (tree-widget-theme-name))
-    (setq-local tree-widget--theme (make-vector 4 nil))
-    (tree-widget-set-parent-theme name)
-    (tree-widget-set-parent-theme "default")))
-
-(defun tree-widget--locate-sub-directory (name path)
-  "Locate all occurrences of the sub-directory NAME in PATH.
-Return a list of absolute directory names in reverse order, or nil if
-not found."
-  (let ((found '()))
-    (dolist (elt path)
-      (with-demoted-errors "In tree-widget--locate-sub-directory: %S"
-        (let ((dirs (eval elt t)))
-          (dolist (dir (if (listp dirs) dirs (list dirs)))
-            (and (file-accessible-directory-p
-                  (setq dir (expand-file-name name dir)))
-                 (push dir found))))))
-    found))
-
-(defun tree-widget-themes-path ()
-  "Return the path where to search for a theme.
-It is specified in variable `tree-widget-themes-directory'.
-Return a list of absolute directory names, or nil when no directory
-has been found accessible."
-  (let ((path (aref tree-widget--theme 1)))
-    (cond
-     ;; No directory was found.
-     ((eq path 'void) nil)
-     ;; The list of directories is available in the cache.
-     (path)
-     ;; Use the directory where this library is located.
-     ((null tree-widget-themes-directory)
-      (when (setq path (locate-library "tree-widget"))
-        (setq path (file-name-directory path))
-        (setq path (and (file-accessible-directory-p path)
-                        (list path)))
-        ;; Store the result in the cache for later use.
-        (aset tree-widget--theme 1 (or path 'void))
-        path))
-     ;; Check accessibility of absolute directory name.
-     ((file-name-absolute-p tree-widget-themes-directory)
-      (setq path (expand-file-name tree-widget-themes-directory))
-      (setq path (and (file-accessible-directory-p path)
-                      (list path)))
-      ;; Store the result in the cache for later use.
-      (aset tree-widget--theme 1 (or path 'void))
-      path)
-     ;; Locate a sub-directory in `tree-widget-themes-load-path'.
-     (t
-      (setq path (nreverse (tree-widget--locate-sub-directory
-                            tree-widget-themes-directory
-                            tree-widget-themes-load-path)))
-      ;; Store the result in the cache for later use.
-      (aset tree-widget--theme 1 (or path 'void))
-      path))))
-
-(defconst tree-widget--cursors
-  ;; Pointer shapes when the mouse pointer is over inactive
-  ;; tree-widget images.
-  '(
-    ("guide"     . arrow)
-    ("no-guide"  . arrow)
-    ("nohandle-guide" . arrow)
-    ("end-guide" . arrow)
-    ("handle"    . arrow)
-    ("no-handle" . arrow)
-    ))
-
-(defsubst tree-widget-set-image-properties (props)
-  "In current theme, set images properties to PROPS.
-Does nothing if images properties have already been set for that
-theme."
-  (or (aref tree-widget--theme 2)
-      (aset tree-widget--theme 2 props)))
-
-(defsubst tree-widget-image-properties (name)
-  "Return the properties of image NAME in current theme.
-Default global properties are provided in the variable
-`tree-widget-image-properties-emacs'."
-  ;; Add the pointer shape
-  (cons :pointer
-        (cons (or (cdr (assoc name tree-widget--cursors)) 'hand)
-              (tree-widget-set-image-properties
-               tree-widget-image-properties-emacs))))
-
-(defun tree-widget-lookup-image (name)
-  "Look up in current theme for an image with NAME.
-Search first in current theme, then in parent themes (see also the
-function `tree-widget-set-parent-theme').
-Return the first image found having a supported format, or nil if not
-found."
-  (let (file)
-    (catch 'found
-      (dolist (default-directory (tree-widget-themes-path))
-        (dolist (dir (aref tree-widget--theme 0))
-          (dolist (fmt (tree-widget-image-formats))
-            (dolist (ext (cdr fmt))
-              (setq file (expand-file-name (concat name ext) dir))
-              (and (file-readable-p file)
-                   (file-regular-p file)
-                   (throw 'found
-                          (apply #'create-image
-                                 file (car fmt) nil
-                                 (tree-widget-image-properties name))))))))
-      nil)))
-
-(defun tree-widget-find-image (name)
-  "Find the image with NAME in current theme.
-NAME is an image file name sans extension.
-Return the image found, or nil if not found."
-  (when (tree-widget-use-image-p)
-    ;; Ensure there is an active theme.
-    (tree-widget-set-theme (tree-widget-theme-name))
-    (let ((image (assoc name (aref tree-widget--theme 3))))
-      ;; The image NAME is found in the cache.
-      (if image
-          (cdr image)
-        ;; Search the image in current, and default themes.
-        (prog1
-            (setq image (tree-widget-lookup-image name))
-          ;; Store image reference in the cache for later use.
-          (push (cons name image) (aref tree-widget--theme 3))))
-      )))
-
 ;;; Widgets
 ;;
 (defun tree-widget-button-click (event)
@@ -410,66 +152,56 @@ Handle mouse button 1 click on buttons."
 (define-widget 'tree-widget-open-icon 'tree-widget-icon
   "Icon for an expanded tree-widget node."
   :tag        "[-]"
-  :glyph-name "open"
   )
 
 (define-widget 'tree-widget-empty-icon 'tree-widget-icon
   "Icon for an expanded tree-widget node with no child."
   :tag        "[X]"
-  :glyph-name "empty"
   )
 
 (define-widget 'tree-widget-close-icon 'tree-widget-icon
   "Icon for a collapsed tree-widget node."
   :tag        "[+]"
-  :glyph-name "close"
   )
 
 (define-widget 'tree-widget-leaf-icon 'tree-widget-icon
   "Icon for a tree-widget leaf node."
   :tag        ""
-  :glyph-name "leaf"
   :button-face 'default
   )
 
 (define-widget 'tree-widget-guide 'item
   "Vertical guide line."
   :tag       " |"
-  ;;:tag-glyph (tree-widget-find-image "guide")
   :format    "%t"
   )
 
 (define-widget 'tree-widget-nohandle-guide 'item
   "Vertical guide line, when there is no handle."
   :tag       " |"
-  ;;:tag-glyph (tree-widget-find-image "nohandle-guide")
   :format    "%t")
 
 (define-widget 'tree-widget-end-guide 'item
   "End of a vertical guide line."
   :tag       " \\=`"
-  ;;:tag-glyph (tree-widget-find-image "end-guide")
   :format    "%t"
   )
 
 (define-widget 'tree-widget-no-guide 'item
   "Invisible vertical guide line."
   :tag       "  "
-  ;;:tag-glyph (tree-widget-find-image "no-guide")
   :format    "%t"
   )
 
 (define-widget 'tree-widget-handle 'item
   "Horizontal guide line that joins a vertical guide line to a node."
   :tag       "-"
-  ;;:tag-glyph (tree-widget-find-image "handle")
   :format    "%t"
   )
 
 (define-widget 'tree-widget-no-handle 'item
   "Invisible handle."
   :tag       " "
-  ;;:tag-glyph (tree-widget-find-image "no-handle")
   :format    "%t"
   )
 
@@ -574,19 +306,13 @@ The value of the icon widget :node property is a tree :node widget or
 a leaf node widget, not yet created.
 This hook can be used to dynamically change properties of the icon and
 associated node widgets.  For example, to dynamically change the look
-and feel of the tree-widget by changing the values of the :tag
-and :glyph-name properties of the icon widget.
+and feel of the tree-widget by changing the value of the :tag
+property of the icon widget.
 This hook should be local in the buffer setup to display widgets.")
 
 (defun tree-widget-icon-create (icon)
   "Create the ICON widget."
   (run-hook-with-args 'tree-widget-before-create-icon-functions icon)
-  (widget-put icon :tag-glyph
-              (tree-widget-find-image (widget-get icon :glyph-name)))
-  ;; Ensure there is at least one char to display the image.
-  (and (widget-get icon :tag-glyph)
-       (equal "" (or (widget-get icon :tag) ""))
-       (widget-put icon :tag " "))
   (widget-default-create icon)
   ;; Insert space between the icon and the node widget.
   (insert-char ?  1)
@@ -607,10 +333,6 @@ This hook should be local in the buffer setup to display widgets.")
   (let* ((node   (tree-widget-node tree))
          (flags  (widget-get tree :tree-widget--guide-flags))
          (indent (widget-get tree :indent))
-         ;; Setup widget's image support.  Looking up for images, and
-         ;; setting widgets' :tag-glyph is done here, to allow us to
-         ;; dynamically change the image theme.
-         (widget-image-enable (tree-widget-use-image-p))
          children buttons)
     (and indent (not (widget-get tree :parent))
          (insert-char ?\  indent))
@@ -622,13 +344,7 @@ This hook should be local in the buffer setup to display widgets.")
               (noguide  (widget-get tree :no-guide))
               (endguide (widget-get tree :end-guide))
               (handle   (widget-get tree :handle))
-              (nohandle (widget-get tree :no-handle))
-              (guidi    (tree-widget-find-image "guide"))
-              (nohandle-guidi (tree-widget-find-image "nohandle-guide"))
-              (noguidi  (tree-widget-find-image "no-guide"))
-              (endguidi (tree-widget-find-image "end-guide"))
-              (handli   (tree-widget-find-image "handle"))
-              (nohandli (tree-widget-find-image "no-handle")))
+              (nohandle (widget-get tree :no-handle)))
           ;; Request children at run time, when requested.
           (when (and (widget-get tree :expander)
                      (widget-apply tree :expander-p))
@@ -656,17 +372,13 @@ This hook should be local in the buffer setup to display widgets.")
             ;; Insert guide lines elements from previous levels.
             (dolist (f (reverse flags))
               (widget-create-child-and-convert
-               tree (if f nohandle-guide noguide)
-               :tag-glyph (if f nohandle-guidi noguidi))
-              (widget-create-child-and-convert
-               tree nohandle :tag-glyph nohandli))
+               tree (if f nohandle-guide noguide))
+              (widget-create-child-and-convert tree nohandle))
             ;; Insert guide line element for this level.
             (widget-create-child-and-convert
-             tree (if args guide endguide)
-             :tag-glyph (if args guidi endguidi))
+             tree (if args guide endguide))
             ;; Insert the node handle line
-            (widget-create-child-and-convert
-             tree handle :tag-glyph handli)
+            (widget-create-child-and-convert tree handle)
             (if (tree-widget-p node)
                 ;; Create a sub-tree node.
                 (push (widget-create-child-and-convert

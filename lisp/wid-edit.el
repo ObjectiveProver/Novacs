@@ -29,14 +29,12 @@
 
 ;; * Finish `:tab-order'.
 
-;; * Make indentation work with glyphs and proportional fonts.
+;; * Make indentation work with proportional fonts.
 
 ;; * Add commands to show overview of object and class hierarchies to
 ;;   the browser.
 
 ;; * Find a way to disable mouse highlight for inactive widgets.
-
-;; * Find a way to make glyphs look inactive.
 
 ;; * Add `key-binding' widget.
 
@@ -830,73 +828,23 @@ Follow the WIDGET's parents, until its :action is no longer
 
 ;;; Images.
 
-(defcustom widget-image-directory (file-name-as-directory
-				   (expand-file-name "images/custom" data-directory))
-  "Where widget button images are located.
-If this variable is nil, widget will try to locate the directory
-automatically."
-  :group 'widgets
-  :type 'directory)
+;; Novacs cannot display images.  The image properties of widgets
+;; (`:tag-glyph', `:on-glyph' and `:off-glyph') are accepted but
+;; ignored, and their text is shown instead.
 
-(defcustom widget-image-enable t
-  "If non-nil, use image buttons in widgets when available."
-  :version "21.1"
-  :group 'widgets
-  :type 'boolean)
-
-(defcustom widget-image-conversion
-  '((svg ".svg") (xpm ".xpm") (gif ".gif") (png ".png") (jpeg ".jpg" ".jpeg")
-    (xbm ".xbm"))
-  "Conversion alist from image formats to file name suffixes."
-  :group 'widgets
-  :type '(repeat (cons :format "%v"
-		       (symbol :tag "Image Format" unknown)
-		       (repeat :tag "Suffixes"
-			       (string :format "%v")))))
-
-(defun widget-image-find (image)
-  "Create a graphical button from IMAGE.
-IMAGE should either already be an image, or be a file name sans
-extension (xpm, xbm, gif, jpg, or png) located in
-`widget-image-directory' or otherwise where `find-image' will find it."
-  (cond ((not (and image widget-image-enable (display-graphic-p)))
-	 ;; We don't want or can't use images.
-	 nil)
-	((and (consp image)
-	      (eq 'image (car image)))
-	 ;; Already an image spec.  Use it.
-	 image)
-	((stringp image)
-	 ;; A string.  Look it up in relevant directories.
-	 (let* ((image-load-path (cons widget-image-directory
-				       image-load-path))
-		specs)
-	   (dolist (elt widget-image-conversion)
-	     (dolist (ext (cdr elt))
-	       (push (list :type (car elt) :file (concat image ext))
-		     specs)))
- 	   (find-image (nreverse specs))))
-	(t
-	 ;; Oh well.
-	 nil)))
+(defun widget-image-find (_image)
+  "Return nil, since Novacs cannot display images."
+  nil)
 
 (defvar widget-button-pressed-face 'widget-button-pressed
   "Face used for pressed buttons in widgets.
 This exists as a variable so it can be set locally in certain
 buffers.")
 
-(defun widget-image-insert (widget tag image &optional _down _inactive)
-  "In WIDGET, insert the text TAG or, if supported, IMAGE.
-IMAGE should either be an image or an image file name sans extension
-\(xpm, xbm, gif, jpg, or png) located in `widget-image-directory'.
-
-Optional arguments DOWN and INACTIVE are used instead of IMAGE when the
-button is pressed or inactive, respectively.  These are currently ignored."
-  (if (and (featurep 'image)
-	   (setq image (widget-image-find image)))
-      (progn (widget-put widget :suppress-face t)
-	     (insert-image image tag))
-    (insert tag)))
+(defun widget-image-insert (_widget tag _image &optional _down _inactive)
+  "Insert the text TAG.
+The other arguments are ignored, since Novacs cannot display images."
+  (insert tag))
 
 (defun widget-move-and-invoke (event)
   "Move to where you click, and if it is an active field, invoke it."
@@ -1846,16 +1794,12 @@ to a given widget."
 		  (insert ?\n)
 		  (insert-char ?\s (widget-get widget :indent))))
 	       ((eq escape ?t)
-		(let ((image (widget-get widget :tag-glyph))
-		      (tag (substitute-command-keys
+		(let ((tag (substitute-command-keys
 			    (widget-get widget :tag))))
-		  (cond (image
-			 (widget-image-insert widget (or tag "image") image))
-			(tag
-			 (insert tag))
-			(t
-			 (princ (widget-get widget :value)
-				(current-buffer))))))
+		  (if tag
+		      (insert tag)
+		    (princ (widget-get widget :value)
+			   (current-buffer)))))
 	       ((eq escape ?d)
 		(let ((doc (widget-get widget :doc)))
 		  (when doc
@@ -2100,12 +2044,9 @@ as the argument to `documentation-property'."
   "Insert text representing the `on' and `off' states."
   (let* ((tag (or (substitute-command-keys (widget-get widget :tag))
 		  (widget-get widget :value)))
-	 (tag-glyph (widget-get widget :tag-glyph))
 	 (text (concat widget-push-button-prefix
 		       tag widget-push-button-suffix)))
-    (if tag-glyph
-	(widget-image-insert widget text tag-glyph)
-      (insert text))))
+    (insert text)))
 
 ;; (defun widget-gui-action (widget)
 ;;   "Apply :action for WIDGET."
@@ -2541,18 +2482,9 @@ when he invoked the menu."
 
 (defun widget-toggle-value-create (widget)
   "Insert text representing the `on' and `off' states."
-  (let* ((val (widget-value widget))
-	 (text (substitute-command-keys
-		(widget-get widget (if val :on :off))))
-	 (img (widget-image-find
-	       (widget-get widget (if val :on-glyph :off-glyph)))))
-    (and img (null (image-property img :ascent))
-         ;; Unlike (setf (image-property img :ascent) 'center), a simple
-         ;; `append' will not modify img as a side effect, and is safe
-         ;; to use here because the :ascent property is guaranteed to be
-         ;; absent.
-         (setq img (append img '(:ascent center))))
-    (widget-image-insert widget (or text "") img)))
+  (let ((text (substitute-command-keys
+	       (widget-get widget (if (widget-value widget) :on :off)))))
+    (insert (or text ""))))
 
 (defun widget-toggle-action (widget &optional event)
   ;; Toggle value.

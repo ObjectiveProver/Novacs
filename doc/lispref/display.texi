@@ -7430,9 +7430,6 @@ Interactively crop the image (@code{image-crop}).
 Interactively cut a rectangle from the image (@code{image-cut}).
 @end table
 
-@xref{Image Mode,,, emacs, The GNU Emacs Manual}, for more details
-about these image-specific key bindings.
-
 @node Multi-Frame Images
 @subsection Multi-Frame Images
 @cindex multi-frame images

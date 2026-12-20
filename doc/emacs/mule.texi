@@ -579,8 +579,7 @@ function @code{quail-translation-keymap}, using @code{keymap-set}.
   Input methods are inhibited when the text in the buffer is read-only
 for some reason.  This is so single-character key bindings work in
 modes that make buffer text or parts of it read-only, such as
-@code{read-only-mode} and @code{image-mode}, even when an input method
-is active.
+@code{read-only-mode} and Dired, even when an input method is active.
 
 @kindex C-x 8 @key{RET}
 @cindex insert character by name or code-point

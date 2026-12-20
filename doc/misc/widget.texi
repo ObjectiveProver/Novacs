@@ -1128,8 +1128,8 @@ string.
 
 @vindex tag-glyph@r{ keyword}
 @item :tag-glyph
-Name of image to use instead of the string specified by @code{:tag} on
-Emacsen that supports it.
+Name of an image to use instead of the string specified by @code{:tag}.
+Novacs cannot display images, so this property is ignored.
 
 @vindex help-echo@r{ keyword}
 @item :help-echo
@@ -1753,10 +1753,8 @@ The empty string.
 Inserts a representation of the ``on'' and ``off'' states for the push
 button.
 
-The representation might be an image, stored in the @code{:tag-glyph}
-property, or text.  If it is text, it might be the value of the
-@code{:tag} property, or the @code{:value} of the widget, surrounded
-with @code{widget-push-button-prefix} and
+The representation is the value of the @code{:tag} property, or the
+@code{:value} of the widget, surrounded with @code{widget-push-button-prefix} and
 @code{widget-push-button-suffix}.  @xref{Customization}.
 
 @item :format
@@ -2200,13 +2198,13 @@ A string representing the @samp{off} state.  By default the string
 
 @vindex on-glyph@r{ keyword}
 @item :on-glyph
-Name of a glyph to be used instead of the @samp{:on} text string, on
-emacsen that supports this.
+Name of an image to be used instead of the @samp{:on} text string.
+Novacs cannot display images, so this property is ignored.
 
 @vindex off-glyph@r{ keyword}
 @item :off-glyph
-Name of a glyph to be used instead of the @samp{:off} text string, on
-emacsen that supports this.
+Name of an image to be used instead of the @samp{:off} text string.
+Novacs cannot display images, so this property is ignored.
 
 @item :value-create
 A function for creating the widget's value, according to its
@@ -2245,12 +2243,6 @@ The string ``(*)'', to represent the @samp{on} state.
 
 @item :off
 The string ``( )'', to represent the @samp{off} state.
-
-@item :on-glyph
-The name of an image to represent the @samp{on} state.
-
-@item :off-glpyh
-The name of an image to represent the @samp{off} state.
 
 @item :format
 By default, it buttonizes its value.
@@ -2293,12 +2285,6 @@ By default, the string ``[X]''.
 
 @item :off
 By default, the string ``[ ]''.
-
-@item :on-glyph
-The name of the image to use when the state is @samp{on}.
-
-@item :off-glyph
-The name of the image to use when the state is @samp{off}.
 
 @item :action
 A function that toggles the checkbox, notifies the parents and in the
@@ -3250,19 +3236,13 @@ then the return value is the @var{value} of the chosen element.
 @end defun
 
 @defun widget-image-find image
-Create a graphical button from @var{image}, an image or a file name
-sans extension.
-
-If @var{image} is a file name, the file should be in
-@code{widget-image-directory}, or in a place where @code{find-image}
-will find it.
+Return @code{nil}.  This function exists for compatibility; Novacs
+cannot display images.
 @end defun
 
 @defun widget-image-insert widget tag image
-As part of @var{widget}, insert the text @var{tag} or, if supported,
-the image @var{image}.
-
-@var{image} should be as described in @code{widget-image-find}.
+As part of @var{widget}, insert the text @var{tag}.  The argument
+@var{image} is ignored, since Novacs cannot display images.
 @end defun
 
 @defun widget-echo-help pos
@@ -3312,25 +3292,6 @@ Face used for highlighting a button when the mouse pointer moves
 across it.
 
 The default value is @code{highlight}.
-@end defopt
-
-@defopt widget-image-directory
-Directory where Widget should look for images.
-
-Widget will look here for a file with the same name as specified for the
-image, with either a @file{.xpm} (if supported) or @file{.xbm} extension.
-@end defopt
-
-@defopt widget-image-enable
-If non-@code{nil}, allow images to appear on displays where they are supported.
-@end defopt
-
-@defopt widget-image-conversion
-An alist to convert symbols from image formats to file name suffixes.
-
-Each element is a cons cell (@var{format} . @var{suffix}), where
-@var{format} is a symbol that represents an image format and
-@var{suffix} is its correspondent suffix.
 @end defopt
 
 @defopt widget-button-prefix
@@ -3439,7 +3400,7 @@ menus in Open Look.
 Finish @code{:tab-order}.
 
 @item
-Make indentation work with glyphs and proportional fonts.
+Make indentation work with proportional fonts.
 
 @item
 Add commands to show overview of object and class hierarchies to the
@@ -3447,9 +3408,6 @@ browser.
 
 @item
 Find a way to disable mouse highlight for inactive widgets.
-
-@item
-Find a way to make glyphs look inactive.
 
 @item
 Add @code{widget} widget for editing widget specifications.

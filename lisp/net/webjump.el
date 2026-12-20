@@ -81,8 +81,8 @@
 
 (defcustom webjump-use-internal-browser nil
   "Whether or not to force the use of an internal browser.
-If non-nil, WebJump will always use an internal browser (such as
-EWW or xwidget-webkit) to open web pages, as opposed to an
+If non-nil, WebJump will always use an internal browser (one that
+displays pages inside Emacs) to open web pages, as opposed to an
 external browser like IceCat."
   :version "29.1"
   :type 'boolean)
