@@ -709,70 +709,6 @@ for details on preparing Emacs for automatic allout activation.
 (register-definition-prefixes "allout" '("allout-"))
 
 
-;;; Generated autoloads from allout-widgets.el
-
-(push '(allout-widgets 1 0) package--builtin-versions)
-(autoload 'allout-widgets-setup "allout-widgets"
-"Commission or decommission `allout-widgets-mode' along with `allout-mode'.
-
-Meant to be used by customization of `allout-widgets-auto-activation'.
-
-(fn VARNAME VALUE)")
-(defvar allout-widgets-auto-activation nil
-"Activate to enable allout icon graphics wherever allout mode is active.
-
-Also enable `allout-auto-activation' for this to take effect upon
-visiting an outline.
-
-When this is set you can disable allout widgets in select files
-by setting `allout-widgets-mode-inhibit'.
-
-Instead of setting `allout-widgets-auto-activation' you can
-explicitly invoke `allout-widgets-mode' in allout buffers where
-you want allout widgets operation.
-
-See `allout-widgets-mode' for allout widgets mode features.")
-(custom-autoload 'allout-widgets-auto-activation "allout-widgets" nil)
-(put 'allout-widgets-mode-inhibit 'safe-local-variable #'booleanp)
-(autoload 'allout-widgets-mode "allout-widgets"
-"Toggle Allout Widgets mode.
-
-Allout Widgets mode is an extension of Allout mode that provides
-graphical decoration of outline structure.  It is meant to
-operate along with `allout-mode', via `allout-mode-hook'.
-
-The graphics include:
-
-- guide lines connecting item bullet-icons with those of their subitems.
-
-- icons for item bullets, varying to indicate whether or not the item
-  has subitems, and if so, whether or not the item is expanded.
-
-- cue area between the bullet-icon and the start of the body headline,
-  for item numbering, encryption indicator, and distinctive bullets.
-
-The bullet-icon and guide line graphics provide keybindings and mouse
-bindings for easy outline navigation and exposure control, extending
-outline hot-spot navigation (see `allout-mode').
-
-This is a minor mode.  If called interactively, toggle the
-`Allout-Widgets mode' mode.  If the prefix argument is positive, enable
-the mode, and if it is zero or negative, disable the mode.
-
-If called from Lisp, toggle the mode if ARG is `toggle'.  Enable the
-mode if ARG is nil, omitted, or is a positive number.  Disable the mode
-if ARG is a negative number.
-
-To check whether the minor mode is enabled in the current buffer,
-evaluate the variable `allout-widgets-mode'.
-
-The mode's hook is called both when the mode is enabled and when it is
-disabled.
-
-(fn &optional ARG)" t)
-(register-definition-prefixes "allout-widgets" '("allout-"))
-
-
 ;;; Generated autoloads from ansi-color.el
 
 (push '(ansi-color 3 4 2) package--builtin-versions)
@@ -1939,13 +1875,6 @@ The optional argument NEW-WINDOW is not used.
 (autoload 'browse-url-default-haiku-browser "browse-url"
 "Browse URL with the system default browser.
 Default to the URL around or before point.
-
-(fn URL &optional NEW-WINDOW)" t)
-(autoload 'browse-url-default-android-browser "browse-url"
-"Browse URL with the system default browser.
-If `browse-url-android-share' is non-nil, try to share URL using
-an external program instead.  Default to the URL around or before
-point.
 
 (fn URL &optional NEW-WINDOW)" t)
 (autoload 'browse-url-default-gtk-browser "browse-url"
@@ -14856,11 +14785,12 @@ penultimate step during initialization.
 
 ;;; Generated autoloads from lpr.el
 
-(defvar lpr-windows-system (memq system-type '(ms-dos windows-nt))
-"Non-nil if running on MS-DOS or MS Windows.")
+(defvar lpr-windows-system nil
+"Non-nil if running on MS-DOS or MS Windows.
+Always nil in Novacs.")
 (defvar lpr-lp-system (memq system-type '(usg-unix-v hpux))
 "Non-nil if running on a system type that uses the \"lp\" command.")
-(defvar printer-name (and (eq system-type 'ms-dos) "PRN")
+(defvar printer-name nil
 "The name of a local printer to which data is sent for printing.
 
 On Unix-like systems, a string value should be a name understood by
@@ -14880,16 +14810,8 @@ It is recommended to set `printer-name' instead of including an explicit
 switch on this list.
 See `lpr-command'.")
 (custom-autoload 'lpr-switches "lpr" t)
-(defvar lpr-command (cond (lpr-windows-system "") (lpr-lp-system "lp") (t "lpr"))
-"Name of program for printing a file.
-
-On MS-DOS and MS-Windows systems, if the value is an empty string then
-Emacs will write directly to the printer port named by `printer-name'.
-The programs `print' and `nprint' (the standard print programs on
-Windows NT and Novell Netware respectively) are handled specially, using
-`printer-name' as the destination for output; any other program is
-treated like `lpr' except that an explicit filename is given as the last
-argument.")
+(defvar lpr-command (if lpr-lp-system "lp" "lpr")
+"Name of program for printing a file.")
 (custom-autoload 'lpr-command "lpr" t)
 (autoload 'lpr-buffer "lpr"
 "Print buffer contents without pagination or page headers.
