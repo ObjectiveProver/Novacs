@@ -26,8 +26,6 @@ store <https://shop.fsf.org/> sometimes has printed copies for sale.
 List of generated cards:
 
     dired-ref.pdf          Dired Reference Card
-    gnus-booklet.pdf       Gnus Reference Booklet
-    gnus-refcard.pdf       Gnus Reference Card
     refcard.pdf            Emacs Reference Card
     survival.pdf           Emacs Survival Card
 
@@ -70,18 +68,6 @@ Spanish
     es-dired-ref.pdf       Dired Reference Card (es)
     es-refcard.pdf         Emacs Reference Card (es)
     es-survival.pdf        Emacs Survival Card (es)
-
-
-COPYRIGHT AND LICENSE INFORMATION FOR IMAGE FILES
-
-The file gnus-logo.eps contains copyright and license information, but
-it is reproduced here for convenience.
-
-File: gnus-logo.eps, gnus-logo.pdf
-  Author: Luis Fernandes <elf@ee.ryerson.ca>
-  Copyright (C) 2013-2026 Free Software Foundation, Inc.
-  License: GNU General Public License version 3 or later (see COPYING)
-
 
 
 This file is part of GNU Emacs.

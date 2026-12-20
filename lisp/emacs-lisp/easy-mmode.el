@@ -581,10 +581,10 @@ This variable can be either t (all major modes), nil (no major modes),
 or a list of modes and (not modes) to switch use this minor mode or
 not.  For instance
 
-  (c-mode (not message-mode mail-mode) text-mode)
+  (c-mode (not tex-mode outline-mode) text-mode)
 
 means \"use this mode in all modes derived from `c-mode', don't use in
-modes derived from `message-mode' or `mail-mode', but do use in other
+modes derived from `tex-mode' or `outline-mode', but do use in other
 modes derived from `text-mode'\".  An element with value t means \"use\"
 and nil means \"don't use\".  There's an implicit nil at the end of the
 list."

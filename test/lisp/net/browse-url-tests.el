@@ -41,15 +41,6 @@
   (should (browse-url--non-html-file-url-p "file://foo.txt"))
   (should-not (browse-url--non-html-file-url-p "file://foo.html")))
 
-(ert-deftest browse-url-tests-select-handler-mailto ()
-  (should (eq (browse-url-select-handler "mailto:foo@bar.org")
-              'browse-url--mailto))
-  (should (eq (browse-url-select-handler "mailto:foo@bar.org"
-                                         'internal)
-              'browse-url--mailto))
-  (should-not (browse-url-select-handler "mailto:foo@bar.org"
-                                         'external)))
-
 (ert-deftest browse-url-tests-select-handler-man ()
   (should (eq (browse-url-select-handler "man:ls") 'browse-url--man))
   (should (eq (browse-url-select-handler "man:ls" 'internal)

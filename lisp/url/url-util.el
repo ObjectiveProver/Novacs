@@ -27,7 +27,6 @@
 
 (require 'url-parse)
 (require 'url-vars)
-(autoload 'mail-header-extract "mailheader")
 
 (defvar url-parse-args-syntax-table
   (copy-syntax-table emacs-lisp-mode-syntax-table)
@@ -512,19 +511,6 @@ WIDTH defaults to the current frame width."
     url))
 
 ;;;###autoload
-(defun url-view-url (&optional no-show)
-  "View the current document's URL.
-Optional argument NO-SHOW means just return the URL, don't show it in
-the minibuffer.
-
-This uses `url-current-object', set locally to the buffer."
-  (interactive)
-  (if (not url-current-object)
-      nil
-    (if no-show
-	(url-recreate-url url-current-object)
-      (message "%s" (url-recreate-url url-current-object)))))
-
 (defvar url-get-url-filename-chars "-%.?@a-zA-Z0-9()_/:~=&"
   "Valid characters in a URL.")
 
@@ -564,14 +550,6 @@ Has a preference for looking backward when not directly on a symbol."
       (if (and url (not (string-match url-nonrelative-link url)))
 	  (setq url nil))
       url)))
-
-(defun url-extract-mime-headers ()
-  "Set `url-current-mime-headers' in current buffer."
-  (save-excursion
-    (goto-char (point-min))
-    (unless url-current-mime-headers
-      (setq-local url-current-mime-headers
-                  (mail-header-extract)))))
 
 (defun url-make-private-file (file)
   "Make FILE only readable and writable by the current user.

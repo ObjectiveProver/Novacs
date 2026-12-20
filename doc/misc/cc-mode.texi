@@ -7855,12 +7855,9 @@ compatibility, etc.@: are all available on the web site:
 @appendix Mailing Lists and Submitting Bug Reports
 @comment !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 
-@kindex C-c C-b
-@findex c-submit-bug-report
-@findex submit-bug-report @r{(c-)}
-To report bugs, use the @kbd{C-c C-b} (bound to
-@code{c-submit-bug-report}) command.  This provides vital information
-we need to reproduce your problem.  Make sure you include a concise,
+@cindex bug report mailing list
+To report bugs, send them to @email{bug-cc-mode@@gnu.org}, along with
+the CC Mode version (@kbd{M-x c-version}).  Make sure you include a concise,
 but complete code example.  Please try to boil your example down to
 just the essential code needed to reproduce the problem, and include
 an exact recipe of steps needed to expose the bug.  Be especially sure
@@ -7874,11 +7871,8 @@ by faulty customizations in either your own or your site
 configuration.  In that case, we'd appreciate it if you isolate the
 Emacs Lisp code that triggers the bug and include it in your report.
 
-@cindex bug report mailing list
-Reporting a bug using @code{c-submit-bug-report} files it in
-the GNU Bug Tracker at @url{https://debbugs.gnu.org}, then sends it on
-to @email{bug-cc-mode@@gnu.org}.  You can also send reports, other
-questions, and suggestions (kudos?@: @t{;-)} to that address.  It's a
+You can also send other questions and suggestions (kudos?@: @t{;-)}
+to @email{bug-cc-mode@@gnu.org}.  It's a
 mailing list which you can join or browse an archive of; see the web site at
 @uref{https://www.nongnu.org/cc-mode/} for further details.
 

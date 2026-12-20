@@ -148,13 +148,7 @@ Returns (OLD-FORMAT-DETECTED . UPDATED-SAVED-FILTERS-LIST)."
                                         (derived-mode . typescript-ts-base-mode)
                                         (mode         . js2-mode)
                                         (derived-mode . haml-mode)
-                                        (mode         . sass-mode)))
-                                   ("gnus"
-                                    (or (mode . message-mode)
-                                        (mode . mail-mode)
-                                        (mode . gnus-group-mode)
-                                        (mode . gnus-summary-mode)
-                                        (mode . gnus-article-mode))))
+                                        (mode         . sass-mode))))
 
   "An alist mapping saved filter names to filter specifications.
 
@@ -169,7 +163,7 @@ name (see the functions `ibuffer-switch-to-saved-filters' and
 `ibuffer-save-filters').  The variable `ibuffer-save-with-custom'
 affects how this information is saved for future sessions.  This
 variable can be set directly from lisp code."
-  :version "26.1"
+  :version "32.1"
   :type '(alist :key-type (string :tag "Filter name")
                 :value-type (repeat :tag "Filter specification" sexp))
   :set (lambda (symbol value)

@@ -600,50 +600,6 @@ MS-Windows build of Emacs instead.
 
 ** Mailers and other helper programs
 
-*** movemail compiled with POP support can't connect to the POP server.
-
-This problem can occur if you do not configure --with-mailutils,
-and don't have GNU Mailutils installed.  Then Emacs uses its own
-version of movemail, which doesn't support secure POP connections.
-To solve this, install GNU Mailutils.
-
-Also, make sure that the 'pop' entry in /etc/services, or in the
-services NIS map if your machine uses NIS, has the same port number as
-the entry on the POP server.  A common error is for the POP server to
-be listening on port 110, the assigned port for the POP3 protocol,
-while the client is trying to connect on port 109, the assigned port
-for the old POP protocol.
-
-*** Gnus gets an error from 'movemail' getting new mail.
-
-Gnus can get new mail from /usr/spool/mail/$USER using a program
-called 'movemail'.  This program interlocks with /bin/mail using
-the protocol defined by /bin/mail.
-
-There are two different protocols in general use.  One of them uses
-the 'flock' system call.  The other involves creating a lock file;
-'movemail' must be able to write in /usr/spool/mail in order to do
-this.  You control which one is used by defining, or not defining,
-the macro MAIL_USE_FLOCK in config.h.
-IF YOU DON'T USE THE FORM OF INTERLOCKING THAT IS NORMAL ON YOUR
-SYSTEM, YOU CAN LOSE MAIL!
-
-If your system uses the lock file protocol, and fascist restrictions
-prevent ordinary users from writing the lock files in /usr/spool/mail,
-you may need to make 'movemail' setgid to a suitable group such as
-'mail'.  To do this,  use the following commands (as root) after doing the
-make install.
-
-        chgrp mail movemail
-        chmod 2755 movemail
-
-Installation normally copies movemail from the build directory to an
-installation directory which is usually under /usr/local/lib.  The
-installed copy of movemail is usually in the directory
-/usr/local/lib/emacs/VERSION/TARGET.  You must change the group and
-mode of the installed copy; changing the group and mode of the build
-directory copy is ineffective.
-
 *** Saving a file encrypted with GnuPG via EasyPG hangs.
 
 This is known to happen with GnuPG v2.4.1.  The only known workaround

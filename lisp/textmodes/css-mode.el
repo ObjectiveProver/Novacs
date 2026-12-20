@@ -43,7 +43,6 @@
 
 (require 'cl-lib)
 (require 'color)
-(require 'eww)
 (require 'imenu)
 (require 'seq)
 (require 'sgml-mode)
@@ -2092,22 +2091,13 @@ be used to fill comments.
 (defvar css--mdn-lookup-history nil)
 
 (defcustom css-lookup-url-format
-  "https://developer.mozilla.org/en-US/docs/Web/CSS/%s?raw&macros"
+  "https://developer.mozilla.org/en-US/docs/Web/CSS/%s"
   "Format for a URL where CSS documentation can be found.
 The format should include a single \"%s\" substitution.
 The name of the CSS property, @-id, pseudo-class, or pseudo-element
 to look up will be substituted there."
-  :version "26.1"
+  :version "32.1"
   :type 'string)
-
-(defun css--mdn-after-render ()
-  (setf header-line-format nil)
-  (goto-char (point-min))
-  (let ((window (get-buffer-window (current-buffer) 'visible)))
-    (when window
-      (when (re-search-forward "^\\(Summary\\|Syntax\\)" nil 'move)
-        (beginning-of-line)
-        (set-window-start window (point))))))
 
 (defconst css--mdn-symbol-regexp
   (concat "\\("
@@ -2163,6 +2153,7 @@ Returns the symbol, a string, or nil if none found."
 ;;;###autoload
 (defun css-lookup-symbol (symbol)
   "Display the CSS documentation for SYMBOL, as found on MDN.
+The documentation is shown with `browse-url'.
 When this command is used interactively, it picks a default
 symbol based on the CSS text before point -- either an @-keyword,
 a property name, a pseudo-class, or a pseudo-element, depending
@@ -2181,15 +2172,7 @@ on what is seen near point."
     (when (and (eq (aref symbol 0) ?:)
 	       (member (substring symbol 1) css-pseudo-element-ids))
       (setq symbol (concat ":" symbol)))
-    (let ((url (format css-lookup-url-format symbol))
-          (buffer (get-buffer-create "*MDN CSS*")))
-      ;; Make sure to display the buffer before calling `eww', as that
-      ;; calls `pop-to-buffer-same-window'.
-      (switch-to-buffer-other-window buffer)
-      (with-current-buffer buffer
-        (eww-mode)
-        (add-hook 'eww-after-render-hook #'css--mdn-after-render nil t)
-        (eww url)))))
+    (browse-url (format css-lookup-url-format symbol))))
 
 (provide 'css-mode)
 ;;; css-mode.el ends here

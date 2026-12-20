@@ -5,9 +5,9 @@
 @chapter Miscellaneous Commands
 
   This chapter contains several brief topics that do not fit anywhere
-else: reading Usenet news, host and network security,
-viewing PDFs and other such documents, web
-browsing, running shell commands and shell subprocesses, using a
+else: host and network security,
+viewing PDFs and other such documents, running shell commands and
+shell subprocesses, using a
 single shared Emacs for utilities that expect to run an editor as a
 subprocess, printing, sorting text, editing binary files, saving an
 Emacs session for later resumption, recursive editing level, following
@@ -18,248 +18,6 @@ hyperlinks, and various diversions and amusements.
 @ifnottex
 @raisesections
 @end ifnottex
-
-@node Gnus
-@section Email and Usenet News with Gnus
-@cindex Gnus
-@cindex Usenet news
-@cindex newsreader
-
-  Gnus is an Emacs package primarily designed for reading and posting
-Usenet news.  It can also be used to read and respond to messages from
-a number of other sources---email, remote directories, digests, and so
-on.  Here we introduce Gnus and describe several basic features.
-@ifnottex
-For full details, see @ref{Top, Gnus,, gnus, The Gnus Manual}.
-@end ifnottex
-@iftex
-For full details on Gnus, type @kbd{C-h i} and then select the Gnus
-manual.
-@end iftex
-
-@menu
-* Buffers of Gnus::     The group, summary, and article buffers.
-* Gnus Startup::        What you should know about starting Gnus.
-* Gnus Group Buffer::   A short description of Gnus group commands.
-* Gnus Summary Buffer:: A short description of Gnus summary commands.
-@end menu
-
-@node Buffers of Gnus
-@subsection Gnus Buffers
-
-  Gnus uses several buffers to display information and to receive
-commands.  The three most commonly-used Gnus buffers are the
-@dfn{group buffer}, the @dfn{summary buffer} and the @dfn{article
-buffer}.
-
-  The @dfn{group buffer} contains a list of article sources (e.g.,
-newsgroups and email inboxes), which are collectively referred to as
-@dfn{groups}.  This is the first buffer Gnus displays when it starts
-up.  It normally displays only the groups to which you subscribe and
-that contain unread articles.  From this buffer, you can select a
-group to read.
-
-  The @dfn{summary buffer} lists the articles in a single group,
-showing one article per line.  By default, it displays each article's
-author, subject, and line
-@iftex
-number.
-@end iftex
-@ifnottex
-number, but this is customizable; @xref{Summary Buffer Format,,, gnus,
-The Gnus Manual}.
-@end ifnottex
-The summary buffer is created when you select a group in the group
-buffer, and is killed when you exit the group.
-
-  From the summary buffer, you can choose an article to view.  The
-article is displayed in the @dfn{article buffer}.  In normal Gnus
-usage, you view this buffer but do not select it---all useful Gnus
-commands can be invoked from the summary buffer.  But you can select
-the article buffer, and execute Gnus commands from it, if you wish.
-
-@node Gnus Startup
-@subsection When Gnus Starts Up
-
-@findex gnus
-@cindex @file{.newsrc} file
-  If your system has been set up for reading Usenet news, getting
-started with Gnus is easy---just type @kbd{M-x gnus}.
-
-  On starting up, Gnus reads your @dfn{news initialization file}: a
-file named @file{.newsrc} in your home directory which lists your
-Usenet newsgroups and subscriptions (this file is not unique to Gnus;
-it is used by many other newsreader programs).  It then tries to
-contact the system's default news server, which is typically specified
-by the @env{NNTPSERVER} environment variable.
-
-  If your system does not have a default news server, or if you wish
-to use Gnus for reading email, then before invoking @kbd{M-x gnus} you
-need to tell Gnus where to get news and/or mail.  To do this,
-customize the variables @code{gnus-select-method} and/or
-@code{gnus-secondary-select-methods}.
-@iftex
-See the Gnus manual for details.
-@end iftex
-@ifnottex
-@xref{Finding the News,,, gnus, The Gnus Manual}.
-@end ifnottex
-
-  Once Gnus has started up, it displays the group buffer.  By default,
-the group buffer shows only a small number of @dfn{subscribed groups}.
-Groups with other statuses---@dfn{unsubscribed}, @dfn{killed}, or
-@dfn{zombie}---are hidden.  The first time you start Gnus, any group
-to which you are not subscribed is made into a killed group; any group
-that subsequently appears on the news server becomes a zombie group.
-
-  To proceed, you must select a group in the group buffer to open the
-summary buffer for that group; then, select an article in the summary
-buffer to view its article buffer in a separate window.  The following
-sections explain how to use the group and summary buffers to do this.
-
-  To quit Gnus, type @kbd{q} in the group buffer.  This automatically
-records your group statuses in the files @file{.newsrc} and
-@file{.newsrc.eld}, so that they take effect in subsequent Gnus
-sessions.
-
-@node Gnus Group Buffer
-@subsection Using the Gnus Group Buffer
-
-  The following commands are available in the Gnus group buffer:
-
-@table @kbd
-@kindex SPC @r{(Gnus Group mode)}
-@findex gnus-group-read-group
-@item @key{SPC}
-Switch to the summary buffer for the group on the current line
-(@code{gnus-group-read-group}).
-
-@kindex l @r{(Gnus Group mode)}
-@kindex A s @r{(Gnus Group mode)}
-@findex gnus-group-list-groups
-@item l
-@itemx A s
-In the group buffer, list only the groups to which you subscribe and
-which contain unread articles (@code{gnus-group-list-groups}; this is
-the default listing).
-
-@kindex L @r{(Gnus Group mode)}
-@kindex A u @r{(Gnus Group mode)}
-@findex gnus-group-list-all-groups
-@item L
-@itemx A u
-List all subscribed and unsubscribed groups, but not killed or zombie
-groups (@code{gnus-group-list-all-groups}).
-
-@kindex A k @r{(Gnus Group mode)}
-@findex gnus-group-list-killed
-@item A k
-List killed groups (@code{gnus-group-list-killed}).
-
-@kindex A z @r{(Gnus Group mode)}
-@findex gnus-group-list-zombies
-@item A z
-List zombie groups (@code{gnus-group-list-zombies}).
-
-@kindex u @r{(Gnus Group mode)}
-@findex gnus-group-toggle-subscription-at-point
-@cindex subscribe groups
-@cindex unsubscribe groups
-@item u
-Toggle the subscription status of the group
-(@code{gnus-group-toggle-subscription-at-point}) on the current line.
-Invoking this on a killed or zombie group turns it into an
-unsubscribed group.
-
-@kindex C-k @r{(Gnus Group mode)}
-@findex gnus-group-kill-group
-@item C-k
-Kill the group on the current line (@code{gnus-group-kill-group}).
-Killed groups are not recorded in the @file{.newsrc} file, and they
-are not shown in the @kbd{l} or @kbd{L} listings.
-
-@kindex DEL @r{(Gnus Group mode)}
-@item @key{DEL}
-Move point to the previous group containing unread articles
-(@code{gnus-group-prev-unread-group}).
-
-@kindex n @r{(Gnus Group mode)}
-@findex gnus-group-next-unread-group
-@item n
-Move point to the next unread group
-(@code{gnus-group-next-unread-group}).
-
-@kindex p @r{(Gnus Group mode)}
-@findex gnus-group-prev-unread-group
-@item p
-Move point to the previous unread group
-(@code{gnus-group-prev-unread-group}).
-
-@kindex q @r{(Gnus Group mode)}
-@findex gnus-group-exit
-@item q
-Update your Gnus settings, and quit Gnus (@code{gnus-group-exit}).
-@end table
-
-@node Gnus Summary Buffer
-@subsection Using the Gnus Summary Buffer
-
-  The following commands are available in the Gnus summary buffer:
-
-@table @kbd
-@kindex SPC @r{(Gnus Summary mode)}
-@findex gnus-summary-next-page
-@item @key{SPC}
-If there is no article selected, select the article on the current
-line and display its article buffer.  Otherwise, try scrolling the
-selected article buffer in its window; on reaching the end of the
-buffer, select the next unread article (@code{gnus-summary-next-page}).
-
-Thus, you can read through all articles by repeatedly typing
-@key{SPC}.
-
-@kindex DEL @r{(Gnus Summary mode)}
-@findex gnus-summary-prev-page
-@item @key{DEL}
-Scroll the text of the article backwards
-(@code{gnus-summary-prev-page}).
-
-@kindex n @r{(Gnus Summary mode)}
-@findex gnus-summary-next-unread-article
-@item n
-Select the next unread article
-(@code{gnus-summary-next-unread-article}).
-
-@kindex p @r{(Gnus Summary mode)}
-@findex gnus-summary-prev-unread-article
-@item p
-Select the previous unread article
-(@code{gnus-summary-prev-unread-article}).
-
-@kindex s @r{(Gnus Summary mode)}
-@findex gnus-summary-isearch-article
-@item s
-Do an incremental search on the selected article buffer
-(@code{gnus-summary-isearch-article}), as if you switched to the
-buffer and typed @kbd{C-s} (@pxref{Incremental Search}).
-
-@kindex M-s M-s @r{(Gnus Summary mode)}
-@findex gnus-summary-search-article-forward
-@item M-s M-s @var{regexp} @key{RET}
-Search forward for articles containing a match for @var{regexp}
-(@code{gnus-summary-search-article-forward}).
-
-@kindex M-s M-r @r{(Gnus Summary mode)}
-@findex gnus-summary-search-article-backward
-@item M-r @var{regexp} @key{RET}
-Search back for articles containing a match for @var{regexp}
-(@code{gnus-summary-search-article-backward}).
-
-@kindex q @r{(Gnus Summary mode)}
-@item q
-Exit the summary buffer and return to the group buffer
-(@code{gnus-summary-exit}).
-@end table
 
 @node Host Security
 @section Host Security
@@ -2864,24 +2622,11 @@ the order you choose.
 URLs and other types of links occurring in Emacs buffer text.
 
 @menu
-* EWW::                         A web browser in Emacs.
 * Embedded WebKit Widgets::     Embedding browser widgets in Emacs buffers.
 * Browse-URL::                  Following URLs.
 * Goto Address mode::           Activating URLs.
 * FFAP::                        Finding files etc.@: at point.
 @end menu
-
-@node EWW
-@subsection Web Browsing with EWW
-
-@findex eww
-@findex eww-open-file
-  @dfn{EWW}, the Emacs Web Wowser, is a web browser package for Emacs.
-It allows browsing URLs within an Emacs buffer.  The command @kbd{M-x
-eww} will open a URL or search the web.  You can open a file
-using the command @kbd{M-x eww-open-file}.  You can use EWW as the
-web browser for @code{browse-url}, @pxref{Browse-URL}.  For full
-details, @pxref{Top, EWW,, eww, The Emacs Web Wowser Manual}.
 
 @node Embedded WebKit Widgets
 @subsection Embedded WebKit Widgets
@@ -2965,10 +2710,7 @@ Load a URL into a Web browser.
 @end table
 
   The Browse-URL package allows you to easily follow URLs from within
-Emacs.  Most URLs are followed by invoking a web browser;
-@samp{mailto:} URLs are followed by invoking the @code{compose-mail}
-Emacs command to send mail to the specified address (@pxref{Sending
-Mail}).
+Emacs.  URLs are followed by invoking a web browser.
 
   The command @kbd{M-x browse-url} prompts for a URL, and follows it.
 If point is located near a plausible URL, that URL is offered as the
@@ -3027,11 +2769,10 @@ turns them into clickable buttons.  You can follow the URL by typing
 its text; or by clicking with @kbd{mouse-2}, or by clicking
 @kbd{mouse-1} quickly (@pxref{Mouse References}).  Following a URL is
 done by calling @code{browse-url} as a subroutine
-(@pxref{Browse-URL}).
+(@pxref{Browse-URL}).  Following an e-mail address copies it to the
+kill ring.
 
-  It can be useful to add @code{goto-address-mode} to mode hooks and
-hooks for displaying an incoming message.  This is not needed for
-Gnus, which has similar features of its own.
+  It can be useful to add @code{goto-address-mode} to mode hooks.
 
 @node FFAP
 @subsection Finding Files and URLs at Point
@@ -3058,8 +2799,7 @@ ffap @key{RET}}.
 @cindex FFAP minor mode
 @findex ffap-mode
   To enable FFAP, type @kbd{M-x ffap-bindings}.  This makes the
-following key bindings, and also installs hooks for additional FFAP
-functionality in Gnus and VM article buffers.
+following key bindings.
 
 @table @kbd
 @item C-x C-f @var{filename} @key{RET}

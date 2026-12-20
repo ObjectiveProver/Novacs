@@ -296,9 +296,6 @@ is active, do it for all words in the region instead.
 Check and correct spelling in the buffer.
 @item M-x ispell-region
 Check and correct spelling in the region.
-@item M-x ispell-message
-Check and correct spelling in a draft mail message, excluding cited
-material.
 @item M-x ispell-comments-and-strings
 Check and correct spelling of comments and strings in the buffer or region.
 @item M-x ispell-comment-or-string-at-point
@@ -341,10 +338,7 @@ continues the spelling operation, if any, which was interrupted with
 the region if one is active, or in the entire buffer otherwise.  The
 commands @w{@kbd{M-x ispell-buffer}} and @w{@kbd{M-x ispell-region}}
 explicitly perform spell-checking on the entire buffer or the region
-respectively.  To check spelling in an email message you are writing,
-use @w{@kbd{M-x ispell-message}}; that command checks the whole buffer,
-except for material that is indented or appears to be cited from other
-messages.  @xref{Sending Mail}.  When dealing with source code, you
+respectively.  When dealing with source code, you
 can use @kbd{M-x ispell-comments-and-strings} or @w{@kbd{M-x
 ispell-comment-or-string-at-point}} to check only comments or string
 literals.

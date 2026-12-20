@@ -179,7 +179,6 @@ for fmt in pdf ps; do
 
     [ $fmt = pdf ] && {
         cp etc/refcards/*.$fmt $o
-        rm $o/gnus-logo.pdf
         continue
     }
 

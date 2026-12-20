@@ -445,10 +445,6 @@ code analysis."
   "Face for highlighting customization group names in Emacs Lisp code."
   :version "31.1")
 
-(defface elisp-nnoo-backend '((t :inherit font-lock-type-face))
-  "Face for highlighting `nnoo' backend names in Emacs Lisp code."
-  :version "31.1")
-
 (defface elisp-ampersand '((t :inherit font-lock-type-face))
   "Face for highlighting argument list markers, such as `&optional'."
   :version "31.1")

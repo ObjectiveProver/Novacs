@@ -5172,13 +5172,8 @@ Its name is @samp{gmane.emacs.tramp}.
 Before sending a bug report, run the test suite first @ref{Testing}.
 @end ifset
 
-@findex tramp-bug
 Check if the bug or problem is already addressed in @xref{Frequently
 Asked Questions}.
-
-Run @kbd{M-x tramp-bug @key{RET}} to generate a buffer with details of
-the system along with the details of the @value{tramp} installation.
-Please include these details with the bug report.
 
 The bug report must describe in as excruciating detail as possible the
 steps required to reproduce the problem.  These details must include

@@ -712,7 +712,7 @@ Value for `adaptive-fill-function'."
                                       elisp)
   "Common initialization routine for Lisp modes.
 The LISP-SYNTAX argument is used by code in inf-lisp.el and is
-\(uselessly) passed from pp.el, gnus-kill.el and score-mode.el.
+\(uselessly) passed from pp.el.
 KEYWORDS-CASE-INSENSITIVE non-nil means that for font-lock keywords
 will not be case sensitive.
 If ELISP is non-nil, set up font lock for Emacs Lisp code."

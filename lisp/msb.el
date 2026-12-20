@@ -53,7 +53,7 @@
 ;; - Files-by-directory
 ;;   + No possibility to show client/changed buffers separately.
 ;;   + All file buffers only appear in a file sub-menu, they will
-;;     for instance not appear in the Mail sub-menu.
+;;     for instance not appear in the Manuals sub-menu.
 
 ;; Future enhancements:
 
@@ -103,16 +103,6 @@
     ((eq major-mode 'Man-mode)
      4090
      "Manuals (%d)")
-    ((eq major-mode 'eww-mode)
-     4020
-     "WWW (%d)")
-    ((or (memq major-mode
-	       '(vm-summary-mode vm-mode mail-mode))
-	 (memq major-mode
-	       '(gnus-summary-mode message-mode gnus-group-mode
-	         gnus-article-mode score-mode gnus-browse-killed-mode)))
-     4010
-     "Mail (%d)")
     ((not buffer-file-name)
      4099
      "Buffers (%d)")
@@ -153,16 +143,6 @@
     ((eq major-mode 'Man-mode)
      5030
      "Manuals (%d)")
-    ((eq major-mode 'eww-mode)
-     5020
-     "WWW (%d)")
-    ((or (memq major-mode
-	       '(vm-summary-mode vm-mode mail-mode))
-	 (memq major-mode '(gnus-summary-mode message-mode gnus-group-mode
-			    gnus-article-mode score-mode
-			    gnus-browse-killed-mode)))
-     5010
-     "Mail (%d)")
     ;; Catchup for all non-file buffers
     ((and (not buffer-file-name)
 	  'no-multi)

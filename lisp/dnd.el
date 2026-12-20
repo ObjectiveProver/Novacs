@@ -65,19 +65,14 @@ if some action was made, or nil if the URL is ignored."
   :group 'dnd)
 
 
-(defcustom dnd-open-remote-file-function
-  (if (eq system-type 'windows-nt)
-      #'dnd-open-local-file
-    #'dnd-open-remote-url)
+(defcustom dnd-open-remote-file-function nil
   "The function to call when opening a file on a remote machine.
 The function will be called with two arguments, URI and ACTION.
 See `dnd-open-file' for details.
 If nil, then dragging remote files into Emacs will result in an error.
-Predefined functions are `dnd-open-local-file' and `dnd-open-remote-url'.
-`dnd-open-local-file' attempts to open a remote file using its UNC name and
-is the default on MS-Windows.  `dnd-open-remote-url' uses `url-handler-mode'
-and is the default except for MS-Windows."
-  :version "22.1"
+The predefined function `dnd-open-local-file' attempts to open a remote
+file using its UNC name."
+  :version "32.1"
   :type 'function
   :group 'dnd)
 
@@ -342,8 +337,7 @@ and must have the format file:file-name or file:///file-name.
 The last / in file:/// is part of the file name.  If the system
 natively supports unc file names, then remote urls of the form
 file://server-name/file-name will also be handled by this function.
-An alternative for systems that do not support unc file names is
-`dnd-open-remote-url'.  ACTION is ignored."
+ACTION is ignored."
 
   (let* ((f (dnd-get-local-file-name uri t)))
     (if (and f (file-readable-p f))
@@ -354,20 +348,6 @@ An alternative for systems that do not support unc file names is
           (file-name-history--add f)
 	  'private)
       (error "Can not read %s" uri))))
-
-(defun dnd-open-remote-url (uri _action)
-  "Open a remote file with `find-file' and `url-handler-mode'.
-Turns `url-handler-mode' on if not on before.  The file is opened in the
-current window, or a new window if `dnd-open-file-other-window' is set.
-URI is the url for the file.  ACTION is ignored."
-  (progn
-    (require 'url-handlers)
-    (or url-handler-mode (url-handler-mode))
-    (if dnd-open-file-other-window
-	(find-file-other-window uri)
-      (find-file uri))
-    'private))
-
 
 (defun dnd-open-file (uri action)
   "Open a local or remote file.

@@ -267,11 +267,11 @@ executes faster.
 @item Complete Key
 A complete key is a key sequence that fully specifies one action to be
 performed by Emacs.  For example, @kbd{X} and @kbd{C-f} and @kbd{C-x
-m} are complete keys.  Complete keys derive their meanings from being
+C-f} are complete keys.  Complete keys derive their meanings from being
 bound (@pxref{Glossary---Bind}) to commands (q.v.).  Thus, @kbd{X} is
 conventionally bound to a command to insert @samp{X} in the buffer;
-@kbd{C-x m} is conventionally bound to a command to begin composing a
-mail message.  @xref{Keys}.
+@kbd{C-x C-f} is conventionally bound to a command to visit a file.
+@xref{Keys}.
 
 @item Completion
 Completion is what Emacs does when it automatically expands an
@@ -394,11 +394,6 @@ Deleting a file means erasing it from the file system.
 bin, to allow you to undelete files.)
 @xref{Misc File Ops,Misc File Ops,Miscellaneous File Operations}.
 
-@item Deletion of Messages
-Deleting a message (in Gnus, and other mail clients) means flagging
-it to be eliminated from your mail file.  Until you expunge (q.v.@:)
-the messages, you can still undelete the messages you have deleted.
-
 @item Deletion of Windows
 Deleting a window means eliminating it from the screen.  Other windows
 expand to use up the space.  The text that was in the window is not
@@ -520,9 +515,8 @@ Short for ``et cetera'' in Latin, which means ``and so on''.
 @xref{Glossary---Balanced Expression}.
 
 @item Expunging
-Expunging a Gnus newsgroup or Dired buffer is an operation
-that truly discards the messages or files you have previously flagged
-for deletion.
+Expunging a Dired buffer is an operation that truly discards the
+files you have previously flagged for deletion.
 
 @item Face
 A face is a style of displaying characters.  It specifies attributes
@@ -737,7 +731,7 @@ many are unfamiliar with it and mistake it for a typo.
 
 @item Inbox
 An inbox is a file in which mail is delivered by the operating system.
-Mail readers such as Gnus transfer mail from inboxes to their own
+Mail readers transfer mail from inboxes to their own
 files, in which the mail is then stored permanently or until explicitly
 deleted.
 
@@ -903,19 +897,6 @@ Control-Meta; it means the same thing as @kbd{C-M-} (q.v.).
 name.  This is how you run commands that are not bound to key sequences.
 @xref{M-x,M-x,Running Commands by Name}.
 
-@anchor{Glossary---Mail}
-@item Mail
-Mail means messages sent from one user to another through the computer
-system, to be read at the recipient's convenience.  Emacs has commands for
-composing and sending mail, and for reading and editing the mail you have
-received.  @xref{Sending Mail}.  @xref{Gnus}, for one way to read
-mail with Emacs.
-
-@item Mail Composition Method
-A mail composition method is a program runnable within Emacs for editing
-and sending a mail message.  Emacs lets you select from several
-alternative mail composition methods.  @xref{Mail Methods}.
-
 @item Major Mode
 The Emacs major modes are a mutually exclusive set of options, each of
 which configures Emacs for editing a certain sort of text.  Ideally,
@@ -942,9 +923,6 @@ own mark ring; in addition, there is a single global mark ring (q.v.).
 The menu bar is a line at the top of an Emacs frame.  It contains
 words you can click on with the mouse to bring up menus, or you can use
 a keyboard interface to navigate it.  @xref{Menu Bars}.
-
-@item Message
-@xref{Glossary---Mail}.
 
 @item Meta
 Meta is the name of a modifier bit which you can use in a command

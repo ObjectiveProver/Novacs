@@ -204,67 +204,6 @@ AC_DEFUN([OPTION_DEFAULT_ON], [dnl
    m4_bpatsubst([with_$1], [[^0-9a-z]], [_])=$with_features])dnl
 ])dnl
 
-# For retrieving mail, unencrypted network connections are the default
-# only on native MS-Windows platforms.  (FIXME: These platforms should
-# also be secure by default.)
-
-AC_ARG_WITH([mailutils],
-  [AS_HELP_STRING([--with-mailutils],
-     [rely on GNU Mailutils, so that the --without-pop through --with-mailhost
-      options are irrelevant; this is the default if GNU Mailutils is
-      installed])],
-  [],
-  [AS_IF([test "$with_features" != "no"],
-   [with_mailutils=yes
-    (movemail --version) >/dev/null 2>&1 || with_mailutils=no])])
-
-AC_ARG_WITH([pop],
-  [AS_HELP_STRING([--with-pop],
-     [Support POP mail retrieval if Emacs movemail is used (not recommended,
-      as Emacs movemail POP is insecure).])],
-  [],
-  [with_pop=no-by-default])
-if test "$with_pop" = yes; then
-   AC_DEFINE([MAIL_USE_POP])
-fi
-AH_TEMPLATE([MAIL_USE_POP], [Define to support POP mail retrieval.])dnl
-
-OPTION_DEFAULT_OFF([kerberos],[support Kerberos-authenticated POP])
-if test "$with_kerberos" != no; then
-   AC_DEFINE([KERBEROS])
-fi
-AH_TEMPLATE([KERBEROS],
-	    [Define to support Kerberos-authenticated POP mail retrieval.])dnl
-
-OPTION_DEFAULT_OFF([kerberos5],[support Kerberos version 5 authenticated POP])
-if test "${with_kerberos5}" != no; then
-  if test "${with_kerberos}" = no; then
-    with_kerberos=yes
-    AC_DEFINE([KERBEROS])
-  fi
-  AC_DEFINE([KERBEROS5], [1],
-    [Define to use Kerberos 5 instead of Kerberos 4.])
-fi
-
-OPTION_DEFAULT_OFF([hesiod],[support Hesiod to get the POP server host])
-dnl FIXME hesiod support may not be present, so it seems like an error
-dnl to define, or at least use, this unconditionally.
-if test "$with_hesiod" != no; then
-  AC_DEFINE([HESIOD], [1],
-    [Define to support using a Hesiod database to find the POP server.])
-fi
-
-OPTION_DEFAULT_OFF([mail-unlink],[unlink, rather than empty, mail spool after reading])
-if test "$with_mail_unlink" != no; then
-   AC_DEFINE([MAIL_UNLINK_SPOOL], [1],
-     [Define to unlink, rather than empty, mail spool after reading.])
-fi
-
-AC_ARG_WITH([mailhost],[AS_HELP_STRING([--with-mailhost=HOSTNAME],
-    [string giving default POP mail host])],
-    AC_DEFINE_UNQUOTED([MAILHOST], ["$withval"],
-      [String giving fallback POP mail host.]))
-
 AC_ARG_WITH([sound],[AS_HELP_STRING([--with-sound=VALUE],
   [compile with sound support (VALUE one of: yes, alsa, oss, bsd-ossaudio, no;
 default yes).  Only for GNU/Linux, FreeBSD, NetBSD, MinGW, Cygwin.])],
@@ -379,17 +318,6 @@ OPTION_DEFAULT_ON([zlib],[don't compile with zlib decompression support])
 OPTION_DEFAULT_ON([modules],[don't compile with dynamic modules support])
 OPTION_DEFAULT_ON([threads],[don't compile with elisp threading support])
 OPTION_DEFAULT_OFF([small-ja-dic],[generate a smaller-size Japanese dictionary])
-
-# Clear with_mailutils if it's set to no.
-
-AS_IF([test "$with_mailutils" = no],
-  [with_mailutils=])
-
-AS_IF([test x"$with_mailutils" = xyes],
-  [AC_DEFINE([HAVE_MAILUTILS], [1],
-     [Define to 1 if Emacs was configured with mailutils])])
-
-AC_SUBST([with_mailutils])
 
 AC_ARG_WITH([file-notification],[AS_HELP_STRING([--with-file-notification=LIB],
  [use a file notification library (LIB one of: yes, inotify, kqueue, gfile, no)])],
@@ -2371,89 +2299,6 @@ fi
 AC_SUBST([LIBXML2_LIBS])
 AC_SUBST([LIBXML2_CFLAGS])
 
-BLESSMAIL_TARGET=
-LIBS_MAIL=
-if test ! "$with_mailutils"; then
-  # Check for mail-locking functions in a "mail" library.  Probably this should
-  # have the same check as for liblockfile below.
-  AC_CHECK_LIB([mail], [maillock], [have_mail=yes], [have_mail=no])
-  if test $have_mail = yes; then
-    LIBS_MAIL=-lmail
-    AC_DEFINE([HAVE_LIBMAIL], [1],
-      [Define to 1 if you have the 'mail' library (-lmail).])
-
-    OLD_LIBS=$LIBS
-    LIBS="$LIBS_MAIL $LIBS"
-    AC_CHECK_FUNCS([touchlock])
-    LIBS=$OLD_LIBS
-  fi
-  dnl Debian, at least:
-  AC_CHECK_LIB([lockfile], [maillock], [have_lockfile=yes], [have_lockfile=no])
-  if test $have_lockfile = yes; then
-     LIBS_MAIL=-llockfile
-     AC_DEFINE([HAVE_LIBLOCKFILE], [1],
-       [Define to 1 if you have the 'lockfile' library (-llockfile).])
-  else
-    # If we have the shared liblockfile, assume we must use it for mail
-    # locking (e.g. Debian).  If we couldn't link against liblockfile
-    # (no liblockfile.a installed), ensure that we don't need to.
-    dnl This works for files generally, not just executables.
-    dnl Should we look elsewhere for it?  Maybe examine /etc/ld.so.conf?
-    AC_CHECK_PROG([liblockfile], [liblockfile.so], [yes], [no],
-		  [/usr/lib:/lib:/usr/local/lib:$LD_LIBRARY_PATH])
-    if test "$ac_cv_prog_liblockfile" = yes; then
-      AC_MSG_ERROR([Shared liblockfile found but can't link against it.
-This probably means that movemail could lose mail.
-There may be a 'development' package to install containing liblockfile.])
-    fi
-  fi
-  AC_CHECK_HEADERS([maillock.h])
-
-  ## Define MAIL_USE_FLOCK (or LOCKF) if the mailer uses flock (or lockf) to
-  ## interlock access to the mail spool.  The alternative is a lock file named
-  ## /usr/spool/mail/$USER.lock.
-  mail_lock=no
-  case $opsys in
-    aix4-2) mail_lock="lockf" ;;
-
-    gnu|freebsd|dragonfly|netbsd|openbsd|darwin) mail_lock="flock" ;;
-
-    ## On GNU/Linux systems, both methods are used by various mail programs.
-    ## I assume most people are using newer mailers that have heard of flock.
-    ## Change this if you need to.
-    ## Debian contains a patch which says: "On Debian/GNU/Linux systems,
-    ## configure gets the right answers, and that means *NOT* using flock.
-    ## Using flock is guaranteed to be the wrong thing. See Debian Policy
-    ## for details." and then uses '#ifdef DEBIAN'.  Unfortunately the
-    ## Debian maintainer hasn't provided a clean fix for Emacs.
-    ## movemail.c will use 'maillock' when MAILDIR, HAVE_LIBMAIL and
-    ## HAVE_MAILLOCK_H are defined, so the following appears to be the
-    ## correct logic.  -- fx
-    ## We must check for HAVE_LIBLOCKFILE too, as movemail does.
-    ## liblockfile is a Free Software replacement for libmail, used on
-    ## Debian systems and elsewhere. -rfr.
-    gnu-*)
-      mail_lock="flock"
-      if test $have_mail = yes || test $have_lockfile = yes; then
-	test $ac_cv_header_maillock_h = yes && mail_lock=no
-      fi ;;
-  esac
-
-  case $mail_lock in
-    flock) AC_DEFINE([MAIL_USE_FLOCK], [1],
-	     [Define if the mailer uses flock to interlock the mail spool.]);;
-
-    lockf) AC_DEFINE([MAIL_USE_LOCKF], [1],
-	     [Define if the mailer uses lockf to interlock the mail spool.]);;
-
-    none-needed) ;;
-
-    *) BLESSMAIL_TARGET="need-blessmail" ;;
-  esac
-fi
-AC_SUBST([BLESSMAIL_TARGET])
-AC_SUBST([LIBS_MAIL])
-
 HAVE_SECCOMP=no
 AC_CHECK_HEADERS(
   [linux/seccomp.h linux/filter.h],
@@ -2757,114 +2602,6 @@ AC_CACHE_CHECK([whether signals can be handled on alternate stack],
 			sigaction (SIGSEGV, &sa, 0);]])],
      [emacs_cv_alternate_stack=yes],
      [emacs_cv_alternate_stack=no])])
-
-# Do we need the Hesiod library to provide the support routines?
-dnl FIXME?  Should we be skipping this on Darwin too?
-LIBHESIOD=
-LIBRESOLV=
-if test "$with_hesiod" != no ; then
-  # Don't set $LIBS here -- see comments above.  FIXME which comments?
-  resolv=no
-  AC_CHECK_FUNC([res_send], [], [AC_CHECK_FUNC([__res_send], [],
-     [AC_CHECK_LIB([resolv], [res_send], [resolv=yes],
-		  [AC_CHECK_LIB([resolv], [__res_send], [resolv=yes])])])])
-  if test "$resolv" = yes ; then
-    RESOLVLIB=-lresolv
-  else
-    RESOLVLIB=
-  fi
-  hesiod=no
-  AC_CHECK_FUNC([hes_getmailhost], [],
-    [AC_CHECK_LIB([hesiod], [hes_getmailhost],
-       [hesiod=yes], [:], [$RESOLVLIB])])
-
-  if test x"$hesiod" = xyes; then
-    LIBHESIOD=-lhesiod
-    LIBRESOLV=$RESOLVLIB
-  fi
-fi
-AC_SUBST([LIBHESIOD])
-AC_SUBST([LIBRESOLV])
-
-# These tell us which Kerberos-related libraries to use.
-COM_ERRLIB=
-CRYPTOLIB=
-KRB5LIB=
-DESLIB=
-KRB4LIB=
-
-if test "${with_kerberos}" != no; then
-  OLD_LIBS=$LIBS
-  AC_CHECK_LIB([com_err], [com_err], [have_com_err=yes], [have_com_err=no])
-  if test $have_com_err = yes; then
-    COM_ERRLIB=-lcom_err
-    LIBS="$COM_ERRLIB $LIBS"
-  fi
-  AC_CHECK_LIB([crypto], [mit_des_cbc_encrypt],
-    [have_crypto=yes],
-    [have_crypto=no])
-  if test $have_crypto = yes; then
-    CRYPTOLIB=-lcrypto
-    LIBS="$CRYPTOLIB $LIBS"
-  fi
-  AC_CHECK_LIB([k5crypto], [mit_des_cbc_encrypt],
-    [have_k5crypto=yes],
-    [have_k5crypto=no])
-  if test $have_k5crypto = yes; then
-    CRYPTOLIB=-lk5crypto
-    LIBS="$CRYPTOLIB $LIBS"
-  fi
-  AC_CHECK_LIB([krb5], [krb5_init_context], [have_krb5=yes], [have_krb5=no])
-  if test $have_krb5=yes; then
-    KRB5LIB=-lkrb5
-    LIBS="$KRB5LIB $LIBS"
-  fi
-  dnl FIXME Simplify.  Does not match 22 logic, thanks to default_off?
-  if test "${with_kerberos5}" = no; then
-    AC_CHECK_LIB([des425], [des_cbc_encrypt],
-      [have_des425=yes],
-      [have_des425=no])
-    if test $have_des425 = yes; then
-      DESLIB=-ldes425
-      LIBS="$DESLIB $LIBS"
-    else
-      AC_CHECK_LIB([des], [des_cbc_encrypt], [have_des=yes], [have_des=no])
-      if test $have_des = yes; then
-        DESLIB=-ldes
-        LIBS="$DESLIB $LIBS"
-      fi
-    fi
-    AC_CHECK_LIB([krb4], [krb_get_cred], [have_krb4=yes], [have_krb4=no])
-    if test $have_krb4 = yes; then
-      KRB4LIB=-lkrb4
-      LIBS="$KRB4LIB $LIBS"
-    else
-      AC_CHECK_LIB([krb], [krb_get_cred], [have_krb=yes], [have_krb=no])
-      if test $have_krb = yes; then
-        KRB4LIB=-lkrb
-        LIBS="$KRB4LIB $LIBS"
-      fi
-    fi
-  fi
-
-  if test "${with_kerberos5}" != no; then
-    AC_CHECK_HEADERS([krb5.h],
-      [AC_CHECK_MEMBERS([krb5_error.text, krb5_error.e_text], [], [],
-		        [#include <krb5.h>])])
-  else
-    AC_CHECK_HEADERS([krb.h], [],
-		     [AC_CHECK_HEADERS([kerberosIV/krb.h], [],
-				       [AC_CHECK_HEADERS([kerberos/krb.h])])])
-  fi
-  AC_CHECK_HEADERS([com_err.h])
-  LIBS=$OLD_LIBS
-fi
-
-AC_SUBST([COM_ERRLIB])
-AC_SUBST([CRYPTOLIB])
-AC_SUBST([KRB5LIB])
-AC_SUBST([DESLIB])
-AC_SUBST([KRB4LIB])
 
 AC_CHECK_HEADERS([valgrind/valgrind.h])
 
@@ -3869,28 +3606,6 @@ if $gl_gnulib_enabled_dynarray || $gl_gnulib_enabled_scratch_buffer; then
 fi
 
 AC_OUTPUT
-
-if test ! "$with_mailutils"; then
-  if test "$with_pop" = yes; then
-    AC_MSG_WARN([This configuration installs a 'movemail' program
-that retrieves POP3 email via only insecure channels.
-To omit insecure POP3, you can use '$0 --without-pop'.])
-  elif test "$with_pop" = no-by-default; then
-    AC_MSG_WARN([This configuration installs a 'movemail' program
-that does not retrieve POP3 email.  By default, Emacs 25 and earlier
-installed a 'movemail' program that retrieved POP3 email via only
-insecure channels, a practice that is no longer recommended but that
-you can continue to support by using '$0 --with-pop'.])
-  fi
-
-  emacs_fix_movemail="use '$0 --with-mailutils'"
-  case `(movemail --version) 2>/dev/null` in
-    *Mailutils*) ;;
-    *) emacs_fix_movemail="install GNU Mailutils
-<https://mailutils.org> and $emacs_fix_movemail";;
-  esac
-  AC_MSG_NOTICE([You might want to $emacs_fix_movemail.])
-fi
 
 # Let plain 'make' work.
 test "$MAKE" = make || test -f makefile || cat >makefile <<EOF

@@ -1844,8 +1844,7 @@ If this is nil, no message will be displayed."
      "Welcome to "
      :link ("GNU Emacs"
 	    ,(lambda (_button)
-               (let ((browse-url-browser-function 'eww-browse-url))
-                 (browse-url "https://www.gnu.org/software/emacs/")))
+               (browse-url "https://www.gnu.org/software/emacs/"))
 	    "Browse https://www.gnu.org/software/emacs/")
      ", one component of the "
      :link
@@ -1853,12 +1852,10 @@ If this is nil, no message will be displayed."
        (if (eq system-type 'gnu/linux)
             `("GNU/Linux"
               ,(lambda (_button)
-                 (let ((browse-url-browser-function 'eww-browse-url))
-                   (browse-url "https://www.gnu.org/gnu/linux-and-gnu.html")))
+                 (browse-url "https://www.gnu.org/gnu/linux-and-gnu.html"))
 	     "Browse https://www.gnu.org/gnu/linux-and-gnu.html")
           `("GNU" ,(lambda (_button)
-		     (let ((browse-url-browser-function 'eww-browse-url))
-                       (browse-url "https://www.gnu.org/gnu/thegnuproject.html")))
+		     (browse-url "https://www.gnu.org/gnu/thegnuproject.html"))
 	    "Browse https://www.gnu.org/gnu/thegnuproject.html")))
      " operating system.\n\n"
      :face variable-pitch
@@ -1891,8 +1888,7 @@ If this is nil, no message will be displayed."
      "\n"
      :link ("Emacs Guided Tour"
 	    ,(lambda (_button)
-               (let ((browse-url-browser-function 'eww-browse-url))
-                 (browse-url "https://www.gnu.org/software/emacs/tour/")))
+               (browse-url "https://www.gnu.org/software/emacs/tour/"))
 	    "Browse https://www.gnu.org/software/emacs/tour/")
      "\tOverview of Emacs features at gnu.org\n"
      :link ("View Emacs Manual" ,(lambda (_button) (info-emacs-manual)))
@@ -1916,8 +1912,7 @@ Each element in the list should be a list of strings or pairs
      "This is "
      :link ("GNU Emacs"
 	    ,(lambda (_button)
-               (let ((browse-url-browser-function 'eww-browse-url))
-                 (browse-url "https://www.gnu.org/software/emacs/")))
+               (browse-url "https://www.gnu.org/software/emacs/"))
 	    "Browse https://www.gnu.org/software/emacs/")
      ", a text editor and more.\nIt's a component of the "
      :link
@@ -1925,12 +1920,10 @@ Each element in the list should be a list of strings or pairs
        (if (eq system-type 'gnu/linux)
 	   `("GNU/Linux"
 	     ,(lambda (_button)
-                (let ((browse-url-browser-function 'eww-browse-url))
-                  (browse-url "https://www.gnu.org/gnu/linux-and-gnu.html")))
+                (browse-url "https://www.gnu.org/gnu/linux-and-gnu.html"))
 	     "Browse https://www.gnu.org/gnu/linux-and-gnu.html")
 	 `("GNU" ,(lambda (_button)
-                    (let ((browse-url-browser-function 'eww-browse-url))
-                      (describe-gnu-project)))
+                    (describe-gnu-project))
 	   "Display info on the GNU project.")))
      " operating system.\n"
      :face (variable-pitch font-lock-builtin-face)
@@ -1955,8 +1948,7 @@ Each element in the list should be a list of strings or pairs
      "\tHow to report bugs and contribute improvements to Emacs\n"
      "\n"
      :link ("GNU and Freedom" ,(lambda (_button)
-                                 (let ((browse-url-browser-function 'eww-browse-url))
-                                   (describe-gnu-project))))
+                                 (describe-gnu-project)))
      "\tWhy we developed GNU Emacs, and the GNU operating system\n"
      :link ("Absence of Warranty" ,(lambda (_button) (describe-no-warranty)))
      "\tGNU Emacs comes with "
@@ -1994,8 +1986,7 @@ Each element in the list should be a list of strings or pairs
      "\n"
      :link ("Emacs Guided Tour"
 	    ,(lambda (_button)
-               (let ((browse-url-browser-function 'eww-browse-url))
-                 (browse-url "https://www.gnu.org/software/emacs/tour/")))
+               (browse-url "https://www.gnu.org/software/emacs/tour/"))
 	    "Browse https://www.gnu.org/software/emacs/tour/")
      "\tSee an overview of Emacs features at gnu.org\n"
      :link ("Emacs Manual" ,(lambda (_button) (info-emacs-manual)))
@@ -2115,8 +2106,7 @@ a face or button specification."
 		     'face 'default
 		     'help-echo "mouse-2, RET: Browse https://www.gnu.org/"
 		     'action (lambda (_button)
-                               (let ((browse-url-browser-function 'eww-browse-url))
-                                 (browse-url "https://www.gnu.org/")))
+                               (browse-url "https://www.gnu.org/"))
 		     'follow-link t)
 	(insert "\n")))))
 
@@ -2622,8 +2612,7 @@ Type \\[describe-distribution] for information on "))
 
   (insert-button "GNU and Freedom"
 		 'action (lambda (_button)
-                           (let ((browse-url-browser-function 'eww-browse-url))
-                             (describe-gnu-project)))
+                           (describe-gnu-project))
 		 'follow-link t)
   (insert "\t\tWhy we developed GNU Emacs and the GNU system\n")
 

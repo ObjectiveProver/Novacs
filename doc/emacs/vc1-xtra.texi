@@ -18,7 +18,6 @@
 * Other Working Trees::  Multiple sets of workfiles.
 * Version Headers::      Inserting version control headers into working files.
 * Editing VC Commands::  Editing the VC shell commands that Emacs will run.
-* Preparing Patches::    Preparing and composing patches from within VC.
 * VC Auto-Reverting::    Updating buffer contents after VCS operations.
 * Rewinding Branches::   Commands to delete revisions from ends of branches.
 @end menu
@@ -634,44 +633,6 @@ name of just one branch.  To obtain a log of more than one branch, you
 can type @w{@kbd{C-x v ! C-x v b L}} and then append the names of
 additional branches to the end of the @samp{git log} command that VC is
 about to run.
-
-@node Preparing Patches
-@subsubsection Preparing Patches
-
-@findex vc-prepare-patch
-When collaborating on projects it is common to send patches via email,
-to share changes.  You can do this using VC with the
-@code{vc-prepare-patch} command.  This will prompt you for the
-revisions you wish to share, and which destination email address(es)
-to use.  Separate the revisions using the value of
-@var{crm-separator}, commas by default.  The command will then prepare
-those revisions using your @abbr{MUA, Mail User Agent} for you to
-review and send.
-
-When invoked interactively in a Log View buffer with marked revisions,
-those marked revisions will be used.
-
-@vindex vc-prepare-patches-separately
-Depending on the value of the user option
-@code{vc-prepare-patches-separately}, @code{vc-prepare-patch} will
-generate one or more messages.  The default value @code{t} means
-prepare and display a message for each revision, one after another.  A
-value of @code{nil} means to generate a single message with all
-patches attached in the body.
-
-@vindex vc-default-patch-addressee
-If you expect to contribute patches on a regular basis, you can set
-the user option @code{vc-default-patch-addressee} to the address(es)
-you wish to use.  This will be used as the default value when invoking
-@code{vc-prepare-patch}.  Project maintainers may consider setting
-this as a directory local variable
-@iftex
-(@pxref{Directory Variables,,Per-Directory Local Variables,
-emacs, the Emacs Manual}).
-@end iftex
-@ifnottex
-(@pxref{Directory Variables}).
-@end ifnottex
 
 @node VC Auto-Reverting
 @subsubsection Auto-Reverting Buffers That Visit Tracked Files

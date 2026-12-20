@@ -433,10 +433,6 @@ If nil, use `temporary-file-directory'."
     "---"
     ["Customize for PostScript"
      (customize-group "PostScript")
-     t]
-    "---"
-    ["Submit Bug Report"
-     ps-mode-submit-bug-report
      t]))
 
 (easy-menu-define ps-mode-main ps-mode-map "PostScript Menu." ps-mode-menu-main)
@@ -508,34 +504,6 @@ Typing \\<ps-run-mode-map>\\[ps-run-goto-error] when the cursor is at the number
   "Show current version of PostScript mode."
   (interactive)
   (message " *** PostScript Mode (ps-mode) in GNU Emacs %s *** " emacs-version))
-
-;; From reporter.el
-(defvar reporter-prompt-for-summary-p)
-(defvar reporter-dont-compact-list)
-
-(defun ps-mode-submit-bug-report ()
-  "Submit via mail a bug report on PostScript mode."
-  (interactive)
-  (when (y-or-n-p "Submit bug report on PostScript mode? ")
-    (let ((reporter-prompt-for-summary-p nil)
-	  (reporter-dont-compact-list '(ps-mode-print-function
-					ps-run-font-lock-keywords-2)))
-      (reporter-submit-bug-report
-       ps-mode-maintainer-address
-       (format "ps-mode.el %s [%s]" emacs-version system-type)
-       '(ps-mode-tab
-	 ps-mode-paper-size
-	 ps-mode-print-function
-	 ps-run-prompt
-	 ps-run-font-lock-keywords-2
-	 ps-run-x
-	 ps-run-dumb
-	 ps-run-init
-	 ps-run-error-line-numbers
-	 ps-run-tmp-dir)))))
-
-
-;; Helper functions for font-lock.
 
 (defconst ps-mode--string-syntax-table
   (let ((st (make-syntax-table ps-mode-syntax-table)))

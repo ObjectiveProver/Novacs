@@ -74,9 +74,6 @@ bindir=@bindir@
 # --libexecdir option to '../configure'.
 libexecdir=@libexecdir@
 
-# Nonempty if Emacs can assume Mailutils is installed.
-with_mailutils=@with_mailutils@
-
 # Directory for local state files for all programs.
 localstatedir=@localstatedir@
 
@@ -121,40 +118,13 @@ INSTALLABLES = etags${EXEEXT} emacsclient${EXEEXT}
 
 # Things that Emacs runs internally, or during the build process,
 #  which should not be installed in bindir.
-UTILITIES = hexl${EXEEXT} 			 	 \
-	    $(if $(with_mailutils), , movemail${EXEEXT})
+UTILITIES = hexl${EXEEXT}
 
 DONT_INSTALL= make-docfile${EXEEXT} make-fingerprint${EXEEXT}
 
 # All files that are created by the linker, i.e., whose names end in ${EXEEXT}.
 EXE_FILES = ${INSTALLABLES} ${UTILITIES} ${DONT_INSTALL}
 
-# Specify additional -D flags for movemail. Options:
-# -DMAIL_USE_FLOCK or -DMAIL_USE_LOCKF (use flock or lockf for file locking).
-# See the comments about locking in movemail.c.  Normally the values
-# set by configure should be correct and you should not need to do anything.
-# If neither flag is set, you need to use blessmail.
-MOVE_FLAGS=
-
-## Empty if either MAIL_USE_FLOCK or MAIL_USE_LOCKF, else need-blessmail.
-BLESSMAIL_TARGET=@BLESSMAIL_TARGET@
-
-## -lkrb or -lkrb4 if needed
-KRB4LIB=@KRB4LIB@
-## -ldes or -ldes425 if needed
-DESLIB=@DESLIB@
-## -lkrb5 if needed
-KRB5LIB=@KRB5LIB@
-## -lk5crypto or -lcrypto if needed
-CRYPTOLIB=@CRYPTOLIB@
-## -lcom_err if needed
-COM_ERRLIB=@COM_ERRLIB@
-## -lhesiod if needed
-LIBHESIOD=@LIBHESIOD@
-## -lresolv if HAVE_LIBRESOLV
-LIBRESOLV=@LIBRESOLV@
-## -llockfile if HAVE_LIBLOCKFILE or -lmail if HAVE_LIBMAIL
-LIBS_MAIL=@LIBS_MAIL@
 ## empty or -lrt or -lposix4 if HAVE_CLOCK_GETTIME
 CLOCK_TIME_LIB = @CLOCK_TIME_LIB@
 ## empty or -lbcrypt or -ladvapi32
@@ -194,10 +164,6 @@ ifeq ($(SECCOMP_FILTER),1)
 DONT_INSTALL += seccomp-filter$(EXEEXT)
 endif
 
-## Extra libraries to use when linking movemail.
-LIBS_MOVE = $(LIBS_MAIL) $(KRB4LIB) $(DESLIB) $(KRB5LIB) $(CRYPTOLIB) \
-  $(COM_ERRLIB) $(LIBHESIOD) $(LIBRESOLV) $(LIBS_ETAGS)
-
 ## Some systems define this to request special libraries.
 LIBS_SYSTEM = @LIBS_SYSTEM@
 
@@ -218,30 +184,10 @@ ifeq ($(SECCOMP_FILTER),1)
 all: seccomp-filter.bpf seccomp-filter-exec.bpf
 endif
 
-.PHONY: all need-blessmail maybe-blessmail
+.PHONY: all
 
 LOADLIBES = ../lib/libgnu.a $(LIBS_SYSTEM)
 $(EXE_FILES): ../lib/libgnu.a
-
-## Only used if we need blessmail, but no harm in always defining.
-## This makes the actual blessmail executable.
-blessmail: $(srcdir)/../lisp/mail/blessmail.el
-	$(AM_V_GEN)$(EMACS) $(EMACSOPT) -l $<
-	$(AM_V_at)chmod +x $@
-
-## This checks if we need to run blessmail.
-## Do not charge ahead and do it!  Let the installer decide.
-need-blessmail: blessmail
-	@if [ `wc -l <blessmail` != 2 ] ; then \
-	  dir=`sed -n -e 's/echo mail directory = \(.*\)/\1/p' blessmail`; \
-	  echo "Assuming $$dir is really the mail spool directory, you should"; \
-	  echo "run  lib-src/blessmail $(DESTDIR)${archlibdir}/movemail${EXEEXT}"; \
-	  echo "as root, to give  movemail${EXEEXT}  appropriate permissions."; \
-	  echo "Do that after running  make install."; \
-	fi
-
-## This is the target invoked by the top-level Makefile.
-maybe-blessmail: $(BLESSMAIL_TARGET)
 
 ## Install the internal utilities.  Until they are installed, we can
 ## just run them directly from lib-src.  When installing, do not give
@@ -292,7 +238,7 @@ clean: mostlyclean
 	rm -f ${EXE_FILES}
 
 distclean: clean
-	rm -f TAGS Makefile blessmail
+	rm -f TAGS Makefile
 
 bootstrap-clean maintainer-clean: distclean
 
@@ -322,13 +268,6 @@ make-docfile${EXEEXT}: ${srcdir}/make-docfile.c $(config_h)
 
 make-fingerprint${EXEEXT}: ${srcdir}/make-fingerprint.c $(config_h)
 	$(AM_V_CCLD)$(CC) ${ALL_CFLAGS} $< $(LOADLIBES) -o $@
-
-movemail${EXEEXT}: ${srcdir}/movemail.c pop.o $(config_h)
-	$(AM_V_CCLD)$(CC) ${ALL_CFLAGS} ${MOVE_FLAGS} $< pop.o \
-	  $(LOADLIBES) $(LIBS_MOVE) -o $@
-
-pop.o: ${srcdir}/pop.c ${srcdir}/pop.h ${srcdir}/../lib/min-max.h $(config_h)
-	$(AM_V_CC)$(CC) -c ${CPP_CFLAGS} ${MOVE_FLAGS} $<
 
 emacsclient${EXEEXT}: ${srcdir}/emacsclient.c $(config_h)
 	$(AM_V_CCLD)$(CC) ${ALL_CFLAGS} $< \

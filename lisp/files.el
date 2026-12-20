@@ -3125,7 +3125,6 @@ since only a single case-insensitive search through the alist is made."
     ("\\.eld\\'" . lisp-data-mode)
     ;; FIXME: The lisp-data-mode files below should use the `.eld' extension
     ;; (or a -*- mode cookie) so we don't need ad-hoc entries here.
-    ("eww-bookmarks\\'" . lisp-data-mode)
     ("tramp\\'" . lisp-data-mode)
     ("/archive-contents\\'" . lisp-data-mode)
     ("places\\'" . lisp-data-mode)
@@ -3237,8 +3236,6 @@ ARC\\|ZIP\\|LZH\\|LHA\\|ZOO\\|[JEW]AR\\|XPI\\|RAR\\|CBR\\|7Z\\|SQUASHFS\\)\\'" .
     ("\\.\\(dif\\|pat\\)\\'" . diff-mode) ; for MS-DOS
     ("\\.[eE]?[pP][sS]\\'" . ps-mode)
     ("configure\\.\\(ac\\|in\\)\\'" . autoconf-mode)
-    ("\\.s\\(v\\|iv\\|ieve\\)\\'" . sieve-mode)
-    ("#\\*mail\\*" . mail-mode)
     ("\\.docbook\\'" . sgml-mode)
     ("/config\\.\\(?:bat\\|log\\)\\'" . fundamental-mode)
     ("/\\.?\\(authinfo\\|netrc\\)\\'" . authinfo-mode)

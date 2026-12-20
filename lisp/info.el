@@ -224,13 +224,12 @@ These directories are searched after those in `Info-directory-list'."
 (defcustom Info-url-alist
   '((("auth" "autotype" "ccmode" "cl" "dbus" "dired-x"
       "ediff" "efaq" "eglot" "eieio"
-      "eintr" "elisp" "emacs" "emacs-gnutls" "emacs-mime" "epa"
-      "ert" "eshell" "eudc" "eww" "flymake" "forms" "gnus"
-      "ido" "info" "mairix-el" "message"
+      "eintr" "elisp" "emacs" "emacs-gnutls" "epa"
+      "ert" "eshell" "flymake" "forms"
+      "ido" "info"
       "nxml-mode"
-      "reftex" "remember" "sasl" "sc"
-      "sieve" "smtpmail"
-      "tramp" "transient" "url" "use-package"
+      "reftex" "remember"
+      "tramp" "transient" "use-package"
       "vtable" "widget") .
      "https://www.gnu.org/software/emacs/manual/html_node/%m/%e"))
   "Alist telling `Info-mode' where manuals are accessible online.
@@ -4454,8 +4453,8 @@ in a new Info buffer."
    ["Final Node" Info-final-node
     :help "Go to final node in this file"]
    "---"
-   ("Menu Item" ["You should never see this" report-emacs-bug t])
-   ("Reference" ["You should never see this" report-emacs-bug t])
+   ("Menu Item" ["You should never see this" ignore t])
+   ("Reference" ["You should never see this" ignore t])
    ["Search..." Info-search
     :help "Search for regular expression in this Info file"]
    ["Search Next" Info-search-next
@@ -4851,8 +4850,8 @@ Advanced commands:
 
 
 (defvar Info-file-list-for-emacs
-  '("ediff" "eudc" "forms" "gnus" "info" ("Info" . "info")
-    "sc" "message" ("dired" . "dired-x")
+  '("ediff" "forms" "info" ("Info" . "info")
+    ("dired" . "dired-x")
     ("c" . "ccmode") ("c++" . "ccmode") ("objc" . "ccmode")
     ("java" . "ccmode") ("idl" . "ccmode") ("pike" . "ccmode")
     ("skeleton" . "autotype") ("auto-insert" . "autotype")
@@ -4860,15 +4859,6 @@ Advanced commands:
     ("tempo" . "autotype") ("hippie-expand" . "autotype")
     ("ada" . "ada-mode")
     "eshell" "cl" "reftex" "widget"
-    ("mail-header" . "emacs-mime") ("mail-content" . "emacs-mime")
-    ("mail-encode" . "emacs-mime") ("mail-decode" . "emacs-mime")
-    ("rfc2045" . "emacs-mime")
-    ("rfc2231" . "emacs-mime")  ("rfc2047" . "emacs-mime")
-    ("rfc2045" . "emacs-mime") ("rfc1843" . "emacs-mime")
-    ("ietf-drums" . "emacs-mime")  ("quoted-printable" . "emacs-mime")
-    ("binhex" . "emacs-mime") ("uudecode" . "emacs-mime")
-    ("mailcap" . "emacs-mime") ("mm" . "emacs-mime")
-    ("mml" . "emacs-mime")
     "tramp" "dbus")
   "List of Info files that describe Emacs commands.
 An element can be a file name, or a list of the form (PREFIX . FILE)

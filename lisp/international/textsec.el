@@ -29,7 +29,8 @@
 (require 'idna-mapping)
 (require 'puny)
 (require 'mail-parse)
-(require 'url)
+(require 'url-parse)
+(require 'url-domsuf)
 
 (defvar textsec--char-scripts nil)
 

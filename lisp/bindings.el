@@ -1366,7 +1366,6 @@ if `inhibit-field-text-motion' is non-nil."
 (defvar-keymap search-map
   :doc "Keymap for search related commands."
   "o"   #'occur
-  "M-w" #'eww-search-words
   "h r" #'highlight-regexp
   "h p" #'highlight-phrase
   "h l" #'highlight-lines-matching-regexp
@@ -1664,9 +1663,6 @@ if `inhibit-field-text-motion' is non-nil."
 
 (define-key ctl-x-map "\C-e" 'eval-last-sexp)
 
-(define-key ctl-x-map "m" 'compose-mail)
-(define-key ctl-x-4-map "m" 'compose-mail-other-window)
-(define-key ctl-x-5-map "m" 'compose-mail-other-frame)
 
 
 (defvar-keymap ctl-x-r-map

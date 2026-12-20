@@ -530,7 +530,7 @@
 ;;     fast, sure-fire way to recognize ULTRIX over ftp.
 
 ;; If you find any bugs or problems with this package, PLEASE report a
-;; bug to the Emacs maintainers via M-x report-emacs-bug.
+;; bug to the Emacs maintainers.
 
 ;; -----------------------------------------------------------
 ;; Technical information on this package:

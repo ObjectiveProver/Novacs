@@ -23,8 +23,6 @@
 
 PDF_ENGLISH = \
 	dired-ref.pdf \
-	gnus-booklet.pdf \
-	gnus-refcard.pdf \
 	refcard.pdf \
 	survival.pdf
 
@@ -129,7 +127,7 @@ make_cs=if pdfcsplain --version > /dev/null 2> /dev/null; then \
 ## A4, landscape: de-refcard, fr-refcard, pt-br-refcard
 ## A4, portrait: cs-*, fr-dired-ref, sk-*, pl-refcard, ru-refcard
 ## Letter, landscape: refcard
-## Letter, portrait (suffix rule): dired-ref, gnus-*, survival, vip*
+## Letter, portrait (suffix rule): dired-ref, survival, vip*
 
 cs_dired_ref_deps = cs-dired-ref.tex emacsver.tex pdflayout.sty
 cs-dired-ref.pdf: $(cs_dired_ref_deps)
@@ -192,24 +190,6 @@ fr-survival.dvi: $(fr_survival_deps)
 	$(ENVADD) tex fr-survival.tex
 fr-survival.ps: fr-survival.dvi
 	dvips -t a4 -o $@ fr-survival.dvi
-
-## No dependency on emacsver.tex, pdflayout.sty; no need for ENVADD.
-gnus_booklet_deps = gnus-refcard.tex gnus-logo.pdf
-gnus-booklet.pdf: $(gnus_booklet_deps)
-	pdflatex -jobname=gnus-booklet '\def\booklettrue{}\def\letterpapertrue{}\input{gnus-refcard}'
-gnus-booklet.dvi: gnus-refcard.tex gnus-logo.eps
-	latex '\def\booklettrue{}\def\letterpapertrue{}\input{gnus-refcard}'
-	mv gnus-refcard.dvi $@
-
-###gnus-logo.pdf: gnus-logo.eps
-###	ps2pdf gnus-logo.eps
-
-## No dependency on emacsver.tex, pdflayout.sty; no need for ENVADD.
-gnus_refcard_deps = gnus-refcard.tex gnus-logo.pdf
-gnus-refcard.pdf: $(gnus_refcard_deps)
-	pdflatex gnus-refcard.tex
-gnus-refcard.dvi: $(gnus_refcard_deps)
-	latex gnus-refcard.tex
 
 pl_refcard_deps = pl-refcard.tex emacsver.tex pdflayout.sty
 ## Some versions of pdfmex seem to create dvi by default, hence output-format.
@@ -325,7 +305,7 @@ extraclean: clean
 dist:
 	rm -rf emacs-refcards
 	mkdir emacs-refcards
-	cp Makefile README *.tex gnus-logo.* pdflayout.sty emacs-refcards/
+	cp Makefile README *.tex pdflayout.sty emacs-refcards/
 	tar -cf emacs-refcards.tar emacs-refcards
 	rm -rf emacs-refcards
 

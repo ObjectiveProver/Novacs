@@ -548,8 +548,7 @@ investigating it easier.
 Next, see @ref{Checklist, Checklist for Bug Reports}, where we
 describe in detail how to submit a bug report and what information to
 include in it.  In a nutshell, you submit a bug report via electronic
-mail using the Emacs command @code{report-emacs-bug}, which assists
-you in doing so.  Submitting a bug report starts the process of
+mail to @email{bug-gnu-emacs@@gnu.org}.  Submitting a bug report starts the process of
 investigating and fixing the bug, where you will receive copies of
 email messages discussing the bug, in which we might ask you to
 provide more information, test possible fixes, etc.
@@ -605,14 +604,6 @@ developers who participate in discussing and fixing the bug.  You can
 search for bugs by subject, severity, and other criteria.  For more
 complex search criteria, use
 @url{https://debbugs.gnu.org/cgi/search.cgi}.
-
-@cindex debbugs package
-Instead of browsing the bug tracker as a web page, you can browse it
-from Emacs using the @code{debbugs} package, which is available from
-GNU ELPA (@pxref{User Lisp Directory}).  This package provides the
-command @kbd{M-x debbugs-gnu} to list bugs, and @kbd{M-x
-debbugs-gnu-search} to search for a specific bug.  User tags, applied
-by the Emacs maintainers, are shown by @kbd{M-x debbugs-gnu-usertags}.
 
 @item
 The @samp{bug-gnu-emacs} mailing list (also available as the newsgroup
@@ -778,38 +769,20 @@ development version.  We recognize that this is not easy for some
 people, so do not feel that you absolutely must do this before making
 a report.
 
-@findex report-emacs-bug
-  The best way to write a bug report for Emacs is to use the command
-@kbd{M-x report-emacs-bug}.  This sets up a mail buffer
-(@pxref{Sending Mail}) and automatically inserts @emph{some} of the
-essential information.  However, it cannot supply all the necessary
-information; you should still read and follow the guidelines below, so
-you can enter the other crucial information by hand before you send
-the message.  You may feel that some of the information inserted by
-@kbd{M-x report-emacs-bug} is not relevant, but unless you are
-absolutely sure, it is best to leave it, so that the developers can
-decide for themselves.
-
-When you have finished writing your report, type @kbd{C-c C-c} and it
-will be sent to the Emacs maintainers at
+  Write your bug report with your normal mail client and send it to
+the Emacs maintainers at
 @ifnothtml
 @email{bug-gnu-emacs@@gnu.org}.
 @end ifnothtml
 @ifhtml
 @url{https://lists.gnu.org/mailman/listinfo/bug-gnu-emacs, bug-gnu-emacs}.
 @end ifhtml
-If you cannot send mail from inside Emacs, you can copy the
-text of your report to your normal mail client (if your system
-supports it, you can type @kbd{C-c M-i} to have Emacs do this for you)
-and send it to that address.  Or you can simply send an email to that
-address describing the problem, including the necessary information
-mentioned below.
+Follow the guidelines below, so that the report includes all the
+crucial information.
 
 If you want to submit code to Emacs (to fix a problem or implement a
 new feature), the easiest way to do this is to send a patch to the
-Emacs issue tracker.  Use the @kbd{M-x submit-emacs-patch} command for
-that, which works much the same as when reporting bugs; @pxref{Sending
-Patches}.
+Emacs issue tracker; @pxref{Sending Patches}.
 
 In any case, your report will be sent to the @samp{bug-gnu-emacs}
 mailing list, and stored in the GNU Bug Tracker at
@@ -970,25 +943,24 @@ The version number of Emacs.  Without this, we won't know whether there is any
 point in looking for the bug in the current version of GNU Emacs.
 
 @findex emacs-version
-@kbd{M-x report-emacs-bug} includes this information automatically,
-but if you are not using that command for your report you can get the
-version number by typing @kbd{M-x emacs-version @key{RET}}.  If that
+You can get the version number by typing @kbd{M-x emacs-version
+@key{RET}}.  If that
 command does not work, you probably have something other than GNU
 Emacs, so you will have to report the bug somewhere else.
 
 @item
 The type of machine you are using, and the operating system name and
-version number (again, automatically included by @w{@kbd{M-x
-report-emacs-bug}}).  @w{@kbd{M-x emacs-version @key{RET}}} provides
-this information too.  Copy its output from the @file{*Messages*}
+version number.  @w{@kbd{M-x emacs-version @key{RET}}} provides
+this information.  Copy its output from the @file{*Messages*}
 buffer, so that you get it all and get it accurately, or use
 @w{@kbd{C-u M-x emacs-version @key{RET}}} to insert the version
 information into the current buffer.
 
 @item
+@vindex system-configuration-options
 The command-line arguments given to the @code{configure} command when
-Emacs was built (automatically included by @kbd{M-x
-report-emacs-bug}).
+Emacs was built.  The variable @code{system-configuration-options}
+holds them.
 
 @item
 A complete list of any modifications you have made to the Emacs source.
@@ -1008,8 +980,7 @@ GNU Emacs.
 
 @item
 If non-@acronym{ASCII} text or internationalization is relevant, the locale that
-was current when you started Emacs.   This is automatically included by @kbd{M-x
-report-emacs-bug}; alternatively, on GNU/Linux and Unix systems, or
+was current when you started Emacs.  On GNU/Linux and Unix systems, or
 if you use a POSIX-style shell such as Bash, you can use this shell
 command to view the relevant values:
 
@@ -1209,14 +1180,10 @@ your best to help.
 Every patch must have several pieces of information before we
 can properly evaluate it.  They are described below.
 
-When you have all these pieces, use the @kbd{M-x submit-emacs-patch}
-command to send the patch.  The command will prompt you for the
-Subject of the patch and a patch file.  It will then create and
-display a Message mode buffer with the patch file as an attachment,
-display the buffer, and let you explain more about the patch and add
-any other information as requested below.  When you are done, type
-@kbd{C-c C-c} to send the patch via email to the developers.  It will
-be sent to the GNU Bug Tracker at @url{https://debbugs.gnu.org}.  The
+When you have all these pieces, send the patch as an attachment to
+an email message addressed to @email{bug-gnu-emacs@@gnu.org}, and explain
+more about the patch and add any other information as requested below.
+It will be sent to the GNU Bug Tracker at @url{https://debbugs.gnu.org}.  The
 tracker will assign a number to your submission, just like it does
 with bug reports.  The developers will usually respond, perhaps asking
 you for more details or any additional information, so be sure to

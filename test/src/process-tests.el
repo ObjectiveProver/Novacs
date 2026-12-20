@@ -29,7 +29,6 @@
 (require 'puny)
 (require 'subr-x)
 (require 'dns)
-(require 'url-http)
 
 (declare-function thread-last-error "thread.c")
 (declare-function thread-join "thread.c")

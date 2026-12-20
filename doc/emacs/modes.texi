@@ -58,8 +58,7 @@ has several variants), C mode, Python mode, and others.  The third
 group consists of major modes that are not associated directly with
 files; they are used in buffers created for specific purposes by
 Emacs.  Examples include Dired mode for buffers made by Dired
-(@pxref{Dired}), Message mode for buffers made by @kbd{C-x m}
-(@pxref{Sending Mail}), and Shell mode for buffers used to communicate
+(@pxref{Dired}), and Shell mode for buffers used to communicate
 with an inferior shell process (@pxref{Interactive Shell}).
 
   Usually, the major mode is automatically set by Emacs, when you

@@ -195,7 +195,7 @@ explicitly overridden."
 
 Unless ITEM is a verifiable filename, save its content to a file and
 return its new timestamped filename."
-  (if (and (file-local-name item) ;; Ignore url-handler-mode
+  (if (and (file-local-name item)
            (file-exists-p item))
       item
     (let ((filename (concat temporary-file-directory

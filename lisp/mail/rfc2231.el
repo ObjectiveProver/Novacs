@@ -25,7 +25,6 @@
 (eval-when-compile (require 'cl-lib))
 (require 'ietf-drums)
 (require 'rfc2047)
-(autoload 'mm-encode-body "mm-bodies")
 (autoload 'mail-header-remove-whitespace "mail-parse")
 (autoload 'mail-header-remove-comments "mail-parse")
 
@@ -234,76 +233,6 @@ These look like:
 	(if (memq coding-system '(nil ascii))
 	    (buffer-string)
 	  (decode-coding-string (buffer-string) coding-system))))))
-
-(defun rfc2231-encode-string (param value)
-  "Return a PARAM=VALUE string encoded according to RFC2231.
-Use `mml-insert-parameter' or `mml-insert-parameter-string' to insert
-the result of this function."
-  (let ((control (ietf-drums-token-to-list ietf-drums-no-ws-ctl-token))
-	(tspecial (ietf-drums-token-to-list ietf-drums-tspecials))
-	(special (ietf-drums-token-to-list "*'%\n\t"))
-	(ascii (ietf-drums-token-to-list ietf-drums-text-token))
-	(num -1)
-	;; Don't make lines exceeding 76 column.
-	(limit (- 74 (length param)))
-	spacep encodep charsetp charset broken)
-    (mm-with-multibyte-buffer
-      (insert value)
-      (goto-char (point-min))
-      (while (not (eobp))
-	(cond
-	 ((or (memq (following-char) control)
-	      (memq (following-char) tspecial)
-	      (memq (following-char) special))
-	  (setq encodep t))
-	 ((eq (following-char) ? )
-	  (setq spacep t))
-	 ((not (memq (following-char) ascii))
-	  (setq charsetp t)))
-	(forward-char 1))
-      (when charsetp
-	(setq charset (mm-encode-body)))
-      (mm-disable-multibyte)
-      (cond
-       ((or encodep charsetp
-	    (progn
-	      (end-of-line)
-	      (> (current-column) (if spacep (- limit 2) limit))))
-	(setq limit (- limit 6))
-	(goto-char (point-min))
-	(insert (symbol-name (or charset 'us-ascii)) "''")
-	(while (not (eobp))
-	  (if (or (not (memq (following-char) ascii))
-		  (memq (following-char) control)
-		  (memq (following-char) tspecial)
-		  (memq (following-char) special)
-		  (eq (following-char) ? ))
-	      (progn
-		(when (>= (current-column) (1- limit))
-		  (insert ";\n")
-		  (setq broken t))
-		(insert "%" (format "%02x" (following-char)))
-		(delete-char 1))
-	    (when (> (current-column) limit)
-	      (insert ";\n")
-	      (setq broken t))
-	    (forward-char 1)))
-	(goto-char (point-min))
-	(if (not broken)
-	    (insert param "*=")
-	  (while (not (eobp))
-	    (insert (if (>= num 0) " " "")
-                    param "*" (format "%d" (incf num)) "*=")
-	    (forward-line 1))))
-       (spacep
-	(goto-char (point-min))
-	(insert param "=\"")
-	(goto-char (point-max))
-	(insert "\""))
-       (t
-	(goto-char (point-min))
-	(insert param "=")))
-      (buffer-string))))
 
 (provide 'rfc2231)
 

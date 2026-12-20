@@ -58,7 +58,6 @@ It is a way for multiple applications to share a single configuration
 @menu
 * Overview::                    Overview of the auth-source library.
 * Help for users::
-* Multiple GMail accounts with Gnus::
 * Secret Service API::
 * The Unix password store::
 * The macOS keychain store::
@@ -74,8 +73,7 @@ It is a way for multiple applications to share a single configuration
 @node Overview
 @chapter Overview
 
-The auth-source library is simply a way for Emacs and Gnus, among
-others, to answer the old burning question ``What is my user name and
+The auth-source library is simply a way for Emacs packages to answer the old burning question ``What is my user name and
 password?''
 
 (This is different from the old question about burning ``Where is the
@@ -245,22 +243,6 @@ machine YOURMACHINE login YOU password SMTPPASSWORD port 433
 machine YOURMACHINE login YOU password GENERALPASSWORD
 @end example
 
-If you wish to specify a particular SMTP authentication method to use
-with a machine, you can use the @code{smtp-auth} keyword.
-@xref{Authentication,, Authentication, smtpmail, Emacs SMTP Library},
-for available methods.
-
-For url-auth authentication (HTTP/HTTPS), you need to put this in your
-netrc file:
-
-@example
-machine yourmachine.com:80 port http login testuser password testpass
-@end example
-
-This will match any realm and authentication method (basic or digest)
-over HTTP@.  HTTPS is set up similarly.  If you want finer controls,
-explore the url-auth source code and variables.
-
 For Tramp authentication, use:
 
 @example
@@ -302,27 +284,6 @@ pointing at a non-existing file to be selected instead, set the user
 option @code{auth-source-ignore-non-existing-file} to @code{nil}.  Note
 that with the default value of @code{auth-sources}, this will cause new
 secrets to be stored in cleartext in @file{~/.authinfo}.
-
-@node Multiple GMail accounts with Gnus
-@chapter Multiple GMail accounts with Gnus
-
-For multiple GMail accounts with Gnus, you have to make two nnimap
-entries in your @code{gnus-secondary-select-methods} with distinct
-names:
-
-@example
-(setq gnus-secondary-select-methods '((nnimap "gmail"
-                                       (nnimap-address "imap.gmail.com"))
-                                      (nnimap "gmail2"
-                                       (nnimap-address "imap.gmail.com"))))
-@end example
-
-Your netrc entries will then be:
-
-@example
-machine gmail login account@@gmail.com password "account password" port imap
-machine gmail2 login account2@@gmail.com password "account2 password" port imap
-@end example
 
 @node Secret Service API
 @chapter Secret Service API

@@ -401,11 +401,6 @@ Interactively, prompt for ROLE."
   :doc "Customization group definitions."
   :help "Customization group definition")
 
-(elisp-scope-define-symbol-role nnoo-backend ()
-  :doc "`nnoo' backend names."
-  :face 'elisp-nnoo-backend
-  :help "`nnoo' backend")
-
 (elisp-scope-define-symbol-role condition ()
   :doc "`condition-case' conditions."
   :face 'elisp-condition
@@ -1574,7 +1569,7 @@ trusted code macro expansion is always safe."
 (defvar elisp-scope-unsafe-macros
   '( static-if static-when static-unless
      cl-eval-when eval-when-compile eval-and-compile let-when-compile
-     rx cl-macrolet nnoo-define-basics))
+     rx cl-macrolet))
 
 (defvar elisp-scope--trust-cache 'none
   "Cached value of `trusted-content-p'.
@@ -2287,11 +2282,6 @@ ARGS bound to the analyzed arguments."
 (elisp-scope-define-macro-analyzer cl-symbol-macrolet (bindings &rest body)
   ;; Unsafe macro!
   (elisp-scope-let* bindings body))
-
-(elisp-scope-define-macro-analyzer nnoo-define-basics (&optional backend)
-  ;; Unsafe macro!
-  (when-let* ((beg (elisp-scope--sym-pos backend)))
-    (elisp-scope--report 'nnoo-backend beg (bare-symbol backend))))
 
 (elisp-scope-define-macro-analyzer gv-define-expander (name handler)
   (elisp-scope-gv-define-expander name handler))

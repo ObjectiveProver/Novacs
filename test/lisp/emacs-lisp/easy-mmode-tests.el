@@ -21,7 +21,7 @@
 
 (require 'ert)
 (require 'easy-mmode)
-(require 'message)
+(require 'outline)
 
 (ert-deftest easy-mmode--globalized-predicate ()
   (with-temp-buffer
@@ -35,13 +35,13 @@
     (should (eq (easy-mmode--globalized-predicate-p
                  '(c-mode emacs-lisp-mode))
                 t))
-    (mail-mode)
+    (outline-mode)
     (should (eq (easy-mmode--globalized-predicate-p
-                 '(c-mode (not message-mode mail-mode) text-mode))
+                 '(c-mode (not tex-mode outline-mode) text-mode))
                 nil))
     (text-mode)
     (should (eq (easy-mmode--globalized-predicate-p
-                 '(c-mode (not message-mode mail-mode) text-mode))
+                 '(c-mode (not tex-mode outline-mode) text-mode))
                 t))))
 
 (define-minor-mode easy-mmode-test-mode "A test.")

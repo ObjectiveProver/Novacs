@@ -254,7 +254,7 @@ Leaving \"Default\" unchecked is equivalent with specifying a default of
 	     ;; editfns.c
 	     (user-full-name mail string)
 	     ;; emacs.c
-	     (report-emacs-bug-address emacsbug string)
+	     (report-emacs-bug-address emacs string)
 	     ;; eval.c
 	     (max-lisp-eval-depth limits integer)
 	     (max-mini-window-height limits

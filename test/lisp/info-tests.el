@@ -38,10 +38,10 @@
                  "https://www.gnu.org/software/emacs/manual/html_node/elisp/Backups-and-Auto_002dSaving.html"))
   (should (equal (Info-url-for-node "(eintr)car & cdr")
                  "https://www.gnu.org/software/emacs/manual/html_node/eintr/car-_0026-cdr.html"))
-  (should (equal (Info-url-for-node "(emacs-mime)\tIndex")
-                 "https://www.gnu.org/software/emacs/manual/html_node/emacs-mime/Index.html"))
-  (should (equal (Info-url-for-node "(gnus) Don't Panic")
-                 "https://www.gnu.org/software/emacs/manual/html_node/gnus/Don_0027t-Panic.html"))
+  (should (equal (Info-url-for-node "(eshell)\tIndex")
+                 "https://www.gnu.org/software/emacs/manual/html_node/eshell/Index.html"))
+  (should (equal (Info-url-for-node "(nxml-mode) Using the document's URI to locate a schema")
+                 "https://www.gnu.org/software/emacs/manual/html_node/nxml-mode/Using-the-document_0027s-URI-to-locate-a-schema.html"))
   (should-error (Info-url-for-node "(nonexistent)Example")))
 
 ;;; info-tests.el ends here

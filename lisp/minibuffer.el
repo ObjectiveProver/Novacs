@@ -3492,7 +3492,6 @@ not active."
   "f" #'find-file-other-frame
   "b" #'switch-to-buffer-other-frame
   "i" #'info
-  "m" #'mail
   "n" #'make-frame
   "<mouse-1>"      #'view-echo-area-messages
   ;; So the global down-mouse-1 binding doesn't clutter the execution of the

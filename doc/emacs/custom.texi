@@ -2782,9 +2782,9 @@ Specify your own email address, if Emacs can't figure it out correctly.
 (setq user-mail-address "cheney@@torture.gov")
 @end example
 
-Various Emacs packages, such as Message mode, consult
+Various Emacs packages, such as the Change Log commands, consult
 @code{user-mail-address} when they need to know your email address.
-@xref{Mail Headers}.
+@xref{Change Log Commands}.
 
 @item
 Make Text mode the default mode for new buffers.
@@ -3260,8 +3260,8 @@ directory too.
 @section Keeping Persistent Authentication Information
 
   Some Emacs packages, which connect to other services, require
-authentication (@pxref{Passwords}), e.g., see @ref{Top, Gnus,, gnus, The
-Gnus Manual}, or @ref{Top, Tramp,, tramp, The Tramp Manual}.  Because
+authentication (@pxref{Passwords}), e.g., see @ref{Top, Tramp,, tramp,
+The Tramp Manual}.  Because
 it might be annoying to provide the same user name and password again
 and again, Emacs offers to keep this information persistent via the
 @file{auth-source} library.

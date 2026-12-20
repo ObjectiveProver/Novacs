@@ -36,7 +36,7 @@
 (defconst ediff-long-help-message-tail
   "=====================|===========================|=============================
     R -show registry |     = -compare regions    |  M   -show session group
-    D -diff output   |     E -browse Ediff manual|  G   -send bug report
+    D -diff output   |     E -browse Ediff manual|
     i -status info   |     ? -help off           |  z/q -suspend/quit
 -------------------------------------------------------------------------------
 For help on a specific command:  Click Button 2 over it; or
@@ -183,7 +183,6 @@ the value of this variable and the variables `ediff-help-message-*' in
 
     (let (case-fold-search)
       (cond ((string= cmd "?") (re-search-forward "^['`‘]\\?['’]"))
-	    ((string= cmd "G") (re-search-forward "^['`‘]G['’]"))
 	    ((string= cmd "E") (re-search-forward "^['`‘]E['’]"))
 	    ((string= cmd "wd") (re-search-forward "^['`‘]wd['’]"))
 	    ((string= cmd "wx") (re-search-forward "^['`‘]wa['’]"))

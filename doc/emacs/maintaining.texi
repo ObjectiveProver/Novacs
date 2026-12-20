@@ -575,9 +575,7 @@ checkout.
 
 @item
 If each file is locked by another user, ask whether you want to
-steal the lock.  If you say yes, the file becomes locked by you,
-and a warning message is sent to the user who had formerly locked the
-file.
+steal the lock.  If you say yes, the file becomes locked by you.
 
 @item
 If files in the fileset are unlocked, but have changes with respect to
@@ -3730,8 +3728,8 @@ easiest way to tell bug-reference about it is through
 @item
 Setup for email guessing from mail folder/mbox names, and mail header
 values configurable by the variable
-@code{bug-reference-setup-from-mail-alist}.  The built-in news- and
-mailreader @ref{Gnus} is supported.
+@code{bug-reference-setup-from-mail-alist}.  Emacs has no built-in
+mail reader, but third-party mail readers can use it (see below).
 
 @item
 Setup for IRC channels configurable by the variable
@@ -3745,9 +3743,6 @@ For those modes, it's enough to simply enable
 @smallexample
 ;; Use VC-based setup if file is under version control.
 (add-hook 'prog-mode-hook #'bug-reference-prog-mode)
-
-;; Gnus (summary & article buffers)
-(add-hook 'gnus-mode-hook #'bug-reference-mode)
 @end smallexample
 
 @findex bug-reference-mode-force-auto-setup

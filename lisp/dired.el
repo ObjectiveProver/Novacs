@@ -5520,11 +5520,6 @@ when it decides whether to split the window horizontally or vertically."
   (interactive nil dired-mode)
   (info (dired-get-file-for-visit)))
 
-(defun dired-do-eww ()
-  "In Dired, visit file in EWW."
-  (interactive nil dired-mode)
-  (eww-open-file (dired-get-file-for-visit)))
-
 
 ;;; Click-To-Select mode
 

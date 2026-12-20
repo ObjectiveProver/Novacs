@@ -226,13 +226,11 @@ ID
 a.out
 lib-src/asset-directory-tool
 lib-src/be-resources
-lib-src/blessmail
 lib-src/emacsclient
 lib-src/etags
 lib-src/hexl
 lib-src/make-docfile
 lib-src/make-fingerprint
-lib-src/movemail
 lib-src/profile
 lib-src/seccomp-filter
 lib-src/test-distrib
@@ -283,7 +281,6 @@ lisp/language/pinyin.el
 !doc/lispintro/cons-*.pdf
 !doc/lispintro/drawers.pdf
 !doc/lispintro/lambda-*.pdf
-!etc/refcards/gnus-logo.pdf
 *.pg
 *.pgs
 *.pj

@@ -123,7 +123,6 @@ EMACSSOURCES= \
 	${srcdir}/building.texi \
 	${srcdir}/maintaining.texi \
 	${srcdir}/abbrevs.texi \
-	${srcdir}/sending.texi \
 	${srcdir}/dired.texi \
 	${srcdir}/misc.texi \
 	${srcdir}/custom.texi \

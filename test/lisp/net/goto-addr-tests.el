@@ -25,11 +25,12 @@
 
 (defun goto-addr-tests--go ()
   (let (result)
-    (cl-letf (((symbol-function 'compose-mail)
+    (cl-letf (((symbol-function 'kill-new)
                (lambda (address &rest _) (setq result (list 'mail address))))
               ((symbol-function 'browse-url-button-open-url)
                (lambda (url) (setq result (list 'url url)))))
-      (goto-address-at-point))
+      (let ((inhibit-message t))
+        (goto-address-at-point)))
     result))
 
 (ert-deftest test-goto-addr-bug82388 ()

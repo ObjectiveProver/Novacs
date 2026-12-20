@@ -106,9 +106,8 @@
   "List of variables to disregard by `cus-test-apropos'.")
 
 (defvar cus-test-libs-noloads
-  ;; blessmail writes a file.
   ;; characters cannot be loaded twice ("Category `a' is already defined").
-  '("loadup.el" "mail/blessmail.el" "international/characters.el"
+  '("loadup.el" "international/characters.el"
     "net/tramp-loaddefs.el")
   "List of files not to load by `cus-test-load-libs'.
 Names should be as they appear in loaddefs.el.")

@@ -1078,31 +1078,6 @@ and try again)? " coding-system auto-cs))
 
 (setq select-safe-coding-system-function 'select-safe-coding-system)
 
-(defun select-message-coding-system ()
-  "Return a coding system to encode the outgoing message of the current buffer.
-It at first tries the first coding system found in these variables
-in this order:
-  (1) local value of `buffer-file-coding-system'
-  (2) value of `sendmail-coding-system'
-  (3) value of `default-sendmail-coding-system'
-  (4) default value of `buffer-file-coding-system'
-If the found coding system can't encode the current buffer,
-or none of them are bound to a coding system,
-it asks the user to select a proper coding system."
-  (let ((coding (or (and (local-variable-p 'buffer-file-coding-system)
-			  buffer-file-coding-system)
-		     sendmail-coding-system
-		     default-sendmail-coding-system
-		     (default-value 'buffer-file-coding-system))))
-    (if (eq coding 'no-conversion)
-	;; We should never use no-conversion for outgoing mail.
-	(setq coding nil))
-    (if (fboundp select-safe-coding-system-function)
-	(funcall select-safe-coding-system-function
-		 (point-min) (point-max) coding
-                 (lambda (x) (coding-system-get x :mime-charset)))
-      coding)))
-
 ;;; Language support stuff.
 
 (defvar language-info-alist nil
@@ -1864,7 +1839,6 @@ The default status is as follows:
    'raw-text)
 
   (set-default-coding-systems nil)
-  (setq default-sendmail-coding-system 'utf-8)
   (setq default-file-name-coding-system (if (memq system-type
                                                   '(windows-nt ms-dos))
                                             'iso-latin-1-unix
@@ -2092,7 +2066,6 @@ See `set-language-info-alist' for use in programs."
        (if (memq eol-type '(0 1 2 unix dos mac))
 	   (coding-system-change-eol-conversion default-coding eol-type)
 	 default-coding))
-      (setq default-sendmail-coding-system default-coding)
       (apply 'set-coding-system-priority priority))))
 
 (defun set-language-environment-input-method (language-name)
@@ -2835,9 +2808,6 @@ See also `locale-charset-language-names', `locale-language-names',
 		   (not (coding-system-equal coding-system
 					     locale-coding-system)))
 	  (prefer-coding-system coding-system)
-	  ;; Fixme: perhaps prefer-coding-system should set this too.
-	  ;; But it's not the time to do such a fundamental change.
-	  (setq default-sendmail-coding-system coding-system)
 	  (setq locale-coding-system coding-system))))
 
     ;; On Windows, override locale-coding-system,

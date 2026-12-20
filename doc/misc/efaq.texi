@@ -86,7 +86,6 @@ Emacs, the Emacs manual is often the best starting point.
 * Finding Emacs and related packages::
 * Key bindings::
 * Alternate character sets::
-* Mail and news::
 * Concept index::
 @end menu
 
@@ -2800,11 +2799,6 @@ when you press the @key{TAB} character in certain modes.
 @node Inserting text at the beginning of each line
 @section How do I insert <some text> at the beginning of every line?
 @cindex Prefixing a region with some text
-@cindex Prefix character, inserting in mail/news replies
-@cindex Replies to mail/news, inserting a prefix character
-@cindex @code{mail-yank-prefix}
-@cindex Mail replies, inserting a prefix character
-@cindex News replies, inserting a prefix character
 
 To do this to an entire buffer, type @kbd{M-< M-x replace-regexp
 @key{RET} ^ @key{RET} your text @key{RET}}.
@@ -2814,12 +2808,6 @@ Set the mark (@kbd{C-@key{SPC}}) at the beginning of the first line you
 want to prefix, move the cursor to last line to be prefixed, and type
 @kbd{M-x string-insert-rectangle @key{RET}}.  To do this for the whole
 buffer, type @kbd{C-x h M-x string-insert-rectangle @key{RET}}.
-
-If you are trying to prefix a yanked mail message with @samp{>}, you
-might want to set the variable @code{mail-yank-prefix}.  In Message
-buffers, you can even use @kbd{M-;} to cite yanked messages (@kbd{M-;}
-runs the function @code{comment-region}, it is a general-purpose
-mechanism to comment regions) (@pxref{Changing the included text prefix}).
 
 @node Forcing Emacs to iconify itself
 @section How do I tell Emacs to iconify itself?
@@ -3710,7 +3698,6 @@ You can tell Emacs the shell's current directory with the command
 @node Security risks with Emacs
 @section Are there any security risks in Emacs?
 @cindex Security with Emacs
-@cindex @samp{movemail} and security
 @cindex @code{file-local-variable} and security
 @cindex Synthetic X events and security
 @cindex X events and security
@@ -3735,8 +3722,7 @@ security fixes.  Please review the Emacs release notes and the
 @file{etc/NEWS} file for details.
 
 Upgrading to the most recent version is particularly important if you
-use Emacs as a mail client, or to edit files that come from untrusted
-sources.  You should be able to install the latest version of Emacs
+use Emacs to edit files that come from untrusted sources.  You should be able to install the latest version of Emacs
 through your system's package manager, and it is always available at
 @uref{https://www.gnu.org/software/emacs/, the Emacs website}.
 
@@ -4635,186 +4621,6 @@ Emacs Manual}.  For more sophisticated methods,
 Emacs supports display and editing of bidirectional scripts, such as
 Arabic, Farsi, and Hebrew.
 
-
-@node Mail and news
-@chapter Mail and news
-@cindex Mail and news
-
-@menu
-* Changing the included text prefix::
-* Saving a copy of outgoing mail::
-* Expanding aliases when sending mail::
-* Replying to the sender of a message::
-* Automatically starting a mail or news reader::
-* Reading news with Emacs::
-* Making Gnus faster::
-* Catching up in all newsgroups::
-@end menu
-
-@node Changing the included text prefix
-@section How do I change the included text prefix in mail/news followups?
-@cindex Prefix in mail/news followups, changing
-@cindex Included text prefix, changing
-@cindex Setting the included text character
-@cindex Quoting in mail messages
-
-If you compose mail in Mail mode, set the variable
-@code{mail-yank-prefix}.  For Gnus, set @code{message-yank-prefix}.  For VM, set
-@code{vm-included-text-prefix}.
-
-For fancier control of citations, use Supercite (@pxref{Top,, the Supercite
-Manual, sc, The Supercite Manual}).
-
-To prevent Emacs from including various headers of the replied-to
-message, set the value of @code{mail-yank-ignored-headers} to an
-appropriate regexp.
-
-@node Saving a copy of outgoing mail
-@section How do I save a copy of outgoing mail?
-@cindex Saving a copy of outgoing mail
-@cindex Copying outgoing mail to a file
-@cindex Filing outgoing mail
-@cindex Automatic filing of outgoing mail
-@cindex Mail, saving outgoing automatically
-
-You can either mail yourself a copy by including a @samp{BCC} header in the
-mail message, or store a copy of the message directly to a file by
-including an @samp{FCC} header.
-
-If you use standard mail, you can automatically create a @samp{BCC} to
-yourself by putting
-
-@lisp
-(setq mail-self-blind t)
-@end lisp
-
-@noindent
-in your init file (@pxref{Setting up a customization file}).  You can
-automatically include an @samp{FCC} field by putting something like
-the following in your init file:
-
-@lisp
-(setq mail-archive-file-name (expand-file-name "~/outgoing"))
-@end lisp
-
-The output file will be in Unix mail format.
-
-It does not work to put @samp{set record filename} in the @file{.mailrc}
-file.
-
-@node Expanding aliases when sending mail
-@section Why doesn't Emacs expand my aliases when sending mail?
-@cindex Expanding aliases when sending mail
-@cindex Mail alias expansion
-@cindex Sending mail with aliases
-
-@xref{Mail Aliases,, The Emacs Manual, emacs, The Emacs Manual}.
-
-@itemize @bullet
-
-@item
-Normally, Emacs expands aliases when you send the message.
-To expand them before this, use @kbd{M-x expand-mail-aliases}.
-
-@item
-Emacs normally only reads the @file{.mailrc} file once per session, when
-you start to compose your first mail message.  If you edit the file
-after this, you can use @kbd{M-x build-mail-aliases} to make Emacs
-reread it.
-
-@item
-If you like, you can expand mail aliases as abbrevs, as soon as you
-type them in.  To enable this feature, execute the following:
-
-@lisp
-(add-hook 'mail-mode-hook 'mail-abbrevs-setup)
-@end lisp
-
-Note that the aliases are expanded automatically only after you type
-a word-separator character (e.g., @key{RET} or @kbd{,}).  You can force their
-expansion by moving point to the end of the alias and typing @kbd{C-x a e}
-(@kbd{M-x expand-abbrev}).
-@end itemize
-
-@node Replying to the sender of a message
-@section How can I reply to the sender of a message, but not the other recipients?
-@cindex Replying only to the sender of a message
-@cindex Sender, replying only to
-
-In Gnus, @kbd{r} (@code{gnus-summary-reply}) replies only to the
-sender of the message, and @kbd{S w} (@code{gnus-summary-wide-reply})
-replies to all the recipients as well.
-
-@node Automatically starting a mail or news reader
-@section How do I make Emacs automatically start my mail/news reader?
-@cindex Mail reader, starting automatically
-@cindex News reader, starting automatically
-@cindex Starting mail/news reader automatically
-
-To start Emacs in Gnus:
-
-@example
-emacs -f gnus
-@end example
-
-A more convenient way to start with Gnus:
-
-@example
-alias gnus 'emacs -f gnus'
-gnus
-@end example
-
-It is probably unwise to automatically start your mail or news reader
-from your init file.  This would cause problems if you needed to run
-two copies of Emacs at the same time.  Also, this would make it difficult for
-you to start Emacs quickly when you needed to.
-
-@node Reading news with Emacs
-@section How do I read news under Emacs?
-@cindex Reading news under Emacs
-@cindex Usenet reader in Emacs
-@cindex Gnus newsreader
-@cindex FAQ for Gnus
-@cindex Gnus FAQ
-@cindex Learning more about Gnus
-
-Use @kbd{M-x gnus}.  For more information on Gnus, @pxref{Top,, the Gnus
-Manual, gnus, The Gnus Manual}, which includes @ref{Frequently Asked
-Questions,, the Gnus FAQ, gnus, The Gnus Manual}.
-
-
-@node Making Gnus faster
-@section How do I make Gnus faster?
-@cindex Faster, starting Gnus
-@cindex Starting Gnus faster
-@cindex Gnus, starting faster
-@cindex Slow catch up in Gnus
-@cindex Gnus is slow when catching up
-@cindex Crosspostings make Gnus catching up slow
-
-From the Gnus FAQ (@pxref{Reading news with Emacs}):
-
-@quotation
-If you have a slow machine, or are just really impatient, there are a
-few things you can do to make Gnus run faster.
-
-Set @code{gnus-check-new-newsgroups} and
-@code{gnus-check-bogus-newsgroups} to @code{nil} to make startup faster.
-
-Set @code{gnus-show-threads}, @code{gnus-use-cross-reference} and
-@code{gnus-nov-is-evil} to @code{nil} to make entering and exiting the
-summary buffer faster.
-@end quotation
-
-@node Catching up in all newsgroups
-@section How do I catch up all newsgroups in Gnus?
-@cindex Catching up all newsgroups in Gnus
-@cindex Gnus, Catching up all newsgroups in
-
-In the @file{*Newsgroup*} buffer, type @kbd{M-< C-x ( c y C-x ) M-0 C-x e}
-
-Leave off the initial @kbd{M-<} if you only want to catch up from point
-to the end of the @file{*Newsgroup*} buffer.
 
 @node Concept index
 @unnumbered Concept Index

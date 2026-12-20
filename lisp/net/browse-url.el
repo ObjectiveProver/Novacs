@@ -53,7 +53,6 @@
 ;; browse-url-kde                     KDE konqueror (kfm)
 ;; browse-url-elinks                  Elinks      Don't know (tried with 0.12.GIT)
 ;; browse-url-default-android-browser Android     2.3.3 (should work on 2.2 too)
-;; eww-browse-url                     Emacs Web Wowser
 
 ;; Browsers can cache web pages so it may be necessary to tell them to
 ;; reload the current page if it has changed (e.g., if you have edited
@@ -103,13 +102,6 @@
 ;;		  (lambda ()
 ;;	             (keymap-local-set "C-c C-z f" 'browse-url-of-dired-file)))
 
-;; Gnus provides a standard feature to activate URLs in article
-;; buffers for invocation of browse-url.
-
-;; Use the Emacs Web Wowser (EWW) when not running under X11:
-;;	(or (eq window-system 'x)
-;;	    (setopt browse-url-browser-function #'eww-browse-url))
-
 ;; To always save modified buffers before displaying the file in a browser:
 ;;	(setopt browse-url-save-file t)
 
@@ -134,7 +126,7 @@
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;;; Code:
 
-(require 'url)
+(require 'url-util)
 (require 'xdg)
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
@@ -149,7 +141,6 @@
 
 (defvar browse-url--browser-defcustom-type
   `(choice
-    (function-item :tag "Emacs Web Wowser (EWW)" :value  eww-browse-url)
     (function-item :tag "Firefox" :value browse-url-firefox)
     (function-item :tag "Google Chrome" :value browse-url-chrome)
     (function-item :tag "Chromium" :value browse-url-chromium)
@@ -201,8 +192,8 @@ Also see `browse-url-secondary-browser-function' and
 
 This browser is used as the secondary browser choice, typically
 when a prefix argument is given to a URL-opening command in those
-modes that support this (for instance `browse-url-at-point',
-`goto-addr-at-point', eww or shr).
+modes that support this (for instance `browse-url-at-point' or
+`goto-addr-at-point').
 
 This assumption is that `browse-url-secondary-browser-function'
 and `browse-url-browser-function' are set to distinct browsers.
@@ -212,17 +203,6 @@ and the other one should not do the same.
 Also see `browse-url-browser-function'."
   :version "27.1"
   :type browse-url--browser-defcustom-type)
-
-(defcustom browse-url-mailto-function 'browse-url-mail
-  "Function to display mailto: links.
-This variable uses the same syntax as the
-`browse-url-browser-function' variable.  If the
-`browse-url-mailto-function' variable is nil, that variable will
-be used instead."
-  :type '(choice
-	  (function-item :tag "Emacs Mail" :value browse-url-mail)
-	  (function-item :tag "None" nil))
-  :version "24.1")
 
 (defcustom browse-url-man-function 'browse-url-man
   "Function to display man: links."
@@ -538,15 +518,6 @@ process), or nil (we don't know)."
         (funcall kind url)
       kind)))
 
-(defun browse-url--mailto (url &rest args)
-  "Call `browse-url-mailto-function' with URL and ARGS."
-  (funcall browse-url-mailto-function url args))
-
-(defun browse-url--browser-kind-mailto (url)
-  (browse-url--browser-kind browse-url-mailto-function url))
-(function-put 'browse-url--mailto 'browse-url-browser-kind
-              #'browse-url--browser-kind-mailto)
-
 (defun browse-url--man (url &rest args)
   "Call `browse-url-man-function' with URL and ARGS."
   (funcall browse-url-man-function url args))
@@ -572,8 +543,7 @@ process), or nil (we don't know)."
 
 ;;;###autoload
 (defvar browse-url-default-handlers
-  '(("\\`mailto:" . browse-url--mailto)
-    ("\\`man:" . browse-url--man)
+  '(("\\`man:" . browse-url--man)
     (browse-url--non-html-file-url-p . browse-url-emacs))
   "Like `browse-url-handlers' but populated by Emacs and packages.
 
@@ -824,9 +794,8 @@ narrowed."
 ;;;###autoload
 (defun browse-url-of-dired-file (&optional secondary)
   "In Dired, ask a WWW browser to display the file named on this line.
-With prefix arg, use the secondary browser instead (e.g. EWW if
-`browse-url-secondary-browser-function' is set to
-`eww-browse-url'."
+With prefix arg, use the secondary browser instead (see
+`browse-url-secondary-browser-function')."
   (interactive "P")
   (let ((tem (dired-get-filename t t))
         (browse-url-browser-function
@@ -895,10 +864,6 @@ function like this so that it works the same as the various
     (dolist (trans browse-url-transform-alist)
       (when (string-match (car trans) url)
         (setq url (replace-match (cdr trans) nil t url)))))
-  (when (and url-handler-mode
-             (not (file-name-absolute-p url))
-             (not (string-match "\\`[a-z]+:" url)))
-    (setq url (expand-file-name url)))
   (let ((process-environment (copy-sequence process-environment))
 	(function (or (browse-url-select-handler url)
                       browse-url-browser-function))
@@ -956,8 +921,8 @@ KIND is either `internal' or `external'.  In order to find an
 appropriate browser for the given KIND, first consult the `browse-url-handlers'
 and `browse-url-default-handlers' lists.  If no handler is found, try the
 functions `browse-url-browser-function',
-`browse-url-secondary-browser-function', `browse-url-default-browser'
-and `eww', in that order.
+`browse-url-secondary-browser-function' and `browse-url-default-browser',
+in that order.
 
 When called interactively, the default browser kind is the
 opposite of the browser kind of `browse-url-browser-function'."
@@ -983,8 +948,7 @@ opposite of the browser kind of `browse-url-browser-function'."
                (eq kind (browse-url--browser-kind fun url)))
              (list browse-url-browser-function
                    browse-url-secondary-browser-function
-                   #'browse-url-default-browser
-                   #'eww))))
+                   #'browse-url-default-browser))))
     (let ((browse-url-browser-function function)
           (browse-url-handlers nil)
           (browse-url-default-handlers nil))
@@ -1110,11 +1074,11 @@ instead of `browse-url-new-window-flag'."
     ((executable-find browse-url-chrome-program) #'browse-url-chrome)
     ((executable-find browse-url-webpositive-program) #'browse-url-webpositive)
     ((executable-find browse-url-xterm-program) #'browse-url-text-xterm)
-    (t #'eww-browse-url))
+    ((executable-find browse-url-text-browser) #'browse-url-text-emacs)
+    (t (user-error "No web browser found; customize `browse-url-browser-function'")))
    url args))
 
 (function-put 'browse-url-default-browser 'browse-url-browser-kind
-              ;; Well, most probably external if we ignore EWW.
               'external)
 
 (defun browse-url-can-use-xdg-open ()
@@ -1376,8 +1340,6 @@ used instead of `browse-url-new-window-flag'."
 
 (function-put 'browse-url-qutebrowser 'browse-url-browser-kind 'external)
 
-(defvar url-handler-regexp)
-
 ;;;###autoload
 (defun browse-url-webpositive (url &optional _new-window)
   "Ask the WebPositive WWW browser to load URL.
@@ -1460,7 +1422,6 @@ If the selected frame isn't a GTK frame, fall back to
 Optional argument SAME-WINDOW non-nil means show the URL in the
 currently selected window instead."
   (interactive (browse-url-interactive-arg "URL: "))
-  (require 'url-handlers)
   (let ((parsed (url-generic-parse-url url))
         (func (if same-window 'find-file 'find-file-other-window)))
     (if (equal (url-type parsed) "file")
@@ -1474,10 +1435,7 @@ currently selected window instead."
             (setq file (replace-regexp-in-string
                         "\\`/\\([a-z]:\\)" "\\1" file)))
           (funcall func file))
-      (let ((file-name-handler-alist
-             (cons (cons url-handler-regexp 'url-file-handler)
-                   file-name-handler-alist)))
-        (funcall func url)))))
+      (user-error "Only file: URLs can be visited in Emacs: %s" url))))
 
 (function-put 'browse-url-emacs 'browse-url-browser-kind 'internal)
 
@@ -1599,55 +1557,6 @@ used instead of `browse-url-new-window-flag'."
 				     "\r")))))
 
 (function-put 'browse-url-text-emacs 'browse-url-browser-kind 'internal)
-
-;; --- mailto ---
-
-(autoload 'rfc6068-parse-mailto-url "rfc6068")
-
-;;;###autoload
-(defun browse-url-mail (url &optional new-window)
-  "Open a new mail message buffer within Emacs for the RFC 2368 URL.
-Default to using the mailto: URL around or before point as the
-recipient's address.  Supplying a non-nil interactive prefix argument
-will cause the mail to be composed in another window rather than the
-current one.
-
-When called interactively, if variable `browse-url-new-window-flag' is
-non-nil use `compose-mail-other-window', otherwise `compose-mail'.  A
-non-nil interactive prefix argument reverses the effect of
-`browse-url-new-window-flag'.
-
-When called non-interactively, optional second argument NEW-WINDOW is
-used instead of `browse-url-new-window-flag'."
-  (interactive (browse-url-interactive-arg "Mailto URL: "))
-  (save-excursion
-    (let* ((alist (rfc6068-parse-mailto-url url))
-	   (to (assoc "To" alist))
-	   (subject (assoc "Subject" alist))
-	   (body (assoc "Body" alist))
-	   (rest (delq to (delq subject (delq body alist))))
-	   (to (cdr to))
-	   (subject (cdr subject))
-	   (body (cdr body))
-	   (mail-citation-hook (unless body mail-citation-hook)))
-      (if new-window
-	  (compose-mail-other-window to subject rest nil
-				     (list 'insert-buffer (current-buffer)))
-	(compose-mail to subject rest nil nil
-		      (list 'insert-buffer (current-buffer))))
-      (when body
-	(goto-char (point-min))
-	(unless (or (search-forward (concat "\n" mail-header-separator "\n")
-				    nil 'move)
-		    (bolp))
-	  (insert "\n"))
-	(goto-char (prog1
-		       (point)
-		     (insert (string-replace "\r\n" "\n" body))
-		     (unless (bolp)
-		       (insert "\n"))))))))
-
-(function-put 'browse-url-mail 'browse-url-browser-kind 'internal)
 
 ;; --- man ---
 

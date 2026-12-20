@@ -1866,15 +1866,6 @@ may have been renamed to comply with executable naming restrictions on
 the system.  */);
   Vemacsclient_program_name = build_string ("emacsclient");
 
-  DEFVAR_LISP ("movemail-program-name", Vmovemail_program_name,
-    doc: /* Name of the `movemail' program distributed with Emacs.
-Use this instead of calling `movemail' directly, as `movemail'
-may have been renamed to comply with executable naming restrictions on
-the system.  */);
-  /* Don't change the name of `movemail' if Emacs is being built to
-     use movemail from another source.  */
-  Vmovemail_program_name = build_string ("movemail");
-
   DEFVAR_INT ("command-line-max-length", command_line_max_length,
     doc: /* Maximum length of a command and its arguments on this system.
 This is measured in characters.

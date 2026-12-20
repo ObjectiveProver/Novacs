@@ -93,7 +93,6 @@ GNU Privacy Guard} that provides the following features:
 @item Cryptographic operations on regions.
 @item Cryptographic operations on files.
 @item Dired integration.
-@item Mail-mode integration.
 @item Automatic encryption/decryption of *.gpg files.
 @end itemize
 
@@ -141,7 +140,6 @@ This chapter introduces various commands for typical use cases.
 * Cryptographic operations on regions::
 * Cryptographic operations on files::
 * Dired integration::
-* Mail-mode integration::
 * Encrypting/decrypting gpg files::
 @end menu
 
@@ -363,64 +361,6 @@ Sign marked files.
 @findex epa-dired-do-encrypt
 Encrypt marked files.
 
-@end table
-
-@node Mail-mode integration
-@section Mail-Mode Integration
-@cindex mail-mode integration
-@cindex sending signed/encrypted mails
-
-EasyPG Assistant provides a minor mode @code{epa-mail-mode} to help
-user compose inline OpenPGP messages.  Inline OpenPGP is a traditional
-style of sending signed/encrypted emails by embedding raw OpenPGP
-blobs inside a message body, not using modern MIME format.
-
-NOTE: Inline OpenPGP is not recommended and you should consider to use
-PGP/MIME@.  See
-@uref{https://josefsson.org/inline-openpgp-considered-harmful.html,
-Inline OpenPGP in E-mail is bad@comma{} Mm'kay?}.
-
-@noindent
-Once @code{epa-mail-mode} is enabled, the following keys are assigned.
-You can do it by @kbd{C-u 1 M-x epa-mail-mode} or through the Customize
-interface.  Try @kbd{M-x customize-variable epa-global-mail-mode}.
-
-@table @kbd
-@item C-c C-e C-d and C-c C-e d
-@kindex C-c C-e C-d
-@kindex C-c C-e d
-@findex epa-mail-decrypt
-Decrypt OpenPGP armors in the current buffer.
-
-@item C-c C-e C-v and C-c C-e v
-@kindex C-c C-e C-v
-@kindex C-c C-e v
-@findex epa-mail-verify
-Verify OpenPGP cleartext signed messages in the current buffer.  If
-verification fails for some reason, this command signals an error.
-
-@item C-c C-e C-s and C-c C-e s
-@kindex C-c C-e C-s
-@kindex C-c C-e s
-@findex epa-mail-sign
-Compose a signed message from the current buffer, using your default
-key.  With a prefix argument, select the key to use interactively.
-
-@item C-c C-e C-e and C-c C-e e
-@kindex C-c C-e C-e
-@kindex C-c C-e e
-@findex epa-mail-encrypt
-@vindex epa-mail-aliases
-Compose an encrypted message from the current buffer.
-By default it tries to build the recipient list from @samp{to},
-@samp{cc}, and @samp{bcc} fields of the mail header.  To include your
-key in the recipient list, use @samp{encrypt-to} option in
-@file{~/.gnupg/gpg.conf}.  This function translates recipient
-addresses using the @code{epa-mail-aliases} list.  You can also
-use that option to ignore specific recipients for encryption purposes.
-
-With prefix argument, asks you to select the recipients interactively,
-whether to sign, and which key(s) to sign with.
 @end table
 
 @node Encrypting/decrypting gpg files

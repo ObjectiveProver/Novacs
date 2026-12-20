@@ -413,7 +413,6 @@ This should be the raw file contents, not `Info-mode'."
       (goto-char (match-beginning 1)) ;; start of nodename as error position
       (info-xref-check-node (match-string 1)))))
 
-(defvar gnus-registry-install)
 
 ;;;###autoload
 (defun info-xref-check-all-custom ()
@@ -437,14 +436,6 @@ and can take a long time."
    (info-xref-output "Loading custom-load autoloads ...")
    (require 'cus-start)
    (require 'cus-load)
-
-   ;; This is `setq' rather than `let' since a let would unbind the
-   ;; variable after gnus-registry.el has loaded, defeating the
-   ;; defvar in that file.  Of course it'd be better if that file
-   ;; didn't make interactive queries on loading at all, to allow for
-   ;; programmatic loading like here.
-   (unless (boundp 'gnus-registry-install)
-     (setq gnus-registry-install nil))  ;; avoid gnus-registry.el querying
 
    (mapatoms
     (lambda (symbol)

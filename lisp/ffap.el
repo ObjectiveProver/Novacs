@@ -30,8 +30,7 @@
 ;; tries to guess a default file or URL from the text around the point
 ;; (`ffap-require-prefix' swaps these behaviors).  This is useful for
 ;; following references in situations such as mail or news buffers,
-;; README's, MANIFEST's, and so on.  Submit bugs or suggestions with
-;; `M-x report-emacs-bug'.
+;; README's, MANIFEST's, and so on.
 ;;
 ;; For the default installation, add this line to your init file:
 ;;
@@ -58,12 +57,6 @@
 ;;
 ;; S-mouse-3     ffap-at-mouse
 ;; C-S-mouse-3   ffap-menu
-;;
-;; ffap-bindings also adds hooks to make the following local bindings
-;; in vm and gnus:
-;;
-;; M-l         ffap-next, or ffap-gnus-next in gnus (l == "link")
-;; M-m         ffap-menu, or ffap-gnus-menu in gnus (m == "menu")
 ;;
 ;; If you do not like these bindings, modify the variable
 ;; `ffap-bindings', or write your own.
@@ -764,7 +757,7 @@ This uses `ffap-file-exists-string', which may try adding suffixes from
     ("\\`info/" . ffap-info-2)		; info/emacs
     ("\\`[-[:lower:]]+\\'" . ffap-info-3) ; (emacs)Top [only in the parentheses]
     ("\\.elc?\\'" . ffap-el)		; simple.el, simple.elc
-    (emacs-lisp-mode . ffap-el-mode)	; rmail, gnus, simple, custom
+    (emacs-lisp-mode . ffap-el-mode)	; simple, custom
     ;; (lisp-interaction-mode . ffap-el-mode) ; maybe
     (finder-mode . ffap-el-mode)	; type `C-h p' and try it
     (help-mode . ffap-el-mode)		; maybe useful
@@ -2058,60 +2051,6 @@ Only intended for interactive use."
 (defalias 'find-file-literally-at-point 'ffap-literally)
 
 
-;;; Hooks for Gnus, VM, Rmail:
-;;
-;; If you do not like these bindings, write versions with whatever
-;; bindings you would prefer.
-
-(defun ffap-ro-mode-hook ()
-  "Bind `ffap-next' and `ffap-menu' to \\`M-l' and \\`M-m', resp."
-  (local-set-key "\M-l" 'ffap-next)
-  (local-set-key "\M-m" 'ffap-menu))
-
-(defun ffap-gnus-hook ()
-  "Bind `ffap-gnus-next' and `ffap-gnus-menu' to \\`M-l' and \\`M-m', resp."
-  ;; message-id's
-  (setq-local thing-at-point-default-mail-uri-scheme "news")
-  ;; Note "l", "L", "m", "M" are taken:
-  (local-set-key "\M-l" 'ffap-gnus-next)
-  (local-set-key "\M-m" 'ffap-gnus-menu))
-
-(defvar gnus-summary-buffer)
-(defvar gnus-article-buffer)
-
-;; This code is called from gnus.
-(declare-function gnus-summary-select-article "gnus-sum"
-                  (&optional all-headers force pseudo article))
-
-(declare-function gnus-configure-windows "gnus-win"
-                  (setting &optional force))
-
-(defun ffap-gnus-wrapper (form)		; used by both commands below
-  (and (eq (current-buffer) (get-buffer gnus-summary-buffer))
-       (gnus-summary-select-article))	; get article of current line
-  ;; Preserve selected buffer, but do not do save-window-excursion,
-  ;; since we want to see any window created by the form.  Temporarily
-  ;; select the article buffer, so we can see any point movement.
-  (let ((sb (window-buffer)))
-    (gnus-configure-windows 'article)
-    (pop-to-buffer gnus-article-buffer)
-    (widen)
-    ;; Skip headers for ffap-gnus-next (which will wrap around)
-    (if (eq (point) (point-min)) (search-forward "\n\n" nil t))
-    (unwind-protect
-	(eval form)
-      (pop-to-buffer sb))))
-
-(defun ffap-gnus-next ()
-  "Run `ffap-next' in the gnus article buffer."
-  (interactive) (ffap-gnus-wrapper '(ffap-next nil t)))
-
-(defun ffap-gnus-menu ()
-  "Run `ffap-menu' in the gnus article buffer."
-  (interactive) (ffap-gnus-wrapper '(ffap-menu)))
-
-
-
 ;;;###autoload
 (defun dired-at-point (&optional filename)
   "Start Dired, defaulting to file at point.  See `ffap'.
@@ -2258,11 +2197,7 @@ This hook is intended to be put in `file-name-at-point-functions'."
      (global-set-key [remap dired] 'dired-at-point)
      (global-set-key [remap dired-other-window] 'ffap-dired-other-window)
      (global-set-key [remap dired-other-frame] 'ffap-dired-other-frame)
-     (global-set-key [remap list-directory] 'ffap-list-directory)
-
-     (add-hook 'gnus-summary-mode-hook 'ffap-gnus-hook)
-     (add-hook 'gnus-article-mode-hook 'ffap-gnus-hook)
-     (add-hook 'vm-mode-hook 'ffap-ro-mode-hook))
+     (global-set-key [remap list-directory] 'ffap-list-directory))
      "List of binding forms evaluated by function `ffap-bindings'.
 A reasonable ffap installation needs just this one line:
   (ffap-bindings)

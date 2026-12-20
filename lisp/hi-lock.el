@@ -111,11 +111,12 @@ highlighting will be applied throughout the buffer."
   :group 'hi-lock)
 
 (defcustom hi-lock-exclude-modes
-  '(mime/viewer-mode gnus-article-mode term-mode)
+  '(mime/viewer-mode term-mode)
   "List of major modes in which hi-lock will not run.
 For security reasons since font lock patterns can specify function
 calls."
   :type '(repeat symbol)
+  :version "32.1"
   :group 'hi-lock)
 
 (defcustom hi-lock-file-patterns-policy 'ask

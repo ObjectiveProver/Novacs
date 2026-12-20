@@ -27,7 +27,14 @@
 (require 'auth-source)
 (eval-when-compile (require 'cl-lib))
 
-(autoload 'url-scheme-get-property "url-methods")
+(defconst url--default-ports
+  '(("http" . 80) ("https" . 443) ("ftp" . 21) ("file" . 21)
+    ("imap" . 143) ("ldap" . 389))
+  "Alist of URL schemes and their default port numbers.")
+
+(defun url--default-port (scheme)
+  "Return the default port number for URL SCHEME, or nil if unknown."
+  (cdr (assoc (downcase scheme) url--default-ports)))
 
 (cl-defstruct (url
             (:constructor nil)
@@ -46,7 +53,7 @@ return the default port number for URLOBJ's scheme."
   (declare (gv-setter (lambda (port) `(setf (url-portspec ,urlobj) ,port))))
   (or (url-portspec urlobj)
       (if (url-type urlobj)
-          (url-scheme-get-property (url-type urlobj) 'default-port))))
+          (url--default-port (url-type urlobj)))))
 
 (defun url-path-and-query (urlobj)
   "Return the path and query components of URLOBJ.
@@ -69,7 +76,7 @@ If the specified port number is the default, return nil."
 	type)
     (and port
 	 (or (null (setq type (url-type urlobj)))
-	     (not (equal port (url-scheme-get-property type 'default-port))))
+	     (not (equal port (url--default-port type))))
 	 port)))
 
 ;;;###autoload

@@ -26,10 +26,6 @@
 ;;   Use the variable `ispell-local-dictionary-alist' to specify
 ;; your own dictionaries.
 
-;;  Depending on the mail system you use, you may want to include these:
-;;  (add-hook 'news-inews-hook #'ispell-message)
-;;  (add-hook 'mail-send-hook  #'ispell-message)
-
 ;;   Ispell has a TeX parser and a nroff parser (the default).
 ;; The parsing is controlled by the variable ispell-parser.  Currently
 ;; it is just a "toggle" between TeX and nroff, but if more parsers are
@@ -41,7 +37,6 @@
 ;;   ispell-word
 ;;   ispell-region
 ;;   ispell-buffer
-;;   ispell-message
 ;;   ispell-comments-and-strings
 ;;   ispell-comment-or-string-at-point
 ;;   ispell-continue
@@ -92,7 +87,6 @@
 ;;  Place new regular expression definitions of regions you prefer not to
 ;;  spell check in `ispell-skip-region-alist'.  Mode-dependent features can
 ;;  be added to latex by modifying `ispell-tex-skip-alists'.
-;;  `ispell-message' contains some custom skipping code for e-mail messages.
 
 ;; BUGS:
 ;;  Need a way to select between different character mappings without separate
@@ -108,8 +102,6 @@
 
 (eval-when-compile (require 'cl-lib))
 (eval-when-compile (require 'subr-x))
-
-(defvar mail-yank-prefix)
 
 (defgroup ispell nil
   "User variables for Emacs ispell interface."
@@ -233,23 +225,6 @@ This word-list is used if it is different from
 `ispell-alternate-dictionary'.
 This is also used by `ispell-lookup-words' and `ispell-complete-word'."
   :type '(choice file (const :tag "None" nil)))
-
-(defcustom ispell-message-dictionary-alist nil
-  "List used by `ispell-message' to select a new dictionary.
-It consists of pairs (REGEXP . DICTIONARY).  If REGEXP is found
-in the message headers, `ispell-local-dictionary' will be set to
-DICTIONARY if `ispell-local-dictionary' is not buffer-local.
-E.g. you may use the following value:
-   ((\"^Newsgroups:[ \\t]*de\\\\.\" . \"deutsch8\")
-    (\"^To:[^\\n,]+\\\\.de[ \\t\\n,>]\" . \"deutsch8\"))"
-  :type '(repeat (cons regexp string)))
-
-
-(defcustom ispell-message-fcc-skip 50000
-  "Query before saving Fcc message copy if attachment larger than this value.
-Always stores Fcc copy of message when nil."
-  :type '(choice integer (const :tag "off" nil)))
-
 
 (defcustom ispell-grep-command
   "grep"
@@ -1500,10 +1475,6 @@ The variable `ispell-library-directory' defines their location."
       '(menu-item "Spell-Check Region" ispell-region
 		  :enable mark-active
                   :help "Spell-check text in marked region"))
-    (define-key map [ispell-message]
-      '(menu-item "Spell-Check Message" ispell-message
-		  :visible (eq major-mode 'mail-mode)
-                  :help "Skip headers and included message text"))
     (define-key map [ispell-buffer]
       '(menu-item "Spell-Check Buffer" ispell-buffer
                   :help "Check spelling of selected buffer"))
@@ -1595,10 +1566,6 @@ This is passed to the Ispell process using the `-p' switch.")
 
 (defvar ispell-recursive-edit-marker (make-marker)
   "Marker for return point from recursive edit.")
-
-(defvar ispell-checking-message nil
-  "Non-nil when we're checking a mail message.
-Set to the MIME boundary locations when checking messages.")
 
 (defconst ispell-choices-buffer "*Choices*")
 
@@ -2397,8 +2364,7 @@ Global `ispell-quit' is set to start location to continue spell session."
 		    (if (y-or-n-p "Really kill Ispell process? ")
 			(progn
 			  (ispell-kill-ispell t) ; terminate process.
-			  (setq ispell-quit (or (not ispell-checking-message)
-						(point))
+			  (setq ispell-quit t
 				ispell-pdict-modified-p nil))
 		      t))		; continue if they don't quit.
 		   ((= char ?l)
@@ -3198,7 +3164,6 @@ amount for last line processed."
 	    (goto-char reg-start)
 	    (let ((transient-mark-mode)
 		  (case-fold-search case-fold-search)
-		  (query-fcc t)
 		  in-comment key)
 	      (ispell-print-if-debug
                "ispell-region: (ispell-skip-region-list):\n%s
@@ -3237,13 +3202,8 @@ ispell-region: Search for first region to skip after (ispell-begin-skip-region-r
 				   (beginning-of-line)
 				   (re-search-forward comment-start in-comment t))
 				 comment-start))
-		      ;; Can change skip-regexps (in ispell-message)
 		      (ispell-skip-region key) ; moves pt past region.
 		      (set-marker rstart (point))
-		      ;; check for saving large attachments...
-		      (setq query-fcc (and query-fcc
-					   (ispell-ignore-fcc skip-region-start
-							      rstart)))
 		      (if (and (< rstart ispell-region-end)
 			       (re-search-forward
 				(ispell-begin-skip-region-regexp)
@@ -3313,11 +3273,6 @@ ispell-region: Search for first region to skip after (ispell-begin-skip-region-r
 		(set-marker ispell-region-end nil)
 	      ;; Ispell-continue enabled - ispell-region-end is set.
 	      (goto-char ispell-quit))
-	    ;; Check for aborting
-	    (if (and ispell-checking-message (numberp ispell-quit))
-		(progn
-		  (setq ispell-quit nil)
-		  (error "Message send aborted")))
 	    (if (not recheckp) (setq ispell-quit nil)))
 	(if (not recheckp) (set-marker ispell-region-end nil))
 	;; Only save if successful exit.
@@ -3334,10 +3289,6 @@ Must be called after `ispell-buffer-local-parsing' due to dependence on mode."
    #'identity
    (delq nil
          (list
-          ;; messages
-          (if (and ispell-checking-message
-                   (not (eq t ispell-checking-message)))
-              (mapconcat #'car ispell-checking-message "\\|"))
           ;; tex
           (if (eq ispell-parser 'tex)
               (ispell-begin-tex-skip-regexp))
@@ -3390,7 +3341,7 @@ Generated from `ispell-tex-skip-alists'."
 (defun ispell-skip-region-list ()
   "Return a list describing key and body regions to skip for this buffer.
 Includes regions defined by `ispell-skip-region-alist', tex mode,
-`ispell-html-skip-alists', and `ispell-checking-message'.
+and `ispell-html-skip-alists'.
 Manual checking must include comments and tib references.
 The list is of the form described by variable `ispell-skip-region-alist'.
 Must be called after `ispell-buffer-local-parsing' due to dependence on mode."
@@ -3405,9 +3356,6 @@ Must be called after `ispell-buffer-local-parsing' due to dependence on mode."
 				 skip-alist)))
     (if ispell-skip-html
 	(setq skip-alist (append ispell-html-skip-alists skip-alist)))
-    (if (and ispell-checking-message
-	     (not (eq t ispell-checking-message)))
-	(setq skip-alist (append ispell-checking-message skip-alist)))
     skip-alist))
 
 
@@ -3421,35 +3369,6 @@ Must be called after `ispell-buffer-local-parsing' due to dependence on mode."
      (message "Error skipping s-expressions at point %d." (point))
      (beep)
      (sit-for 2))))
-
-
-(defun ispell-ignore-fcc (start end)
-  "Query whether to delete Fcc header due to attachment between START and END.
-Query the user whether Fcc header should be deleted when large attachments are
-included in the message.
-Return nil if email with large attachments should be saved.
-This can be used to avoid multiple questions for multiple large attachments.
-Return point to starting location afterwards."
-  (let ((result t))
-    (if (and ispell-checking-message ispell-message-fcc-skip)
-	(if (< ispell-message-fcc-skip (- end start))
-	    (let (case-fold-search head-end)
-	      (goto-char (point-min))
-	      (setq head-end
-		    (or (re-search-forward
-			 (concat "^" (regexp-quote mail-header-separator) "$")
-			 nil t)
-			(re-search-forward "^$" nil t)
-			(point-min)))
-	      (goto-char (point-min))
-	      (if (re-search-forward "^Fcc:" head-end t)
-		  (if (y-or-n-p
-		       "Save copy of this message with large attachments? ")
-		      (setq result nil)
-		    (beginning-of-line)
-		    (kill-line 1)))
-	      (goto-char end))))
-    result))
 
 
 (defun ispell-skip-region (key)
@@ -3922,282 +3841,6 @@ Don't read buffer-local settings or word lists."
 		 (and ispell-skip-html (eq last-char ?>))
 		 (and ispell-skip-html (eq last-char ?\;))))
 	(ispell-word nil t))))
-
-
-;;; **********************************************************************
-;;; 			Ispell Message
-;;; **********************************************************************
-
-(defvar ispell-message-text-end
-  (mapconcat (function identity)
-	     '(
-	       ;; Don't spell check signatures
-	       "^-- $"
-	       ;; Matches PostScript files.
-	       ;;"^%!PS-Adobe-[123].0"
-	       ;; Matches uuencoded text
-	       ;;"^begin [0-9][0-9][0-9] .*\nM.*\nM.*\nM"
-	       ;; Matches shell files (especially auto-decoding)
-	       "^#! /bin/[ck]?sh"
-	       ;; Matches context difference listing
-	       "\\(\\(^cd .*\n\\)?diff -c .*\\)?\n\\*\\*\\* .*\n--- .*\n\\*\\*\\*\\*\\*\\*\\*\\*\\*\\*\\*\\*\\*\\*\\*"
-	       ;; Matches unidiff difference listing
-	       "\\(diff -u .*\\)?\n--- .*\n\\+\\+\\+ .*\n@@ [-+][0-9]+,[0-9]+ [-+][0-9]+,[0-9]+ @@"
-	       ;; Matches reporter.el bug report
-	       "^current state:\n==============\n"
-	       ;; Matches commonly used "cut" boundaries
-	       "^\\(- \\)?[-=_]+\\s ?\\(cut here\\|Environment Follows\\)")
-	     "\\|")
-  "Text beyond which `ispell-message' will not spell-check.
-If it is a string, limit is the first occurrence of that regular expression.
-Otherwise, it must be a function which is called to get the limit.")
-(put 'ispell-message-text-end 'risky-local-variable t)
-
-
-(defun ispell-mime-multipartp (&optional limit)
-  "Return the start boundary of a multipart message, or nil if none.
-LIMIT is passed to `re-search-forward', which see."
-  ;; caller must ensure `case-fold-search' is set to t
-  (and
-   (re-search-forward
-    "Content-Type: *multipart/\\([^ \t\n]*;[ \t]*[\n]?[ \t]*\\)+boundary="
-    limit t)
-   (let (boundary)
-     (if (looking-at "\"")
-	 (let (start)
-	   (forward-char)
-	   (setq start (point))
-	   (while (not (looking-at "\""))
-	     (forward-char 1))
-	   (setq boundary (buffer-substring-no-properties start (point))))
-       (let ((start (point)))
-	 (while (looking-at "[-0-9a-zA-Z'()+_,./:=?]")
-	   (forward-char))
-	 (setq boundary (buffer-substring-no-properties start (point)))))
-     (if (< (length boundary) 1)
-	 (setq boundary nil)
-       (concat "--" boundary)))))
-
-
-(defun ispell-mime-skip-part (boundary)
-  "Move point across text that matches BOUNDARY, or across entire message.
-BOUNDARY, if non-nil, specifies the part of the message to skip, either
-the header, or entire MIME part if the message is encoded.
-All specified types except `7bit' `8bit' and `quoted-printable' are considered
-encoded and therefore skipped.  See rfc 1521, 2183, ...
-If BOUNDARY is nil, the entire message is skipped.
-
-This starts one line ABOVE the MIME content messages, on the boundary marker,
-for operation with the generic region-skipping code.
-This places new MIME boundaries into variable `ispell-checking-message'."
-  (forward-line)			; skip over boundary to headers
-  (let ((save-case-fold-search case-fold-search)
-	(continuep t)
-	textp)
-    (setq case-fold-search t
-	  ispell-skip-html nil)
-    (while continuep
-      (setq continuep nil)
-      (if (looking-at "Content-Type: *text/")
-	  (progn
-	    (goto-char (match-end 0))
-	    (if (looking-at "html")
-		(setq ispell-skip-html t))
-	    (setq textp t
-		  continuep t)
-	    (re-search-forward "\\(.*;[ \t]*[\n]\\)*.*$" nil t)
-	    (forward-line)))
-      (if (looking-at "Content-Transfer-Encoding: *\\([^ \t\n]*\\)")
-	  (let ((match (buffer-substring (match-beginning 1) (match-end 1))))
-	    (setq textp (member (upcase match)
-				;; only spell check the following encodings:
-				'("7BIT" "8BIT" "QUOTED-PRINTABLE" "BINARY"))
-		  continuep t)
-	    (goto-char (match-end 0))
-	    (re-search-forward "\\(.*;[ \t]*[\n]\\)*.*$" nil t)
-	    (forward-line)))
-      ;; hierarchical boundary definition
-      (if (looking-at "Content-Type: *multipart/")
-	  (let ((new-boundary (ispell-mime-multipartp)))
-	    (if (string-match new-boundary boundary)
-		(setq continuep t)
-	      ;; first pass redefine skip function to include new boundary
-	      ;;(re-search-backward boundary nil t)
-	      (forward-line)
-	      (setq ispell-checking-message
-		    (cons
-		     (list new-boundary 'ispell-mime-skip-part new-boundary)
-		     (if (eq t ispell-checking-message) nil
-		       ispell-checking-message))
-		    textp t
-		    continuep t)))
-	;; Skip all MIME headers that don't affect spelling
-	(if (looking-at "Content-[^ \t]*: *\\(.*;[ \t]*[\n]\\)*.*$")
-	    (progn
-	      (setq continuep t)
-	      (goto-char (match-end 0))
-	      (forward-line)))))
-
-    (setq case-fold-search save-case-fold-search)
-    (if textp
-	(point)
-      ;; encoded message.  Skip to boundary, or entire message.
-      (if (not boundary)
-	  (goto-char (point-max))
-	(re-search-forward boundary nil t)
-	(beginning-of-line)
-	(point)))))
-
-
-;;;###autoload
-(defun ispell-message ()
-  "Check the spelling of a mail message or news post.
-Don't check spelling of message headers except the Subject field.
-Don't check included messages.
-
-To abort spell checking of a message region and send the message anyway,
-use the \\`x' command.  (Any subsequent regions will be checked.)
-The \\`X' command aborts sending the message so that you can edit the buffer.
-
-To spell-check whenever a message is sent, include the appropriate lines
-in your init file:
-   (add-hook \\='message-send-hook #\\='ispell-message)  ;; GNUS 5
-   (add-hook \\='news-inews-hook #\\='ispell-message)    ;; GNUS 4
-   (add-hook \\='mail-send-hook  #\\='ispell-message)
-
-You can bind this to a key in GNUS or mail by adding to
-`news-reply-mode-hook' or `mail-mode-hook' the following lambda expression:
-   (lambda () (local-set-key \"\\C-ci\" \\='ispell-message))"
-  (interactive)
-  (save-excursion
-    (goto-char (point-min))
-    (let* (boundary mimep
-	   (ispell-skip-region-alist-save ispell-skip-region-alist)
-	   ;; Nil when message came from outside (eg calling Emacs as editor)
-	   ;; Non-nil marker of end of headers.
-	   (internal-messagep
-	    (re-search-forward
-	     (concat "^" (regexp-quote mail-header-separator) "$") nil t))
-	   (end-of-headers		; Start of body.
-	    (copy-marker
-	     (or internal-messagep
-		 (re-search-forward "^$" nil t)
-		 (point-min))))
-	   (limit (copy-marker		; End of region we will spell check.
-		   (cond
-		    ((not ispell-message-text-end) (point-max))
-		    ((char-or-string-p ispell-message-text-end)
-		     (if (re-search-forward ispell-message-text-end nil t)
-			 (match-beginning 0)
-		       (point-max)))
-		    (t (min (point-max) (funcall ispell-message-text-end))))))
-	   (default-prefix   ; Vanilla cite prefix (just used for cite-regexp)
-	     (if mail-yank-prefix
-                 (ispell-non-empty-string mail-yank-prefix)
-	       "   \\|\t"))
-	   (cite-regexp			;Prefix of quoted text
-	    (cond
-	     ((functionp 'sc-cite-regexp)	; supercite >= 3.0
-	      (with-no-warnings
-	       (concat "\\(" (sc-cite-regexp) "\\)" "\\|"
-		       (ispell-non-empty-string sc-reference-tag-string))))
-	     ((equal major-mode 'message-mode)  ; GNUS >= 5
-	      (concat "In article <" "\\|"
-		      "[^,;&+=\n]+ <[^,;&+=]+> writes:" "\\|"
-		      (with-no-warnings message-cite-prefix-regexp)
-		      "\\|"
-		      default-prefix))
-	     ((not internal-messagep)	; Assume nn sent us this message.
-	      (concat "In [a-zA-Z.]+ you write:" "\\|"
-		      "In <[^,;&+=]+> [^,;&+=]+ writes:" "\\|"
-		      " *> *"))
-	     ((boundp 'vm-included-text-prefix) ; VM mail message
-	      (concat "[^,;&+=\n]+ writes:" "\\|"
-		      (ispell-non-empty-string vm-included-text-prefix)))
-	     (t default-prefix)))
-	   (ispell-skip-region-alist
-	    (cons (list (ispell--make-filename-or-URL-re))
-                  (cons (list (concat "^\\(" cite-regexp "\\)")
-                              (function forward-line))
-                        ispell-skip-region-alist)))
-	   (old-case-fold-search case-fold-search)
-	   (dictionary-alist ispell-message-dictionary-alist)
-	   (ispell-checking-message t))
-
-      ;; Select dictionary for message
-      (or (local-variable-p 'ispell-local-dictionary (current-buffer))
-	  (while dictionary-alist
-	    (goto-char (point-min))
-	    (if (re-search-forward (car (car dictionary-alist))
-				   end-of-headers t)
-		(setq ispell-local-dictionary (cdr (car dictionary-alist))
-		      dictionary-alist nil)
-	      (setq dictionary-alist (cdr dictionary-alist)))))
-
-      (unwind-protect
-	  (progn
-	    ;; Spell check any original Subject:
-	    (goto-char (point-min))
-	    (setq case-fold-search t
-		  mimep (re-search-forward "MIME-Version:" end-of-headers t))
-	    (goto-char (point-min))
-	    (if (re-search-forward "^Subject: *" end-of-headers t)
-		(progn
-		  (goto-char (match-end 0))
-                  ;; Don't spell-check Subject if it comes from a
-                  ;; received message: "Re:" indicates this is a reply
-                  ;; to someone else's message, "[...]" indicates this
-                  ;; is a subject of a forwarded message.
-		  (if (and (not (looking-at ".*\\<Re\\>"))
-			   (not (looking-at "\\[")))
-		      (progn
-			(setq case-fold-search old-case-fold-search)
-			(ispell-region (point)
-				       (progn ;Tab-initiated continuation lns.
-					 (end-of-line)
-					 (while (looking-at "\n[ \t]")
-					   (end-of-line 2))
-					 (point)))))))
-	    (if mimep
-		(progn
-		  (goto-char (point-min))
-		  (setq boundary (ispell-mime-multipartp end-of-headers))))
-	    ;; Adjust message limit to MIME message if necessary.
-	    (and boundary
-		 (re-search-forward (concat boundary "--") nil t)
-		 (re-search-backward boundary nil t)
-		 (< (point) (marker-position limit))
-		 (set-marker limit (point)))
-	    (goto-char (point-min))
-	    ;; Select type or skip checking if this is a non-multipart message
-	    ;; Point moved to end of buffer if region is encoded.
-	    (when (and mimep (not boundary))
-		  (goto-char (point-min))
-		  (re-search-forward "Content-[^ \t]*:" end-of-headers t)
-		  (forward-line -1)	; following fn starts one line above
-		  (ispell-mime-skip-part nil)
-		  ;; if message-text-end region, limit may be less than point.
-		  (if (> (point) limit)
-                  (set-marker limit (point))))
-	    (goto-char (max end-of-headers (point)))
-	    (forward-line 1)
-	    (setq case-fold-search old-case-fold-search)
-	    ;; Define MIME regions to skip.
-	    (if boundary
-		(setq ispell-checking-message
-		      (list (list boundary 'ispell-mime-skip-part boundary))))
-	    (ispell-region (point) limit))
-	(set-marker end-of-headers nil)
-	(set-marker limit nil)
-	(setq ispell-skip-region-alist ispell-skip-region-alist-save
-	      ispell-skip-html nil
-	      case-fold-search old-case-fold-search)))))
-
-
-(defun ispell-non-empty-string (string)
-  (if (or (not string) (string-equal string ""))
-      regexp-unmatchable
-    (regexp-quote string)))
 
 
 ;;; **********************************************************************

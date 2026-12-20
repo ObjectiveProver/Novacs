@@ -1725,38 +1725,12 @@ mail status in mode line"))
 (defvar menu-bar-project-item
   `(menu-item "Project" ,menu-bar-project-menu))
 
-(defun menu-bar-read-mail ()
-  "Read mail using `read-mail-command'."
-  (interactive)
-  (call-interactively read-mail-command))
-
 (defvar menu-bar-tools-menu
   (let ((menu (make-sparse-keymap "Tools")))
 
     (define-key menu [encryption-decryption]
       `(menu-item "Encryption/Decryption"
                   ,menu-bar-encryption-decryption-menu))
-
-    (define-key menu [separator-encryption-decryption]
-      menu-bar-separator)
-
-    (define-key menu [browse-web]
-      '(menu-item "Browse the Web..." browse-web))
-    (define-key menu [directory-search]
-      '(menu-item "Directory Servers" eudc-tools-menu))
-    (define-key menu [compose-mail]
-      '(menu-item "Compose New Mail" compose-mail
-                  :visible (and mail-user-agent (not (eq mail-user-agent 'ignore)))
-                  :help "Start writing a new mail message"))
-    (define-key menu [rmail]
-      '(menu-item "Read Mail" menu-bar-read-mail
-                  :visible (and read-mail-command
-                                (not (eq read-mail-command 'ignore)))
-                  :help "Read your mail"))
-
-    (define-key menu [gnus]
-      '(menu-item "Read Net News" gnus
-                  :help "Read network news groups"))
 
     (define-key menu [separator-vc]
       menu-bar-separator)
@@ -2016,9 +1990,6 @@ key, a click, or a menu-item"))
       `(menu-item "Search Documentation" ,menu-bar-search-documentation-menu))
     (define-key menu [sep1]
       menu-bar-separator)
-    (define-key menu [send-emacs-bug-report]
-      '(menu-item "Send Bug Report..." report-emacs-bug
-                  :help "Send e-mail to Emacs maintainers"))
     (define-key menu [emacs-manual-bug]
       '(menu-item "How to Report a Bug" info-emacs-bug
                   :help "Read about how to report an Emacs bug"))

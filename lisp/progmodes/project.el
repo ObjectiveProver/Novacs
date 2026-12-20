@@ -2026,8 +2026,7 @@ If FILES-ONLY is non-nil, only show the file-visiting buffers."
      "\\`[^ ]")
     ;; non-text buffer such as xref, occur, vc, log, ...
     (and (derived-mode . special-mode)
-         (not (major-mode . help-mode))
-         (not (derived-mode . gnus-mode)))
+         (not (major-mode . help-mode)))
     (derived-mode . compilation-mode)
     (derived-mode . dired-mode)
     (derived-mode . diff-mode)

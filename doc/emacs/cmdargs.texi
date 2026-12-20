@@ -585,8 +585,8 @@ initializing the variable @code{exec-path} (@pxref{Shell}).
 @vindex EMAIL@r{, environment variable}
 @vindex user-mail-address@r{, initialization}
 Your email address; used to initialize the Lisp variable
-@code{user-mail-address}, which the Emacs mail interface puts into the
-@samp{From} header of outgoing messages (@pxref{Mail Headers}).
+@code{user-mail-address}, which Emacs puts, for instance, into change
+log entries (@pxref{Change Log Commands}).
 @item ESHELL
 @vindex ESHELL@r{, environment variable}
 Used for shell-mode to override the @env{SHELL} environment variable
@@ -660,14 +660,7 @@ The name of your system mail inbox.
 @item NAME
 @vindex NAME@r{, environment variable}
 Your real-world name.  This is used to initialize the variable
-@code{user-full-name} (@pxref{Mail Headers}).
-@item NNTPSERVER
-@vindex NNTPSERVER@r{, environment variable}
-The name of the news server.  Used by Gnus.
-@item ORGANIZATION
-@vindex ORGANIZATION@r{, environment variable}
-The name of the organization to which you belong.  Used for setting the
-@samp{Organization:} header in your posts from the Gnus package.
+@code{user-full-name} (@pxref{Change Log Commands}).
 @item PATH
 @vindex PATH@r{, environment variable}
 A colon-separated list of directories containing executable files.
@@ -677,23 +670,11 @@ If unset or empty, an implementation-dependent default is used.
 @item PWD
 @vindex PWD@r{, environment variable}
 If set, this should be the default directory when Emacs was started.
-@item REPLYTO
-@vindex REPLYTO@r{, environment variable}
-If set, this specifies an initial value for the variable
-@code{mail-default-reply-to} (@pxref{Mail Headers}).
-@item SAVEDIR
-@vindex SAVEDIR@r{, environment variable}
-The name of a directory in which news articles are saved by default.
-Used by the Gnus package.
 @item SHELL
 @vindex SHELL@r{, environment variable}
 The name of an interpreter used to parse and execute programs run from
 inside Emacs.  This is used to initialize the variable
 @code{shell-file-name} (@pxref{Single Shell}).
-@item SMTPSERVER
-@vindex SMTPSERVER@r{, environment variable}
-The name of the outgoing mail server.  This is used to initialize the
-variable @code{smtpmail-smtp-server} (@pxref{Mail Sending}).
 @cindex background mode, on @command{xterm}
 @item TERM
 @vindex TERM@r{, environment variable}

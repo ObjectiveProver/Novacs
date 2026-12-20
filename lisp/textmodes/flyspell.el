@@ -302,11 +302,11 @@ you move point without editing them."
 ;;*    -------------------------------------------------------------    */
 ;;*    Mode specific options enable users to disable flyspell on        */
 ;;*    certain word depending of the emacs mode. For instance, when     */
-;;*    using flyspell with mail-mode add the following expression       */
+;;*    using flyspell with texinfo-mode add the following expression    */
 ;;*    in your init file:                                               */
-;;*       (add-hook 'mail-mode                                          */
+;;*       (add-hook 'texinfo-mode-hook                                  */
 ;;*    	     (lambda () (setq flyspell-generic-check-word-predicate     */
-;;*    			       'mail-mode-flyspell-verify)))            */
+;;*    			       'texinfo-mode-flyspell-verify)))         */
 ;;*---------------------------------------------------------------------*/
 
 (define-obsolete-variable-alias 'flyspell-generic-check-word-p
@@ -317,39 +317,6 @@ you move point without editing them."
 Returns t to continue checking, nil otherwise.
 Flyspell mode sets this variable to whatever is the `flyspell-mode-predicate'
 property of the major mode name.")
-
-;;*--- mail mode -------------------------------------------------------*/
-(put 'mail-mode 'flyspell-mode-predicate 'mail-mode-flyspell-verify)
-(put 'message-mode 'flyspell-mode-predicate 'mail-mode-flyspell-verify)
-(defvar message-signature-separator)
-(defun mail-mode-flyspell-verify ()
-  "Function used for `flyspell-generic-check-word-predicate' in Mail mode."
-  (let* ((header-end (save-excursion
-                       (goto-char (point-min))
-                       (re-search-forward
-                        (concat "^\\(?:"
-                                (regexp-quote mail-header-separator)
-                                "\\)?$")
-                        nil t)
-                       (point)))
-         (signature-begin
-          (if (not (boundp 'message-signature-separator))
-              (point-max)
-            (save-excursion
-              (goto-char (point-max))
-              (re-search-backward message-signature-separator
-                                  (max header-end (- (point) 4000)) t)
-              (point)))))
-    (cond ((< (point) header-end)
-	   (and (save-excursion (beginning-of-line)
-				(looking-at "^Subject:"))
-		(> (point) (match-end 0))))
-	  ((> (point) signature-begin)
-	   nil)
-	  (t
-	   (save-excursion
-	     (beginning-of-line)
-	     (not (looking-at "[>}|]\\|To:")))))))
 
 ;;*--- texinfo mode ----------------------------------------------------*/
 (put 'texinfo-mode 'flyspell-mode-predicate 'texinfo-mode-flyspell-verify)

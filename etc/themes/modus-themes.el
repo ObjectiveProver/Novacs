@@ -5199,7 +5199,6 @@ If COLOR is unspecified, then return :box unspecified."
     `(elisp-icon (( )))
     `(elisp-macro ((,c :inherit modus-themes-bold :foreground ,keyword)))
     `(elisp-major-mode-name ((,c :foreground ,type)))
-    `(elisp-nnoo-backend ((,c :foreground ,type)))
     `(elisp-non-local-exit ((,c :inherit modus-themes-bold :foreground ,warning)))
     `(elisp-oclosure (( )))
     `(elisp-rx ((,c :inherit modus-themes-bold :foreground ,builtin)))

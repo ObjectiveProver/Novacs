@@ -200,24 +200,6 @@ inconvenient for Emacs when running as daemon or running via a remote
 ssh connection.  In order to completely prevent the use of D-Bus, configure
 Emacs with the option '--without-dbus'.
 
-To read email via a network protocol like IMAP or POP, you can
-configure Emacs with the option '--with-mailutils', so that it always
-uses the GNU Mailutils 'movemail' program to retrieve mail; this is
-the default if GNU Mailutils is installed.  Otherwise the Emacs build
-procedure builds and installs an auxiliary 'movemail' program, a
-limited and insecure substitute; when this happens, there are several
-configure options such as --without-pop that provide fine-grained
-control over Emacs 'movemail' construction.
-
-The Emacs mail reader RMAIL is configured to be able to read mail from
-a POP3 server by default.  Versions of the POP protocol older than
-POP3 are not supported.  While POP3 support is typically enabled,
-whether Emacs actually uses POP3 is controlled by individual users;
-see the Rmail chapter of the Emacs manual.  Unless --with-mailutils is
-in effect, it is a good idea to configure without POP3 support so that
-users are less likely to inadvertently read email via insecure
-channels.  --without-pop is the default.
-
 Use --disable-largefile to omit support for files larger than 2GB, and
 --disable-year2038 to omit support for timestamps past the year 2038,
 on systems which allow omitting such support.  This may help when
@@ -490,12 +472,7 @@ installs them using the permissions of root.
 /usr/local/share/info) to make sure that it has a menu entry for the
 Emacs info files.
 
-8) If your system uses lock files to interlock access to mailer inbox files,
-and if --with-mailutils is not in effect, then you might need to
-make the Emacs-specific 'movemail' program setuid or setgid in order
-to enable it to write the lock files.  We believe this is safe.
-
-9) You are done!  You can remove executables and object files from
+8) You are done!  You can remove executables and object files from
 the build directory by typing 'make clean'.  To also remove the files
 that 'configure' created (so you can compile Emacs for a different
 configuration), type 'make distclean'.

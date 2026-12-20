@@ -441,10 +441,6 @@ command (see @kbd{ga}, @kbd{gb}, and @kbd{gc}).
 @item ?
 @kindex ?
 Toggles the Ediff Quick Help window ON and OFF.
-@item G
-@kindex G
-Prepares a mail buffer for sending a praise or a curse to the Ediff maintainer.
-
 @item E
 @kindex E
 Brings up the top node of this manual, where you can find further

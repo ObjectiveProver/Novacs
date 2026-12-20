@@ -219,13 +219,6 @@ from.
 ** Consider improving src/sysdep.c's search for a fqdn
 https://lists.gnu.org/r/emacs-devel/2007-04/msg00782.html
 
-** Check for any included packages that define obsolete bug-reporting commands
-Change them to use report-emacs-bug.
-
-*** Related functions (do all of them need changing?):
-**** lm-report-bug
-**** tramp-bug
-**** c-submit-bug-report
 ** Add a defcustom that supplies a function to name numeric backup files
 Like 'make-backup-file-name-function' for non-numeric backup files.
 
@@ -1779,15 +1772,6 @@ and the one to use when terminating the selection.
 ** Merge ibuffer.el and buff-menu.el
 More specifically do what's needed to make ibuffer.el the default, or
 just an extension of buff-menu.el.
-
-** Merge sendmail.el and messages.el
-Probably not a complete merge, but at least arrange for messages.el to
-be a derived mode of sendmail.el.  Or arrange for messages.el to be
-split into a small core and "the rest" so that we use less resources
-as long as we stick to the features provided in sendmail.el.
-
-(Probably obsolete, as Emacs 24 switched to message.el as the
-default mail composer.)
 
 ** Eliminate the etc/DOC file altogether
 We could try and eliminate the DOC file altogether.  See

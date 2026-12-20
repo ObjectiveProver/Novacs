@@ -1,4 +1,4 @@
-;;; goto-addr.el --- click to browse URL or to send to e-mail address  -*- lexical-binding: t; -*-
+;;; goto-addr.el --- click to browse URL or to copy e-mail address  -*- lexical-binding: t; -*-
 
 ;; Copyright (C) 1995, 2000-2026 Free Software Foundation, Inc.
 
@@ -27,7 +27,7 @@
 ;; This package allows you to click or hit a key sequence while on a
 ;; URL or e-mail address, and either load the URL into a browser of
 ;; your choice using the browse-url package, or if it's an e-mail
-;; address, to send an e-mail to that address.  By default, we bind to
+;; address, to copy that address to the kill ring.  By default, we bind to
 ;; the [mouse-2] and the [C-c return] key sequences.
 
 ;; INSTALLATION
@@ -63,7 +63,7 @@
 (autoload 'browse-url-url-at-point "browse-url")
 
 (defgroup goto-address nil
-  "Click to browse URL or to send to e-mail address."
+  "Click to browse URL or to copy e-mail address."
   :group 'mouse
   :group 'comm)
 
@@ -213,7 +213,7 @@ and `goto-address-fontify-p'."
 			 goto-address-mail-mouse-face)
 	    (overlay-put this-overlay 'follow-link t)
 	    (overlay-put this-overlay
-			 'help-echo "mouse-2, C-c RET: mail this address")
+			 'help-echo "mouse-2, C-c RET: copy this address")
 	    (overlay-put this-overlay
 			 'keymap goto-address-highlight-keymap)
 	    (overlay-put this-overlay 'goto-address t)))))))
@@ -230,9 +230,9 @@ and `goto-address-fontify-p'."
 
 ;;;###autoload
 (defun goto-address-at-point (&optional event)
-  "Compose a new message to the e-mail address or open URL at point.
+  "Copy the e-mail address at point to the kill ring, or open URL at point.
 
-Compose message to address at point.  See documentation for
+To find the e-mail address at point, see the documentation for
 `goto-address-find-address-at-point'.
 
 If no e-mail address is found at point, open the URL at or before
@@ -245,7 +245,9 @@ using `browse-url-secondary-browser-function' instead."
            (unless (bounds-of-thing-at-point 'url)
              (save-excursion (goto-address-find-address-at-point)))))
       (if address
-          (compose-mail address)
+          (progn
+            (kill-new address)
+            (message "Copied e-mail address %s" address))
         (if-let* ((url (browse-url-url-at-point)))
             (browse-url-button-open-url url)
           (error "No e-mail address or URL found"))))))
@@ -268,7 +270,7 @@ address.  If no e-mail address found, return nil."
       (match-string-no-properties 0)))
 
 (defun goto-address-at-mouse (click)
-  "Send to the e-mail address or load the URL at mouse click."
+  "Copy the e-mail address or load the URL at mouse click."
   (interactive "e")
   (goto-address-at-point click))
 
@@ -276,7 +278,7 @@ address.  If no e-mail address found, return nil."
 (defun goto-address ()
   "Sets up goto-address functionality in the current buffer.
 Allows user to use mouse/keyboard command to click to go to a URL
-or to send e-mail.
+or to copy an e-mail address.
 By default, goto-address binds `goto-address-at-point' to mouse-2 and C-c RET
 only on URLs and e-mail addresses.
 

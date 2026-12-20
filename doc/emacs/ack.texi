@@ -554,8 +554,7 @@ Blacka, Scott Byer, Ludovic Court@`es, Julien Danjou, Kevin Greiner, Kai
 Gro@ss{}johann, Joe Hildebrand, Paul Jarc, Simon Josefsson, Sascha
 L@"udecke, David Moore, Jim Radford, Benjamin Rutt, Raymond Scholz,
 Thomas Steffen, Reiner Steib, Jan Tatarik, Didier Verna, Ilja Weis,
-Katsumi Yamaoka, Teodor Zlatanov, and others (@pxref{Contributors,,,gnus, the
-Gnus Manual}).
+Katsumi Yamaoka, Teodor Zlatanov, and others.
 
 @item
 Andrew Innes contributed extensively to the MS-Windows support.

@@ -45,16 +45,12 @@ directory have been removed, together with xwidgets.  Image files and
 documents previously shown with DocView are now visited in Fundamental
 mode.  'ezimage' only keeps the text representation of its buttons.
 
-As a consequence, these user options and commands have been removed:
-'display-time-use-mail-icon', 'rmail-mime-show-images',
-'shr-use-xwidgets-for-media', 'gnus-treat-from-gravatar',
-'gnus-treat-mail-gravatar', 'gnus-notifications-use-gravatar' and
-'message-toggle-image-thumbnails'.  The Dired key bindings under
+As a consequence, the user option 'display-time-use-mail-icon' has been
+removed.  The Dired key bindings under
 'C-t', which invoked 'image-dired', are gone.
 
 ** Other removed libraries.
-'strokes', 'x-dnd', 'pgtk-dnd', 'dynamic-setting', 'gnus-gravatar',
-'ol-docview', and the obsolete 'thumbs' and 'sb-image' have been
+'strokes', 'x-dnd', 'pgtk-dnd', 'dynamic-setting', 'ol-docview', and the obsolete 'thumbs' and 'sb-image' have been
 removed, as have the window-system specific "term/*-win.el" files and
 the MS-DOS and MS-Windows specific libraries.
 
@@ -76,15 +72,10 @@ removed too.  Some code that used them changed as a result:
   'gnutls-cli' or 'openssl' programs, and its ':use-starttls-if-possible'
   parameter is gone.
 
-- Gnus no longer offers PGG as a PGP back end; use EasyPG.  OpenPGP key
-  buttons in articles now import keys with EasyPG.
-
 - 'so-long-action' no longer accepts 'longlines-mode'.
 
-- The obsolete commands 'cedet-version', 'semantic-require-version',
-  'gnus-iswitchb-completing-read', 'spam-check-hashcash' and
-  'package-autoload-ensure-default-file' have been removed, as has the
-  'html2text' value of 'mm-text-html-renderer'.
+- The obsolete commands 'cedet-version', 'semantic-require-version' and
+  'package-autoload-ensure-default-file' have been removed.
 
 ** Games and other amusements have been removed.
 The "lisp/play" directory is gone: the games ('tetris', 'snake',
@@ -101,8 +92,6 @@ Because of this:
 - The 'update-game-score' helper program, the 'configure' option
   '--with-gameuser' and the variable 'shared-game-score-directory' no
   longer exist.
-
-- Gnus no longer has the 'W m' command ('gnus-summary-morse-message').
 
 - The default value of 'type-break-demo-functions' is now just
   '(type-break-demo-boring)'; the Life and Towers of Hanoi demos are
@@ -143,20 +132,12 @@ machine, is still available.
 
 ** MH-E, the Emacs interface to the MH mail system, has been removed.
 The "lisp/mh-e" directory, its manual and "etc/MH-E-NEWS" are gone.
-With it go "gnus-mh.el" and the Gnus commands that saved articles to MH
-folders ('O h', 'gnus-summary-save-article-folder' and
-'gnus-summary-save-in-folder', and the option 'gnus-folder-save-name'),
-the Message function 'message-send-mail-with-mh' and the variable
-'message-mh-deletable-headers', and the 'mh-e-user-agent' and 'mh-rmail'
-choices of 'mail-user-agent' and 'read-mail-command'.  Gnus's 'nnmh'
-back end, which reads MH-style mail directories by itself, is still
-available.
 
 ** The IRC clients ERC and rcirc have been removed.
 The "lisp/erc" directory, "rcirc.el", their manuals and "etc/ERC-NEWS"
-are gone, and so is "url-irc.el".  Emacs no longer opens "irc:" URLs
-itself: the option 'browse-url-irc-function' and the commands
-'browse-url-irc' and 'url-irc' no longer exist, and such URLs are now
+are gone.  Emacs no longer opens "irc:" URLs itself: the option
+'browse-url-irc-function' and the command 'browse-url-irc' no longer
+exist, and such URLs are now
 passed to the browser like other URLs.  'bug-reference-mode' no longer
 has setup functions for ERC and rcirc, but
 'bug-reference-setup-from-irc-alist' and
@@ -170,23 +151,9 @@ The 'newsticker' library and its parts ("newst-backend.el",
 ** The mail reader Rmail has been removed.
 Rmail and its parts ("rmail*.el"), "undigest.el", "unrmail.el",
 "mspools.el" and "feedmail.el" are gone, and so is the Rmail chapter of
-the Emacs manual.  Gnus is now the default 'read-mail-command' and
-'mairix-mail-program'.  "movemail", "sendmail.el", "smtpmail.el" and
-"pop3.el" remain.  Other changes that follow from this:
-
-- Gnus no longer has the Babyl back end 'nnbabyl', the "gnus-rmail.el"
-  library or the 'O r' command ('gnus-summary-save-article-rmail').
-  The default value of 'gnus-default-article-saver' is now
-  'gnus-summary-save-in-mail', which writes mbox files.
-
-- Fcc in Message mode and Mail mode always appends in mbox format; it no
-  longer writes Babyl files or updates Rmail buffers.  The variable
-  'rmail-spool-directory' is still available.
-
-- 'message-insinuate-rmail', 'diary-from-outlook-rmail',
-  'chart-rmail-from', 'dired-rmail' and the option 'dired-bind-vm' no
-  longer exist; in Dired, 'V' now always visits the file with VM.
-  'feedmail-send-it' is no longer a choice for 'send-mail-function'.
+the Emacs manual.  'diary-from-outlook-rmail', 'chart-rmail-from',
+'dired-rmail' and the option 'dired-bind-vm' no longer exist; in Dired,
+'V' now always visits the file with VM.
 
 ** The vi emulation Viper has been removed.
 The 'viper' library and its parts, its manual and the Viper reference
@@ -212,12 +179,6 @@ PostScript converter 'ebnf2ps' are gone, along with the PostScript
 items of the "File > Print" menu.  Printing is done as plain text with
 'lpr-buffer' and 'print-buffer'.  PostScript Mode is still available
 for editing PostScript files.
-
-** Gnus prints articles as plain text.
-'gnus-summary-print-article' ('A P'), 'gnus-mime-print-part' and
-'gnus-dired-print' now send plain text to the printer with
-'lpr-buffer', or save it in a file when given a prefix argument.
-'gnus-ps-print-hook' has been renamed to 'gnus-print-hook'.
 
 ** Obsolete and redundant packages have been removed.
 These packages are gone:
@@ -330,16 +291,64 @@ Org, is gone too; the themes themselves remain.
 
 The Calendar and the Diary are gone as well, together with holidays,
 the lunar and solar functions ('phases-of-moon', 'sunrise-sunset'),
-appointment reminders ('appt'), the iCalendar libraries (including Gnus'
-iCalendar support), Todo mode and Timeclock.  The time libraries
+appointment reminders ('appt'), the iCalendar libraries, Todo mode and
+Timeclock.  The time libraries
 'time-date', 'iso8601' and 'parse-time' remain.
 
 Remember mode no longer has a Diary backend
 ('remember-diary-extract-entries' and 'remember-diary-file').
 'transient-read-date' now reads a "YYYY-MM-DD HH:MM" date in the
-minibuffer instead of using Org's date prompt.  Gnus' Non-ASCII wash
-('W U', 'gnus-article-treat-non-ascii') is gone, since it used Org's
-table of entities.
+minibuffer instead of using Org's date prompt.
+
+** Email, news and the web browser have been removed.
+Gnus, Message mode, Mail mode ("sendmail.el"), "smtpmail.el", the MIME
+libraries (MML and "mm-*.el"), EUDC, "imap.el", "pop3.el", SASL, NTLM,
+Sieve, LDAP, "mairix.el", Supercite, "ecomplete.el", "mailabbrev.el",
+"mailalias.el", "mailclient.el", Footnote mode, "emacsbug.el",
+"reporter.el", "soap-client.el", the web browser EWW, the HTML renderer
+SHR and most of the URL package are gone.  So are the Gnus, Message,
+Emacs MIME, EUDC, EWW, SASL, Sieve, SMTP, Supercite, mairix-el and URL
+manuals, the Gnus reference card and the "Sending Mail" and Gnus
+chapters of the Emacs manual.
+
+Emacs no longer composes, sends or reads mail, and no longer browses
+the web itself:
+
+- 'compose-mail' and its 'C-x m', 'C-x 4 m' and 'C-x 5 m' bindings,
+  'mail-user-agent', 'read-mail-command', 'define-mail-user-agent' and
+  'select-message-coding-system' no longer exist, and neither do the
+  mail and web items of the "Tools" menu.
+
+- 'report-emacs-bug', 'submit-emacs-patch' and 'vc-prepare-patch' are
+  gone, as are the "Send Bug Report" item of the "Help" menu and the
+  bug-report commands of CC Mode ('c-submit-bug-report', 'C-c C-b'),
+  RefTeX, Ediff ('G'), Tramp ('tramp-bug'), PostScript mode and
+  'lm-report-bug'.  Send bug reports to 'report-emacs-bug-address' with
+  your mail client.
+
+- 'browse-url' passes "mailto:" URLs to the web browser like other
+  URLs; 'browse-url-mail' and 'browse-url-mailto-function' are gone.
+  'browse-url-emacs' only visits "file:" URLs, and 'url-handler-mode'
+  no longer exists.  'eww-search-words' ('M-s M-w') and 'dired-do-eww'
+  are gone.
+  'css-lookup-symbol' shows the MDN documentation with 'browse-url'.
+
+- Following an e-mail address in Goto Address mode copies it to the
+  kill ring.  'vc-steal-lock' no longer mails the previous owner of the
+  lock.  'ispell-message' is gone.  The new-mail indicator of
+  'display-time-mode' can no longer be clicked to read mail.
+
+- Of the URL package, only "url-parse.el", "url-util.el",
+  "url-domsuf.el" and "url-vars.el" remain.  The header and MIME
+  encoding libraries "mail-parse.el", "rfc2045.el", "rfc2047.el",
+  "rfc2231.el", "rfc6068.el", "ietf-drums.el", "qp.el", "mail-extr.el"
+  and "mm-util.el" (now in "lisp/mail") remain, and so does
+  "uudecode.el", which Tramp uses.
+
+- The 'movemail' program, the variable 'movemail-program-name' and the
+  'configure' options '--with-mailutils', '--with-pop',
+  '--with-kerberos', '--with-kerberos5', '--with-hesiod',
+  '--with-mail-unlink' and '--with-mailhost' are gone.
 
 
 * Startup Changes in Emacs 32.1
@@ -598,14 +607,6 @@ but it is a temporary backward compatibility hack that will disappear.
 ---
 *** Messages from Ruff are now recognized.
 
-** MML
-
----
-*** MML can now generate unobtrusive signatures.
-These tend to stand out less when displayed in common receiving MUA than
-PGP/MIME signatures.  New command 'mml-secure-message-sign-unobtrusive',
-bound to 'C-c RET s u' in 'mml-mode-map'.
-
 ** Flymake
 
 +++
@@ -799,24 +800,6 @@ details.
 When enabled, this causes Eshell to evaluate commands in Lisp syntax
 using lexical binding.
 
-** SHR
-
----
-*** HTML list items are now indented as with other blocks.
-Previously, HTML list items ("<li>") were indented with a narrower width
-than "<blockquote>" elements.  Now, they all have the same indent width.
-
----
-*** Ordered lists now support attributes modifying their appearance.
-Now, HTML ordered lists ("<ol>") support changing the type (e.g. to use
-letters instead of numbers), the order (ascending or descending), and
-the starting value.
-
----
-*** 'shr-next-link' and 'shr-previous-link' now accept numeric prefix arguments.
-Similar to that of 'forward-button', the prefix argument determines how
-many links to skip forward/back.
-
 ** Dired
 
 *** The 'repeat-mode' key 'j' has been removed from 'dired-jump-repeat-map'.
@@ -872,21 +855,6 @@ was a bug.)
 This avoids losing the buffer history for each frame, and in particular,
 'M-n' and 'M-p' at the 'C-x b' prompt will now suggest recent buffers of
 the frame after restoring a session.
-
-** Gnus
-
-+++
-*** Support for non-ASCII IMAP search queries.
-Historically, support for non-ASCII search queries relied on
-vendor-specific extensions.  The partial implementation of RFC 9755 adds
-unified support for arbitrary UTF-8 characters in search queries.  The
-"UTF8=ACCEPT" extension is necessary for this to work.
-
-+++
-*** New server variable 'nnimap-native-utf8'.
-If non-nil, enables native UTF-8 support in nnimap via RFC 9755.  The
-variable is configurable per server and has no effect if the remote IMAP
-server lacks the "UTF8=ACCEPT" extension.
 
 ** D-Bus
 

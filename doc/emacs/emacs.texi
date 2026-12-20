@@ -185,8 +185,6 @@ Advanced Features
 * Maintaining::         Features for maintaining large programs.
 * Abbrevs::             Defining text abbreviations to reduce typing.
 * Dired::               Directory and file manager.
-* Sending Mail::        Sending mail in Emacs.
-* Gnus::                A flexible mail and news reader.
 * Host Security::       Security issues on a single computer.
 * Network Security::    Managing the network security.
 * Document View::       Viewing PDF, PS and DVI files.
@@ -811,7 +809,6 @@ Miscellaneous Commands and Features of VC
 * Other Working Trees::   Multiple sets of workfiles.
 * Version Headers::       Inserting version control headers into working files.
 * Editing VC Commands::   Editing the VC shell commands that Emacs will run.
-* Preparing Patches::     Preparing and composing patches from within VC.
 * VC Auto-Reverting::     Updating buffer contents after VCS operations.
 * Rewinding Branches::    Commands to delete revisions from ends of branches.
 
@@ -889,29 +886,6 @@ Dired, the Directory Editor
 * Image-Dired::              Viewing image thumbnails in Dired.
 * Misc Dired Features::      Various other features.
 
-Sending Mail
-
-* Mail Format::         Format of a mail message.
-* Mail Headers::        Details of some standard mail header fields.
-* Mail Aliases::        Abbreviating and grouping mail addresses.
-* Mail Commands::       Special commands for editing mail being composed.
-* Mail Signature::      Adding a signature to every message.
-* Mail Methods::        Using alternative mail-composition methods.
-
-Mail Commands
-
-* Mail Sending::        Commands to send the message.
-* Header Editing::      Commands to move to header fields and edit them.
-* Citing Mail::         Quoting a message you are replying to.
-* Mail Misc::           Attachments, spell checking, etc.
-
-Gnus
-
-* Buffers of Gnus::     The group, summary, and article buffers.
-* Gnus Startup::        What you should know about starting Gnus.
-* Gnus Group Buffer::   A short description of Gnus group commands.
-* Gnus Summary Buffer:: A short description of Gnus summary commands.
-
 Document Viewing
 
 * DocView Navigation::  Navigating DocView buffers.
@@ -947,7 +921,6 @@ Using Emacs as a Server
 
 Hyperlinking and Navigation Features
 
-* EWW::                 A web browser in Emacs.
 * Embedded WebKit Widgets:: Embedding browser widgets in Emacs buffers.
 * Browse-URL::          Following URLs.
 * Goto Address mode::   Activating URLs.
@@ -1381,7 +1354,6 @@ Lisp programming.
 @include abbrevs.texi
 @c Includes dired-xtra.
 @include dired.texi
-@include sending.texi
 @include misc.texi
 @include custom.texi
 @include trouble.texi

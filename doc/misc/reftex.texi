@@ -3626,11 +3626,9 @@ the @value{MAINTAINERSITE} for detailed information.
 If you have questions about @RefTeX{}, you can send email to the
 @value{SUPPORTADDRESS}.  If you want to contribute code or ideas, write
 to the @value{DEVELADDRESS}.  And in the rare case of finding a bug,
-please use @kbd{M-x reftex-report-bug @key{RET}} which will prepare a
-bug report with useful information about your setup.  Remember to add
-essential information like a recipe for reproducing the bug, what you
-expected to happen, and what actually happened.  Send the bug report to
-the @value{BUGADDRESS}.
+send a bug report to the @value{BUGADDRESS}.  Remember to add essential
+information like your @RefTeX{} version, a recipe for reproducing the
+bug, what you expected to happen, and what actually happened.
 
 There are also several Usenet groups which have competent readers who
 might be able to help: @code{comp.emacs}, @code{gnu.emacs.help},

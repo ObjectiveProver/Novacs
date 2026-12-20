@@ -158,11 +158,11 @@ Environment}.  The subprocess gets its current directory from the
 value of @code{default-directory}.
 
 @defvar exec-directory
-@pindex movemail
+@pindex hexl
 The value of this variable is a string, the name of a directory that
 contains programs that come with GNU Emacs and are intended for Emacs
-to invoke.  The program @code{movemail} is an example of such a program;
-Rmail uses it to fetch new mail from an inbox.
+to invoke.  The program @code{hexl} is an example of such a program;
+Hexl mode uses it to convert a file to and from a hexadecimal dump.
 @end defvar
 
 @defopt exec-path
@@ -197,16 +197,13 @@ also use the function @code{exec-suffixes} instead of the variable.
 @vindex etags-program-name
 @vindex hexl-program-name
 @vindex emacsclient-program-name
-@vindex movemail-program-name
   When starting a program that is part of the Emacs distribution, you
 must take into account that the program may have been renamed in order
 to comply with executable naming restrictions present on the system.
 
   Instead of starting @command{emacsclient}, for example, you should specify
-the value of @code{emacsclient-program-name} instead.  Likewise, instead of
-starting @command{movemail}, you must start
-@code{movemail-program-name}, and the same goes for @command{etags}
-and @command{hexl}.
+the value of @code{emacsclient-program-name} instead.  The same goes for
+@command{etags} and @command{hexl}.
 
 @node Shell Arguments
 @section Shell Arguments

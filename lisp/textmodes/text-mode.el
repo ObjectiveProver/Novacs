@@ -75,7 +75,7 @@ don't set it, and instead of testing its value use `derived-mode-p'." "27.1")
 
 (defvar-keymap text-mode-map
   :doc "Keymap for `text-mode'.
-Many other modes, such as `mail-mode' and `outline-mode', inherit
+Many other modes, such as `tex-mode' and `outline-mode', inherit
 all the commands defined in this map.")
 
 (defcustom text-mode-ispell-word-completion 'completion-at-point

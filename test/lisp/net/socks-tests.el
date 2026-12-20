@@ -23,7 +23,6 @@
 
 (require 'ert)
 (require 'socks)
-(require 'url-http)
 
 (ert-deftest socks-tests-auth-registration-and-suite-offer ()
   (ert-info ("Default favors user/pass auth")
@@ -166,29 +165,30 @@ Vectors must match verbatim.  Strings are considered regex patterns.")
                          "Hello World!\n")))
 
 (defun socks-tests-perform-hello-world-http-request (&optional method)
-  "Start canned server, validate hello-world response, and finalize."
-  (let* ((url-gateway-method (or method 'socks))
-         (url (url-generic-parse-url "http://example.com"))
-         (server (socks-tests-canned-server-create))
-         ;;
-         done
-         ;;
-         (cb (lambda (&rest _r)
-               (goto-char (point-min))
-               (should (search-forward "Hello World" nil t))
-               (setq done t)))
+  "Start canned server, validate hello-world response, and finalize.
+METHOD `native' means to connect with `open-network-stream', which
+goes through SOCKS only when `socks-override-functions' is in effect.
+Otherwise, connect with `socks-open-network-stream'."
+  (let* ((server (socks-tests-canned-server-create))
+         (buf (generate-new-buffer " *socks-tests*"))
          (inhibit-message noninteractive)
-         (buf (url-http url cb '(nil)))
-         (proc (get-buffer-process buf))
-         (attempts 10))
+         (proc (if (eq method 'native)
+                   (open-network-stream "socks-tests" buf "example.com" 80)
+                 (socks-open-network-stream "socks-tests" buf
+                                            "example.com" 80)))
+         (attempts 10)
+         done)
+    (process-send-string proc "GET / HTTP/1.1\r\nHost: example.com\r\n\r\n")
     (while (and (not done) (< 0 (decf attempts)))
-      (sleep-for 0.1))
+      (accept-process-output proc 0.1)
+      (with-current-buffer buf
+        (goto-char (point-min))
+        (setq done (search-forward "Hello World" nil t))))
     (should done)
     (delete-process server)
-    (delete-process proc) ; otherwise seems client proc is sometimes reused
+    (delete-process proc)
     (kill-buffer (process-buffer server))
-    (kill-buffer buf)
-    (ignore url-gateway-method)))
+    (kill-buffer buf)))
 
 ;; Unlike curl, socks.el includes the ID field (but otherwise matches):
 ;; $ curl --proxy socks4://127.0.0.1:1080 example.com
@@ -196,7 +196,6 @@ Vectors must match verbatim.  Strings are considered regex patterns.")
 (ert-deftest socks-tests-v4-basic ()
   "Show correct preparation of SOCKS4 connect command (Bug#46342)."
   (let ((socks-server '("server" "127.0.0.1" t 4))
-        (url-user-agent "Test/4-basic")
         (socks-username "foo")
         (socks-tests-canned-server-patterns
          `(([4 1 0 80 93 184 216 34 ?f ?o ?o 0] . [0 90 0 0 0 0 0 0])
@@ -213,7 +212,6 @@ Vectors must match verbatim.  Strings are considered regex patterns.")
   "Show correct preparation of SOCKS4a connect command."
   (let ((socks-server '("server" "127.0.0.1" t 4a))
         (socks-username "foo")
-        (url-user-agent "Test/4a-basic")
         (socks-tests-canned-server-patterns
          `(([4 1 0 80 0 0 0 1 ?f ?o ?o 0 ?e ?x ?a ?m ?p ?l ?e ?. ?c ?o ?m 0]
             . [0 90 0 0 0 0 0 0])
@@ -224,7 +222,6 @@ Vectors must match verbatim.  Strings are considered regex patterns.")
 (ert-deftest socks-tests-v4a-error ()
   "Show error signaled when destination address rejected."
   (let ((socks-server '("server" "127.0.0.1" t 4a))
-        (url-user-agent "Test/4a-basic")
         (socks-username "")
         (socks-tests-canned-server-patterns
          `(([4 1 0 80 0 0 0 1 0 ?e ?x ?a ?m ?p ?l ?e ?. ?c ?o ?m 0]
@@ -245,7 +242,6 @@ Vectors must match verbatim.  Strings are considered regex patterns.")
   (let ((socks-server '("server" "127.0.0.1" t 5))
         (socks-username "foo")
         (socks-password "bar")
-        (url-user-agent "Test/auth-user-pass")
         (socks-tests-canned-server-patterns
          `(([5 2 0 2] . [5 2])
            ([1 3 ?f ?o ?o 3 ?b ?a ?r] . [1 0])
@@ -279,7 +275,6 @@ Vectors must match verbatim.  Strings are considered regex patterns.")
   (let ((socks-server '("server" "127.0.0.1" t 5))
         (socks-username "foo") ; defaults to (user-login-name)
         (socks-password "") ; simulate user hitting enter when prompted
-        (url-user-agent "Test/auth-user-pass-blank")
         (socks-tests-canned-server-patterns
          `(([5 2 0 2] . [5 2])
            ([1 3 ?f ?o ?o 0] . [1 0])
@@ -298,7 +293,6 @@ Vectors must match verbatim.  Strings are considered regex patterns.")
   (let ((socks-server '("server" "127.0.0.1" t 5))
         (socks-authentication-methods (append socks-authentication-methods
                                               nil))
-        (url-user-agent "Test/auth-none")
         (socks-tests-canned-server-patterns
          `(([5 1 0] . [5 0])
            ([5 1 0 3 11 ?e ?x ?a ?m ?p ?l ?e ?. ?c ?o ?m 0 80]

@@ -39,7 +39,8 @@
 (defcustom display-time-mail-file nil
   "File name of mail inbox file, for indicating existence of new mail.
 Non-nil and not a string means don't check for mail; nil means use
-default, which is system-dependent, and is the same as used by Rmail."
+the MAIL environment variable or, failing that, the user's file in
+the system mail spool directory."
   :type '(choice (const :tag "None" none)
 		 (const :tag "Default" nil)
 		 (file :format "%v")))
@@ -191,10 +192,7 @@ see the function `format-time-string' for an explanation of the syntax."
 	 (propertize
 	  display-time-mail-string
 	  'face display-time-mail-face
-	  'help-echo "You have new mail; mouse-2: Read mail"
-	  'mouse-face 'mode-line-highlight
-	  'local-map (make-mode-line-mouse-map 'mouse-2
-					       read-mail-command)))
+	  'help-echo "You have new mail"))
       "")
     " ")
   "List of expressions governing display of the time in the mode line.
@@ -304,10 +302,16 @@ Switches from the 1 to 5 to 15 minute load average, and then back to 1."
                          "; mouse-2: next"))))
       (error ""))))
 
+(defun display-time--mail-spool-directory ()
+  "Return the directory where the system mailer delivers new mail."
+  (cond ((file-exists-p "/var/mail") "/var/mail/")
+        ((file-exists-p "/var/spool/mail") "/var/spool/mail/")
+        (t "/usr/spool/mail/")))
+
 (defun display-time-update--mail ()
   (let ((mail-spool-file (or display-time-mail-file
                              (getenv "MAIL")
-                             (concat rmail-spool-directory
+                             (concat (display-time--mail-spool-directory)
                                      (user-login-name)))))
     (cond
      (display-time-mail-function

@@ -1046,32 +1046,6 @@ value in @code{buffer-file-coding-system}.  Otherwise, Emacs displays
 a list of coding systems suitable for encoding the buffer's contents,
 and asks you to choose one of those coding systems.
 
-  If you insert the unsuitable characters in a mail message, Emacs
-behaves a bit differently.  It additionally checks whether the
-@c What determines this?
-most-preferred coding system is recommended for use in MIME messages;
-if not, it informs you of this fact and prompts you for another coding
-system.  This is so you won't inadvertently send a message encoded in
-a way that your recipient's mail software will have difficulty
-decoding.  (You can still use an unsuitable coding system if you enter
-its name at the prompt.)
-
-@c It seems that select-message-coding-system does this.
-@c Both sendmail.el and smptmail.el call it; i.e., smtpmail.el still
-@c obeys sendmail-coding-system.
-@vindex sendmail-coding-system
-  When you send a mail message (@pxref{Sending Mail}),
-Emacs has four different ways to determine the coding system to use
-for encoding the message text.  It first tries the buffer's own value of
-@code{buffer-file-coding-system}, if that is non-@code{nil}.
-Otherwise, it uses the value of @code{sendmail-coding-system}, if that
-is non-@code{nil}.  Thirdly, it uses the value of
-@code{default-sendmail-coding-system}.
-If all of these three values are @code{nil}, Emacs encodes outgoing
-mail using the default coding system for new files (i.e., the
-default value of @code{buffer-file-coding-system}), which is
-controlled by your choice of language environment.
-
 @node Text Coding
 @section Specifying a Coding System for File Text
 

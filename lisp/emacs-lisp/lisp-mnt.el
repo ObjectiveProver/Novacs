@@ -665,26 +665,6 @@ which do not include a recognizable synopsis."
               (lm-summary))
           (when must-kill (kill-buffer (current-buffer))))))))
 
-(defun lm-report-bug (topic)
-  "Report a bug in the package currently being visited to its maintainer.
-Prompts for bug subject TOPIC.  Leaves you in a mail buffer."
-  (interactive "sBug Subject: ")
-  (require 'emacsbug)
-  (let ((package (lm-get-package-name))
-	(addr (car (lm-maintainers)))
-	(version (lm-version)))
-    (compose-mail (if addr
-		      (concat (car addr) " <" (cdr addr) ">")
-		    report-emacs-bug-address)
-		  topic)
-    (goto-char (point-max))
-    (insert "\nIn " package)
-    (if version
-	(insert " version " version))
-    (newline 2)
-    (message "%s"
-     (substitute-command-keys "Type \\[mail-send] to send bug report."))))
-
 (define-obsolete-function-alias 'lm-section-mark #'lm-section-start "30.1")
 (define-obsolete-function-alias 'lm-code-mark #'lm-code-start "30.1")
 (define-obsolete-function-alias 'lm-commentary-mark #'lm-commentary-start "30.1")
