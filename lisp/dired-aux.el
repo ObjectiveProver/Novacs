@@ -551,9 +551,6 @@ type \\<minibuffer-local-completion-map>\\[next-history-element] \
 to pull the file attributes
 of the file at point into the minibuffer."
   (interactive "P" dired-mode)
-  (if (and (memq system-type '(ms-dos windows-nt))
-           (not (file-remote-p default-directory)))
-      (error "chgrp not supported on this system"))
   (dired-do-chxxx "Group" "chgrp" 'chgrp arg))
 
 ;;;###autoload
@@ -564,9 +561,6 @@ type \\<minibuffer-local-completion-map>\\[next-history-element] \
 to pull the file attributes
 of the file at point into the minibuffer."
   (interactive "P" dired-mode)
-  (if (and (memq system-type '(ms-dos windows-nt))
-           (not (file-remote-p default-directory)))
-      (error "chown not supported on this system"))
   (dired-do-chxxx "Owner" dired-chown-program 'chown arg))
 
 ;;;###autoload
@@ -945,7 +939,7 @@ Also see the `dired-confirm-shell-command' variable."
 		      (substring command 0 (match-beginning 0))
 		    command))
          (parallel-in-background
-          (and in-background (not sequentially) (not (eq system-type 'ms-dos))))
+          (and in-background (not sequentially)))
          (w32-shell (and (fboundp 'w32-shell-dos-semantics)
                          (w32-shell-dos-semantics)))
          (file-remote (file-remote-p default-directory))
@@ -1442,10 +1436,6 @@ This excludes `dired-guess-shell-alist-user' and
     "xdg-open")
    ((memq system-type '(gnu/linux darwin))
     "open")
-   ((memq system-type '(windows-nt ms-dos))
-    "start")
-   ((eq system-type 'cygwin)
-    "cygstart")
    ((executable-find "run-mailcap")
     "run-mailcap"))
   "A shell command to open a file externally."
@@ -1465,20 +1455,8 @@ This excludes `dired-guess-shell-alist-user' and
 This \"opens\" the file(s) using the external command that is most
 appropriate for the file(s) according to the system conventions."
   (let ((command shell-command-guess-open))
-    (when (and (memq system-type '(windows-nt))
-               (equal command "start"))
-      (setq command "open"))
     (if command
         (cond
-         ((memq system-type '(ms-dos))
-          (dolist (file files)
-            (shell-command (concat command " " (shell-quote-argument file)))))
-         ((memq system-type '(windows-nt))
-          (dolist (file files)
-            (w32-shell-execute command (convert-standard-filename file))))
-         ((memq system-type '(cygwin))
-          (dolist (file files)
-            (call-process command nil nil nil file)))
          ((memq system-type '(darwin))
           (dolist (file files)
             (start-process (concat command " " file) nil command file)))

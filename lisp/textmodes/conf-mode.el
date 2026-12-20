@@ -366,7 +366,7 @@ unbalanced, but hey...)"
      ((> jp (max unix win 3)) #'conf-javaprop-mode)
      ((> colon (max equal space)) #'conf-colon-mode)
      ((> space (max equal colon)) #'conf-space-mode)
-     ((or (> win unix) (and (= win unix) (eq system-type 'windows-nt)))
+     ((> win unix)
       #'conf-windows-mode)
      (t #'conf-unix-mode))))
 

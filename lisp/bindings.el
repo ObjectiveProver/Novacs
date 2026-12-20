@@ -983,12 +983,8 @@ okay.  See `mode-line-format'.")
 ;; making it more likely you will get a unique match.
 (setq completion-ignored-extensions
       (append
-       (cond ((memq system-type '(ms-dos windows-nt))
-              '(".o" "~" ".bin" ".bak" ".obj" ".map" ".ico" ".pif" ".lnk"
-                ".a" ".ln" ".blg" ".bbl" ".dll" ".drv" ".vxd" ".386"))
-	     (t
-              '(".o" "~" ".bin" ".lbin" ".so"
-                ".a" ".ln" ".blg" ".bbl")))
+       '(".o" "~" ".bin" ".lbin" ".so"
+         ".a" ".ln" ".blg" ".bbl")
        '(".elc" ".lof"
 	 ".glo" ".idx" ".lot"
 	 ;; VCS metadata directories
@@ -1022,11 +1018,7 @@ okay.  See `mode-line-format'.")
 
 ;; Suffixes used for executables.
 (setq exec-suffixes
-      (cond
-       ((memq system-type '(ms-dos windows-nt))
-	'(".exe" ".com" ".bat" ".cmd" ".btm" ""))
-       (t
-	'(""))))
+      '(""))
 
 ;; Packages should add to this list appropriately when they are
 ;; loaded, rather than listing everything here.
@@ -1394,7 +1386,7 @@ if `inhibit-field-text-motion' is non-nil."
 
 ;; natural bindings for terminal keycaps --- defined in X keysym order
 (define-key global-map
-            (if (eq system-type 'windows-nt) [scroll] [Scroll_Lock])
+            [Scroll_Lock]
             #'scroll-lock-mode)
 (define-key global-map [C-S-backspace]  'kill-whole-line)
 (define-key global-map [home]		'move-beginning-of-line)

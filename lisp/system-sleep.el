@@ -204,7 +204,6 @@ The block is unblocked when BODY completes."
   ;; build have the dbus feature.
   (setq system-sleep--back-end
         (cond ((featurep 'ns) 'ns)
-              ((featurep 'w32) 'w32)
               ((and (featurep 'dbusbind)
                     (require 'dbus))
                'dbus)

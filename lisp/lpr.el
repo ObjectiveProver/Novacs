@@ -30,9 +30,10 @@
 ;;; Code:
 
 ;;;###autoload
-(defvar lpr-windows-system
-  (memq system-type '(ms-dos windows-nt))
-  "Non-nil if running on MS-DOS or MS Windows.")
+(defvar lpr-windows-system nil
+  "Non-nil if running on MS-DOS or MS Windows.
+Always nil in Novacs.")
+(make-obsolete-variable 'lpr-windows-system nil "32.1")
 
 ;;;###autoload
 (defvar lpr-lp-system
@@ -45,7 +46,7 @@
 
 ;;;###autoload
 (defcustom printer-name
-  (and (eq system-type 'ms-dos) "PRN")
+  nil
   "The name of a local printer to which data is sent for printing.
 
 On Unix-like systems, a string value should be a name understood by
@@ -93,22 +94,8 @@ This switch is used in conjunction with `printer-name'."
 
 ;;;###autoload
 (defcustom lpr-command
-  (cond
-   (lpr-windows-system
-    "")
-   (lpr-lp-system
-    "lp")
-   (t
-    "lpr"))
-  "Name of program for printing a file.
-
-On MS-DOS and MS-Windows systems, if the value is an empty string then
-Emacs will write directly to the printer port named by `printer-name'.
-The programs `print' and `nprint' (the standard print programs on
-Windows NT and Novell Netware respectively) are handled specially, using
-`printer-name' as the destination for output; any other program is
-treated like `lpr' except that an explicit filename is given as the last
-argument."
+  (if lpr-lp-system "lp" "lpr")
+  "Name of program for printing a file."
   :type 'string)
 
 ;; Default is nil, because that enables us to use pr -f
@@ -122,11 +109,7 @@ and print the result."
                  (repeat :tag "Multiple arguments" (string :tag "Argument"))))
 
 (defcustom print-region-function
-  (if (memq system-type '(ms-dos windows-nt))
-      (progn
-        (declare-function w32-direct-print-region-function "dos-w32")
-        #'w32-direct-print-region-function)
-    #'call-process-region)
+  #'call-process-region
   "Function to call to print the region on a printer.
 See definition of `print-region-1' for calling conventions."
   :type 'function)

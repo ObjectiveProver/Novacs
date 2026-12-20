@@ -60,9 +60,8 @@
                  '("ls" "/tmp/foo''bar")))
   (should (equal (split-string-shell-command "ls /tmp/'foo\\ bar'")
                  '("ls" "/tmp/foo\\ bar")))
-  (unless (memq system-type '(windows-nt ms-dos))
-    (should (equal (split-string-shell-command "ls /tmp/foo\\ bar")
-                   '("ls" "/tmp/foo bar")))))
+  (should (equal (split-string-shell-command "ls /tmp/foo\\ bar")
+                 '("ls" "/tmp/foo bar"))))
 
 (ert-deftest shell-dirtrack-on-by-default ()
   (with-temp-buffer

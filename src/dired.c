@@ -325,9 +325,7 @@ If NOSORT is non-nil, the list is not sorted--its order is unpredictable.
 ID-FORMAT specifies the preferred format of attributes uid and gid, see
  `file-attributes' for further documentation.
 If COUNT is non-nil and a natural number, the function will return
- COUNT number of file names (if so many are present).
-On MS-Windows, performance depends on `w32-get-true-file-attributes',
-which see.  */)
+ COUNT number of file names (if so many are present).  */)
   (Lisp_Object directory, Lisp_Object full, Lisp_Object match,
    Lisp_Object nosort, Lisp_Object id_format, Lisp_Object count)
 {
@@ -882,9 +880,6 @@ Large integers are bignums, so `eq' might not work on them.
 On most filesystems, the combination of the inode and the device
 identifier uniquely identifies the file.  This unique file identification
 is provided by the access function `file-attribute-file-identifier'.
-
-On MS-Windows, performance depends on `w32-get-true-file-attributes',
-which see.
 
 On some FAT-based filesystems, only the date of last access is recorded,
 so last access time will always be midnight of that day.  */)

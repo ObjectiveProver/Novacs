@@ -161,8 +161,7 @@ wdired-get-filename before and after editing."
                ;; insufficient privileges).
                (ignore-errors (make-symbolic-link "foo.bat" "bar") t))
               (make-directory "foodir")
-              (unless (memq system-type '(windows-nt ms-dos))
-                (dired-smart-shell-command "mkfifo foopipe"))
+              (dired-smart-shell-command "mkfifo foopipe")
               (when (featurep 'make-network-process '(:family local))
                 (setq proc (make-network-process
                             :name "foo"

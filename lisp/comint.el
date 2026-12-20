@@ -3270,9 +3270,7 @@ This is used by Comint's and shell's completion functions, and by shell's
 directory tracking functions.")
 
 (defvar comint-file-name-chars
-  (if (memq system-type '(ms-dos windows-nt cygwin))
-      "~/A-Za-z0-9_^$!#%&{}@`'.,:()-"
-    "[]~/A-Za-z0-9+@:_.$#%,={}-")
+  "[]~/A-Za-z0-9+@:_.$#%,={}-"
   "String of characters valid in a file name.
 Note that all non-ASCII characters are considered valid in a file name
 regardless of what this variable says.
@@ -3338,14 +3336,6 @@ inside of a \"[...]\" (see `skip-chars-forward'), plus all non-ASCII characters.
 Supports additional environment variable syntax of the command
 interpreter (e.g., the percent notation of cmd.exe on Windows)."
   (let ((name (substitute-in-file-name filename)))
-    (if (memq system-type '(ms-dos windows-nt))
-	(let (env-var-name
-	      env-var-val)
-	  (save-match-data
-	    (while (string-match "%\\([^\\/]*\\)%" name)
-	      (setq env-var-name (match-string 1 name))
-	      (setq env-var-val (or (getenv env-var-name) ""))
-	      (setq name (replace-match env-var-val t t name))))))
     name))
 
 (defun comint--match-partial-filename ()
@@ -3360,8 +3350,6 @@ See `comint-word'."
          (re (concat
               "\\$\\(?:\\([[:alpha:]][[:alnum:]]*\\)"
               "\\|{\\(?1:[^{}]+\\)}\\)"
-              (when (memq system-type '(ms-dos windows-nt))
-                "\\|%\\(?1:[^\\/]*\\)%")
               (when comint-file-name-quote-list
                 "\\|\\\\\\(.\\)")))
          (qupos nil)

@@ -694,8 +694,6 @@ Some context functions add menu items below the separator."
     (define-key map [mouse-3] #'ignore)
     (define-key map [down-mouse-3] context-menu-entry)
     (define-key map [menu] #'context-menu-open)
-    (if (featurep 'w32)
-        (define-key map [apps] #'context-menu-open))
     (when (featurep 'ns)
       (define-key map [C-mouse-1] nil)
       (define-key map [C-down-mouse-1] context-menu-entry))
@@ -3223,9 +3221,7 @@ choose a font."
 	  ;; If the select-font is unavailable, construct a menu.
 	  (let ((font-submenu (make-sparse-keymap "Change Text Font"))
 		(font-alist (cdr (append
-				  (if (eq system-type 'windows-nt)
-				      w32-fixed-font-alist
-				    x-fixed-font-alist)
+				  x-fixed-font-alist
 				  (list (generate-fontset-menu))))))
 	    (dolist (family font-alist)
 	      (let* ((submenu-name (car family))
@@ -3813,8 +3809,7 @@ is copied instead of being cut."
 ;; By binding these to down-going events, we let the user use the up-going
 ;; event to make the selection, saving a click.
 (global-set-key [C-down-mouse-1] #'mouse-buffer-menu)
-(if (not (eq system-type 'ms-dos))
-    (global-set-key [S-down-mouse-1] #'mouse-appearance-menu))
+(global-set-key [S-down-mouse-1] #'mouse-appearance-menu)
 ;; C-down-mouse-2 is bound in facemenu.el.
 (global-set-key [C-down-mouse-3]
   `(menu-item "Menu Bar" ignore

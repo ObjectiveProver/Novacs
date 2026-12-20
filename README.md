@@ -22,7 +22,7 @@ everything else, such as build files and data files under `etc/`.
 | Stage | C | Lisp | Texinfo | Other | Total | Change |
 |---|--:|--:|--:|--:|--:|--:|
 | Forked (32.0.50) | 716,133 | 1,942,585 | 402,643 | 2,001,379 | 5,062,740 | — |
-| Current | 410,404 | 969,270 | 244,665 | 537,510 | 2,161,849 | -57.30% |
+| Current | 410,377 | 967,380 | 244,665 | 537,435 | 2,159,857 | -57.34% |
 
 ### Changes
 
@@ -57,9 +57,9 @@ The simplifications made so far:
   50) has been removed; current terminal emulators and the DEC VT100
   family are still supported.
 
-- **No MS-Windows or Android leftovers.**  The scripts, manuals and
-  notes that were only for the MS-Windows and Android ports have been
-  removed.
+- **No MS-Windows, MS-DOS or Android leftovers.**  The scripts,
+  manuals and notes that were only for those ports have been removed,
+  and Lisp code and tests no longer carry branches for them.
 
 - **No MH-E.**  The Emacs interface to the MH mail system has been
   removed; Gnus can still read MH mail directories.

@@ -114,7 +114,7 @@
   ;; make-temp-name is safe here because we use this name
   ;; to create a directory.
   (make-temp-name
-   (expand-file-name (if (eq system-type 'ms-dos) "ar" "archive.tmp")
+   (expand-file-name "archive.tmp"
 		     temporary-file-directory))
   "Directory for temporary files made by `arc-mode.el'."
   :type 'directory)
@@ -232,20 +232,7 @@ Archive and member name will be added."
 
 (defcustom archive-zip-extract
   (cond ((executable-find "unzip")
-         (if (and (eq system-type 'android)
-                  ;; Mind that the unzip provided by Android
-                  ;; does not understand -qq or -c, their
-                  ;; functions being assumed by -q and -p
-                  ;; respectively.  Furthermore, the user
-                  ;; might install an unzip executable
-                  ;; distinct from the system-provided unzip,
-                  ;; and such situations must be detected as
-                  ;; well.
-                  (member (executable-find "unzip")
-                          '("/bin/unzip"
-                            "/system/bin/unzip")))
-             '("unzip" "-q" "-p")
-           '("unzip" "-qq" "-c")))
+         '("unzip" "-qq" "-c"))
 	(archive-7z-program          `(,archive-7z-program "x" "-so"))
 	((executable-find "pkunzip") '("pkunzip" "-e" "-o-"))
 	(t                           '("unzip" "-qq" "-c")))
@@ -301,8 +288,7 @@ Archive and member name will be added."
 		       (string :format "%v"))))
 
 (declare-function msdos-long-file-names "msdos.c")
-(defcustom archive-zip-case-fiddle (and (eq system-type 'ms-dos)
-                                        (not (msdos-long-file-names)))
+(defcustom archive-zip-case-fiddle nil
   "If non-nil, then all-caps names of zip file members will be down-cased.
 This case fiddling will only happen for members created by a system
 that uses caseless file names.
@@ -2053,8 +2039,7 @@ This doesn't recover lost files, it just undoes changes in the buffer itself."
          ;; it is the same as the one of the current system.  Also,
          ;; the zip file doesn't tell us the OS where the file was
          ;; created, it only tells the filesystem.
-         (if (eq system-type 'windows-nt)
-             (intern (format "cp%d" (w32-get-console-codepage)))))
+         nil)
         files)
     (when (or (= p #xffffffff) (= p -1))
       ;; If the offset of end-of-central-directory is 0xFFFFFFFF, this

@@ -1192,13 +1192,7 @@ object."
     (if (string= "file" (url-type url))
         (let* ((unhexed (decode-coding-string
                          (url-unhex-string (url-filename url)) 'utf-8-unix))
-               ;; Remove the leading "/" for local MS Windows-style paths.
-               (norm (if (and (not remote-prefix)
-                                    (eq system-type 'windows-nt)
-                                    (cl-plusp (length unhexed))
-                                    (eq (aref unhexed 0) ?/))
-                               (w32-long-file-name (substring unhexed 1))
-                             unhexed))
+               (norm unhexed)
                ;; Even though we exchange truename URIs with the server,
                ;; ensure paths exchanged with Emacs facilities such as
                ;; Xref contains the familiar root as found by
@@ -1220,20 +1214,12 @@ TRUENAMEP indicated PATH is already a truename."
   ;; target.  Make sure we hand the server the true name of a file by
   ;; calling file-truename.
   (let ((truepath (if truenamep path (file-truename path))))
-    (if (and (url-type (url-generic-parse-url path))
-             ;; PATH might be MS Windows file name which includes a
-             ;; drive letter that looks like a URL scheme (bug#59338).
-             (not (and (eq system-type 'windows-nt)
-                       (file-name-absolute-p truepath))))
+    (if (url-type (url-generic-parse-url path))
         ;; PATH is already a URI, so forward it to the LSP server
         ;; untouched.  The server should be able to handle it, since
         ;; it provided this URI to clients in the first place.
         path
       (concat "file://"
-              ;; Add a leading "/" for local MS Windows-style paths.
-              (if (and (eq system-type 'windows-nt)
-                       (not (file-remote-p truepath)))
-                  "/")
               (url-hexify-string
                ;; Again watch out for trampy paths.
                (directory-file-name (file-local-name truepath))

@@ -56,16 +56,6 @@
   (let ((system-type 'darwin))
     (grep-tests--check-rgrep-abbreviation)))
 
-(ert-deftest grep-tests--rgrep-abbreviate-properties-windows-nt-dos-semantics ()
-  (let ((system-type 'windows-nt))
-    (cl-letf (((symbol-function 'w32-shell-dos-semantics) #'always))
-      (grep-tests--check-rgrep-abbreviation))))
-
-(ert-deftest grep-tests--rgrep-abbreviate-properties-windows-nt-sh-semantics ()
-  (let ((system-type 'windows-nt))
-    (cl-letf (((symbol-function 'w32-shell-dos-semantics) #'ignore))
-      (grep-tests--check-rgrep-abbreviation))))
-
 (ert-deftest grep-tests--grep-heading-regexp-without-null ()
   (dolist (sep '(?: ?- ?=))
     (let ((string (format "filename%c123%ctext" sep sep)))

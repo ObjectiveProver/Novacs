@@ -37,8 +37,6 @@
             (char 0))
         (while (and (not failure) (< char 127))
           (setq char (1+ char))
-          (when (and (eq system-type 'cygwin) (eq char 92))
-            (setq char (1+ char)))
           (setq failure (try-link (string char) link)))
         (or failure
             (try-link "/:" link))))))
@@ -46,10 +44,6 @@
 (ert-deftest fileio-tests--odd-symlink-chars ()
   "Check that any non-NULL ASCII character can appear in a symlink.
 Also check that an encoding error can appear in a symlink."
-  ;; Some Windows versions don't support symlinks, and those which do
-  ;; will pop up UAC elevation prompts, so we disable this test on
-  ;; MS-Windows.
-  (skip-when (eq system-type 'windows-nt))
   (should (equal nil (fileio-tests--symlink-failure))))
 
 (ert-deftest fileio-tests--directory-file-name ()
@@ -61,17 +55,6 @@ Also check that an encoding error can appear in a symlink."
   (should (equal (directory-file-name "/abc/") "/abc"))
   (should (equal (directory-file-name "/abc//") "/abc")))
 
-(ert-deftest fileio-tests--directory-file-name-dos-nt ()
-  "Like fileio-tests--directory-file-name, but for DOS_NT systems."
-  (skip-unless (memq system-type '(ms-dos windows-nt)))
-  (should (equal (directory-file-name "d:/") "d:/"))
-  (should (equal (directory-file-name "d://") "d:/"))
-  (should (equal (directory-file-name "d:///") "d:/"))
-  (should (equal (directory-file-name "d:////") "d:/"))
-  (should (equal (directory-file-name "d:/abc") "d:/abc"))
-  (should (equal (directory-file-name "d:/abc/") "d:/abc"))
-  (should (equal (directory-file-name "d:/abc//") "d:/abc")))
-
 (ert-deftest fileio-tests--file-name-as-directory ()
   (should (equal (file-name-as-directory "") "./"))
   (should (equal (file-name-as-directory "/") "/"))
@@ -82,30 +65,11 @@ Also check that an encoding error can appear in a symlink."
   (should (equal (file-name-as-directory "/abc/") "/abc/"))
   (should (equal (file-name-as-directory "/abc//") "/abc//")))
 
-(ert-deftest fileio-tests--file-name-as-directory-dos-nt ()
-  "Like fileio-tests--file-name-as-directory, but for DOS_NT systems."
-  (skip-unless (memq system-type '(ms-dos windows-nt)))
-  (should (equal (file-name-as-directory "d:/") "d:/"))
-  (should (equal (file-name-as-directory "d:\\") "d:/"))
-  (should (equal (file-name-as-directory "d://") "d://"))
-  (should (equal (file-name-as-directory "d:///") "d:///"))
-  (should (equal (file-name-as-directory "d:////") "d:////"))
-  (should (equal (file-name-as-directory "d:\\\\\\\\") "d:////"))
-  (should (equal (file-name-as-directory "d:/abc") "d:/abc/"))
-  (should (equal (file-name-as-directory "D:\\abc") "d:/abc/"))
-  (should (equal (file-name-as-directory "d:/abc/") "d:/abc/"))
-  (should (equal (file-name-as-directory "D:\\abc/") "d:/abc/"))
-  (should (equal (file-name-as-directory "D:/abc//") "d:/abc//")))
-
 (ert-deftest fileio-tests--relative-HOME ()
   "Test that `expand-file-name' works even when HOME is relative."
   (with-environment-variables (("HOME" "a/b/c"))
     (should (equal (expand-file-name "~/foo")
-                   (expand-file-name "a/b/c/foo")))
-    (when (memq system-type '(ms-dos windows-nt))
-      ;; Test expansion of drive-relative file names.
-      (setenv "HOME" "x:foo")
-      (should (equal (expand-file-name "~/bar") "x:/foo/bar")))))
+                   (expand-file-name "a/b/c/foo")))))
 
 (ert-deftest fileio-tests--insert-file-interrupt ()
   (ert-with-temp-file f
@@ -202,9 +166,7 @@ Also check that an encoding error can appear in a symlink."
            (err (should-error (insert-file-contents dir-name)))
            (desc-string
             ;; On MS-Windows we fail trying to 'open' a directory.
-            (if (eq system-type 'windows-nt)
-                "Opening input file"
-              "Read error")))
+            "Read error"))
       (should (equal err
                      (list 'file-error
                            desc-string
@@ -226,30 +188,6 @@ Also check that an encoding error can appear in a symlink."
     ;; Check that `expand-file-name' is identity for this name.
     (should (equal (expand-file-name file nil) file))
     (file-name-case-insensitive-p file)))
-
-(ert-deftest fileio-tests-invalid-UNC ()
-  (skip-unless (eq system-type 'windows-nt))
-  ;; These should not crash, see bug#70914.
-  (should-not (file-exists-p "//"))
-  (should (file-attributes "//")))
-
-(ert-deftest fileio-tests-w32-time-stamp-granularity ()
-  "Test 100-nsec granularity of file time stamps on MS-Windows."
-  (skip-unless (eq system-type 'windows-nt))
-  ;; FIXME: This only works on NTFS volumes, so should skip the test if
-  ;; not NTFS.  But we don't expose the filesystem type to Lisp.
-  (let ((tfile (make-temp-file "tstamp")))
-    (unwind-protect
-        (progn
-          (set-file-times tfile (encode-time '(59.123456789 15 23 01 02 2025)))
-          (should
-           (equal (format-time-string "%Y/%m/%d %H:%M:%S.%N"
-		                      (file-attribute-modification-time
-                                       (file-attributes tfile)))
-                  ;; Last 2 digits of seconds must be zero due to
-                  ;; 100-nsec resolution of Windows file time stamps.
-                  "2025/02/01 23:15:59.123456700")))
-      (delete-file tfile))))
 
 (defconst ert--tests-dir
   (file-name-directory (macroexp-file-name)))

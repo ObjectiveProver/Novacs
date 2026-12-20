@@ -62,9 +62,7 @@
   :version "20.3")
 
 (defcustom traceroute-program
-  (if (eq system-type 'windows-nt)
-      "tracert"
-    "traceroute")
+  "traceroute"
   "Program to trace network hops to a destination."
   :type  'string)
 
@@ -86,8 +84,7 @@ These options can be used to limit how many ICMP packets are emitted."
   :type  '(repeat string))
 
 (defcustom ifconfig-program
-  (cond ((eq system-type 'windows-nt) "ipconfig")
-        ((executable-find "ifconfig") "ifconfig")
+  (cond ((executable-find "ifconfig") "ifconfig")
         ((net-utils--executable-find-sbin "ifconfig"))
         ((net-utils--executable-find-sbin "ip"))
         (t "ip"))
@@ -142,8 +139,7 @@ These options can be used to limit how many ICMP packets are emitted."
   :type  '(repeat string))
 
 (defcustom route-program
-  (cond ((eq system-type 'windows-nt) "route")
-        ((executable-find "netstat") "netstat")
+  (cond ((executable-find "netstat") "netstat")
         ((net-utils--executable-find-sbin "netstat"))
         ((executable-find "ip") "ip")
         ((net-utils--executable-find-sbin "ip"))
@@ -153,8 +149,7 @@ These options can be used to limit how many ICMP packets are emitted."
   :version "26.1")
 
 (defcustom route-program-options
-  (cond ((eq system-type 'windows-nt) (list "print"))
-        ((string-match-p "netstat\\'" route-program) (list "-r"))
+  (cond ((string-match-p "netstat\\'" route-program) (list "-r"))
         (t (list "route")))
   "Options for the route program."
   :type  '(repeat string)
@@ -298,14 +293,7 @@ This variable is only used if the variable
 (defun net-utils-run-program (name header program args)
   "Run a network information program."
   (let ((buf (get-buffer-create (concat "*" name "*")))
-	(coding-system-for-read
-	 ;; MS-Windows versions of network utilities output text
-	 ;; encoded in the console (a.k.a. "OEM") codepage, which is
-	 ;; different from the default system (a.k.a. "ANSI")
-	 ;; codepage.
-	 (if (eq system-type 'windows-nt)
-	     (intern (format "cp%d" (w32-get-console-output-codepage)))
-	   coding-system-for-read)))
+	(coding-system-for-read coding-system-for-read))
     (set-buffer buf)
     (erase-buffer)
     (insert header "\n")
@@ -335,14 +323,7 @@ This variable is only used if the variable
     (setq-local net-utils--revert-cmd
                 `(net-utils-run-simple ,(current-buffer)
                                        ,program-name ,args nodisplay))
-    (let ((coding-system-for-read
-	   ;; MS-Windows versions of network utilities output text
-	   ;; encoded in the console (a.k.a. "OEM") codepage, which is
-	   ;; different from the default system (a.k.a. "ANSI")
-	   ;; codepage.
-	   (if (eq system-type 'windows-nt)
-	       (intern (format "cp%d" (w32-get-console-output-codepage)))
-	     coding-system-for-read)))
+    (let ((coding-system-for-read coding-system-for-read))
       (set-process-filter
        (apply #'start-process program-name
               (current-buffer) program-name args)
@@ -534,9 +515,7 @@ This command uses `nslookup-program' to look up DNS records."
          (hextet "[0-9a-fA-F]\\{1,4\\}")
          (ip-regex (concat "\\(\\(" hextet "[:]\\)\\{1,6\\}\\([:]?\\(" hextet "\\)\\{1,6\\}\\)\\)"))
          (ip (or (and (string-match
-                       (if (eq system-type 'windows-nt)
-                           (concat "Name:.*\nAddress: *" ip-regex)
-                         (concat "has AAAA address " ip-regex))
+                       (concat "has AAAA address " ip-regex)
                        output)
                       (match-string 1 output))
                  host)))

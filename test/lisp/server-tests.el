@@ -24,20 +24,12 @@
 (require 'cl-lib)
 
 (defconst server-tests/can-create-frames-p
-  (and (not (memq system-type '(windows-nt ms-dos)))
-       (not (member (getenv "TERM")
-                    '("dumb" "dumb-emacs-ansi" "" nil)))
-       (or (not (eq system-type 'cygwin))
-           (featurep 'gfilenotify)
-           (featurep 'dbus)
-           (featurep 'threads)))
+  (not (member (getenv "TERM")
+               '("dumb" "dumb-emacs-ansi" "" nil)))
   "Non-nil if we can create a new frame in the tests.
 Some tests below need to create new frames for the emacsclient.
-However, this doesn't work on all platforms.  In particular,
-MS-Windows fails to create frames from a batch Emacs session.
-The same is true on Cygwin unless Emacs has at least one of the
-features gfilenotify, dbus, or threads (bug#65325).  In cases
-like that, we just skip the test.")
+However, this doesn't work on dumb terminals, so in that case we
+just skip the test.")
 
 (defconst server-tests/max-wait-time 5
   "The maximum time to wait in `server-tests/wait-until', in seconds.")
@@ -223,7 +215,7 @@ long as this works, the problem in bug#58877 shouldn't occur."
       ;; Clean up after ourselves and delete the terminal.
       (when (and terminal
                  (eq (terminal-live-p terminal) t)
-                 (not (eq system-type 'windows-nt)))
+                 t)
         (delete-terminal terminal)))
     ;; If there are any new frames remaining, delete them.
     (mapc (lambda (frame) (delete-frame frame t))

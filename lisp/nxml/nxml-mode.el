@@ -103,8 +103,7 @@ nor UTF-8."
   :type 'boolean
   :safe #'booleanp)
 
-(defcustom nxml-prefer-utf-16-little-to-big-endian-flag (eq system-type
-							    'windows-nt)
+(defcustom nxml-prefer-utf-16-little-to-big-endian-flag nil
   "Non-nil means prefer little-endian to big-endian byte-order for UTF-16.
 This is used only for saving a buffer; when reading the
 byte-order is auto-detected.  It may be relevant both when there

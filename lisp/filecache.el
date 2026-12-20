@@ -197,25 +197,21 @@ should be t."
   :type 'string)
 
 (defcustom file-cache-completion-ignore-case
-  (if (memq system-type '(ms-dos windows-nt cygwin))
-      t
-     completion-ignore-case)
+  completion-ignore-case
   "If non-nil, file-cache completion should ignore case.
 Defaults to the value of `completion-ignore-case'."
   :type 'boolean)
 
 (defcustom file-cache-case-fold-search
-  (if (memq system-type '(ms-dos windows-nt cygwin))
-      t
-    case-fold-search)
+  case-fold-search
   "If non-nil, file-cache completion should ignore case.
 Defaults to the value of `case-fold-search'."
   :type 'boolean)
 
 (defcustom file-cache-ignore-case
-  (not (not (memq system-type '(ms-dos windows-nt cygwin))))
+  nil
   "Non-nil means ignore case when checking completions in the file cache.
-Defaults to nil on DOS and Windows, and t on other systems."
+Defaults to nil."
   :type 'boolean)
 
 (defvar file-cache-multiple-directory-message nil)
@@ -338,18 +334,10 @@ If called interactively, read the file names one by one."
 Find is run in DIRECTORY."
   (interactive "DAdd files under directory: ")
   (let ((dir (expand-file-name directory)))
-    (when (memq system-type '(windows-nt cygwin))
-      (if (eq file-cache-find-command-posix-flag 'not-defined)
-	  (setq file-cache-find-command-posix-flag
-		(executable-command-find-posix-p file-cache-find-command))))
     (with-temp-buffer
       (call-process file-cache-find-command nil t nil
 		    dir "-name"
-		    (if (memq system-type '(windows-nt cygwin))
-		        (if file-cache-find-command-posix-flag
-			    "\\*"
-			  "'*'")
-		      "*")
+		    "*"
 		    "-print")
       (file-cache--add-from-buffer))))
 

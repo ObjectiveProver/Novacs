@@ -803,8 +803,6 @@ sufficiently large to avoid truncation."
     (should (or (null group-name) (stringp group-name))))
   (should-error (group-name 'foo))
   (cond
-   ((memq system-type '(windows-nt ms-dos))
-    (should-not (group-name 123456789)))
    ((executable-find "getent")
     (with-temp-buffer
       (let (stat name)

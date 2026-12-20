@@ -368,7 +368,7 @@ when the mouse pointer hovers over an item)."
 ;;; Utilities
 ;;
 (defconst recentf-case-fold-search
-  (memq system-type '(windows-nt cygwin))
+  nil
   "Non-nil if recentf searches and matches should ignore case.")
 
 (defun recentf-string-equal (s1 s2)

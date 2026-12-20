@@ -1708,27 +1708,8 @@ Nil if unknown.")
 
 (defun term-generate-db-directory ()
   "Return the name of a directory holding Emacs's terminfo files.
-If `data-directory' is accessible to subprocesses, as on systems besides
-Android, return the same and no more.  Otherwise, copy terminfo files
-from the same directory to a temporary location, and return the latter."
-  (if (not (featurep 'android))
-      data-directory
-    (progn
-      (let* ((dst-directory (expand-file-name "eterm-db/e"
-                                              temporary-file-directory))
-             (parent (directory-file-name
-                      (file-name-directory dst-directory)))
-             (src-directory (expand-file-name "e" data-directory)))
-        (when (file-newer-than-file-p src-directory dst-directory)
-          (message "Generating Terminfo database...")
-          (with-demoted-errors "Generating Terminfo database: %s"
-            (when (file-exists-p dst-directory)
-              ;; Arrange that the directory be writable.
-              (dolist (x (directory-files-recursively parent "" t t))
-                (set-file-modes x #o700))
-              (delete-directory dst-directory t))
-            (copy-directory src-directory dst-directory nil t t)))
-        parent))))
+This is always `data-directory'."
+  data-directory)
 
 ;; This auxiliary function cranks up the process for term-exec in
 ;; the appropriate environment.
@@ -1766,11 +1747,7 @@ from the same directory to a temporary location, and return the latter."
       (push (format "EMACS=%s (term:%s)" emacs-version term-protocol-version)
             process-environment))
     (apply #'start-process name buffer
-           ;; On Android, /bin doesn't exist, and the default shell is
-           ;; found as /system/bin/sh.
-	   (if (eq system-type 'android)
-               "/system/bin/sh"
-             "/bin/sh")
+	   "/bin/sh"
            "-c"
 	   (format "stty -nl echo rows %d columns %d sane 2>%s;\
 if [ $1 = .. ]; then shift; fi; exec \"$@\""
@@ -4516,11 +4493,9 @@ and \\`C-x' being marked as a `term-escape-char'."
 ;; ===========================================================================
 (defun serial-port-is-file-p ()
   "Guess whether serial ports are files on this system.
-Return t if this is a Unix-based system, where serial ports are
-files, such as /dev/ttyS0.
-Return nil if this is Windows or DOS, where serial ports have
-special identifiers such as COM1."
-  (not (memq system-type '(windows-nt cygwin ms-dos))))
+Return t, since serial ports are files, such as /dev/ttyS0, on the
+Unix systems that Novacs supports."
+  t)
 
 (defvar serial-name-history
   (if (serial-port-is-file-p)

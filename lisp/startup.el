@@ -398,11 +398,7 @@ user@host, using `user-login-name' and `mail-host-address' (or `system-name')."
   :group 'mail)
 
 (defcustom auto-save-list-file-prefix
-  (cond ((eq system-type 'ms-dos)
-	 ;; MS-DOS cannot have initial dot, and allows only 8.3 names
-	 (concat user-emacs-directory "auto-save.list/_s"))
-	(t
-	 (concat user-emacs-directory "auto-save-list/.saves-")))
+  (concat user-emacs-directory "auto-save-list/.saves-")
   "Prefix for generating `auto-save-list-file-name'.
 This is used after reading your init file to initialize
 `auto-save-list-file-name', by appending Emacs's pid and the system name,
@@ -478,9 +474,7 @@ DIRS are relative."
     (while (and tail
 		;;Don't go all the way to the nil terminator.
 		(cdr tail)
-		(not (equal thisdir (car tail)))
-		(not (and (memq system-type '(ms-dos windows-nt))
-			  (equal (downcase thisdir) (downcase (car tail))))))
+		(not (equal thisdir (car tail))))
       (setq tail (cdr tail)))
     ;;Splice the new section in.
     (when tail
@@ -497,19 +491,11 @@ DIRS are relative."
 ;; location only if the .emacs.d location does not exist.
 (defun startup--xdg-or-homedot (xdg-dir user-name)
   (let ((emacs-d-dir (concat "~" user-name
-                             (if (eq system-type 'ms-dos)
-                                 "/_emacs.d/"
-                               "/.emacs.d/"))))
+                             "/.emacs.d/")))
     (cond
      ((or (file-exists-p emacs-d-dir)
-          (if (eq system-type 'windows-nt)
-              (if (file-directory-p (concat "~" user-name))
-                  (directory-files (concat "~" user-name) nil
-                                   "\\`[._]emacs\\(\\.elc?\\)?\\'"))
-            (file-exists-p (concat "~" init-file-user
-                                   (if (eq system-type 'ms-dos)
-                                       "/_emacs"
-                                     "/.emacs")))))
+          (file-exists-p (concat "~" init-file-user
+                                 "/.emacs")))
       emacs-d-dir)
      ((file-exists-p xdg-dir)
       xdg-dir)
@@ -559,23 +545,11 @@ which can be either a regexp matching a font name or a font-spec."
     ;; FONT-PATTERN is a font-spec.
     (font-match-p font-pattern font-object)))
 
-(defvar android-fonts-enumerated nil
-  "Whether or not fonts have been enumerated already.
-On Android, Emacs uses this variable internally at startup.")
-
 (defun normal-top-level ()
   "Emacs calls this function when it first starts up.
 It sets `command-line-processed', processes the command-line,
 reads the initialization files, etc.
 It is the default value of the variable `top-level'."
-  ;; Initialize the Android font driver late.
-  ;; This is done here because it needs the `mac-roman' coding system
-  ;; to be loaded.
-  (when (and (featurep 'android)
-             (fboundp 'android-enumerate-fonts)
-             (not android-fonts-enumerated))
-    (funcall 'android-enumerate-fonts)
-    (setq android-fonts-enumerated t))
 
   (if command-line-processed
       (message internal--top-level-message)
@@ -638,60 +612,22 @@ It is the default value of the variable `top-level'."
     ;; formats that aren't native to this platform.  This should be
     ;; done before calling set-locale-environment, as the latter might
     ;; use these mnemonics.
-    (cond
-     ((memq system-type '(ms-dos windows-nt))
-      (setq eol-mnemonic-unix "(Unix)"
-	    eol-mnemonic-mac  "(Mac)"))
-     (t                                   ; this is for Unix/GNU/Linux systems
-      (setq eol-mnemonic-dos  "(DOS)"
-	    eol-mnemonic-mac  "(Mac)")))
+    (setq eol-mnemonic-dos  "(DOS)"
+	  eol-mnemonic-mac  "(Mac)")
 
-    (if (and (featurep 'android)
-             (eq system-type 'android)
-             (fboundp 'android-locale-for-system-language)
-             initial-window-system)
-        ;; If Android windowing is enabled, derive a proper locale
-        ;; from the system's language preferences.  On Android, LANG
-        ;; and LC_* must be set to one of the two locales the C
-        ;; library supports, but, by contrast with other systems, the
-        ;; C library locale does not reflect the configured system
-        ;; language.
-        ;;
-        ;; For this reason, the locale from which Emacs derives a
-        ;; default language environment is computed from such
-        ;; preferences, rather than environment variables that the C
-        ;; library refers to.
-        (set-locale-environment
-         (funcall 'android-locale-for-system-language))
-      (set-locale-environment nil))
+    (set-locale-environment nil)
     ;; Decode all default-directory's (probably, only *scratch* exists
     ;; at this point).  default-directory of *scratch* is the basis
     ;; for many other file-name variables and directory lists, so it
     ;; is important to decode it ASAP.
     (when locale-coding-system
-      (let ((coding (if (eq system-type 'windows-nt)
-			;; MS-Windows build converts all file names to
-			;; UTF-8 during startup.
-			'utf-8
-		      locale-coding-system)))
+      (let ((coding locale-coding-system))
 	(save-excursion
 	  (dolist (elt (buffer-list))
 	    (set-buffer elt)
 	    (if default-directory
 		(setq default-directory
-                      (if (eq system-type 'windows-nt)
-                          ;; We pass the decoded default-directory as
-                          ;; the 2nd arg to expand-file-name to make
-                          ;; sure it sees a multibyte string as the
-                          ;; default directory; this avoids the side
-                          ;; effect of returning a unibyte string from
-                          ;; expand-file-name because it still sees
-                          ;; the undecoded value of default-directory.
-                          (let ((defdir (decode-coding-string default-directory
-                                                              coding t)))
-                            ;; Convert backslashes to forward slashes.
-                            (expand-file-name defdir defdir))
-                        (decode-coding-string default-directory coding t))))))
+                      (decode-coding-string default-directory coding t)))))
 
 	;; Decode all the important variables and directory lists, now
 	;; that we know the locale's encoding.  This is because the
@@ -757,9 +693,7 @@ It is the default value of the variable `top-level'."
     ;; need for encoding them are already loaded, we are ready to
     ;; decode charset-map-path.
     (if (listp charset-map-path)
-	(let ((coding (if (eq system-type 'windows-nt)
-			  'utf-8
-			locale-coding-system)))
+	(let ((coding locale-coding-system))
 	  (setq charset-map-path
 		(mapcar (lambda (dir)
 			  (decode-coding-string dir coding t))
@@ -782,25 +716,11 @@ It is the default value of the variable `top-level'."
 	(or auto-save-list-file-name
 	    (and auto-save-list-file-prefix
 		 (setq auto-save-list-file-name
-		       ;; Under MS-DOS our PID is almost always reused between
-		       ;; Emacs invocations.  We need something more unique.
-		       (cond ((eq system-type 'ms-dos)
-			      ;; We are going to access the auto-save
-			      ;; directory, so make sure it exists.
-			      (make-directory
-			       (file-name-directory auto-save-list-file-prefix)
-			       t)
-			      (concat
-			       (make-temp-name
-				(expand-file-name
-				 auto-save-list-file-prefix))
-			       "~"))
-			     (t
-			      (expand-file-name
-			       (format "%s%d-%s~"
-				       auto-save-list-file-prefix
-				       (emacs-pid)
-				       (system-name))))))))
+		       (expand-file-name
+			(format "%s%d-%s~"
+				auto-save-list-file-prefix
+				(emacs-pid)
+				(system-name))))))
 	(unless inhibit-startup-hooks
 	  (run-hooks 'emacs-startup-hook 'term-setup-hook))
 
@@ -1496,9 +1416,7 @@ please check its value")
                              ;; even if invoked with "-u USER", or
                              ;; if $USER or $LOGNAME are set to
                              ;; something different.
-                             (if (memq system-type '(windows-nt ms-dos))
-                                 "~"
-                               (concat "~" init-file-user))))
+                             (concat "~" init-file-user)))
           nil
         (display-warning 'initialization
                          (format "User %s has no home directory"
@@ -1627,23 +1545,8 @@ please check its value")
      (lambda ()
        (cond
 	((eq startup-init-directory xdg-dir) nil)
-        ((eq system-type 'ms-dos)
-         (concat "~" init-file-user "/_emacs"))
-        ((not (eq system-type 'windows-nt))
-         (concat "~" init-file-user "/.emacs"))
-        ;; Else deal with the Windows situation.
-        ((directory-files "~" nil "\\`\\.emacs\\(\\.elc?\\)?\\'")
-         ;; Prefer .emacs on Windows.
-         "~/.emacs")
-        ((directory-files "~" nil "\\`_emacs\\(\\.elc?\\)?\\'")
-         ;; Also support _emacs for compatibility, but warn about it.
-         (push `(initialization
-                 ,(format-message
-                   "`_emacs' init file is deprecated, please use `.emacs'"))
-               delayed-warnings-list)
-         "~/_emacs")
-        (t ;; But default to .emacs if _emacs does not exist.
-         "~/.emacs")))
+        (t
+         (concat "~" init-file-user "/.emacs"))))
      (lambda ()
        (expand-file-name
         "init.el"
@@ -2631,16 +2534,11 @@ nil default-directory" name)
     ;; That is significant on some systems.
     ;; However, /// at the beginning is supposed to mean just /, not //.
     (if (string-match
-	 (if (memq system-type '(ms-dos windows-nt))
-	     "^\\([\\/][\\/][\\/]\\)+"
-	   "^///+")
+	 "^///+"
 	 file)
 	(setq file (replace-match "/" t t file)))
-    (if (memq system-type '(ms-dos windows-nt))
-	(while (string-match "\\([\\/][\\/]\\)+" file 1)
-	  (setq file (replace-match "/" t t file)))
-      (while (string-match "//+" file 1)
-	(setq file (replace-match "/" t t file))))
+    (while (string-match "//+" file 1)
+      (setq file (replace-match "/" t t file)))
     file))
 
 ;;; startup.el ends here

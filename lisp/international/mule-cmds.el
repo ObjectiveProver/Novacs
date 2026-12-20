@@ -351,9 +351,8 @@ This also sets the following values:
       if CODING-SYSTEM is ASCII-compatible"
   (check-coding-system coding-system)
   (setq-default buffer-file-coding-system coding-system)
-  (if (or (eq system-type 'darwin)
-          (eq system-type 'android))
-      ;; The file-name coding system on Darwin and Android systems is
+  (if (eq system-type 'darwin)
+      ;; The file-name coding system on Darwin systems is
       ;; always UTF-8.
       (setq default-file-name-coding-system 'utf-8-unix)
     (if (and (or (not coding-system)
@@ -1839,10 +1838,7 @@ The default status is as follows:
    'raw-text)
 
   (set-default-coding-systems nil)
-  (setq default-file-name-coding-system (if (memq system-type
-                                                  '(windows-nt ms-dos))
-                                            'iso-latin-1-unix
-                                          'utf-8-unix))
+  (setq default-file-name-coding-system 'utf-8-unix)
   ;; Preserve eol-type from existing default-process-coding-systems.
   ;; On non-unix-like systems in particular, these may have been set
   ;; carefully by the user, or by the startup code, to deal with the
@@ -1859,9 +1855,9 @@ The default status is as follows:
 	 (condition-case nil
 	     (coding-system-change-text-conversion
 	      (cdr default-process-coding-system)
-	      (if (memq system-type '(windows-nt ms-dos)) 'iso-latin-1 'utf-8))
+	      'utf-8)
 	   (coding-system-error
-	    (if (memq system-type '(windows-nt ms-dos)) 'iso-latin-1 'utf-8)))))
+	    'utf-8))))
     (setq default-process-coding-system
 	  (cons output-coding input-coding)))
 
@@ -2060,7 +2056,7 @@ See `set-language-info-alist' for use in programs."
 	 (eol-type
           (coding-system-eol-type
            (or (default-value 'buffer-file-coding-system)
-               (if (memq system-type '(windows-nt ms-dos)) 'dos 'unix)))))
+               'unix))))
     (when priority
       (set-default-coding-systems
        (if (memq eol-type '(0 1 2 unix dos mac))
@@ -2809,38 +2805,6 @@ See also `locale-charset-language-names', `locale-language-names',
 					     locale-coding-system)))
 	  (prefer-coding-system coding-system)
 	  (setq locale-coding-system coding-system))))
-
-    ;; On Windows, override locale-coding-system,
-    ;; default-file-name-coding-system, keyboard-coding-system,
-    ;; terminal-coding-system with the ANSI or console codepage.
-    (when (and (eq system-type 'windows-nt)
-               (boundp 'w32-ansi-code-page))
-      (let* ((ansi-code-page-coding
-              (intern (format "cp%d" w32-ansi-code-page)))
-             (code-page-coding
-              (if noninteractive
-                  (intern (format "cp%d" (w32-get-console-codepage)))
-                ansi-code-page-coding))
-             (output-coding
-              (if noninteractive
-                  (intern (format "cp%d" (w32-get-console-output-codepage)))
-                code-page-coding))
-             (multibyte-code-page-coding
-              (or (and (boundp 'w32-multibyte-code-page)
-                       (not (zerop w32-multibyte-code-page))
-                       (intern (format "cp%d" w32-multibyte-code-page)))
-                  code-page-coding))
-             (locale-coding
-              (if noninteractive
-                  code-page-coding
-                multibyte-code-page-coding)))
-	(when (and (coding-system-p code-page-coding)
-                   (coding-system-p locale-coding))
-          (or output-coding (setq output-coding code-page-coding))
-	  (unless frame (setq locale-coding-system locale-coding))
-	  (set-keyboard-coding-system code-page-coding frame)
-	  (set-terminal-coding-system output-coding frame inhibit-refresh)
-	  (setq default-file-name-coding-system ansi-code-page-coding))))
 
     (when (eq system-type 'darwin)
       ;; On Darwin, file names are always encoded in utf-8, no matter

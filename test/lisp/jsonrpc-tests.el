@@ -98,14 +98,12 @@ INITARGS are passed to `make-instance' for `jsonrpc--test-client'."
 
 (ert-deftest returns-3 ()
   "A basic test for adding two numbers in our test RPC."
-  (skip-when (eq system-type 'windows-nt))
   (jsonrpc--with-python-fixture
       ("jsonrpc-resources/server-emacsrpc.py" conn)
     (should (= 3 (jsonrpc-request conn '+ [1 2])))))
 
 (ert-deftest times-out ()
   "Request for 3-sec sit-for with 1-sec timeout times out."
-  (skip-when (eq system-type 'windows-nt))
   (jsonrpc--with-python-fixture
       ("jsonrpc-resources/server-emacsrpc.py" conn)
     (should-error
@@ -114,14 +112,12 @@ INITARGS are passed to `make-instance' for `jsonrpc--test-client'."
 (ert-deftest doesnt-time-out ()
   :tags '(:expensive-test)
   "Request for 1-sec sit-for with 2-sec timeout succeeds."
-  (skip-when (eq system-type 'windows-nt))
   (jsonrpc--with-python-fixture
       ("jsonrpc-resources/server-emacsrpc.py" conn)
     (jsonrpc-request conn 'sit-for [1] :timeout 2)))
 
 (ert-deftest stretching-it-but-works ()
   "Vector of numbers or vector of vector of numbers are serialized."
-  (skip-when (eq system-type 'windows-nt))
   (jsonrpc--with-python-fixture
       ("jsonrpc-resources/server-emacsrpc.py" conn)
     ;; (vconcat [1 2 3] [3 4 5]) => [1 2 3 3 4 5] which can be
@@ -133,7 +129,6 @@ INITARGS are passed to `make-instance' for `jsonrpc--test-client'."
 (ert-deftest deferred-action-toolate ()
   :tags '(:expensive-test)
   "Deferred request fails because no one clears the flag."
-  (skip-when (eq system-type 'windows-nt))
   (jsonrpc--with-python-fixture
       ("jsonrpc-resources/server-emacsrpc.py" conn)
     (should-error
@@ -147,7 +142,6 @@ INITARGS are passed to `make-instance' for `jsonrpc--test-client'."
 (ert-deftest deferred-action-intime ()
   :tags '(:expensive-test)
   "Deferred request barely makes it after event clears a flag."
-  (skip-when (eq system-type 'windows-nt))
   ;; Send an async request, which returns immediately. However the
   ;; success fun which sets the flag only runs after some time.
   (jsonrpc--with-python-fixture
@@ -167,7 +161,6 @@ INITARGS are passed to `make-instance' for `jsonrpc--test-client'."
 (ert-deftest deferred-action-complex-tests ()
   :tags '(:expensive-test)
   "Test a more complex situation with deferred requests."
-  (skip-when (eq system-type 'windows-nt))
   (jsonrpc--with-python-fixture
       ("jsonrpc-resources/server-emacsrpc.py" conn)
     (let (n-deferred-1
@@ -228,7 +221,6 @@ INITARGS are passed to `make-instance' for `jsonrpc--test-client'."
 Endpoint sends a remote request RR1 on LR1, then replies to LR1
 immediately before waiting for RR1 to resolve.
 This is what JETLS does (bug#80623)."
-  (skip-when (eq system-type 'windows-nt))
   (jsonrpc--with-python-fixture
       ("jsonrpc-resources/server-remote-during-sync-1.py" conn
        :request-dispatcher
@@ -244,7 +236,6 @@ Exactly the same test as 2, but different endpoint, which now still
 sends RR1 on LR1 but now waits for RR1 to resolve before replying to
 LR1.
 This is what GoPls does (bug#80623)."
-  (skip-when (eq system-type 'windows-nt))
   (jsonrpc--with-python-fixture
       ("jsonrpc-resources/server-remote-during-sync-2.py" conn
        :request-dispatcher
@@ -258,7 +249,6 @@ This is what GoPls does (bug#80623)."
   "Nested anxious continuations
 Two local sync requests LR1 and LR2 with a remote RR1 in between.
 Vaguely similar to Julia's JETLS (bug#80623), but more complex."
-  (skip-when (eq system-type 'windows-nt))
   (let (lr2-result completed)
     (jsonrpc--with-python-fixture
      ("jsonrpc-resources/server-anxious-nested.py" conn
@@ -279,7 +269,6 @@ Vaguely similar to Julia's JETLS (bug#80623), but more complex."
 
 (ert-deftest scontrol-remote-error ()
   "Anxious continuation even when rdispatcher signals errors."
-  (skip-when (eq system-type 'windows-nt))
   (jsonrpc--with-python-fixture
       ("jsonrpc-resources/server-remote-error.py" conn
        :request-dispatcher
@@ -295,7 +284,6 @@ Vaguely similar to Julia's JETLS (bug#80623), but more complex."
 (ert-deftest shutdown-clean-after-request ()
   "Server exits cleanly after harakiri request.
 `jsonrpc-shutdown' should not emit a \"Sentinel hasn't run\" warning."
-  (skip-when (eq system-type 'windows-nt))
   (let (warned)
     (cl-letf (((symbol-function 'jsonrpc--warn)
                (lambda (fmt &rest args)
@@ -309,7 +297,6 @@ Vaguely similar to Julia's JETLS (bug#80623), but more complex."
 
 (ert-deftest shutdown-promptly-after-exit ()
   "Check `jsonrpc-shutdown' returns in time."
-  (skip-when (eq system-type 'windows-nt))
   (let (warned elapsed)
     (cl-letf (((symbol-function 'jsonrpc--warn)
                (lambda (fmt &rest args)
@@ -326,7 +313,6 @@ Vaguely similar to Julia's JETLS (bug#80623), but more complex."
 
 (ert-deftest shutdown-cleanup-kills-all-buffers ()
   "Check `jsonrpc-shutdown' with CLEANUP kills all buffers."
-  (skip-when (eq system-type 'windows-nt))
   (let (buffers)
     (jsonrpc--with-python-fixture
         ("jsonrpc-resources/server-harakiri.py" conn)
@@ -353,7 +339,6 @@ Vaguely similar to Julia's JETLS (bug#80623), but more complex."
 
 (ert-deftest async-shutdown-after-exit ()
   "Async `jsonrpc-shutdown' returns at once, cleans up after exit."
-  (skip-when (eq system-type 'windows-nt))
   (let (warned)
     (cl-letf (((symbol-function 'jsonrpc--warn)
                (lambda (&rest _) (setq warned t))))
@@ -371,7 +356,6 @@ Vaguely similar to Julia's JETLS (bug#80623), but more complex."
 
 (ert-deftest async-shutdown-kills-stubborn-server ()
   "Async `jsonrpc-shutdown' deletes a server that doesn't exit."
-  (skip-when (eq system-type 'windows-nt))
   (let ((warnings 0))
     (cl-letf (((symbol-function 'jsonrpc--warn)
                (lambda (&rest _) (cl-incf warnings))))
@@ -390,7 +374,6 @@ Vaguely similar to Julia's JETLS (bug#80623), but more complex."
 
 (ert-deftest async-shutdown-after-sentinel ()
   "Async `jsonrpc-shutdown' cleans up at once once the sentinel ran."
-  (skip-when (eq system-type 'windows-nt))
   (jsonrpc--with-python-fixture
       ("jsonrpc-resources/server-harakiri.py" conn)
     (let ((buffers (jsonrpc--test-buffers conn))
@@ -408,7 +391,6 @@ Vaguely similar to Julia's JETLS (bug#80623), but more complex."
 (ert-deftest same-name-connections-dont-share-buffers ()
   "Check two connections with the same name get separate buffers.
 Shutting one down leaves the other's buffers alone."
-  (skip-when (eq system-type 'windows-nt))
   (skip-unless (executable-find "python3"))
   (let* ((name "jsonrpc-same-name")
          (script (expand-file-name "jsonrpc-resources/server-emacsrpc.py"
@@ -448,7 +430,6 @@ Shutting one down leaves the other's buffers alone."
 (ert-deftest dead-connection-kills-process-buffer ()
   "Check that a dead connection's buffer dies even without CLEANUP.
 Otherwise every reconnection under the same name would make garbage.."
-  (skip-when (eq system-type 'windows-nt))
   (let (output events)
     (jsonrpc--with-python-fixture
         ("jsonrpc-resources/server-harakiri.py" conn)
@@ -463,7 +444,6 @@ Otherwise every reconnection under the same name would make garbage.."
       (kill-buffer events))))
 
 (ert-deftest bug-82046-failed-send-cleans-up ()
-  (skip-when (eq system-type 'windows-nt))
   (jsonrpc--with-python-fixture
       ("jsonrpc-resources/server-emacsrpc.py" conn)
     (delete-process (jsonrpc--process conn))
@@ -480,7 +460,6 @@ Otherwise every reconnection under the same name would make garbage.."
   "Params big enough to fill a pipe's buffer.")
 
 (ert-deftest bug-82046-reply-during-send ()
-  (skip-when (eq system-type 'windows-nt))
   (jsonrpc--with-python-fixture
       ("jsonrpc-resources/server-emacsrpc.py" conn)
     (let (result)
@@ -499,7 +478,6 @@ Otherwise every reconnection under the same name would make garbage.."
       (should-not (jsonrpc--scontrol conn)))))
 
 (ert-deftest bug-82046-reply-parked-during-aborted-send ()
-  (skip-when (eq system-type 'windows-nt))
   (jsonrpc--with-python-fixture
       ("jsonrpc-resources/server-emacsrpc.py" conn)
     (let (result)
@@ -527,7 +505,6 @@ Otherwise every reconnection under the same name would make garbage.."
       (should (= 3 result)))))
 
 (ert-deftest bug-82046-aborted-send-spares-outer-request ()
-  (skip-when (eq system-type 'windows-nt))
   (jsonrpc--with-python-fixture
       ("jsonrpc-resources/server-emacsrpc.py" conn)
     (let (result)

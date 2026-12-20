@@ -163,21 +163,15 @@ DESCRIPTION
 
 (ert-deftest man-tests-Man-translate-references ()
   (should (equal (Man-translate-references "basename")
-                 (if (memq system-type '(ms-dos windows-nt))
-                     "\"basename\""
-                     "basename")))
+                 "basename"))
   (should (equal (Man-translate-references "basename(3)")
                  (concat Man-specified-section-option "3 basename")))
   (should (equal (Man-translate-references "basename(3v)")
                  (concat Man-specified-section-option "3v basename")))
   (should (equal (Man-translate-references ";id")
-                 (if (memq system-type '(ms-dos windows-nt))
-                     "\";id\""
-                   "\\;id")))
+                 "\\;id"))
   (should (equal (Man-translate-references "-k basename")
-                 (if (memq system-type '(ms-dos windows-nt))
-                     "\"-k\" \"basename\""
-                   "-k basename"))))
+                 "-k basename")))
 
 (ert-deftest man-tests-find-header-file ()
   ;; We should be able to find header files on any system with a C

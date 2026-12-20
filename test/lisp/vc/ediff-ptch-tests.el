@@ -89,8 +89,7 @@ index 6a07f80..6e8e947 100644
               ;; Some windows variants require the option '--binary'
               ;; in order to 'patch' create backup files.
               (let ((opts (format "--backup%s"
-                                  (if (memq system-type '(windows-nt ms-dos))
-                                      " --binary" ""))))
+                                  "")))
                 (insert (car x))
                 (call-process-region (point-min)
                                      (point-max)

@@ -566,9 +566,7 @@ Otherwise, the value is whatever the function
   ;; It must be a Bourne-shell.  (Bug#75308, Bug#80212)
   (if (connection-local-p shell-file-name)
       (connection-local-value shell-file-name)
-    (if (memq system-type '(windows-nt ms-dos))
-        shell-file-name
-      "/bin/sh")))
+    "/bin/sh"))
 
 (defun Man-header-file-path ()
   "Return the C header file search path that Man should use.
@@ -626,51 +624,36 @@ This is necessary if one wants to dump man.el with Emacs."
         (apply #'list
 	 (cons
 	  Man-sed-command
-	  (if (eq system-type 'windows-nt)
-	      ;; Windows needs ".." quoting, not '..'.
-	      (list
-	       "-e \"/Reformatting page.  Wait/d\""
-	       "-e \"/Reformatting entry.  Wait/d\""
-	       "-e \"/^[ \t][ \t]*-[ \t][0-9]*[ \t]-[ \t]*Formatted:.*[0-9]$/d\""
-	       "-e \"/^[ \t]*Page[ \t][0-9]*.*(printed[ \t][0-9\\/]*)$/d\""
-	       "-e \"/^Printed[ \t][0-9].*[0-9]$/d\""
-	       "-e \"/^[ \t]*X[ \t]Version[ \t]1[01].*Release[ \t][0-9]/d\""
-	       "-e \"/^[A-Za-z].*Last[ \t]change:/d\""
-	       "-e \"/[ \t]*Copyright [0-9]* UNIX System Laboratories, Inc.$/d\""
-	       "-e \"/^[ \t]*Rev\\..*Page [0-9][0-9]*$/d\"")
-	    (list
-	     (if Man-sed-script
-		 (concat "-e '" Man-sed-script "'")
-	       "")
-	     "-e '/^[[:cntrl:]][[:cntrl:]]*$/d'"
-	     "-e '/\e[789]/s///g'"
-	     "-e '/Reformatting page.  Wait/d'"
-	     "-e '/Reformatting entry.  Wait/d'"
-	     "-e '/^[ \t]*Hewlett-Packard[ \t]Company[ \t]*-[ \t][0-9]*[ \t]-/d'"
-	     "-e '/^[ \t]*Hewlett-Packard[ \t]*-[ \t][0-9]*[ \t]-.*$/d'"
-	     "-e '/^[ \t][ \t]*-[ \t][0-9]*[ \t]-[ \t]*Formatted:.*[0-9]$/d'"
-	     "-e '/^[ \t]*Page[ \t][0-9]*.*(printed[ \t][0-9\\/]*)$/d'"
-	     "-e '/^Printed[ \t][0-9].*[0-9]$/d'"
-	     "-e '/^[ \t]*X[ \t]Version[ \t]1[01].*Release[ \t][0-9]/d'"
-	     "-e '/^[A-Za-z].*Last[ \t]change:/d'"
-	     "-e '/^Sun[ \t]Release[ \t][0-9].*[0-9]$/d'"
-	     "-e '/[ \t]*Copyright [0-9]* UNIX System Laboratories, Inc.$/d'"
-	     "-e '/^[ \t]*Rev\\..*Page [0-9][0-9]*$/d'"
-	     )))
-	 ;; Windows doesn't support multi-line commands, so don't
-	 ;; invoke Awk there.
-	 (unless (eq system-type 'windows-nt)
-	   (cons
-	    Man-awk-command
-	    (list
-	     "'\n"
-	     "BEGIN { blankline=0; anonblank=0; }\n"
-	     "/^$/ { if (anonblank==0) next; }\n"
-	     "{ anonblank=1; }\n"
-	     "/^$/ { blankline++; next; }\n"
-	     "{ if (blankline>0) { print \"\"; blankline=0; } print $0; }\n"
-	     "'"
-	     )))
+	  (list
+	   (if Man-sed-script
+	       (concat "-e '" Man-sed-script "'")
+	     "")
+	   "-e '/^[[:cntrl:]][[:cntrl:]]*$/d'"
+	   "-e '/\e[789]/s///g'"
+	   "-e '/Reformatting page.  Wait/d'"
+	   "-e '/Reformatting entry.  Wait/d'"
+	   "-e '/^[ \t]*Hewlett-Packard[ \t]Company[ \t]*-[ \t][0-9]*[ \t]-/d'"
+	   "-e '/^[ \t]*Hewlett-Packard[ \t]*-[ \t][0-9]*[ \t]-.*$/d'"
+	   "-e '/^[ \t][ \t]*-[ \t][0-9]*[ \t]-[ \t]*Formatted:.*[0-9]$/d'"
+	   "-e '/^[ \t]*Page[ \t][0-9]*.*(printed[ \t][0-9\\/]*)$/d'"
+	   "-e '/^Printed[ \t][0-9].*[0-9]$/d'"
+	   "-e '/^[ \t]*X[ \t]Version[ \t]1[01].*Release[ \t][0-9]/d'"
+	   "-e '/^[A-Za-z].*Last[ \t]change:/d'"
+	   "-e '/^Sun[ \t]Release[ \t][0-9].*[0-9]$/d'"
+	   "-e '/[ \t]*Copyright [0-9]* UNIX System Laboratories, Inc.$/d'"
+	   "-e '/^[ \t]*Rev\\..*Page [0-9][0-9]*$/d'"
+	   ))
+	 (cons
+	  Man-awk-command
+	  (list
+	   "'\n"
+	   "BEGIN { blankline=0; anonblank=0; }\n"
+	   "/^$/ { if (anonblank==0) next; }\n"
+	   "{ anonblank=1; }\n"
+	   "/^$/ { blankline++; next; }\n"
+	   "{ if (blankline>0) { print \"\"; blankline=0; } print $0; }\n"
+	   "'"
+	   ))
 	 (if (not Man-uses-untabify-flag)
 	     ;; The outer list will be stripped off by apply.
 	     (list (cons
@@ -693,18 +676,7 @@ This is necessary if one wants to dump man.el with Emacs."
                          (cond
                           ;; Already has %s
                           ((string-match "%s" manual-program) "")
-                          ;; Stock MS-DOS shells cannot redirect stderr;
-                          ;; `call-process' below sends it to /dev/null,
-                          ;; so we don't need `2>' even with DOS shells
-                          ;; which do support stderr redirection.
-                          ((not (fboundp 'make-process)) " %s")
-                          ((concat " %s 2>" null-device
-                                   ;; Some MS-Windows ports of Groff
-                                   ;; try to read stdin after exhausting
-                                   ;; the command-line arguments; make
-                                   ;; them exit if/when they do.
-                                   (if (eq system-type 'windows-nt)
-                                       (concat " <" null-device)))))))
+                          ((concat " %s 2>" null-device)))))
 	(flist Man-filter-list))
     (while (and flist (car flist))
       (let ((pcom (car (car flist)))

@@ -3032,9 +3032,7 @@ for virtualenv if `python-shell-virtualenv-root' is set - this
 will use the python interpreter from inside the virtualenv when
 starting the shell."
   (let ((new-path (copy-sequence exec-path))
-
-        ;; Windows and POSIX systems use different venv directory structures
-        (virtualenv-bin-dir (if (eq system-type 'windows-nt) "Scripts" "bin")))
+        (virtualenv-bin-dir "bin"))
     (python-shell--add-to-path-with-priority
      new-path python-shell-exec-path)
     (if (not python-shell-virtualenv-root)
@@ -4497,10 +4495,8 @@ def __PYTHON_EL_wrap_completer():
   "Completion string code must work for (i)pdb.")
 
 (defcustom python-shell-completion-native-disabled-interpreters
-  ;; PyPy's readline cannot handle some escape sequences yet.  Native
-  ;; completion doesn't work on w32 (Bug#28580).
-  (if (eq system-type 'windows-nt) '("")
-    '("pypy"))
+  ;; PyPy's readline cannot handle some escape sequences yet.
+  '("pypy")
   "List of disabled interpreters.
 When a match is found, native completion is disabled."
   :version "28.1"

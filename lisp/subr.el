@@ -1769,8 +1769,6 @@ keymap.")
                   (define-key map vec1 #'self-insert-command)
                   (setq from (1+ from))))))
       (funcall f #o040 #o0177)
-      (when (eq system-type 'ms-dos)      ;FIXME: Why?
-        (funcall f #o0200 #o0240))
       (funcall f #o0240 #o0400))
 
     (define-key map "\C-a" #'beginning-of-line)
@@ -4110,8 +4108,6 @@ confusing to some users.")
 (defvar from--tty-menu-p nil
   "Non-nil means the current command was invoked from a TTY menu.")
 
-(declare-function android-detect-keyboard "androidfns.c")
-
 (defvar use-dialog-box-override nil
   "Whether `use-dialog-box-p' should always return t.")
 
@@ -4122,10 +4118,6 @@ confusing to some users.")
            (or (consp last-nonmenu-event)   ; invoked by a mouse event
                (and (null last-nonmenu-event)
                     (consp last-input-event))
-               (and (featurep 'android)	; Prefer dialog boxes on
-                                        ; Android.
-                    (not (android-detect-keyboard))) ; If no keyboard is
-                                                     ; connected.
                from--tty-menu-p)            ; invoked via TTY menu
            use-dialog-box)))
 
@@ -4662,76 +4654,23 @@ Note: :device is currently not supported on Windows."
       (play-sound-internal sound)
     (error "This Emacs binary lacks sound support")))
 
-(declare-function w32-shell-dos-semantics "w32-fns" nil)
-
-(defun shell-quote-argument (argument &optional posix)
+(defun shell-quote-argument (argument &optional _posix)
   "Quote ARGUMENT for passing as argument to an inferior shell.
 
 This function is designed to work with the syntax of your system's
 standard shell, and might produce incorrect results with unusual shells.
 See Info node `(elisp)Security Considerations'.
 
-If the optional POSIX argument is non-nil, ARGUMENT is quoted
-according to POSIX shell quoting rules, regardless of the
-system's shell."
+ARGUMENT is always quoted according to POSIX shell quoting rules;
+the optional POSIX argument is kept for compatibility and ignored."
   (declare (important-return-value t))
-  (cond
-   ((and (not posix) (eq system-type 'ms-dos))
-    ;; Quote using double quotes, but escape any existing quotes in
-    ;; the argument with backslashes.
-    (let ((result "")
-          (start 0)
-          end)
-      (if (or (null (string-match "[^\"]" argument))
-              (< (match-end 0) (length argument)))
-          (while (string-match "[\"]" argument start)
-            (setq end (match-beginning 0)
-                  result (concat result (substring argument start end)
-                                 "\\" (substring argument end (1+ end)))
-                  start (1+ end))))
-      (concat "\"" result (substring argument start) "\"")))
-
-   ((and (not posix) (eq system-type 'windows-nt) (w32-shell-dos-semantics))
-
-    ;; First, quote argument so that CommandLineToArgvW will
-    ;; understand it.  See
-    ;; https://msdn.microsoft.com/en-us/library/17w5ykft%28v=vs.85%29.aspx
-    ;; After we perform that level of quoting, escape shell
-    ;; metacharacters so that cmd won't mangle our argument.  If the
-    ;; argument contains no double quote characters, we can just
-    ;; surround it with double quotes.  Otherwise, we need to prefix
-    ;; each shell metacharacter with a caret.
-
-    (setq argument
-          ;; escape backslashes at end of string
-          (replace-regexp-in-string
-           "\\(\\\\*\\)$"
-           "\\1\\1"
-           ;; escape backslashes and quotes in string body
-           (replace-regexp-in-string
-            "\\(\\\\*\\)\""
-            "\\1\\1\\\\\""
-            argument)))
-
-    (if (string-match "[%!\"]" argument)
-        (concat
-         "^\""
-         (replace-regexp-in-string
-          "\\([%!()\"<>&|^]\\)"
-          "^\\1"
-          argument)
-         "^\"")
-      (concat "\"" argument "\"")))
-
-   (t
-    (if (equal argument "")
-        "''"
-      ;; Quote everything except POSIX filename characters.
-      ;; This should be safe enough even for really weird shells.
-      (string-replace
-       "\n" "'\n'"
-       (replace-regexp-in-string "[^-0-9a-zA-Z_./\n]" "\\\\\\&" argument))))
-   ))
+  (if (equal argument "")
+      "''"
+    ;; Quote everything except POSIX filename characters.
+    ;; This should be safe enough even for really weird shells.
+    (string-replace
+     "\n" "'\n'"
+     (replace-regexp-in-string "[^-0-9a-zA-Z_./\n]" "\\\\\\&" argument))))
 
 (defsubst string-to-list (string)
   "Return a list of characters in STRING."
@@ -5172,11 +5111,9 @@ about encoding which is not currently made available to Lisp."
             (ensure-list command)))
          (fixed-args-len
           (apply #'+ (mapcar #'length
-                             (if (eq system-type 'windows-nt)
-                                 command
-                               (nconc command process-environment)))))
+                             (nconc command process-environment))))
          (spaces-and-quotation
-          (or shellp (eq system-type 'windows-nt)))
+          shellp)
          (next-len 0)
          next all-partitions)
     (when spaces-and-quotation
@@ -7671,9 +7608,6 @@ On MS-Windows, converts /d/foo/bar form of file names
 passed by MSYS Make into d:/foo/bar that Emacs can grok.
 
 This function is called from lisp/Makefile and leim/Makefile."
-  (when (and (eq system-type 'windows-nt)
-	     (string-match "\\`/[a-zA-Z]/" file))
-    (setq file (concat (substring file 1 2) ":" (substring file 2))))
   file)
 
 (defun flatten-tree (tree)

@@ -73,7 +73,6 @@ There are different timeouts for local and remote file notification libraries."
   "Timeout to wait for arriving a bunch of events, in seconds."
   (cond
    ((file-remote-p file-notify--test-rootdir) 20)
-   ((eq system-type 'cygwin) 10)
    ((getenv "EMACS_EMBA_CI") 10)
    ((string-equal (file-notify--test-library) "w32notify") 4)
    (t 3)))
@@ -358,39 +357,38 @@ When returning, they are deleted."
    ;; This fails on cygwin because of timing issues unless a long
    ;; `sit-for' is added before the call to
    ;; `file-notify--test-wait-event'.
-   (unless (eq system-type 'cygwin)
-     (let (results)
-       (cl-flet ((first-callback (event)
-                   (when (eq (file-notify--test-event-action event) 'deleted)
-                     (push 1 results)))
-                 (second-callback (event)
-                   (when (eq (file-notify--test-event-action event) 'deleted)
-                     (push 2 results))))
-         (write-region "any text" nil file-notify--test-tmpfile nil 'no-message)
-         (should
-          (setq file-notify--test-desc
-                (file-notify-add-watch
-                 file-notify--test-tmpfile
-                 '(change) #'first-callback)))
-         (should
-          (setq file-notify--test-desc1
-                (file-notify-add-watch
-                 file-notify--test-tmpfile
-                 '(change) #'second-callback)))
-         ;; `file-notify-rm-watch' confuses `file-notify--test-monitor'.
-         ;; Initialize it in time.
-         (file-notify--test-monitor)
-         ;; Remove first watch.
-         (file-notify-rm-watch file-notify--test-desc)
-         ;; Only the second callback shall run.
-	 (file-notify--test-wait-event)
-         (delete-file file-notify--test-tmpfile)
-         (file-notify--test-wait-for-events
-          (file-notify--test-timeout) results)
-         (should (equal results (list 2)))
+   (let (results)
+     (cl-flet ((first-callback (event)
+                 (when (eq (file-notify--test-event-action event) 'deleted)
+                   (push 1 results)))
+               (second-callback (event)
+                 (when (eq (file-notify--test-event-action event) 'deleted)
+                   (push 2 results))))
+       (write-region "any text" nil file-notify--test-tmpfile nil 'no-message)
+       (should
+        (setq file-notify--test-desc
+              (file-notify-add-watch
+               file-notify--test-tmpfile
+               '(change) #'first-callback)))
+       (should
+        (setq file-notify--test-desc1
+              (file-notify-add-watch
+               file-notify--test-tmpfile
+               '(change) #'second-callback)))
+       ;; `file-notify-rm-watch' confuses `file-notify--test-monitor'.
+       ;; Initialize it in time.
+       (file-notify--test-monitor)
+       ;; Remove first watch.
+       (file-notify-rm-watch file-notify--test-desc)
+       ;; Only the second callback shall run.
+       (file-notify--test-wait-event)
+       (delete-file file-notify--test-tmpfile)
+       (file-notify--test-wait-for-events
+        (file-notify--test-timeout) results)
+       (should (equal results (list 2)))
 
-         ;; The environment shall be cleaned up.
-         (file-notify--test-cleanup-p)))))
+       ;; The environment shall be cleaned up.
+       (file-notify--test-cleanup-p))))
 
   (with-file-notify-test
    (ert-with-temp-file file-notify--test-tmpfile1
@@ -886,7 +884,7 @@ delivered."
        ;; cygwin sporadically requires more than two.
        (ert-with-message-capture captured-messages
          (let ((inhibit-message t))
-           (sleep-for (if (eq system-type 'cygwin) 3 2))
+           (sleep-for 2)
            (write-region "foo bla" nil file-notify--test-tmpfile nil 'no-message)
 
            ;; Check, that the buffer has been reverted.

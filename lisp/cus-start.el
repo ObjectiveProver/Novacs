@@ -208,12 +208,10 @@ Leaving \"Default\" unchecked is equivalent with specifying a default of
 	     ;; simpler to just use #ifdefs in coding.c.
 	     (eol-mnemonic-unix mule string nil
 				:standard
-				(if (memq system-type '(ms-dos windows-nt))
-				    "(Unix)" ":"))
+				":")
 	     (eol-mnemonic-dos mule string nil
 			       :standard
-			       (if (memq system-type '(ms-dos windows-nt))
-				   "\\" "(DOS)"))
+			       "(DOS)")
 	     (eol-mnemonic-mac mule string nil
 			       :standard "(Mac)")
 	     (file-coding-system-alist
@@ -284,10 +282,7 @@ Leaving \"Default\" unchecked is equivalent with specifying a default of
 	       ;; more robustly (cf set_local_socket in emacsclient.c).
 	       ;; It could be used elsewhere, eg Fcall_process_region,
 	       ;; server-socket-dir.  See bug#7135.
-	       (cond ((memq system-type '(ms-dos windows-nt))
-		      (or (getenv "TEMP") (getenv "TMPDIR") (getenv "TMP")
-			  "c:/temp"))
-		     ((eq system-type 'darwin)
+	       (cond ((eq system-type 'darwin)
 		      (or (getenv "TMPDIR") (getenv "TMP") (getenv "TEMP")
 			  ;; See bug#7135.
 			  (let* (file-name-handler-alist

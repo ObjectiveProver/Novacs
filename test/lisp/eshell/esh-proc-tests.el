@@ -142,8 +142,7 @@ See bug#71778."
   "Test that a SIGPIPE is properly sent to a process if a pipe closes"
   (skip-unless (and (executable-find "sh")
                     (executable-find "echo")
-                    (executable-find "sleep")
-                    (not (eq system-type 'windows-nt))))
+                    (executable-find "sleep")))
   (let ((starting-process-list (process-list)))
     (with-temp-eshell
      (eshell-match-command-output
@@ -167,8 +166,7 @@ See bug#71778."
   (eshell-command-result-equal
    esh-proc-test--detect-pty-cmd
    ;; PTYs aren't supported on MS-Windows.
-   (unless (eq system-type 'windows-nt)
-     "stdin\nstdout\nstderr\n")))
+   "stdin\nstdout\nstderr\n"))
 
 (ert-deftest esh-proc-test/pipeline-connection-type/first ()
   "Test that only stdin is a PTY when a command starts a pipeline."
@@ -176,8 +174,7 @@ See bug#71778."
                     (executable-find "cat")))
   (eshell-command-result-equal
    (concat esh-proc-test--detect-pty-cmd " | cat")
-   (unless (eq system-type 'windows-nt)
-     "stdin\n")))
+   "stdin\n"))
 
 (ert-deftest esh-proc-test/pipeline-connection-type/middle ()
   "Test that all streams are pipes when a command is in the middle of a
@@ -193,8 +190,7 @@ pipeline."
   (skip-unless (executable-find "sh"))
   (eshell-command-result-equal
    (concat "(ignore) | " esh-proc-test--detect-pty-cmd)
-   (unless (eq system-type 'windows-nt)
-     "stdout\nstderr\n")))
+   "stdout\nstderr\n"))
 
 
 ;; Synchronous processes
@@ -336,11 +332,7 @@ write the exit status to the pipe.  See bug#54136."
     (let ((pid (match-string 1 (eshell-last-output))))
       (should (= (length eshell-process-list) 1))
       (eshell-insert-command
-       (format "kill %s%s"
-               ;; On MS-Windows we cannot kill a sleeping program except
-               ;; with SIGKILL.
-               (if (eq system-type 'windows-nt) "-9 " "")
-               pid))
+       (format "kill %s" pid))
       (should (= eshell-last-command-status 0))
       (eshell-wait-for-subprocess t)
       (should (= (length eshell-process-list) 0)))))
@@ -352,9 +344,7 @@ write the exit status to the pipe.  See bug#54136."
     (eshell-insert-command "sleep 100 &")
     (should (= (length eshell-process-list) 1))
     (eshell-insert-command
-     ;; On MS-Windows we cannot kill a sleeping program except with SIGKILL.
-     (format "kill %s(caar eshell-process-list)"
-             (if (eq system-type 'windows-nt) "-9 " "")))
+     "kill (caar eshell-process-list)")
     (should (= eshell-last-command-status 0))
     (eshell-wait-for-subprocess t)
     (should (= (length eshell-process-list) 0))))

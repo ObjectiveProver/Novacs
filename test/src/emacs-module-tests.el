@@ -235,21 +235,14 @@ must evaluate to a regular expression string."
        (let* ((default-directory tempdir)
               (status (call-process mod-test-emacs nil t nil
                                     "-batch" "-Q" "-module-assertions"
-                                    "-eval" "(setq w32-disable-abort-dialog t)"
                                     "-eval"
                                     ,(prin1-to-string
                                       `(progn
                                          (require 'mod-test ,mod-test-file)
                                          ,@body)))))
-         ;; Aborting doesn't raise a signal on MS-DOS/Windows, but
-         ;; rather exits with a non-zero status: 2 on MS-DOS (see
-         ;; msdos.c:msdos_abort), 3 on Windows, per MSDN documentation
-         ;; of 'abort'.
-         (if (memq system-type '(ms-dos windows-nt))
-             (should (>= status 2))
-           (should (stringp status))
-           ;; eg "Aborted" or "Abort trap: 6"
-           (should (string-prefix-p "Abort" status)))
+         (should (stringp status))
+         ;; eg "Aborted" or "Abort trap: 6"
+         (should (string-prefix-p "Abort" status))
          (search-backward "Emacs module assertion: ")
          (goto-char (match-end 0))
          (should (string-match-p ,pattern
@@ -259,9 +252,7 @@ must evaluate to a regular expression string."
 (ert-deftest module--test-assertions--load-non-live-object ()
   "Check that -module-assertions verify that non-live objects aren't accessed."
   :tags (if (getenv "EMACS_EMBA_CI") '(:unstable))
-  (skip-unless (or (file-executable-p mod-test-emacs)
-                   (and (eq system-type 'windows-nt)
-                        (file-executable-p (concat mod-test-emacs ".exe")))))
+  (skip-unless (file-executable-p mod-test-emacs))
   ;; This doesn't yet cause undefined behavior.
   (should (eq (mod-test-invalid-store) 123))
   (module--test-assertion (rx "Emacs value not found in "
@@ -278,9 +269,7 @@ This differs from `module--test-assertions--load-non-live-object'
 in that it stows away a global reference.  The module assertions
 should nevertheless detect the invalid load."
   :tags (if (getenv "EMACS_EMBA_CI") '(:unstable))
-  (skip-unless (or (file-executable-p mod-test-emacs)
-                   (and (eq system-type 'windows-nt)
-                        (file-executable-p (concat mod-test-emacs ".exe")))))
+  (skip-unless (file-executable-p mod-test-emacs))
   ;; This doesn't yet cause undefined behavior.
   (should (eq (mod-test-invalid-store-copy) 123))
   (module--test-assertion (rx "Emacs value not found in "
@@ -295,9 +284,7 @@ should nevertheless detect the invalid load."
   "Check that -module-assertions prevents calling Emacs functions
 during garbage collection."
   :tags (if (getenv "EMACS_EMBA_CI") '(:unstable))
-  (skip-unless (or (file-executable-p mod-test-emacs)
-                   (and (eq system-type 'windows-nt)
-                        (file-executable-p (concat mod-test-emacs ".exe")))))
+  (skip-unless (file-executable-p mod-test-emacs))
   (module--test-assertion
       (rx "Module function called during garbage collection\n")
     (mod-test-invalid-finalizer)
@@ -307,9 +294,7 @@ during garbage collection."
   "Check that -module-assertions detects invalid freeing of a
 local reference."
   :tags (if (getenv "EMACS_EMBA_CI") '(:unstable))
-  (skip-unless (or (file-executable-p mod-test-emacs)
-                   (and (eq system-type 'windows-nt)
-                        (file-executable-p (concat mod-test-emacs ".exe")))))
+  (skip-unless (file-executable-p mod-test-emacs))
   (module--test-assertion
       (rx "Global value was not found in list of " (+ digit) " globals")
     (mod-test-globref-invalid-free)
@@ -468,7 +453,6 @@ See Bug#36226."
 
 (ert-deftest module/async-pipe ()
   "Check that writing data from another thread works."
-  (skip-when (eq system-type 'windows-nt)) ; FIXME!
   (with-temp-buffer
     (let ((process (make-pipe-process :name "module/async-pipe"
                                       :buffer (current-buffer)

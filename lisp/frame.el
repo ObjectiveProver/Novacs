@@ -613,9 +613,6 @@ there (in decreasing order of priority)."
       (if (not (eq minibuffer t))
 	  ;; Create the new frame.
 	  (let (parms new)
-	    ;; MS-Windows needs this to avoid inflooping below.
-	    (if (eq system-type 'windows-nt)
-		(sit-for 0 t))
 	    ;; If the frame isn't visible yet, wait till it is.
 	    ;; If the user has to position the window,
 	    ;; Emacs doesn't know its real position until
@@ -838,15 +835,10 @@ is not considered (see `next-frame')."
 (defun window-system-for-display (display)
   "Return the window system for DISPLAY.
 Return nil if we don't know how to interpret DISPLAY."
-  ;; MS-Windows doesn't know how to create a GUI frame in a -nw session.
-  (if (and (eq system-type 'windows-nt)
-	   (null (window-system))
-	   (not (daemonp)))
-      nil
-    (cl-loop for descriptor in display-format-alist
-	     for pattern = (car descriptor)
-	     for system = (cdr descriptor)
-	     when (string-match-p pattern display) return system)))
+  (cl-loop for descriptor in display-format-alist
+	   for pattern = (car descriptor)
+	   for system = (cdr descriptor)
+	   when (string-match-p pattern display) return system))
 
 (defun make-frame-on-display (display &optional parameters)
   "Make a frame on display DISPLAY.
@@ -2766,10 +2758,7 @@ the keybinding DEL and [delete]."
   (let ((frame-type (framep-on-display display)))
     (or (memq frame-type '(x w32 ns pc pgtk haiku android))
         (terminal-parameter (get-device-terminal display)
-                            'tty-kitty-kbd-proto)
-        ;; MS-DOS and MS-Windows terminals have built-in support for
-        ;; function (symbol) keys
-        (memq system-type '(ms-dos windows-nt)))))
+                            'tty-kitty-kbd-proto))))
 
 (declare-function x-display-screens "xfns.c" (&optional terminal))
 
@@ -3612,8 +3601,7 @@ See also `blink-cursor-interval' and `blink-cursor-delay'.
 This command is effective only on graphical frames.  On text-only
 terminals, cursor blinking is controlled by the terminal."
   :init-value (not (or noninteractive
-		       no-blinking-cursor
-		       (eq system-type 'ms-dos)))
+		       no-blinking-cursor))
   :initialize #'custom-initialize-delay
   :group 'cursor
   :global t

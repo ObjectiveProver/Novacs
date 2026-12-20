@@ -711,19 +711,6 @@ first capture group of `grep-heading-regexp'.")
            (when (file-remote-p file-name)
              (write-region "Copyright\n" nil file-name))
            file-name))
-        ((and (eq system-type 'android) (featurep 'android))
-         ;; /assets/etc is not accessible to grep or other shell
-         ;; commands on Android, and therefore the template must
-         ;; be copied to a location that is.
-         (let ((temp-file (concat temporary-file-directory
-                                  "grep-test.txt")))
-           (prog1 temp-file
-             (unless (file-regular-p temp-file)
-               ;; Create a temporary file if grep-text.txt can't be
-               ;; overwritten.
-               (when (file-exists-p temp-file)
-                 (setq temp-file (make-temp-file "grep-test-")))
-               (write-region "Copyright\n" nil temp-file)))))
         (t (expand-file-name "HELLO" data-directory))))
 
 ;;;###autoload
@@ -754,12 +741,7 @@ The value depends on `grep-command', `grep-template',
 	 (defaults (assq nil grep-host-defaults-alist))
          (quot-braces (shell-quote-argument "{}" remote))
          (quot-scolon (shell-quote-argument ";" remote))
-	 ;; Windows shells need the program file name after the pipe
-	 ;; symbol be quoted if they use forward slashes as directory
-	 ;; separators.
-         (quot-xargs-program
-          (if (and (memq system-type '(ms-dos windows-nt)) (not remote))
-              (format "\"%s\"" xargs-program) xargs-program)))
+         (quot-xargs-program xargs-program))
     ;; There are different defaults on different hosts.  They must be
     ;; computed for every host once.
     (dolist (setting '(grep-command grep-template
@@ -833,9 +815,7 @@ The value depends on `grep-command', `grep-template',
 	      (goto-char (point-min))
 	      (and (let ((case-fold-search nil))
                      (re-search-forward (rx "--color" (not (in "a-z"))) nil t))
-	           ;; Windows and DOS pipes fail `isatty' detection in Grep.
-		   (if (memq system-type '(windows-nt ms-dos))
-		       'always 'auto)))))
+		   'auto))))
 
     (unless (and grep-command grep-find-command
 		 grep-template grep-find-template)
@@ -871,7 +851,6 @@ The value depends on `grep-command', `grep-template',
                  ;;    run find in parallel with a running grep.
                  ;; "find | xargs grep" gives both A and B
 		 ((and
-                   (not (eq system-type 'windows-nt))
 		   (grep-probe
                     find-program `(nil nil nil ,(null-device) "-print0"))
 		   (grep-probe xargs-program '(nil nil nil "-0" "echo")))

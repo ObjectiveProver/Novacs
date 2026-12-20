@@ -263,7 +263,7 @@
    ;; We use a locale, which might not be installed.  Check it.
    (ignore-errors
      (string-collate-equalp
-      "" "" (if (eq system-type 'windows-nt) "enu_USA" "en_US.UTF-8")))))
+      "" "" "en_US.UTF-8"))))
 
 (ert-deftest fns-tests-collate-strings ()
   (skip-unless (fns-tests--collate-enabled-p))
@@ -273,9 +273,6 @@
 
   ;; In POSIX or C locales, collation order is lexicographic.
   (should (string-collate-lessp "XYZZY" "xyzzy" "POSIX"))
-  ;; In a language specific locale on MS-Windows, collation order is different.
-  (when (eq system-type 'windows-nt)
-    (should (string-collate-lessp "xyzzy" "XYZZY" "enu_USA")))
 
   ;; Ignore case.
   (should (string-collate-equalp "xyzzy" "XYZZY" nil t))
@@ -443,8 +440,6 @@
                            (string< a b)))))
     (should (equal (length s) (length a)))))
 
-(defvar w32-collate-ignore-punctuation)
-
 (ert-deftest fns-tests-collate-sort ()
   (skip-unless (fns-tests--collate-enabled-p))
 
@@ -454,35 +449,13 @@
     (sort (list "11" "12" "1 1" "1 2" "1.1" "1.2")
 	  (lambda (a b) (string-collate-lessp a b "POSIX")))
     '("1 1" "1 2" "1.1" "1.2" "11" "12")))
-  ;; Punctuation and whitespace characters are not taken into account
-  ;; for collation in other locales, on MS-Windows systems.
-  (when (eq system-type 'windows-nt)
-    (should
-     (equal
-      (sort (list "11" "12" "1 1" "1 2" "1.1" "1.2")
-            (lambda (a b)
-              (let ((w32-collate-ignore-punctuation t))
-                (string-collate-lessp
-                 a b "enu_USA"))))
-      '("11" "1 1" "1.1" "12" "1 2" "1.2"))))
 
   ;; Diacritics are different letters for POSIX, they sort lexicographical.
   (should
    (equal
     (sort (list "Ævar" "Agustín" "Adrian" "Eli")
 	  (lambda (a b) (string-collate-lessp a b "POSIX")))
-    '("Adrian" "Agustín" "Eli" "Ævar")))
-  ;; Diacritics are sorted between similar letters for other locales,
-  ;; on MS-Windows systems.
-  (when (eq system-type 'windows-nt)
-    (should
-     (equal
-      (sort (list "Ævar" "Agustín" "Adrian" "Eli")
-            (lambda (a b)
-              (let ((w32-collate-ignore-punctuation t))
-                (string-collate-lessp
-                 a b "enu_USA"))))
-      '("Adrian" "Ævar" "Agustín" "Eli")))))
+    '("Adrian" "Agustín" "Eli" "Ævar"))))
 
 (ert-deftest fns-tests-string-version-lessp ()
   (should (string-version-lessp "foo2.png" "foo12.png"))

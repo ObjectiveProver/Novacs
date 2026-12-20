@@ -164,8 +164,9 @@ function `string-to-number'.")
 ;;; Functions:
 
 (defsubst eshell-under-windows-p ()
-  "Return non-nil if we are running under MS-DOS/Windows."
-  (memq system-type '(ms-dos windows-nt)))
+  "Return nil, since Novacs does not run on MS-DOS or MS-Windows."
+  (declare (obsolete nil "32.1"))
+  nil)
 
 (defmacro eshell-condition-case (tag form &rest handlers)
   "If `eshell-handle-errors' is non-nil, this is `condition-case'.
@@ -480,11 +481,6 @@ as the $PATH was actually specified."
                ;; `exec-directory'.
                (setq-connection-local eshell-path-env-list
                                       (butlast (exec-path))))))
-      (when (and (not literal-p)
-                 (not remote)
-                 (eshell-under-windows-p)
-                 (not (member "." path)))
-        (push "." path))
       (if (and remote (not literal-p))
           (mapcar (lambda (x) (concat remote x)) path)
         path))))
@@ -520,9 +516,6 @@ Prepend remote identification of `default-directory', if any."
          (len (length filename))
          (index 0) (curr-start 0)
          parts)
-    (when (and (eshell-under-windows-p)
-               (string-prefix-p "//" filename))
-      (setq index 2))
     (while (< index len)
       (when (eq (aref filename index) ?/)
         (push (if (= curr-start index) "/"
@@ -533,9 +526,6 @@ Prepend remote identification of `default-directory', if any."
     (when (< curr-start len)
       (push (substring filename curr-start) parts))
     (setq parts (nreverse parts))
-    (when (and (eshell-under-windows-p)
-               (string-match "\\`[A-Za-z]:\\'" (car parts)))
-      (setcar parts (concat (car parts) "/")))
     (if remote (cons remote parts) parts)))
 
 (define-obsolete-function-alias 'eshell-split-path

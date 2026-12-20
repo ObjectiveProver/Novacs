@@ -153,16 +153,10 @@ ALTERNATIVE2 etc."
 
 ;; This is defined originally in xfaces.c.
 (defcustom face-font-registry-alternatives
-  (if (featurep 'w32)
-      '(("iso8859-1" "ms-oemlatin")
-	("gb2312.1980" "gb2312" "gbk" "gb18030")
-	("jisx0208.1990" "jisx0208.1983" "jisx0208.1978")
-	("ksc5601.1989" "ksx1001.1992" "ksc5601.1987")
-	("muletibetan-2" "muletibetan-0"))
-    '(("gb2312.1980" "gb2312.80&gb8565.88" "gbk" "gb18030")
-      ("jisx0208.1990" "jisx0208.1983" "jisx0208.1978")
-      ("ksc5601.1989" "ksx1001.1992" "ksc5601.1987")
-      ("muletibetan-2" "muletibetan-0")))
+  '(("gb2312.1980" "gb2312.80&gb8565.88" "gbk" "gb18030")
+    ("jisx0208.1990" "jisx0208.1983" "jisx0208.1978")
+    ("ksc5601.1989" "ksx1001.1992" "ksc5601.1987")
+    ("muletibetan-2" "muletibetan-0"))
   "Alist of alternative font registry names.
 Each element has the form (REGISTRY ALTERNATIVE1 ALTERNATIVE2 ...).
 If fonts of registry REGISTRY can be loaded, font selection
@@ -2413,9 +2407,6 @@ If you set `term-file-prefix' to nil, this function does nothing."
 (declare-function w32-tty-setup-colors "term/w32console" ())
 (defun tty-set-up-initial-frame-faces ()
   (progn
-    (when (and (eq system-type 'windows-nt)
-               (featurep 'term/w32console))
-      (w32-tty-setup-colors))
     (let ((frame (selected-frame)))
       (frame-set-background-mode frame t)
       (face-set-after-frame-default frame))))

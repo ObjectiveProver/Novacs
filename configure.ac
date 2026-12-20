@@ -206,7 +206,7 @@ AC_DEFUN([OPTION_DEFAULT_ON], [dnl
 
 AC_ARG_WITH([sound],[AS_HELP_STRING([--with-sound=VALUE],
   [compile with sound support (VALUE one of: yes, alsa, oss, bsd-ossaudio, no;
-default yes).  Only for GNU/Linux, FreeBSD, NetBSD, MinGW, Cygwin.])],
+default yes).  Only for GNU/Linux, FreeBSD and NetBSD.])],
   [ case "${withval}" in
       yes|no|alsa|oss|bsd-ossaudio) val=$withval ;;
       *) AC_MSG_ERROR(['--with-sound=$withval' is invalid;
@@ -3069,8 +3069,6 @@ esac
 
 dnl Define symbols to identify the version of Unix this is.
 dnl Define all the symbols that apply correctly.
-AH_TEMPLATE([DOS_NT], [Define if the system is MS DOS or MS Windows.])
-AH_TEMPLATE([MSDOS], [Define if the system is MS DOS.])
 AH_TEMPLATE([USG], [Define if the system is compatible with System III.])
 AH_TEMPLATE([USG5_4],
   [Define if the system is compatible with System V Release 4.])

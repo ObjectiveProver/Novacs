@@ -115,21 +115,14 @@ You can now type:
     (error "Invalid command name `%s'" command))
   (put command 'disabled disable)
   (let ((init-file user-init-file)
-	(default-init-file
-	  (if (eq system-type 'ms-dos) "~/_emacs" "~/.emacs")))
+	(default-init-file "~/.emacs"))
     (unless init-file
-      (if (or (file-exists-p default-init-file)
-	      (and (eq system-type 'windows-nt)
-		   (file-exists-p "~/_emacs")))
+      (if (file-exists-p default-init-file)
 	  ;; Started with -q, i.e. the file containing
 	  ;; enabled/disabled commands hasn't been read.  Saving
 	  ;; settings there would overwrite other settings.
 	  (error "Saving settings from \"emacs -q\" would overwrite existing customizations"))
-      (setq init-file default-init-file)
-      (if (and (not (file-exists-p init-file))
-	       (eq system-type 'windows-nt)
-	       (file-exists-p "~/_emacs"))
-	  (setq init-file "~/_emacs")))
+      (setq init-file default-init-file))
     (with-current-buffer (find-file-noselect
                           (substitute-in-file-name init-file))
       (goto-char (point-min))

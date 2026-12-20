@@ -6832,10 +6832,10 @@ respective remote host.  */)
 		 (uintmax_t) {si.freeram} * units / 1024,
 		 (uintmax_t) {si.totalswap} * units / 1024,
 		 (uintmax_t) {si.freeswap} * units / 1024);
-#else /* not HAVE_LINUX_SYSINFO, not WINDOWSNT, not MSDOS */
+#else /* not HAVE_LINUX_SYSINFO */
   /* FIXME: add more systems.  */
   return Qnil;
-#endif /* HAVE_LINUX_SYSINFO, not WINDOWSNT, not MSDOS */
+#endif /* HAVE_LINUX_SYSINFO */
 }
 
 /* Debugging aids.  */

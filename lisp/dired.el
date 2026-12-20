@@ -1983,9 +1983,7 @@ see `dired-use-ls-dired' for more details.")
          ((eq dired-free-space 'first)
           (goto-char beg)
           (when (and (looking-at
-                      (if (memq system-type '(windows-nt ms-dos))
-                          " *[A-Za-z]:/"
-                        " */"))
+                      " */")
                      (progn
                        (end-of-line)
                        (eq (char-after (1- (point))) ?:)))
@@ -2156,9 +2154,7 @@ mouse-2: visit this file in other window"
   (save-excursion
     (goto-char (point-min))
     (while (re-search-forward
-            (if (memq system-type '(windows-nt ms-dos))
-                "^  \\([a-zA-Z]:/\\|//\\)"
-              "^  /")
+            "^  /"
             nil t 1)
       (let ((bound (line-end-position))
             (segment-start (point))
@@ -2730,10 +2726,8 @@ Do so according to the former subdir alist OLD-SUBDIR-ALIST."
     ["Change Mode..." dired-do-chmod
      :help "Change mode (attributes) of marked files"]
     ["Change Group..." dired-do-chgrp
-     :visible (not (memq system-type '(ms-dos windows-nt)))
      :help "Change the group of marked files"]
     ["Change Owner..." dired-do-chown
-     :visible (not (memq system-type '(ms-dos windows-nt)))
      :help "Change the owner of marked files"]
     ["Isearch Files..." dired-do-isearch
      :help "Incrementally search marked files for string"]
@@ -2784,13 +2778,7 @@ Do so according to the former subdir alist OLD-SUBDIR-ALIST."
                                          (interactive)
                                          (dired-do-async-shell-command
                                           ,command nil (list ,filename)))])
-                                   commands)))))
-          ,@(when (eq system-type 'windows-nt)
-              `(["Select system app"
-                 (lambda ()
-                   (interactive)
-                   (w32-shell-execute "openas" ,filename))
-                 :help "Choose one of the apps available on your system"]))))
+                                   commands)))))))
       (dolist (item (reverse (lookup-key easy-menu [menu-bar immediate])))
         (when (consp item)
           (define-key menu (vector (car item)) (cdr item))))))
@@ -3291,12 +3279,6 @@ Otherwise, an error occurs in these cases."
                 (while (string-match "\\(\\\\\\) " file start)
                   (setq file (replace-match rep nil t file 1)
                         start (+ shift (match-end 0))))))
-	  (when (eq system-type 'windows-nt)
-	    (save-match-data
-	      (let ((start 0))
-		(while (string-match "\\\\" file start)
-		  (aset file (match-beginning 0) ?/)
-		  (setq start (match-end 0))))))
 
           ;; Hence we don't need to worry about converting `\\' back to `\'.
           (setq file (read (concat "\"" file "\"")))))

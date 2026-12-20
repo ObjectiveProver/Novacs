@@ -58,16 +58,7 @@
 (ert-deftest dired-test-bug25609 ()
   "Test for https://debbugs.gnu.org/25609 ."
   (let* ((from (make-temp-file "foo" 'dir))
-         ;; Make sure we have long file-names in 'from' and 'to', not
-         ;; their 8+3 short aliases, because the latter will confuse
-         ;; Dired commands invoked below.
-         (from (if (memq system-type '(ms-dos windows-nt))
-                   (file-truename from)
-                 from))
          (to (make-temp-file "bar" 'dir))
-         (to (if (memq system-type '(ms-dos windows-nt))
-                 (file-truename to)
-                 to))
          (target (expand-file-name (file-name-nondirectory from) to))
          (nested (expand-file-name (file-name-nondirectory from) target))
          (dired-dwim-target t)
@@ -147,11 +138,6 @@
                        (with-current-buffer (car (dired-buffers-for-dir test-dir))
                          (dired-save-positions))))
            (dired-auto-revert-buffer t) buffers)
-      ;; On MS-Windows, get rid of 8+3 short names in test-dir, if the
-      ;; corresponding long file names exist, otherwise such names trip
-      ;; dired-buffers-for-dir.
-      (if (eq system-type 'windows-nt)
-          (setq test-dir (file-truename test-dir)))
       (should-not (dired-buffers-for-dir test-dir))
       (with-current-buffer (find-file-noselect test-dir)
         (make-directory "test-subdir"))
@@ -191,11 +177,6 @@
   (ert-with-temp-directory test-dir
     (let ((dired-auto-revert-buffer t)
           buffers)
-      ;; On MS-Windows, get rid of 8+3 short names in test-dir, if the
-      ;; corresponding long file names exist, otherwise such names trip
-      ;; string comparisons below.
-      (if (eq system-type 'windows-nt)
-          (setq test-dir (file-truename test-dir)))
       (with-current-buffer (find-file-noselect test-dir)
         (make-directory "test-subdir"))
       (push (dired test-dir) buffers)
@@ -806,7 +787,6 @@ hence another buffer should be returned."
 Dired should not treat this sequence as a newline character, regardless
 of the value of `dired-auto-toggle-b-switch'."
   ;; File names with backslashes in basename are not allowed on MS systems.
-  (skip-when (memq system-type '(windows-nt ms-dos)))
   (with-current-buffer "*Messages*"
     (let ((inhibit-read-only t))
       (erase-buffer)))

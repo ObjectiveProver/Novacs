@@ -522,10 +522,7 @@ A file name looks remote if it matches `ffap-rfs-regexp'."
     (when (and (member (url-type obj) '("ftp" "file"))
 	       (member host `("" "localhost" ,(system-name))))
       ;; On Windows, "file:///C:/foo" should unwrap to "C:/foo"
-      (if (and (memq system-type '(ms-dos windows-nt cygwin))
-	       (string-match "\\`/[a-zA-Z]:" filename))
-	  (substring filename 1)
-	filename))))
+      filename)))
 
 (defun ffap-fixup-url (url)
   "Clean up URL and return it, maybe as a file name."
@@ -791,13 +788,11 @@ Otherwise return nil if not on `darwin', or if the tools are installed."
     (delete-dups
      ;; We treat MS-Windows/MS-DOS specially, since there's no
      ;; widely-accepted canonical directory for C include files.
-     (let ((base (if (not (memq system-type '(windows-nt ms-dos)))
-                     '("/usr/include" "/usr/local/include")))
+     (let ((base '("/usr/include" "/usr/local/include"))
            (call-clang-p (or (ffap--gcc-is-clang-p)
                              (and (executable-find "clang")
                                   (not (executable-find "gcc"))))))
-       (cond ((or call-clang-p
-                  (memq system-type '(windows-nt ms-dos)))
+       (cond (call-clang-p
               ;; This is either macOS, or MS-Windows/MS-DOS, or a system
               ;; with clang only.
               (with-temp-buffer

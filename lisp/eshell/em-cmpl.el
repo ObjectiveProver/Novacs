@@ -148,7 +148,7 @@ to writing a completion function."
   (eshell-cmpl--custom-variable-docstring 'pcomplete-dir-ignore)
   :type (get 'pcomplete-dir-ignore 'custom-type))
 
-(defcustom eshell-cmpl-ignore-case (eshell-under-windows-p)
+(defcustom eshell-cmpl-ignore-case nil
   (eshell-cmpl--custom-variable-docstring 'completion-ignore-case)
   :type (get 'completion-ignore-case 'custom-type))
 
@@ -288,9 +288,7 @@ to writing a completion function."
 		       (eq (aref cmd 0) eshell-explicit-command-char))
 		  (substring cmd 1)
 		cmd))
-    (if (eshell-under-windows-p)
-	(file-name-sans-extension cmd)
-      cmd)))
+    cmd))
 
 (defun eshell-completion-help ()
   (interactive)

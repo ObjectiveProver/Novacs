@@ -138,7 +138,17 @@ This covers the MS-Windows build and packaging scripts in "admin/nt",
 the "admin/download-android-deps.sh" script, the FAQ for Emacs on
 MS-Windows (the "efaq-w32" manual), the Android test harness in
 "test/infra/android" and the sections of "etc/PROBLEMS" about
-MS-Windows, MS-DOS, Cygwin and Android.
+MS-Windows, MS-DOS, Cygwin and Android.  Lisp code that checked
+'system-type' for 'windows-nt', 'ms-dos', 'cygwin' or 'android', or
+'featurep' for 'android', 'w32' or 'w32notify', now keeps only its
+Unix branch, and the tests that only ran on those systems are gone.
+'browse-url-default-windows-browser',
+'browse-url-default-android-browser', 'browse-url-android-share',
+'eshell-windows-shell-file', 'eshell-invoke-batch-file' and
+'dirtrack-windows-directory-function' have been removed;
+'eshell-under-windows-p' and 'lpr-windows-system' are obsolete and
+always nil.  The POSIX argument of 'shell-quote-argument' is now
+ignored, since quoting always follows POSIX shell rules.
 
 ** MH-E, the Emacs interface to the MH mail system, has been removed.
 The "lisp/mh-e" directory, its manual and "etc/MH-E-NEWS" are gone.

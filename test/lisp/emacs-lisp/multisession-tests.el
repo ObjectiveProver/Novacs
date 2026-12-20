@@ -118,7 +118,7 @@
       (should (= (multisession-value multisession--sfoo) 1))
       ;; On Windows and Haiku, we don't have sub-second resolution, so
       ;; let some time pass to make the "later" logic work.
-      (when (memq system-type '(windows-nt haiku))
+      (when (eq system-type 'haiku)
         (sleep-for 0.6))
       (call-process
        (concat invocation-directory invocation-name)

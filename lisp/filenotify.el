@@ -37,8 +37,7 @@
   (cond
    ((featurep 'inotify) 'inotify)
    ((featurep 'kqueue) 'kqueue)
-   ((featurep 'gfilenotify) 'gfilenotify)
-   ((featurep 'w32notify) 'w32notify))
+   ((featurep 'gfilenotify) 'gfilenotify))
   "Non-nil when Emacs has been compiled with file notification support.
 The value is the name of the low-level file notification package
 to be used for local file systems.  Remote file notifications

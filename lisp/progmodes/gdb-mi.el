@@ -462,7 +462,7 @@ valid signal handlers.")
           (const   :tag "Unlimited" nil))
   :version "22.1")
 
-(defcustom gdb-non-stop-setting (not (eq system-type 'windows-nt))
+(defcustom gdb-non-stop-setting t
   "If non-nil, GDB sessions are expected to support the non-stop mode.
 When in the non-stop mode, stopped threads can be examined while
 other threads continue to execute.
@@ -480,10 +480,7 @@ GDB session needs to be restarted for this setting to take effect."
   :version "30.1")
 
 (defcustom gdb-debuginfod-enable-setting
-  ;; debuginfod servers are only for ELF executables, and elfutils, of
-  ;; which libdebuginfod is a part, is not usually available on
-  ;; MS-Windows.
-  (if (not (eq system-type 'windows-nt)) 'ask)
+  'ask
   "Whether to enable downloading missing debug info from debuginfod servers.
 The debuginfod servers are HTTP servers for distributing source
 files and debug info files of programs.  If GDB was built with
@@ -815,9 +812,7 @@ The name of the history file is given by environment variable GDBHISTFILE,
 falling back to \".gdb_history\" and \".gdbinit\"."
   (when (ring-empty-p comint-input-ring) ; cf shell-mode
     (let ((hfile (expand-file-name (or (getenv "GDBHISTFILE")
-				       (if (eq system-type 'ms-dos)
-					   "_gdb_history"
-					 ".gdb_history"))))
+				       ".gdb_history")))
 	  ;; gdb defaults to 256, but we'll default to comint-input-ring-size.
 	  (hsize (getenv "HISTSIZE")))
       (dolist (file (append '("~/.gdbinit")
@@ -1104,14 +1099,6 @@ detailed description of this mode.
     (gdb-get-buffer-create 'gdb-inferior-io)
     (gdb-clear-inferior-io)
     (gdb-inferior-io--init-proc (get-process "gdb-inferior")))
-
-  (when (eq system-type 'windows-nt)
-    ;; Don't create a separate console window for the debuggee.
-    (gdb-input "-gdb-set new-console off" 'ignore)
-    ;; Force GDB to behave as if its input and output stream were
-    ;; connected to a TTY device (since on Windows we use pipes for
-    ;; communicating with GDB).
-    (gdb-input "-gdb-set interactive-mode on" 'ignore))
   (gdb-input "-gdb-set height 0" 'ignore)
 
   (when gdb-non-stop-setting
@@ -1684,7 +1671,7 @@ commands to be prefixed by \"-interpreter-exec console\".")
 	(process-send-string proc (concat string "\n"))
 	(if (and (string-match
                   (concat "^\\("
-                          (if (eq system-type 'windows-nt) "\026" "\004")
+                          "\004"
                           "\\|,q\\|,quit\\|end\\)$")
                   string)
 		 (> gdb-control-level 0))
@@ -1704,7 +1691,7 @@ commands to be prefixed by \"-interpreter-exec console\".")
         (process-send-string proc to-send))
       (if (and (string-match
                   (concat "^\\("
-                          (if (eq system-type 'windows-nt) "\026" "\004")
+                          "\004"
                           "\\|,q\\|,quit\\|end\\)$")
                   string)
 	       (> gdb-control-level 0))

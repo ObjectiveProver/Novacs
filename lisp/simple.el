@@ -11012,7 +11012,7 @@ call `normal-erase-is-backspace-mode' (which see) instead."
       (normal-erase-is-backspace-mode
        (if (if (eq normal-erase-is-backspace 'maybe)
                (and (not noninteractive)
-                    (or (memq system-type '(ms-dos windows-nt))
+                    (or
 			(memq window-system '(w32 ns pgtk haiku android))
                         (terminal-parameter nil 'tty-kitty-kbd-proto)
                         (and (eq window-system 'x)

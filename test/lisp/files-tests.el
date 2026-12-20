@@ -270,56 +270,22 @@ form.")
 (ert-deftest files-tests-bug-21454 ()
   "Test for https://debbugs.gnu.org/21454 ."
   (let ((input-result
-         (if (memq system-type '(windows-nt ms-dos))
-             '(("/foo/bar//baz/;/bar/foo/baz//" nil
-                ("/foo/bar//baz/" "/bar/foo/baz//"))
-               ("x:/foo/bar/;y:/bar/qux/;z:/qux/foo" nil
-                ("x:/foo/bar/" "y:/bar/qux/" "z:/qux/foo/"))
-               ("x://foo/bar/;y:/bar/qux/;z:/qux/foo/" nil
-                ("x://foo/bar/" "y:/bar/qux/" "z:/qux/foo/"))
-               ("x:/foo/bar/;y:/bar/qux/;z:/qux/foo/" nil
-                ("x:/foo/bar/" "y:/bar/qux/" "z:/qux/foo/"))
-               ("x:/foo//bar/;y:/bar/qux/;z:/qux/foo/" nil
-                ("x:/foo//bar/" "y:/bar/qux/" "z:/qux/foo/"))
-               ("x:/foo//bar/;y:/bar/qux/;z:/qux/foo" nil
-                ("x:/foo//bar/" "y:/bar/qux/" "z:/qux/foo/"))
-               ("x:/foo/bar" "$FOO/baz/;z:/qux/foo/"
-                ("x:/foo/bar/baz/" "z:/qux/foo/"))
-               ("///foo/bar/" "$FOO/baz/;/qux/foo/"
-                ("//foo/bar//baz/" "/qux/foo/")))
-           (if (eq system-type 'cygwin)
-               '(("/foo/bar//baz/:/bar/foo/baz//" nil
-                  ("/foo/bar//baz/" "/bar/foo/baz//"))
-                 ("/foo/bar/:/bar/qux/:/qux/foo" nil
-                  ("/foo/bar/" "/bar/qux/" "/qux/foo/"))
-                 ("//foo/bar/:/bar/qux/:/qux/foo/" nil
-                  ("//foo/bar/" "/bar/qux/" "/qux/foo/"))
-                 ("/foo/bar/:/bar/qux/:/qux/foo/" nil
-                  ("/foo/bar/" "/bar/qux/" "/qux/foo/"))
-                 ("/foo//bar/:/bar/qux/:/qux/foo/" nil
-                  ("/foo//bar/" "/bar/qux/" "/qux/foo/"))
-                 ("/foo//bar/:/bar/qux/:/qux/foo" nil
-                  ("/foo//bar/" "/bar/qux/" "/qux/foo/"))
-                 ("/foo/bar" "$FOO/baz/:/qux/foo/"
-                  ("/foo/bar/baz/" "/qux/foo/"))
-                 ("///foo/bar/" "$FOO/baz/:/qux/foo/"
-                  ("//foo/bar//baz/" "/qux/foo/")))
-             '(("/foo/bar//baz/:/bar/foo/baz//" nil
-                ("/foo/bar//baz/" "/bar/foo/baz//"))
-               ("/foo/bar/:/bar/qux/:/qux/foo" nil
-                ("/foo/bar/" "/bar/qux/" "/qux/foo/"))
-               ("//foo/bar/:/bar/qux/:/qux/foo/" nil
-                ("/foo/bar/" "/bar/qux/" "/qux/foo/"))
-               ("/foo/bar/:/bar/qux/:/qux/foo/" nil
-                ("/foo/bar/" "/bar/qux/" "/qux/foo/"))
-               ("/foo//bar/:/bar/qux/:/qux/foo/" nil
-                ("/foo//bar/" "/bar/qux/" "/qux/foo/"))
-               ("/foo//bar/:/bar/qux/:/qux/foo" nil
-                ("/foo//bar/" "/bar/qux/" "/qux/foo/"))
-               ("/foo/bar" "$FOO/baz/:/qux/foo/"
-                ("/foo/bar/baz/" "/qux/foo/"))
-               ("//foo/bar/" "$FOO/baz/:/qux/foo/"
-                ("/foo/bar//baz/" "/qux/foo/"))))))
+         '(("/foo/bar//baz/:/bar/foo/baz//" nil
+            ("/foo/bar//baz/" "/bar/foo/baz//"))
+           ("/foo/bar/:/bar/qux/:/qux/foo" nil
+            ("/foo/bar/" "/bar/qux/" "/qux/foo/"))
+           ("//foo/bar/:/bar/qux/:/qux/foo/" nil
+            ("/foo/bar/" "/bar/qux/" "/qux/foo/"))
+           ("/foo/bar/:/bar/qux/:/qux/foo/" nil
+            ("/foo/bar/" "/bar/qux/" "/qux/foo/"))
+           ("/foo//bar/:/bar/qux/:/qux/foo/" nil
+            ("/foo//bar/" "/bar/qux/" "/qux/foo/"))
+           ("/foo//bar/:/bar/qux/:/qux/foo" nil
+            ("/foo//bar/" "/bar/qux/" "/qux/foo/"))
+           ("/foo/bar" "$FOO/baz/:/qux/foo/"
+            ("/foo/bar/baz/" "/qux/foo/"))
+           ("//foo/bar/" "$FOO/baz/:/qux/foo/"
+            ("/foo/bar//baz/" "/qux/foo/"))))
         (foo-env (getenv "FOO"))
         (bar-env (getenv "BAR")))
     (unwind-protect
@@ -400,15 +366,12 @@ be $HOME."
   (append '("foo" "$foo" "~foo")
           ;; No amount of quoting will allow creation of a file name
           ;; with an embedded '*' on MS-Windows and MS-DOS.
-          (if (not (memq system-type '(windows-nt ms-dos)))
-              '("foo*bar" "foo?bar")))
+          '("foo*bar" "foo?bar"))
   "Prefixes to be tested for `file-name-non-special' tests.")
 
 (ert-deftest files-tests-file-name-non-special--subprocess ()
   "Check that Bug#25949 and Bug#48177 are fixed."
-  (skip-unless (and (executable-find "true") (file-exists-p null-device)
-                    ;; These systems cannot set date of the null device.
-                    (not (memq system-type '(windows-nt ms-dos)))))
+  (skip-unless (and (executable-find "true") (file-exists-p null-device)))
   (dolist (prefix files-tests-file-name-non-special--temp-file-prefixes)
     (ert-with-temp-directory default-directory
       :prefix prefix :suffix ""
@@ -884,54 +847,6 @@ unquoted file names."
         ;; Allow the directory to be deleted.
         (set-file-modes d-b #o700 'nofollow)))))
 
-(ert-deftest files-tests-directory-files-recursively-w32 ()
-  "Test MS-Windows specific features of `directory-files-recursively'."
-  (skip-unless (eq system-type 'windows-nt))
-  (files-tests--with-temp-non-special (tmpdir nospecial-dir t)
-    (let ((files-list
-           ;; The list should be in the order that
-           ;; 'directory-files-recursively' returns files and
-           ;; directories.
-           '("Dir/SubDir/SubSubDir/SuBSubFile"
-             "Dir/SubDir/SubSubDir/"
-             "Dir/SubDir/"
-             "Dir/SuBfIlE1"
-             "Dir/sUbFiLe2"
-             "Dir/"
-             "FiLe1"))
-          (fnrel (lambda (fn) (file-relative-name fn tmpdir))))
-      (dolist (file files-list)
-        (if (directory-name-p file)
-            (make-directory (expand-file-name file nospecial-dir) t)
-          (make-empty-file
-           (expand-file-name file tmpdir) t)))
-      ;; Run them through 'directory-file-name' because the list above
-      ;; uses directory names, whereas 'directory-files-recursively'
-      ;; returns their file names.
-      (should (equal (mapcar #'directory-file-name files-list)
-                     ;; Make the returned file names relative.
-                     (mapcar fnrel
-                             (directory-files-recursively tmpdir ".*" t))))
-      ;; Test that 'directory-files-recursively' downcases file names it
-      ;; returns when 'w32-downcase-file-names' is non-nil.
-      (defvar w32-downcase-file-names)
-      (let ((w32-downcase-file-names t))
-        (should (equal (mapcar #'downcase
-                               (mapcar #'directory-file-name files-list))
-                       (mapcar fnrel
-                               (directory-files-recursively tmpdir ".*" t)))))
-      ;; Test that backslashes are mirrored when files are returned.
-      (let* ((tmpdir-with-backslashes
-              (string-replace "/" "\\" (directory-file-name tmpdir)))
-             (nelt 2)
-             (subdir (file-name-concat
-                      (concat tmpdir-with-backslashes "\\")
-                      (string-replace "/" "\\" (nth nelt files-list)))))
-        (should (equal (mapcar #'directory-file-name
-                               (take nelt files-list))
-                       (mapcar fnrel
-                               (directory-files-recursively subdir ".*" t))))))))
-
 (ert-deftest files-tests-file-name-non-special-dired-compress-handler ()
   ;; `dired-compress-file' can get confused by filenames with ":" in
   ;; them, which causes this to fail on `windows-nt' systems.
@@ -1265,33 +1180,31 @@ unquoted file names."
                      (buffer-string)))))
   (files-tests--with-temp-non-special-and-file-name-handler
       (tmpdir nospecial-dir t)
-    (if (memq system-type '(windows-nt ms-dos))
-        (should-error (with-temp-buffer (insert-directory nospecial-dir "")))
-      (with-temp-buffer (insert-directory nospecial-dir ""))
-      (let ((errbuf (get-buffer "*ls error*"))
-            ;; By the time `ls' is called in `insert-directory', the
-            ;; handler prefix has been removed.
-            (nospecial-dir (string-remove-prefix "/:" nospecial-dir))
-            ;; Since different `ls' programs can produce different
-            ;; messages for the nonexistent file error, we make a sample
-            ;; message to use for comparing the expected message with
-            ;; the string in the error buffer.
-            (ls-err (lambda (fn)
-		      (let* ((tmpname (make-temp-name "/bug80499-tests-"))
-                             (errlist (string-split
-                                       (shell-command-to-string
-                                        (concat insert-directory-program
-                                                " -al " tmpname))
-                                       tmpname)))
-                        (concat (car errlist) fn (cadr errlist))))))
-        (should errbuf)
-        (with-current-buffer errbuf
-          ;; The error message may report e.g. "/bin/ls" even though the
-          ;; value of `insert-directory-program' is "ls", so we can't
-          ;; test with `equal'.
-          (should (string-match-p (funcall ls-err nospecial-dir)
-                                  (buffer-string))))
-        (kill-buffer errbuf)))))
+    (with-temp-buffer (insert-directory nospecial-dir ""))
+    (let ((errbuf (get-buffer "*ls error*"))
+          ;; By the time `ls' is called in `insert-directory', the
+          ;; handler prefix has been removed.
+          (nospecial-dir (string-remove-prefix "/:" nospecial-dir))
+          ;; Since different `ls' programs can produce different
+          ;; messages for the nonexistent file error, we make a sample
+          ;; message to use for comparing the expected message with
+          ;; the string in the error buffer.
+          (ls-err (lambda (fn)
+                    (let* ((tmpname (make-temp-name "/bug80499-tests-"))
+                           (errlist (string-split
+                                     (shell-command-to-string
+                                      (concat insert-directory-program
+                                              " -al " tmpname))
+                                     tmpname)))
+                      (concat (car errlist) fn (cadr errlist))))))
+      (should errbuf)
+      (with-current-buffer errbuf
+        ;; The error message may report e.g. "/bin/ls" even though the
+        ;; value of `insert-directory-program' is "ls", so we can't
+        ;; test with `equal'.
+        (should (string-match-p (funcall ls-err nospecial-dir)
+                                (buffer-string))))
+      (kill-buffer errbuf))))
 
 (ert-deftest files-tests-file-name-non-special-insert-file-contents ()
   (files-tests--with-temp-non-special (tmpfile nospecial)
@@ -1328,7 +1241,7 @@ unquoted file names."
 (ert-deftest files-test-auto-save-name-default ()
   (with-temp-buffer
     (let ((auto-save-file-name-transforms nil)
-          (name-start (if (memq system-type '(windows-nt ms-dos)) 2 nil)))
+          (name-start nil))
       (setq buffer-file-name "/tmp/foo.txt")
       (should (equal (substring (make-auto-save-file-name) name-start)
                      "/tmp/#foo.txt#")))))
@@ -1338,7 +1251,7 @@ unquoted file names."
     (setq buffer-file-name "/tmp/foo.txt")
     (let ((auto-save-file-name-transforms
            '(("\\`/.*/\\([^/]+\\)\\'" "/var/tmp/\\1" nil)))
-          (name-start (if (memq system-type '(windows-nt ms-dos)) 2 nil)))
+          (name-start nil))
       (should (equal (substring (make-auto-save-file-name) name-start)
                      "/var/tmp/#foo.txt#")))))
 
@@ -1347,30 +1260,30 @@ unquoted file names."
     (setq buffer-file-name "/tmp/foo.txt")
     (let ((auto-save-file-name-transforms
            '(("\\`/.*/\\([^/]+\\)\\'" "/var/tmp/\\1" t)))
-          (name-start (if (memq system-type '(windows-nt ms-dos)) 2 nil)))
+          (name-start nil))
       (should (equal (substring (make-auto-save-file-name) name-start)
                      "/var/tmp/#!tmp!foo.txt#")))
     (let ((auto-save-file-name-transforms
            '(("\\`/.*/\\([^/]+\\)\\'" "/var/tmp/\\1" sha1)))
-          (name-start (if (memq system-type '(windows-nt ms-dos)) 2 nil)))
+          (name-start nil))
       (should (equal (substring (make-auto-save-file-name) name-start)
                      "/var/tmp/#b57c5a04f429a83305859d3350ecdab8315a9037#")))))
 
 (ert-deftest files-test-lock-name-default ()
   (let ((lock-file-name-transforms nil)
-        (name-start (if (memq system-type '(windows-nt ms-dos)) 2 nil)))
+        (name-start nil))
     (should (equal (substring (make-lock-file-name "/tmp/foo.txt") name-start)
                    "/tmp/.#foo.txt"))))
 
 (ert-deftest files-test-lock-name-unique ()
   (let ((lock-file-name-transforms
          '(("\\`/.*/\\([^/]+\\)\\'" "/var/tmp/\\1" t)))
-        (name-start (if (memq system-type '(windows-nt ms-dos)) 2 nil)))
+        (name-start nil))
     (should (equal (substring (make-lock-file-name "/tmp/foo.txt") name-start)
                    "/var/tmp/.#!tmp!foo.txt")))
   (let ((lock-file-name-transforms
          '(("\\`/.*/\\([^/]+\\)\\'" "/var/tmp/\\1" sha1)))
-        (name-start (if (memq system-type '(windows-nt ms-dos)) 2 nil)))
+        (name-start nil))
     (should (equal (substring (make-lock-file-name "/tmp/foo.txt") name-start)
                    "/var/tmp/.#b57c5a04f429a83305859d3350ecdab8315a9037"))))
 
@@ -1513,13 +1426,7 @@ unquoted file names."
                 (should (search-forward emacs-version nil t))
                 ;; Don't stop the test run with a query, as the subprocess
                 ;; may or may not be dead by the time we reach here.
-                (set-process-query-on-exit-flag proc nil)
-                ;; On MS-Windows, wait for the process to die, since the OS
-                ;; will not let us delete a directory that is the cwd of a
-                ;; running process.
-                (when (eq system-type 'windows-nt)
-                  (while (process-live-p proc)
-                    (sleep-for 0.1))))
+                (set-process-query-on-exit-flag proc nil))
             (delete-process proc))))))
   (files-tests--with-temp-non-special-and-file-name-handler
       (tmpdir nospecial-dir t)
@@ -1865,17 +1772,12 @@ See <https://debbugs.gnu.org/36401>."
       (should (not (eq major-mode 'text-mode))))))
 
 (ert-deftest files-colon-path ()
-  (if (memq system-type '(windows-nt ms-dos))
-      (should (equal (parse-colon-path "x:/foo//bar/baz")
-                     '("x:/foo//bar/baz/")))
-    (should (equal (parse-colon-path "/foo//bar/baz")
-                   '("/foo//bar/baz/"))))
+  (should (equal (parse-colon-path "/foo//bar/baz")
+                 '("/foo//bar/baz/")))
   (should (equal (parse-colon-path (concat "." path-separator "/tmp"))
                  '("./" "/tmp/")))
   (should (equal (parse-colon-path (concat "/foo" path-separator "///bar"))
-                 (if (memq system-type '(windows-nt cygwin ms-dos))
-                     '("/foo/" "//bar/")
-                   '("/foo/" "/bar/")))))
+                 '("/foo/" "/bar/"))))
 
 (ert-deftest files-test-magic-mode-alist-doctype ()
   "Test that DOCTYPE and variants put files in mhtml-mode."

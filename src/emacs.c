@@ -2745,11 +2745,7 @@ Special values:
   `gnu/linux'    compiled for a GNU/Linux system.
   `gnu/kfreebsd' compiled for a GNU system with a FreeBSD kernel.
   `darwin'       compiled for Darwin (GNU-Darwin, macOS, ...).
-  `ms-dos'       compiled as an MS-DOS application.
-  `windows-nt'   compiled as a native W32 application.
-  `cygwin'       compiled using the Cygwin library.
   `haiku'        compiled for a Haiku system.
-  `android'      compiled for Android.
 Anything else (in Emacs 26, the possibilities are: aix, berkeley-unix,
 hpux, usg-unix-v) indicates some sort of Unix system.  */);
   Vsystem_type = intern_c_string (SYSTEM_TYPE);

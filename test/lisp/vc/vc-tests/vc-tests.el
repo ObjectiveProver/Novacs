@@ -124,7 +124,6 @@
          (ert-resource-file "vc-tests-helpers"))
 
 (defvar vc-hg-global-switches)
-(declare-function w32-application-type "w32proc.c")
 
 ;; The working horses.
 
@@ -1116,11 +1115,6 @@ This checks also `vc-backend' and `vc-responsible-backend'."
              (ert-get-test
               ',(intern
                  (format "vc-test-%s01-register" backend-string))))))
-          ;; `vc-hg.el' gives me, only on MS-Windows and only in batch mode:
-          ;; "Failed (status 255): hg --config ui.report_untrusted=0 commit -m Testing vc-version-diff\n\n foo"
-          (skip-when (and (memq ',backend '(Hg))
-                          (eq system-type 'windows-nt)
-                          noninteractive))
           (vc-test--version-diff ',backend))
 
         (ert-deftest

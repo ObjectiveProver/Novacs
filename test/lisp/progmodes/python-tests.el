@@ -197,7 +197,7 @@ The name of this directory depends on `system-type'."
    (concat
     (file-name-as-directory (or virt-root
                                 python-shell-virtualenv-root))
-    (if (eq system-type 'windows-nt) "Scripts" "bin"))))
+    "bin")))
 
 
 ;;; Tests for your tests, so you can test while you test.

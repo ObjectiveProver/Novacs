@@ -821,23 +821,6 @@ cf. Bug#25477."
     (should (equal (butlast (new-list-fn))
                    (assoc-delete-all "foo" (new-list-fn))))))
 
-(ert-deftest shell-quote-argument-%-on-w32 ()
-  "Quoting of `%' in w32 shells isn't perfect.
-See https://debbugs.gnu.org/cgi/bugreport.cgi?bug=19350."
-  :expected-result :failed
-  (skip-unless (and (fboundp 'w32-shell-dos-semantics)
-                    (w32-shell-dos-semantics)))
-  (let ((process-environment (append '("ca^=with-caret"
-                                       "ca=without-caret")
-                                     process-environment)))
-    ;; It actually results in
-    ;;    without-caret with-caret
-    (should (equal (shell-command-to-string
-                    (format "echo %s %s"
-                            "%ca%"
-                            (shell-quote-argument "%ca%")))
-                   "without-caret %ca%"))))
-
 (ert-deftest subr-tests-flatten-tree ()
   "Test `flatten-tree' behavior."
   (should (equal (flatten-tree '(1 (2 . 3) nil (4 5 (6)) 7))
@@ -1765,15 +1748,7 @@ The argument names are important."
                    '(("foo" "bar") ("bazzzzzz"))))
     (should-error (multiple-command-partition-arguments "cmd"
                                                         '("foo" "bar"
-                                                          "bazzzzzzzzzzz"))))
-  (let ((system-type 'windows-nt)
-        (command-line-max-length 30))
-    (should (equal (multiple-command-partition-arguments "cmd"
-                                                         '("foo" "bar" "baz"))
-                   '(("foo" "bar" "baz"))))
-    (should (equal (multiple-command-partition-arguments "cmd"
-                                                         '("foo" "bar" "bazzzzzz"))
-                   '(("foo" "bar") ("bazzzzzz"))))))
+                                                          "bazzzzzzzzzzz")))))
 
 (ert-deftest subr-test-combine-change-calls-error ()
   "Test detection of unexpected changes in `combine-change-calls'."

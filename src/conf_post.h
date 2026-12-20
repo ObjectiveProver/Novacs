@@ -29,10 +29,8 @@ along with GNU Emacs.  If not, see <https://www.gnu.org/licenses/>.  */
 # define NDEBUG
 #endif
 
-/* To help make dependencies clearer elsewhere, this file typically
-   does not #include other files.  The exception is ms-w32.h (DOS_NT
-   only) because it historically was included here and changing that
-   would take some work.  */
+/* To help make dependencies clearer elsewhere, this file does not
+   #include other files.  */
 
 /* GNUC_PREREQ (V, W, X) is true if this is GNU C version V.W.X or later.
    It can be used in a preprocessor expression.  */

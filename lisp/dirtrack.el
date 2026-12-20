@@ -138,15 +138,12 @@ Second is a number, the regexp group to match."
   :type  'string)
 
 (defcustom dirtrack-directory-function
-  (if (memq system-type '(ms-dos windows-nt cygwin))
-      'dirtrack-windows-directory-function
-    'file-name-as-directory)
+  'file-name-as-directory
   "Function to apply to the prompt directory for comparison purposes."
   :type  'function)
 
 (defcustom dirtrack-canonicalize-function
-  (if (memq system-type '(ms-dos windows-nt cygwin))
-      'downcase 'identity)
+  'identity
   "Function to apply to the default directory for comparison purposes."
   :type  'function)
 
@@ -159,18 +156,6 @@ Second is a number, the regexp group to match."
 ;; Functions
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
-
-(defun dirtrack-windows-directory-function (dir)
-  "Return a canonical directory for comparison purposes.
-Such a directory is all lowercase, has forward-slashes as delimiters,
-and ends with a forward slash."
-  (file-name-as-directory (downcase (subst-char-in-string ?\\ ?/ dir))))
-
-(defun dirtrack-cygwin-directory-function (dir)
-  "Return a canonical directory taken from a Cygwin path for comparison purposes."
-  (if (string-match "/cygdrive/\\([A-Z]\\)\\(.*\\)" dir)
-      (concat (match-string 1 dir) ":" (match-string 2 dir))
-    dir))
 
 
 ;;;###autoload

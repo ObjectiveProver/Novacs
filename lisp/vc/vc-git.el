@@ -1341,21 +1341,7 @@ It is an error to supply both or neither."
                    (not (equal root (abbreviate-file-name file1)))))
          (pcsw coding-system-for-write)
          (coding-system-for-write
-          ;; On MS-Windows, we must encode command-line arguments in
-          ;; the system codepage.
-          (if (eq system-type 'windows-nt)
-              locale-coding-system
-            (or coding-system-for-write vc-git-commits-coding-system)))
-         (msg-file
-          ;; On MS-Windows, pass the commit log message through a
-          ;; file, to work around the limitation that command-line
-          ;; arguments must be in the system codepage, and therefore
-          ;; might not support the non-ASCII characters in the log
-          ;; message.  Handle also remote files.
-          (if (eq system-type 'windows-nt)
-              (let ((default-directory (or (file-name-directory file1)
-                                           default-directory)))
-                (make-nearby-temp-file "git-msg"))))
+          (or coding-system-for-write vc-git-commits-coding-system))
          to-stash)
     (when patch-string
       (unless (zerop (vc-git-command nil t nil "diff" "--cached" "--quiet"))
@@ -1433,8 +1419,6 @@ It is an error to supply both or neither."
           (buffer (format "*vc-git : %s*" (expand-file-name root)))
           (post
            (lambda ()
-             (when (and msg-file (file-exists-p msg-file))
-               (delete-file msg-file))
              ;; If PATCH-STRING didn't come from C-x v = or C-x v D, we
              ;; now need to update the working tree to include the
              ;; changes from the commit we just created.
@@ -1478,15 +1462,7 @@ It is an error to supply both or neither."
                  (with-temp-file cached
                    (vc-git-command t 0 nil "stash" "show" "-p")))
                (vc-git-command nil 0 nil "stash" "drop")))))
-      (when msg-file
-        (let ((coding-system-for-write
-               (or pcsw vc-git-commits-coding-system)))
-          (write-region (car args) nil msg-file))
-        (setq args (cdr args)))
-      (setq args (nconc (if msg-file
-                            (list "commit" "-F"
-                                  (file-local-name msg-file))
-                          (list "commit" "-m"))
+      (setq args (nconc (list "commit" "-m")
                         args
                         ;; When operating on the whole tree, better pass
                         ;; "-a" than ".", since "."  fails when we're
@@ -1548,12 +1524,7 @@ line of the commit message in an entry with key \"Subject\"."
                   'unix)))
             (with-temp-file input-file
               (insert patch-string)))
-          (let ((coding-system-for-write
-                 ;; On MS-Windows, we must encode command-line arguments
-                 ;; in the system codepage.
-                 (if (eq system-type 'windows-nt)
-                     locale-coding-system
-                   coding-system-for-write)))
+          (let ((coding-system-for-write coding-system-for-write))
             (vc-git--call input-file t "mailinfo"
                           (file-local-name msg-file)
                           (file-local-name patch-file)))
@@ -2443,7 +2414,7 @@ Commit %s appears published; allow rewriting history?"
     (user-error "Will not rewrite likely-public history; \
 see option `vc-allow-rewriting-published-history'")))
 
-(defun vc-git-modify-change-comment (files rev comment)
+(defun vc-git-modify-change-comment (_files rev comment)
   (vc-git--assert-allowed-rewrite rev)
   (when (zerop (vc-git--call nil nil "rev-parse" (format "%s^2" rev)))
     ;; This amend! approach doesn't work for merge commits.
@@ -2451,62 +2422,34 @@ see option `vc-allow-rewriting-published-history'")))
     (error "Cannot modify merge commit comments"))
   (let* ((args (delete "--amend"
                        (vc-git--log-edit-extract-headers comment)))
-         (message (format "amend! %s\n\n%s" rev (pop args)))
-         (msg-file
-          ;; On MS-Windows, pass the message through a file, to work
-          ;; around how command line arguments must be in the system
-          ;; codepage, and therefore might not support non-ASCII.
-          (and (eq system-type 'windows-nt)
-               (let ((default-directory
-                      (or (file-name-directory (or (car files)
-                                                   default-directory))
-                          default-directory)))
-                 (make-nearby-temp-file "git-msg")))))
-    (unwind-protect
-        (progn
-          (when (cl-intersection '("--author" "--date") args
-                                 :test #'string=)
-            ;; 'git rebase --autosquash' cannot alter authorship.
-            ;; See the description of --fixup in git-commit(1).
-            (error
-"Author: and Date: not supported when modifying existing commits"))
+         (message (format "amend! %s\n\n%s" rev (pop args))))
+    (when (cl-intersection '("--author" "--date") args
+                           :test #'string=)
+      ;; 'git rebase --autosquash' cannot alter authorship.
+      ;; See the description of --fixup in git-commit(1).
+      (error
+       "Author: and Date: not supported when modifying existing commits"))
 
-          ;; Check that a rebase with --autosquash won't make changes
-          ;; other than to REV's change comment.  With the prompt here
-          ;; it's okay to assume the user knows what --autosquash is
-          ;; because they've made some squash!/fixup!/amend! commits.
-          (when
-              (and (split-string
-                    (with-output-to-string
-                      (vc-git-command standard-output 0 nil
-                                      "log" "--oneline" "-E"
-                                      "--grep" "^(squash|fixup|amend)! "
-                                      (format "%s~1.." rev))))
-                   (not (yes-or-no-p "\
+    ;; Check that a rebase with --autosquash won't make changes
+    ;; other than to REV's change comment.  With the prompt here
+    ;; it's okay to assume the user knows what --autosquash is
+    ;; because they've made some squash!/fixup!/amend! commits.
+    (when
+        (and (split-string
+              (with-output-to-string
+                (vc-git-command standard-output 0 nil
+                                "log" "--oneline" "-E"
+                                "--grep" "^(squash|fixup|amend)! "
+                                (format "%s~1.." rev))))
+             (not (yes-or-no-p "\
 Rebase may --autosquash your other squash!/fixup!/amend!; proceed?")))
-            (user-error "Aborted"))
+      (user-error "Aborted"))
 
-          (when msg-file
-            (let ((coding-system-for-write
-                   (or coding-system-for-write
-                       vc-git-commits-coding-system)))
-              (write-region message nil msg-file)))
-          ;; Regardless of the state of the index and working tree, this
-          ;; will always create an empty commit, thanks to --only.
-          (let ((coding-system-for-write
-                 ;; On MS-Windows, we must encode command-line arguments in
-                 ;; the system codepage.
-                 (if (eq system-type 'windows-nt)
-                     locale-coding-system
-                   coding-system-for-write)))
-            (apply #'vc-git-command nil 0 nil
-                   "commit" "--only" "--allow-empty"
-                   (nconc (if msg-file
-                              (list "-F" (file-local-name msg-file))
-                            (list "-m" message))
-                          args))))
-      (when (and msg-file (file-exists-p msg-file))
-        (delete-file msg-file))))
+    ;; Regardless of the state of the index and working tree, this
+    ;; will always create an empty commit, thanks to --only.
+    (apply #'vc-git-command nil 0 nil
+           "commit" "--only" "--allow-empty"
+           (nconc (list "-m" message) args)))
   (with-environment-variables (("GIT_SEQUENCE_EDITOR" "true"))
     (vc-git-command nil 0 nil "rebase" "--autostash" "--autosquash" "-i"
                     (format "%s~1" rev))))
@@ -2924,17 +2867,6 @@ The difference to `vc-do-command' is that this function always invokes
 `vc-git-program'."
   (let* ((coding-system-for-read
           (or coding-system-for-read vc-git-log-output-coding-system))
-         ;; Commands which pass command line arguments which might
-         ;; contain non-ASCII have to bind `coding-system-for-write' to
-         ;; `locale-coding-system' when (eq system-type 'windows-nt)
-         ;; because MS-Windows has the limitation that command line
-         ;; arguments must be in the system codepage.  We do that only
-         ;; within the commands which must do it, instead of implementing
-         ;; it here, even though that means code repetition.  This is
-         ;; because this let-binding has the disadvantage of overriding
-         ;; any `coding-system-for-write' explicitly selected by the user
-         ;; (e.g. with C-x RET c), or by enclosing function calls.  So we
-         ;; want to do it only for commands which really require it.
 	 (coding-system-for-write
           (or coding-system-for-write vc-git-commits-coding-system))
          (process-environment (append (vc-git--env-vars (car flags))

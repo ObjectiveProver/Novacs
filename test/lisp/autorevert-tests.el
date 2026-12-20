@@ -397,10 +397,6 @@ Set modified file time in order to trigger auto-revert."
                   (string-match-p
                    (rx bow (literal name) eow)
                    (substring-no-properties (buffer-string))))
-                 ;; If we don't sleep for a while, this test fails on
-                 ;; MS-Windows.
-                 (if (eq system-type 'windows-nt)
-                     (sleep-for 0.5))
 
                  ;; File stamps of remote files have an accuracy of 1
                  ;; second.  Wait a little bit.
@@ -410,8 +406,6 @@ Set modified file time in order to trigger auto-revert."
                    ;; Delete file.
                    (delete-file tmpfile)
                    (auto-revert--wait-for-revert buf))
-                 (if (eq system-type 'windows-nt)
-                     (sleep-for 1))
                  ;; Check, that the buffer has been reverted.
                  (should-not
                   (string-match-p
@@ -752,10 +746,6 @@ Set modified file time in order to trigger auto-revert."
            (kill-buffer buf)))))))
 
 ;; Mark all tests as unstable on Cygwin (bug#49665).
-(when (eq system-type 'cygwin)
-  (dolist (test (apropos-internal "^auto-revert" #'ert-test-boundp))
-    (setf (ert-test-tags (ert-get-test test))
-	  (cons :unstable (ert-test-tags (ert-get-test test))))))
 
 (defun auto-revert-test-all (&optional interactive)
   "Run all tests for \\[auto-revert]."

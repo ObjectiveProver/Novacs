@@ -661,8 +661,6 @@ directory hierarchy."
 (ert-deftest eglot-test-basic-symlink ()
   "Test basic symlink support."
   (skip-unless (executable-find "clangd"))
-  ;; MS-Windows either fails symlink creation or pops up UAC prompts.
-  (skip-unless (not (eq system-type 'windows-nt)))
   (eglot--with-fixture
       `(("symlink-project" .
          (("main.cpp" . "#include\"foo.h\"\nint main() { return foo(); }")
@@ -1659,13 +1657,6 @@ GUESSED-MAJOR-MODES-SYM are bound to the useful return values of
   (should (eglot--glob-match "foo/**/notes,extra.py" "foo/bar/notes,extra.py"))
   (should (eglot--glob-match "foo,bar.txt" "foo,bar.txt"))
   (should (eglot--glob-match "example.[a,b]" "example.,")))
-
-(ert-deftest eglot-test-path-to-uri-windows ()
-  (skip-unless (eq system-type 'windows-nt))
-  (should (string-prefix-p "file:///"
-                           (eglot-path-to-uri "c:/Users/Foo/bar.lisp")))
-  (should (string-suffix-p "c%3A/Users/Foo/bar.lisp"
-                           (eglot-path-to-uri "c:/Users/Foo/bar.lisp"))))
 
 (ert-deftest eglot-test-path-to-uri-escape ()
   (should (equal "file:///path/with%20%25%20funny%20%3F%20characters"

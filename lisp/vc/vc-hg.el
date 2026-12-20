@@ -1260,40 +1260,19 @@ It is an error to supply both or neither."
          (temps-dir (or (file-name-directory (or (car files)
                                                  default-directory))
                         default-directory))
-         (msg-file
-          ;; On MS-Windows, pass the commit log message through a file,
-          ;; to work around the limitation that command-line arguments
-          ;; must be in the system codepage, and therefore might not
-          ;; support non-ASCII characters in the log message.
-          ;; Also handle remote files.
-          (and args (eq system-type 'windows-nt)
-               (let ((default-directory temps-dir))
-                 (make-nearby-temp-file "hg-msg"))))
          (patch-file (and patch-string
                           (let ((default-directory temps-dir))
                             (make-nearby-temp-file "hg-patch")))))
     (let ((coding-system-for-write 'utf-8))
-      (when msg-file
-        (write-region (car args) nil msg-file))
       (when patch-file
         (write-region patch-string nil patch-file)))
-    (let ((coding-system-for-write
-           ;; On MS-Windows, we must encode command-line arguments in
-           ;; the system codepage.
-           (if (eq system-type 'windows-nt)
-               locale-coding-system
-             coding-system-for-write))
-          (args
+    (let ((args
            (nconc (if patch-file
                       (list "import" "--bypass" patch-file)
                     (list "commit" "-A"))
-                  (cond (msg-file (cl-list* "-l" (file-local-name msg-file)
-                                            (cdr args)))
-                        (args (cons "-m" args)))))
+                  (and args (cons "-m" args))))
           (post
            (lambda ()
-             (when (and msg-file (file-exists-p msg-file))
-               (delete-file msg-file))
              (when (and patch-file (file-exists-p patch-file))
                (delete-file patch-file))
              ;; If PATCH-STRING didn't come from C-x v = or C-x v D, we
@@ -1329,8 +1308,8 @@ It is an error to supply both or neither."
                "Finishing checking in files..."))
             (with-current-buffer buffer
               (vc-run-delayed
-                (vc-compilation-mode 'hg)
-                (funcall post)))
+               (vc-compilation-mode 'hg)
+               (funcall post)))
             (vc-set-async-update buffer)
             (list 'async (get-buffer-process buffer)))
         (apply #'vc-hg-command nil 0 files args)
@@ -1891,12 +1870,7 @@ Always has to fetch, like `vc-hg-incoming-revision' does."
   (let ((repo default-directory)
         (commands (make-nearby-temp-file "hg-commands")))
     (unwind-protect
-        (let ((coding-system-for-write
-               ;; On MS-Windows, we must encode command-line arguments
-               ;; in the system codepage.
-               (if (eq system-type 'windows-nt)
-                   locale-coding-system
-                 coding-system-for-write)))
+        (let ((coding-system-for-write coding-system-for-write))
           (with-temp-file commands
             (let ((default-directory repo))
               (vc-hg-command t 0 nil "log" (format "--rev=.:%s" rev)

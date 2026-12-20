@@ -514,19 +514,18 @@ Use \\[untabify] to convert tabs to spaces before sorting."
       (if (search-backward "\t" beg1 t)
           (error (substitute-command-keys
                   "sort-columns does not work with tabs -- use \\[untabify]")))
-      (if (not (or (memq system-type '(windows-nt))
-		   (let ((pos beg1) plist fontified)
-		     (catch 'found
-		       (while (< pos end1)
-			 (setq plist (text-properties-at pos))
-			 (setq fontified (plist-get plist 'fontified))
-			 (while (consp plist)
-			   (unless (or (eq (car plist) 'fontified)
-				       (and (eq (car plist) 'face)
-					    fontified))
-			     (throw 'found t))
-			   (setq plist (cddr plist)))
-			 (setq pos (next-property-change pos nil end1)))))))
+      (if (not (let ((pos beg1) plist fontified)
+		 (catch 'found
+		   (while (< pos end1)
+		     (setq plist (text-properties-at pos))
+		     (setq fontified (plist-get plist 'fontified))
+		     (while (consp plist)
+		       (unless (or (eq (car plist) 'fontified)
+				   (and (eq (car plist) 'face)
+					fontified))
+			 (throw 'found t))
+		       (setq plist (cddr plist)))
+		     (setq pos (next-property-change pos nil end1))))))
 	  ;; Use the sort utility if we can; it is 4 times as fast.
 	  ;; Do not use it if there are any non-font-lock properties
 	  ;; in the region, since the sort utility would lose the

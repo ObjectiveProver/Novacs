@@ -488,10 +488,7 @@ otherwise."
 	  t))))
 
 (defvar he-file-name-chars
-  (cond ((memq system-type '(ms-dos windows-nt cygwin))
-	 "-a-zA-Z0-9_/.,~^#$+=:\\\\")
-	(t			    ;; More strange file formats ?
-	 "-a-zA-Z0-9_/.,~^#$+="))
+  "-a-zA-Z0-9_/.,~^#$+="
   "Characters that are considered part of the file name to expand.")
 
 (defun he-file-name-beg ()
@@ -507,12 +504,6 @@ otherwise."
 (defun he-concat-directory-file-name (dir-part name-part)
   "Try to slam together two parts of a file specification, system dependently."
   (cond ((null dir-part) name-part)
-	((eq system-type 'ms-dos)
-	 (if (and (string-search "\\" dir-part)
-		  (not (string-search "/" dir-part))
-		  (= (aref name-part (1- (length name-part))) ?/))
-	     (aset name-part (1- (length name-part)) ?\\))
-	 (concat dir-part name-part))
 	(t
 	 (concat dir-part name-part))))
 

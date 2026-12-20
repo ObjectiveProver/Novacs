@@ -67,25 +67,6 @@ process to complete."
       (should (process-test-wait-for-sentinel
                proc 20 (lambda () (sit-for 0.01 t)))))))
 
-(when (eq system-type 'windows-nt)
-  (ert-deftest process-test-quoted-batfile ()
-    "Check that Emacs hides CreateProcess deficiency (bug#18745)."
-    (ert-with-temp-file batfile
-      ;; CreateProcess will fail when both the bat file and 1st
-      ;; argument are quoted, so include spaces in both of those
-      ;; to force quoting.
-      :prefix "echo args"
-      :suffix ".bat"
-      (with-temp-file batfile
-        (insert "@echo arg1=%1, arg2=%2\n"))
-      (with-temp-buffer
-        (call-process batfile nil '(t t) t "x &y")
-        (should (string= (buffer-string) "arg1=\"x &y\", arg2=\n")))
-      (with-temp-buffer
-        (call-process-shell-command
-         (mapconcat #'shell-quote-argument (list batfile "x &y") " ")
-         nil '(t t) t)
-        (should (string= (buffer-string) "arg1=\"x &y\", arg2=\n"))))))
 
 (ert-deftest process-test-stderr-buffer ()
   :tags (if (getenv "EMACS_EMBA_CI") '(:unstable))
@@ -183,13 +164,7 @@ process to complete."
   "`start-process' must not modify its arguments in-place."
   ;; See bug#21831.
   (with-timeout (60 (ert-fail "Test timed out"))
-  (let* ((path (pcase system-type
-                 ((or 'windows-nt 'ms-dos)
-                  ;; Make sure the file name uses forward slashes.
-                  ;; The original bug was that 'start-process' would
-                  ;; convert forward slashes to backslashes.
-                  (expand-file-name (executable-find "attrib.exe")))
-                 (_ "/bin//sh")))
+  (let* ((path "/bin//sh")
          (samepath (copy-sequence path))
          (process (condition-case nil
                       (start-process "" nil path)
@@ -257,27 +232,6 @@ process to complete."
                                       (string-to-list "stdout\n")
                                       (string-to-list "stderr\n")))))))
 
-(ert-deftest make-process-w32-debug-spawn-error ()
-  "Check that debugger runs on `make-process' failure (Bug#33016)."
-  (skip-unless (eq system-type 'windows-nt))
-  (with-timeout (60 (ert-fail "Test timed out"))
-  (let* ((debug-on-error t)
-         (have-called-debugger nil)
-         (debugger (lambda (&rest _)
-                     (setq have-called-debugger t)
-                     ;; Allow entering the debugger later in the same
-                     ;; test run, before going back to the command
-                     ;; loop.
-                     (setq internal-when-entered-debugger -1))))
-    (should (eq :got-error ;; NOTE: `should-error' would inhibit debugger.
-                (condition-case-unless-debug ()
-                    ;; Emacs doesn't search for absolute filenames, so
-                    ;; the error will be hit in the w32 process spawn
-                    ;; code.
-                    (make-process :name "test" :command '("c:/No-Such-Command"))
-                  (error :got-error))))
-    (should have-called-debugger))))
-
 (defun make-process/test-connection-type (ttys &rest args)
   "Make a process and check whether its standard streams match TTYS.
 This calls `make-process', passing ARGS to adjust how the process
@@ -285,9 +239,7 @@ is created.  TTYS should be a list of 3 boolean values,
 indicating whether the subprocess's stdin, stdout, and stderr
 should be a TTY, respectively."
   (declare (indent 1))
-  (let* (;; MS-Windows doesn't support communicating via pty.
-         (ttys (if (eq system-type 'windows-nt) '(nil nil nil) ttys))
-         (expected-output (concat (and (nth 0 ttys) "stdin\n")
+  (let* ((expected-output (concat (and (nth 0 ttys) "stdin\n")
                                   (and (nth 1 ttys) "stdout\n")
                                   (and (nth 2 ttys) "stderr\n")))
          (stdout-buffer (generate-new-buffer "*stdout*"))
@@ -629,7 +581,7 @@ FD_SETSIZE."
         ;; FD_SETSIZE is typically 1024 on Unix-like systems.  On
         ;; MS-Windows we artificially limit FD_SETSIZE to 64, see the
         ;; commentary in w32proc.c.
-        (fd-setsize (if (eq system-type 'windows-nt) 64 1024)))
+        (fd-setsize 1024))
     `(process-tests--with-raised-rlimit
        (process-tests--with-buffers ,buffers
          (process-tests--with-processes ,processes
@@ -648,7 +600,7 @@ FD_SETSIZE."
                                       ;; yet, because no one is
                                       ;; writing to those pipes, and
                                       ;; the read will stall.
-                                      :stop (eq system-type 'windows-nt)
+                                      :stop nil
                                       :buffer ,buffer
                                       :coding 'no-conversion
                                       :noquery t))
@@ -674,7 +626,6 @@ FD_SETSIZE file descriptors (Bug#24325)."
   ;; Emacs is terminated on Android or aborts when the toolkit fails to
   ;; allocate sufficient graphics buffer handles long before FD_SETSIZE
   ;; is exceeded.
-  (skip-when (eq system-type 'android))
   (with-timeout (60 (ert-fail "Test timed out"))
     (let ((cat (executable-find "cat")))
       (skip-unless cat)
@@ -723,7 +674,6 @@ FD_SETSIZE file descriptors (Bug#24325)."
   ;; Emacs is terminated on Android or aborts when the toolkit fails to
   ;; allocate sufficient graphics buffer handles long before FD_SETSIZE
   ;; is exceeded.
-  (skip-when (eq system-type 'android))
   (with-timeout (60 (ert-fail "Test timed out"))
     (process-tests--fd-setsize-test
       (process-tests--with-buffers buffers
@@ -754,11 +704,9 @@ FD_SETSIZE file descriptors (Bug#24325)."
   ;; Emacs is terminated on Android or aborts when the toolkit fails to
   ;; allocate sufficient graphics buffer handles long before FD_SETSIZE
   ;; is exceeded.
-  (skip-when (eq system-type 'android))
   (skip-unless (featurep 'make-network-process '(:server t)))
   (skip-unless (featurep 'make-network-process '(:family local)))
   ;; Avoid hang due to connect/accept handshake on Cygwin (bug#49496).
-  (skip-when (eq system-type 'cygwin))
   (with-timeout (60 (ert-fail "Test timed out"))
     (ert-with-temp-directory directory
       (process-tests--with-processes processes
@@ -800,9 +748,7 @@ FD_SETSIZE file descriptors (Bug#24325)."
   ;; Emacs is terminated on Android or aborts when the toolkit fails to
   ;; allocate sufficient graphics buffer handles long before FD_SETSIZE
   ;; is exceeded.
-  (skip-when (eq system-type 'android))
   ;; This test cannot be run if PTYs aren't supported.
-  (skip-when (eq system-type 'windows-nt))
   (with-timeout (60 (ert-fail "Test timed out"))
     (process-tests--with-processes processes
       ;; In order to use `make-serial-process', we need to create some
@@ -937,7 +883,6 @@ have written output."
   :tags (if (getenv "EMACS_EMBA_CI") '(:unstable))
   ;; This test assumes too much of Posix functionality, and thus is
   ;; unreliable on MS-Windows.
-  (skip-when (eq system-type 'windows-nt))
   (skip-unless (fboundp 'make-thread))
   (with-timeout (60 (ert-fail "Test timed out"))
     (process-tests--with-processes processes
@@ -1027,38 +972,6 @@ Return nil if FILENAME doesn't exist."
          (file-regular-p filename)
          filename)))
 
-;; Bug#46284
-(ert-deftest process-sentinel-interrupt-event ()
-  "Test that interrupting a process on Windows sends \"interrupt\" to sentinel."
-  (skip-unless (eq system-type 'windows-nt))
-  (with-temp-buffer
-    (let* ((proc-buf (current-buffer))
-	   ;; Start a new Emacs process to wait idly until interrupted.
-	   ;; `sleep' would be cheaper but it's not guaranteed to be available.
-	   (cmd (concat
-                 (expand-file-name invocation-name
-                                  invocation-directory)
-                 " -Q -batch --eval=\"(sit-for 50000)\""))
-	   (proc (start-file-process-shell-command
-                  "test/process-sentinel-signal-event" proc-buf cmd))
-	   (events '()))
-
-      ;; Capture any incoming events.
-      (set-process-sentinel proc
-                            (lambda (_prc event)
-			      (push event events)))
-      ;; Wait for the process to start.
-      (sleep-for 2)
-      (should (equal 'run (process-status proc)))
-      ;; Interrupt the sub-process and wait for it to die.
-      (interrupt-process proc)
-      (sleep-for 3)
-      ;; Should have received SIGINT...
-      (should (equal '(signal 2 ("interrupt\n"))
-                     (list (process-status proc)
-                           (process-exit-status proc)
-                           events))))))
-
 (defun process-tests/broken-pipe (connection-type)
   "Test handling of broken pipes; see bug#79079.
 This test runs a shell script that reads a line of text and closes
@@ -1110,12 +1023,6 @@ should also run to completion, printing out the line of text it read."
 (ert-deftest process-tests/broken-pipe/pipe-all ()
   (skip-when noninteractive)
   (process-tests/broken-pipe 'pipe))
-
-(ert-deftest process-tests/broken-pipe/pipe-stdin ()
-  (skip-when (or noninteractive
-                 ;; Emacs doesn't support PTYs on MS-Windows.
-                 (not (memq system-type '(ms-dos windows-nt)))))
-  (process-tests/broken-pipe '(pipe . pty)))
 
 (ert-deftest process-num-processors ()
   "Sanity checks for num-processors."

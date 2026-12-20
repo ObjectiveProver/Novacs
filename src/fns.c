@@ -605,10 +605,6 @@ while it would be, e.g., \"enu_USA.1252\" on MS-Windows systems.
 If IGNORE-CASE is non-nil, characters are converted to lower-case
 before comparing them.
 
-To emulate Unicode-compliant collation on MS-Windows systems,
-bind `w32-collate-ignore-punctuation' to a non-nil value, since
-the codeset part of the locale cannot be \"UTF-8\" on MS-Windows.
-
 Some operating systems do not implement correct collation (in specific
 locale environments or at all).  Then, this functions falls back to
 case-sensitive `string-lessp' and IGNORE-CASE argument is ignored.  */)
@@ -651,10 +647,6 @@ while it would be \"enu_USA.1252\" on MS Windows systems.
 
 If IGNORE-CASE is non-nil, characters are converted to lower-case
 before comparing them.
-
-To emulate Unicode-compliant collation on MS-Windows systems,
-bind `w32-collate-ignore-punctuation' to a non-nil value, since
-the codeset part of the locale cannot be \"UTF-8\" on MS-Windows.
 
 If your system does not support a locale environment, this function
 behaves like `string-equal', and in that case the IGNORE-CASE argument

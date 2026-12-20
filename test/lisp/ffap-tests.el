@@ -211,8 +211,7 @@ left alone when opening a URL in an external browser."
 (ert-deftest ffap-tests--c-path ()
   (should (seq-every-p #'stringp (ffap--c-path)))
   (should (locate-file "stdio.h" (ffap--c-path)))
-  (or (memq system-type '(windows-nt ms-dos))
-      (should (member "/usr/include" (ffap--c-path))))
+  (should (member "/usr/include" (ffap--c-path)))
   (should (equal (ffap--c-path)
                  (delete-dups (ffap--c-path))))
   ;; Return a meaningful result even if calling some compiler fails.

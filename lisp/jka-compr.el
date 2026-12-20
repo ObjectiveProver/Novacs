@@ -98,7 +98,7 @@ NOTE: Not used in MS-DOS and Windows systems."
   :group 'jka-compr)
 
 (defvar jka-compr-use-shell
-  (not (memq system-type '(ms-dos windows-nt))))
+  t)
 
 (defvar-local jka-compr-really-do-compress nil
   "Non-nil in a buffer whose visited file was uncompressed on visiting it.
@@ -407,17 +407,7 @@ There should be no more than seven characters after the final `/'."
                uncompress-message
 	       jka-compr-verbose
                (message "%s %s..." uncompress-message base-name))
-              (if (and (or (not (executable-find uncompress-program))
-                           ;; Android ships a bespoke version of gzip
-                           ;; that is absolutely useless for Emacs's
-                           ;; purposes, not supporting decompression or
-                           ;; reading input from elsewhere than stdin.
-                           ;;
-                           ;; This is only true of early releases of the
-                           ;; OS, but, since zlib is always available on
-                           ;; Android, simply unconditionally prefer the
-                           ;; built-in decompression function.
-                           (eq system-type 'android))
+              (if (and (not (executable-find uncompress-program))
                        uncompress-function
                        (fboundp uncompress-function))
                   ;; If we don't have the uncompression program, then use the

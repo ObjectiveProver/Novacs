@@ -86,9 +86,7 @@
   "Test `vc-exec-after' adding a sentinel."
   (with-temp-buffer
     (let ((proc (start-process-shell-command "test" (current-buffer)
-                                             (if (eq system-type 'windows-nt)
-                                                 "sleep 1 & echo hello"
-                                               "sleep 0.2; echo hello")))
+                                             "sleep 0.2; echo hello"))
           success)
       (vc-exec-after (lambda () (setq success t)))
       (should-not (eq (process-sentinel proc)
@@ -100,9 +98,7 @@
   "Test `vc-exec-after' executing the code immediately."
   (with-temp-buffer
     (let ((proc (start-process-shell-command "test" (current-buffer)
-                                             (if (eq system-type 'windows-nt)
-                                                 "sleep 1 & echo hello"
-                                               "sleep 0.2; echo hello")))
+                                             "sleep 0.2; echo hello"))
           success)
       (vc-test--exec-after-wait)
       (vc-exec-after (lambda () (setq success t)))
@@ -130,9 +126,7 @@
   "Test `vc-exec-after' handling the process mark."
   (with-temp-buffer
     (let ((proc (start-process-shell-command "test" (current-buffer)
-                                             (if (eq system-type 'windows-nt)
-                                                 "echo hello there & sleep 1"
-                                               "echo hello there; sleep 0.2")))
+                                             "echo hello there; sleep 0.2"))
           (success 'ignore))
       ;; Disable the default output, which further moves point.
       (set-process-sentinel proc #'ignore)
@@ -154,9 +148,7 @@
   "Test `vc-exec-after' with `vc-sentinel-movepoint' variable."
   (with-temp-buffer
     (let ((proc (start-process-shell-command "test" (current-buffer)
-                                             (if (eq system-type 'windows-nt)
-                                                 "echo hello there & sleep 1"
-                                               "echo hello there; sleep 0.2")))
+                                             "echo hello there; sleep 0.2"))
           (success 'ignore))
       ;; Disable the default output, which further moves point.
       (set-process-sentinel proc #'ignore)
@@ -256,7 +248,6 @@
   "Test VC-Dir on a symlink to a repository.
 See bug#80803 and bug#80967."
   ;; Git for Windows could fail in a symlinked tree.
-  (skip-when (eq system-type 'windows-nt))
   (skip-unless (executable-find vc-git-program))
   (vc-test--with-author-identity 'Git
     (let ((vc-handled-backends '(Git)))
@@ -796,24 +787,22 @@ See bug#80803 and bug#80967."
                             '(nil unregistered))))
             (reset)
 
-            ;; Test moving a symbolic link.  Symlinks are unreliable on
-            ;; MS-Windows, so skip this in that case.
-            (unless (eq system-type 'windows-nt)
-              (create-repo 'Git git1 "foo.txt")
-              (let ((default-directory git1))
-                (make-symbolic-link "foo.txt" "link")
-                (vc-register '(Git ("link")))
-                (vc-checkin '("link") 'Git)
-                (insert "Link creation")
-                (log-edit-done))
-              (create-repo 'Git git2 "bar.txt")
-              (do-rename "git1/" "link" "../git2/baz.txt" nil)
-              (let ((default-directory git1))
-                (should (eq (vc-state "link" 'Git) 'removed))
-                (should-not (file-exists-p "link")))
-              (let ((default-directory git2))
-                (should (file-symlink-p "baz.txt"))
-                (should (eq (vc-state "baz.txt" 'Git) 'added))))))))))
+            ;; Test moving a symbolic link.
+            (create-repo 'Git git1 "foo.txt")
+            (let ((default-directory git1))
+              (make-symbolic-link "foo.txt" "link")
+              (vc-register '(Git ("link")))
+              (vc-checkin '("link") 'Git)
+              (insert "Link creation")
+              (log-edit-done))
+            (create-repo 'Git git2 "bar.txt")
+            (do-rename "git1/" "link" "../git2/baz.txt" nil)
+            (let ((default-directory git1))
+              (should (eq (vc-state "link" 'Git) 'removed))
+              (should-not (file-exists-p "link")))
+            (let ((default-directory git2))
+              (should (file-symlink-p "baz.txt"))
+              (should (eq (vc-state "baz.txt" 'Git) 'added)))))))))
 
 (provide 'vc-test-misc)
 ;;; vc-test-misc.el ends here
