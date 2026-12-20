@@ -1,5 +1,5 @@
 ## Info files to build and install on all platforms.
-INFO_COMMON = auth autotype calc ccmode cl dbus dired-x		\
+INFO_COMMON = auth autotype ccmode cl dbus dired-x		\
 	ediff efaq eglot eieio emacs-gnutls		\
 	emacs-mime epa ert eshell eudc eww flymake forms gnus	\
 	ido info mairix-el message		\

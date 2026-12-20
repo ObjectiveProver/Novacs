@@ -321,7 +321,6 @@ requirement."
 		 (const :tag "Awk" awk)
 		 (const :tag "C, D, C++, and cpp" C)
 		 (const :tag "R" R)
-                 (const :tag "Calc" calc)
 		 (const :tag "Clojure and ClojureScript" clojure)
 		 (const :tag "CSS" css)
 		 (const :tag "Ditaa" ditaa)

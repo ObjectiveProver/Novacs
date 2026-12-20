@@ -17185,7 +17185,7 @@ Reference Manual}, for more information about keymaps.
 Many people in the GNU Emacs community have written extensions to
 Emacs.  As time goes by, these extensions are often included in new
 releases.  For example, the Calendar and Diary packages are now part
-of the standard GNU Emacs, as is Calc.
+of the standard GNU Emacs.
 
 You can use a @code{load} command to evaluate a complete file and
 thereby install all the functions and variables in the file into Emacs.

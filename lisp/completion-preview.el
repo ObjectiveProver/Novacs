@@ -913,7 +913,6 @@ backward."
 (define-globalized-minor-mode global-completion-preview-mode
   completion-preview-mode completion-preview-mode
   :predicate '((not archive-mode
-                    calc-mode
                     compilation-mode
                     diff-mode
                     dired-mode

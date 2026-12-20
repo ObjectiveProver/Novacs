@@ -222,7 +222,7 @@ These directories are searched after those in `Info-directory-list'."
   :type '(repeat directory))
 
 (defcustom Info-url-alist
-  '((("auth" "autotype" "calc" "ccmode" "cl" "dbus" "dired-x"
+  '((("auth" "autotype" "ccmode" "cl" "dbus" "dired-x"
       "ediff" "efaq" "eglot" "eieio"
       "eintr" "elisp" "emacs" "emacs-gnutls" "emacs-mime" "epa"
       "ert" "eshell" "eudc" "eww" "flymake" "forms" "gnus"
@@ -4861,8 +4861,7 @@ Advanced commands:
     ("skeleton" . "autotype") ("auto-insert" . "autotype")
     ("copyright" . "autotype") ("executable" . "autotype")
     ("tempo" . "autotype") ("hippie-expand" . "autotype")
-    ("ada" . "ada-mode") "calc"
-    ("calcAlg" . "calc") ("calcDigit" . "calc") ("calcVar" . "calc")
+    ("ada" . "ada-mode")
     "eshell" "cl" "reftex" "widget"
     ("mail-header" . "emacs-mime") ("mail-content" . "emacs-mime")
     ("mail-encode" . "emacs-mime") ("mail-decode" . "emacs-mime")

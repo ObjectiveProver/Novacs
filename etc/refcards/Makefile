@@ -22,7 +22,6 @@
 ## See README for details.
 
 PDF_ENGLISH = \
-	calccard.pdf \
 	dired-ref.pdf \
 	gnus-booklet.pdf \
 	gnus-refcard.pdf \
@@ -132,16 +131,8 @@ make_cs=if pdfcsplain --version > /dev/null 2> /dev/null; then \
 
 ## A4, landscape: de-refcard, fr-refcard, pt-br-refcard orgcard
 ## A4, portrait: cs-*, fr-dired-ref, sk-*, pl-refcard, ru-refcard
-## Letter, landscape: calccard, refcard
+## Letter, landscape: refcard
 ## Letter, portrait (suffix rule): dired-ref, gnus-*, survival, vip*
-
-calccard_deps = calccard.tex emacsver.tex pdflayout.sty
-calccard.pdf: $(calccard_deps)
-	$(ENVADD) pdftex calccard.tex
-calccard.dvi: $(calccard_deps)
-	$(ENVADD) tex calccard.tex
-calccard.ps: calccard.dvi
-	dvips -t letter -t landscape -o $@ calccard.dvi
 
 cs_dired_ref_deps = cs-dired-ref.tex emacsver.tex pdflayout.sty
 cs-dired-ref.pdf: $(cs_dired_ref_deps)

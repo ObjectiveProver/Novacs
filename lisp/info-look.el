@@ -1043,7 +1043,6 @@ Return nil if there is nothing appropriate in the buffer near point."
  ;; manual, then the full "(manual)Node" name has to be used.
  '(("auth" "Function Index" "Variable Index")
    ("autotype" "Command Index" "Variable Index")
-   ("calc" "Lisp Function Index" "Variable Index")
    ;;("cc-mode" "Variable Index" "Command and Function Index")
    ("dbus" "Index")
    ("ediff" "Index")

@@ -40,10 +40,6 @@ naturally accessible within Emacs."
 
 ;;; Functions:
 
-(defun eshell/expr (&rest args)
-  "Implementation of expr, using the calc package."
-  (calc-eval (eshell-flatten-and-stringify args)))
-
 (defun eshell/substitute (new old seq &rest args)
   "Easy front-end to `cl-substitute', for comparing lists of strings."
   (apply #'cl-substitute new old seq :test #'equal args))

@@ -1744,9 +1744,6 @@ mail status in mode line"))
     (define-key menu [separator-encryption-decryption]
       menu-bar-separator)
 
-    (define-key menu [calc]
-      '(menu-item "Programmable Calculator" calc
-                  :help "Invoke the Emacs built-in full scientific calculator"))
     (define-key menu [calendar]
       '(menu-item "Calendar" calendar
                   :help "Invoke the Emacs built-in calendar"))

@@ -287,6 +287,14 @@ commands) and Htmlfontify ('htmlfontify-buffer', 'hfy-cmap', with its
 manual) are gone.  Calc is still available.  '.ses' files are now
 visited in Fundamental mode.
 
+** Calc has been removed.
+The Emacs Calculator, its manual and its reference card are gone,
+together with the 'C-x *' prefix and the Eshell 'expr' command, which
+used Calc.  Org's Babel support for Calc ('ob-calc') was removed too,
+and Org features built on Calc, such as table formulas in Calc syntax
+and 'org-increase-number-at-point', no longer work.  Org table formulas
+written in Emacs Lisp are unaffected.
+
 
 * Startup Changes in Emacs 32.1
 

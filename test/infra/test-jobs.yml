@@ -36,23 +36,6 @@ test-lisp-inotify:
     target: emacs-inotify
     make_params: -C test check-lisp
 
-test-lisp-calc-inotify:
-  stage: normal
-  extends: [.job-template, .test-template]
-  needs:
-    - job: build-image-inotify
-      optional: true
-  rules:
-    - if: '$CI_PIPELINE_SOURCE == "schedule"'
-      when: never
-    - changes:
-        - lisp/calc/*.el
-        - test/lisp/calc/*resources/**
-        - test/lisp/calc/*.el
-  variables:
-    target: emacs-inotify
-    make_params: -C test check-lisp-calc
-
 test-lisp-calendar-inotify:
   stage: normal
   extends: [.job-template, .test-template]

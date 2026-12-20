@@ -140,9 +140,7 @@ When generating `package--builtins', this overrides what the description
 would otherwise be.")
 
 (defvar finder--builtins-alist
-  '(("calc" . calc)
-    ("ede"  . ede)
-    ("eshell" . eshell)
+  '(("eshell" . eshell)
     ("gnus" . gnus)
     ("international" . emacs)
     ("language" . emacs)
@@ -150,19 +148,12 @@ would otherwise be.")
     ("ja-dic" . emacs)
     ("quail" . emacs)
     ("obsolete" . emacs)
-    ("semantic" . semantic)
-    ("analyze" . semantic)
-    ("bovine" . semantic)
-    ("decorate" . semantic)
-    ("symref" . semantic)
-    ("wisent" . semantic)
     ;; This should really be ("nxml" . nxml-mode), because nxml-mode.el
     ;; is the main file for the package.  Then we would not need an
     ;; entry in finder--builtins-descriptions.  But I do not know if
     ;; it is safe to change this, in case it is already in use.
     ("nxml" . nxml)
     ("org"  . org)
-    ("srecode" . srecode)
     ("term" . emacs)
     ("use-package" . use-package)
     ("url"  . url))
@@ -243,8 +234,8 @@ from; the default is `load-path'."
 		   (push (cons package
                                (package-make-builtin version summary))
 		         package--builtins))
-		  ;; The idea here is that eg calc.el gets to define
-		  ;; the description of the calc package.
+		  ;; The idea here is that eg eshell.el gets to define
+		  ;; the description of the eshell package.
 		  ;; This does not work for eg nxml-mode.el.
 		  ((eq base-name package)
 		   (setq desc (cdr entry))

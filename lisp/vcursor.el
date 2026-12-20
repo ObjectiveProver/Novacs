@@ -268,7 +268,7 @@
 ;; Just occasionally, you may want to pretend the strings copied from
 ;; the vcursor position are to be interpreted as if you had typed them
 ;; from the keyboard.  Normally, they will just insert themselves anyway,
-;; but in some modes (Info and calc for example) typing ordinary characters
+;; but in some modes (Info for example) typing ordinary characters
 ;; does something else.  To get this effect, set
 ;; vcursor-interpret-input to t.  This is normally not a good idea as
 ;; interpreting input is very much slower than copying text.

@@ -410,7 +410,7 @@ This function respects the value of `calendar-dst-check-each-year-flag'."
       (and (not (zerop calendar-daylight-time-offset))
            (calendar-nth-named-day 1 0 11 year))))
 
-;; used by calc, solar.
+;; used by solar.
 (defun dst-in-effect (date)
   "True if on absolute DATE daylight saving time is in effect.
 Fractional part of DATE is local standard time of day."
@@ -434,7 +434,7 @@ Fractional part of DATE is local standard time of day."
                (and (<= dst-starts date) (< date dst-ends))
              (or (<= dst-starts date) (< date dst-ends)))))))
 
-;; used by calc, lunar, solar.
+;; used by lunar, solar.
 (defun dst-adjust-time (date time)
   "Adjust, to account for dst on DATE, decimal fraction standard TIME.
 Returns a list (date adj-time zone) where `date' and `adj-time' are the values

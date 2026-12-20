@@ -2964,11 +2964,6 @@ A wrapper around the function @code{cl-count} (@pxref{Searching
 Sequences,,, cl, GNU Emacs Common Lisp Emulation}).  This command can
 be used for comparing lists of strings.
 
-@cmindex expr
-@item expr @var{str} [@var{separator}] [@var{arg}]@dots{}
-An implementation of @command{expr} using the Calc package.
-@xref{Top,,, calc, The GNU Emacs Calculator}.
-
 @cmindex ff
 @item ff @var{directory} @var{pattern}
 Shorthand for the function @code{find-name-dired} (@pxref{Dired

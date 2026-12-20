@@ -88,6 +88,8 @@ The simplifications made so far:
   simple calculator, Picture and Artist modes, text-based tables and
   Htmlfontify have been removed.
 
+- **No Calc.**  The Emacs Calculator and its manual have been removed.
+
 ## Code size
 
 The size of the source tree after each simplification, counted as the
@@ -118,6 +120,7 @@ the change from the forked GNU Emacs sources.
 | Dead version control systems removed | 417,525 | 1,612,051 | 362,786 | 637,201 | 3,029,563 | -0.45% | -40.16% |
 | CEDET, Speedbar and niche language modes removed | 412,816 | 1,494,424 | 348,273 | 621,372 | 2,876,885 | -5.04% | -43.18% |
 | Niche applications removed | 412,816 | 1,469,195 | 342,815 | 621,155 | 2,845,981 | -1.07% | -43.79% |
+| Calc removed | 412,816 | 1,412,505 | 305,741 | 620,471 | 2,751,533 | -3.32% | -45.65% |
 
 ## Relationship to GNU Emacs
 
