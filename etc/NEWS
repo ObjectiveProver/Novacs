@@ -278,6 +278,15 @@ search with Find and Grep.  The new variable 'xref-file-pattern-alist'
 replaces 'semantic-symref-filepattern-alist' to choose which files to
 search for each major mode.
 
+** Several niche applications have been removed.
+The MPD client 'mpc', the spreadsheet SES (with its manual, its French
+translation and 'tcover-ses'), the simple calculator 'calculator',
+Picture mode, Artist mode, the text-based table editor 'table'
+('table-insert', 'table-recognize', 'table-capture' and related
+commands) and Htmlfontify ('htmlfontify-buffer', 'hfy-cmap', with its
+manual) are gone.  Calc is still available.  '.ses' files are now
+visited in Fundamental mode.
+
 
 * Startup Changes in Emacs 32.1
 

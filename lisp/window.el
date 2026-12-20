@@ -4593,10 +4593,9 @@ This may be a useful alternative binding for \\[delete-other-windows]
 
 ;; The following function is called by 'set-window-buffer' _before_ it
 ;; replaces the buffer of the argument window with the new buffer.  It
-;; does not record a non-minibuffer buffer (like the one created by
-;; 'calculator' in Electric mode) in a minibuffer window since the code
-;; in minibuf.c cannot handle that.  The minibuf.c code calls this
-;; function exclusively to arrange minibuffers shown in minibuffer
+;; does not record a non-minibuffer buffer in a minibuffer window since
+;; the code in minibuf.c cannot handle that.  The minibuf.c code calls
+;; this function exclusively to arrange minibuffers shown in minibuffer
 ;; windows.
 (defun record-window-buffer (&optional window)
   "Record WINDOW's buffer.

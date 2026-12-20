@@ -59,7 +59,7 @@ which commands are considered visual in nature."
     "screen" "tmux" "top" "htop"        ; ok, a valid program...
     "less" "more"                       ; M-x view-file
     "lynx" "links" "ncftp"              ; eww, ange-ftp
-    "ncmpcpp"                           ; M-x mpc
+    "ncmpcpp"
     "mutt" "pine" "tin" "trn" "elm")    ; GNUS!!
   "A list of commands that present their output in a visual fashion.
 

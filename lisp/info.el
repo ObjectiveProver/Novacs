@@ -226,10 +226,10 @@ These directories are searched after those in `Info-directory-list'."
       "ediff" "efaq" "eglot" "eieio"
       "eintr" "elisp" "emacs" "emacs-gnutls" "emacs-mime" "epa"
       "ert" "eshell" "eudc" "eww" "flymake" "forms" "gnus"
-      "htmlfontify" "ido" "info" "mairix-el" "message"
+      "ido" "info" "mairix-el" "message"
       "modus-themes" "nxml-mode"
       "org" "reftex" "remember" "sasl" "sc"
-      "ses" "sieve" "smtpmail"
+      "sieve" "smtpmail"
       "todo-mode" "tramp" "transient" "url" "use-package"
       "vtable" "widget") .
      "https://www.gnu.org/software/emacs/manual/html_node/%m/%e"))

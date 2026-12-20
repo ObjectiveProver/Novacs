@@ -1895,7 +1895,7 @@ This function returns the total number of grouping constructs
 shy groups (@pxref{Regexp Backslash}).
 @end defun
 
-@c Supposedly an internal regexp-opt function, but table.el uses it at least.
+@c Supposedly an internal regexp-opt function.
 @defun regexp-opt-charset chars
 This function returns a regular expression matching a character in the
 list of characters @var{chars}.

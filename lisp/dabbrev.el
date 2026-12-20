@@ -907,10 +907,7 @@ of the start of the occurrence."
     list))
 
 (defun dabbrev--safe-replace-match (string &optional fixedcase literal)
-  (if (eq major-mode 'picture-mode)
-      (with-no-warnings
-       (picture-replace-match string fixedcase literal))
-    (replace-match string fixedcase literal)))
+  (replace-match string fixedcase literal))
 
 ;;;----------------------------------------------------------------
 (defun dabbrev--substitute-expansion (old abbrev expansion record-case-pattern)

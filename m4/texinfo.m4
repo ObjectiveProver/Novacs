@@ -50,7 +50,7 @@ dnl
 dnl gl_dollar is needed for $1, $2 etc. in AWK snippets not to be interpreted by
 dnl M4 as macro arguments.
 m4_define([gl_dollar],[m4_quote([$])])dnl
-m4_define([gl_DOCLANGS_FULL],[[default fr]])dnl
+m4_define([gl_DOCLANGS_FULL],[[default]])dnl
 dnl This is minimal texinfo.tex version with "-" removed from the ISO date
 dnl part from which there is no issue with index key sorting when document
 dnl language/encoding corresponding locale is not installer nor active.

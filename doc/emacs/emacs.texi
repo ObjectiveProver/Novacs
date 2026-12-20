@@ -195,9 +195,6 @@ Advanced Features
 * Emacs Server::        Using Emacs as an editing server.
 * Printing::            Printing hardcopies of buffers or regions.
 * Sorting::             Sorting lines, paragraphs or pages within Emacs.
-@ifnottex
-* Picture Mode::        Editing pictures made up of text characters.
-@end ifnottex
 * Editing Binary Files::  Editing binary files with Hexl mode.
 * Saving Emacs Sessions:: Saving Emacs state from one session to the next.
 * Recursive Edit::      Performing edits while within another command.
@@ -614,7 +611,6 @@ Commands for Human Languages
 * TeX Mode::            Editing TeX and LaTeX files.
 * HTML Mode::           Editing HTML and SGML files.
 * Enriched Text::       Editing text enriched with fonts, colors, etc.
-* Text Based Tables::   Commands for editing text-based tables.
 
 Filling Text
 
@@ -659,17 +655,6 @@ Enriched Text
 @c (faces, colors, indentation, justification, properties), because
 @c they are listed in two menus.  But we already have them above, no
 @c need to list them twice.
-
-Editing Text-based Tables
-
-* Table Definition::    What is a text based table.
-* Table Creation::      How to create a table.
-* Table Recognition::   How to activate and deactivate tables.
-* Cell Commands::       Cell-oriented commands in a table.
-* Cell Justification::  Justifying cell contents.
-* Table Rows and Columns:: Inserting and deleting rows and columns.
-* Table Conversion::    Converting between plain text and tables.
-* Table Misc::          Table miscellany.
 
 Editing Programs
 
@@ -886,16 +871,6 @@ Abbrevs
 * Saving Abbrevs::      Saving the entire list of abbrevs for another session.
 * Dynamic Abbrevs::     Abbreviations for words already in the buffer.
 * Dabbrev Customization:: What is a word, for dynamic abbrevs.  Case handling.
-
-@ifnottex
-Editing Pictures
-
-* Basic Picture::         Basic concepts and simple commands of Picture Mode.
-* Insert in Picture::     Controlling direction of cursor motion
-                            after self-inserting characters.
-* Tabs in Picture::       Various features for tab stops and indentation.
-* Rectangles in Picture:: Clearing and superimposing rectangles.
-@end ifnottex
 
 Dired, the Directory Editor
 
@@ -1488,7 +1463,6 @@ Lisp programming.
 @c Includes cal-xtra.
 @include calendar.texi
 @include sending.texi
-@c Includes picture-xtra.texi
 @include misc.texi
 @include package.texi
 @include custom.texi

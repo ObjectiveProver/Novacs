@@ -62,17 +62,17 @@ as listed in ./configure --help).
 
 ** Compiling one manual translation
 
-For the info output, and, say, SES manual in French:
+For the info output, and, say, a manual MANUAL in French:
 
-    make -C doc/misc ses DOCLANG=fr
+    make -C doc/misc MANUAL DOCLANG=fr
 
-ses-fr.info will go into the info directory.
+MANUAL-fr.info will go into the info directory.
 
 For the pdf output:
 
-    make -C doc/misc ses-fr.pdf DOCLANG=fr
+    make -C doc/misc MANUAL-fr.pdf DOCLANG=fr
 
-ses-fr.pdf will go into the doc/misc directory.
+MANUAL-fr.pdf will go into the doc/misc directory.
 
 * Translating the Emacs manuals
 

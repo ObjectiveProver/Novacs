@@ -56,9 +56,6 @@ modify this GNU manual.''
 @menu
 * Introduction::        What documentation belongs here?
 @iftex
-* Picture Mode::        Editing pictures made up of characters using
-                         the quarter-plane screen model.
-
 * Non-File Buffers::    Auto Reverting non-file buffers.
 * Subdir Switches::     Subdirectory switches in Dired.
 * Advanced Calendar/Diary Usage:: Advanced Calendar/Diary customization.
@@ -106,8 +103,6 @@ the Emacs manual.
 @iftex
 
 @raisesections
-@include picture-xtra.texi
-
 @include arevert-xtra.texi
 
 @include dired-xtra.texi

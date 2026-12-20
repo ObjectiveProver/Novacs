@@ -3239,7 +3239,6 @@ ARC\\|ZIP\\|LZH\\|LHA\\|ZOO\\|[JEW]AR\\|XPI\\|RAR\\|CBR\\|7Z\\|SQUASHFS\\)\\'" .
     ("configure\\.\\(ac\\|in\\)\\'" . autoconf-mode)
     ("\\.s\\(v\\|iv\\|ieve\\)\\'" . sieve-mode)
     ("#\\*mail\\*" . mail-mode)
-    ("\\.ses\\'" . ses-mode)
     ("\\.docbook\\'" . sgml-mode)
     ("/config\\.\\(?:bat\\|log\\)\\'" . fundamental-mode)
     ("/\\.?\\(authinfo\\|netrc\\)\\'" . authinfo-mode)

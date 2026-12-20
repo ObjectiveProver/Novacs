@@ -433,7 +433,7 @@
     (unwind-protect
         (let ((buf
                (funcall create-non-file-buffer "ibuf-test-7"
-                        :mode #'artist-mode)))
+                        :mode #'text-mode)))
           (should (ibuffer-included-in-filters-p
                    buf '((not (starred-name)))))
           (should (ibuffer-included-in-filters-p
@@ -454,7 +454,7 @@
     (unwind-protect
         (let ((bufA
                (funcall create-non-file-buffer "ibuf-test-8a"
-                        :mode #'artist-mode))
+                        :mode #'text-mode))
               (bufB (funcall create-non-file-buffer "*ibuf-test-8b*" :size 32))
               (bufC (or (memq system-type '(ms-dos windows-nt))
                         (funcall create-file-buffer "ibuf-test8c" :suffix "*"
@@ -473,7 +473,7 @@
                                (modified)
                                (name . "test-8")
                                (not (size-gt . 100))
-                               (mode . picture-mode)))))
+                               (mode . text-mode)))))
           (with-current-buffer bufA (set-buffer-modified-p nil))
           (should-not (ibuffer-included-in-filters-p
                        bufA '((or (starred-name) (visiting-file) (modified)))))

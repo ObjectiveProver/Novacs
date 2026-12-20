@@ -91,7 +91,6 @@ EMACS_XTRA= \
 	$(srcdir)/cal-xtra.texi \
 	$(srcdir)/dired-xtra.texi \
 	${srcdir}/docstyle.texi \
-	$(srcdir)/picture-xtra.texi \
 	$(srcdir)/vc-xtra.texi \
 	$(srcdir)/vc1-xtra.texi
 

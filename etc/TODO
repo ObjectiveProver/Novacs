@@ -890,7 +890,7 @@ This is not worth doing for all of these packages and we need not aim
 for completeness, but some may be worth documenting.
 
 Here's a list which is probably not complete/correct: align, allout,
-artist, ansi-color, calculator, cdl, delim-col, dirtrack,
+ansi-color, cdl, delim-col, dirtrack,
 double, elide-head, easymenu, expand, flow-ctrl, format [format-alist],
 generic/generic-x [various modes], kermit, log-edit, makesum, midnight
 [other than in Kill Buffer node], mouse-copy [?], mouse-drag,
